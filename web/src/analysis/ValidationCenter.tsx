@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { BenchmarkRow, BenchmarkStatus } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
+import { ErrorTable } from "@/evidence/ErrorTable";
+import { ReleaseErrors } from "@/evidence/ReleaseErrors";
+import type { ErrorLine } from "@/evidence/types";
 import { cn } from "@/lib/utils";
 import { CampaignCoverage } from "./CampaignCoverage";
 import { Grid } from "./CostTools";
@@ -20,6 +23,7 @@ export function ValidationCenter() {
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [selected, setSelected] = useState(CASES[0].id);
   const [running, setRunning] = useState<string | null>(null);
+  const [errors, setErrors] = useState<ErrorLine[]>([]);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
@@ -34,6 +38,8 @@ export function ValidationCenter() {
   const run = async () => {
     if (!client) return;
     setAnswers({});
+    setErrors([]);
+    const solved: { case: unknown; answer: Answer }[] = [];
     for (const c of CASES) {
       if (!mounted.current) return;
       setRunning(c.id);
@@ -45,8 +51,15 @@ export function ValidationCenter() {
       }
       if (!mounted.current) return;
       setAnswers((all) => ({ ...all, [c.id]: answer }));
+      solved.push({ case: { id: c.id, group: c.group, source: c.source, calculation: c.calculation }, answer });
     }
-    setRunning(null);
+    try {
+      const statistics = (await client.calculate("evidence_errors", null, { results: solved })) as unknown as { statistics: ErrorLine[] };
+      if (mounted.current) setErrors(statistics.statistics);
+    } catch {
+      // The cases above stay; only the summary is missing.
+    }
+    if (mounted.current) setRunning(null);
   };
 
   const done = Object.values(answers), rows = done.flatMap((a) => a.rows);
@@ -105,6 +118,8 @@ export function ValidationCenter() {
               r.deviation === null ? "–" : difference(r, r.deviation), difference(r, r.tolerance), mark(r.status)] }))} />
         )}
       </Card>
+      {errors.length > 0 && <Card title={t("evidence.errors.title")}><ErrorTable lines={errors} /></Card>}
+      <ReleaseErrors />
       <CampaignCoverage />
     </div>
   );

@@ -4,15 +4,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "@/i18n";
-import en from "../../locales/en.json";
-import tr from "../../locales/tr.json";
+import { en, tr } from "@/i18n/locales";
 import type { EngineClient } from "@/engine/client";
 import type { EngineResult } from "@/engine/bootstrap";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { ResultsPage } from "./ResultsPage";
 import { RunButton } from "./RunButton";
+import { economicsWithSteps } from "./economics";
 import { TRACE_STEPS } from "./traceCatalog";
+import { CalculationSteps } from "./TraceView";
+import { traceValue } from "./traceValue";
 
 const doc: Flowsheet = {
   ...emptyFlowsheet("t"),
@@ -114,11 +116,11 @@ describe("show the calculation (T130)", () => {
   });
 
   it("knows every step, value and source that the engine writes (T312)", () => {
-    const python = ["unit_traces.py", "adapters/trace.py"].map((f) => readFileSync(resolve(__dirname, "../../../engine/opd_engine", f), "utf8")).join("\n");
-    const keys = [...python.matchAll(/"((?:common|valve|machine|pump|exchanger|separator|pipe|reactor|column|flash|mixer|splitter)\.[a-z_]+)"/g)].map((m) => m[1]);
-    expect(new Set(keys).size).toBeGreaterThan(40);
+    const python = ["unit_traces.py", "adapters/trace.py", "costing.py", "utilities.py", "economics.py", "solver_traces.py"].map((f) => readFileSync(resolve(__dirname, "../../../engine/opd_engine", f), "utf8")).join("\n");
+    const keys = [...python.matchAll(/"((?:common|valve|machine|pump|exchanger|separator|pipe|reactor|column|flash|mixer|splitter|cost|utility|economics|recycle|optimiser)\.[a-z_]+)"/g)].map((m) => m[1]);
+    expect(new Set(keys).size).toBeGreaterThan(85);
     for (const key of keys) expect(TRACE_STEPS[key], key).toBeTruthy();
-    const names = [...python.matchAll(/"(\w+)": q\(/g), ...python.matchAll(/\("(\w+)", "[\w/]+"\)/g)].map((m) => m[1]);
+    const names = [...python.matchAll(/"(\w+)": q\(/g), ...python.matchAll(/(?<!get)\("(\w+)", "(?:[A-Z][\w/]*|1|[a-z0-9]{1,3}(?:\/\w+)*)"\)/g)].map((m) => m[1]);
     for (const { trace } of [en, tr] as unknown as { trace: { values: Record<string, string> } }[]) {
       for (const name of names) expect(trace.values[name], name).toBeTruthy();
     }
@@ -138,5 +140,59 @@ describe("show the calculation (T130)", () => {
     expect(within(panel).getByText("10.00")).toBeInTheDocument();
     expect(within(panel).getByRole("columnheader", { name: "Stoichiometric coefficient, reaction 1" })).toBeInTheDocument();
     expect(within(panel).getByText("2.500e+9")).toBeInTheDocument();
+  });
+});
+
+describe("steps of costs and economics (T1407)", () => {
+  beforeEach(async () => { await i18n.changeLanguage("en"); window.location.hash = ""; });
+  const input = { currency: "EUR", reference_purchase_cost: 1e5, reference_cepci: 400, estimate_cepci: 800, installation_factor: 3, other_capex: 5e4,
+    annual_opex: 1e5, annual_revenue: 3e5, operating_years: 10, discount_rate: 0.1 };
+
+  it("shows the steps of the number that is chosen, only when asked", async () => {
+    const user = userEvent.setup();
+    const step = (cost: number) => ({ references: ["turton"], steps: [
+      { key: "cost.sum", values: { purchase_cost: q(cost, "USD") }, table: { columns: [{ name: "purchase_cost", unit: "USD" }], rows: [{ label: "P-1/centrifugal_pump", values: [cost] }] } }] });
+    renderWithApp(<CalculationSteps traces={{ "P-1/centrifugal_pump": step(1234), total: step(5678) }} label={(id) => id} />, doc, engine);
+    expect(screen.queryByRole("group", { name: /Calculation of/ })).not.toBeInTheDocument();
+    await user.click(screen.getByText(i18n.t("trace.how")));
+    const total = await screen.findByRole("group", { name: "Calculation of total" });
+    expect(within(total).getByRole("rowheader")).toHaveTextContent("P-1 · Centrifugal pump");
+    expect(within(total).getByRole("columnheader", { name: "Purchase cost [USD]" })).toBeInTheDocument();
+    expect(within(total).getByText(/Turton et al\./)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(i18n.t("trace.which")), "P-1/centrifugal_pump");
+    expect(within(screen.getByRole("group", { name: "Calculation of P-1/centrifugal_pump" })).getAllByText("1,234")).toHaveLength(2);
+  });
+
+  it("shows what the solvers did when a run has no results (T1408)", async () => {
+    const user = userEvent.setup();
+    const traces = { "recycle/S5": { references: ["wegstein"], steps: [
+      { key: "recycle.start", values: { tear_streams: q(1, "1") }, table: { columns: [{ name: "start_temperature", unit: "K" }], rows: [{ label: "S5", values: [300] }] } },
+      { key: "recycle.wegstein", values: { passes: q(200, "1") }, table: { columns: [{ name: "recycle_change", unit: "1" }, { name: "flow_change", unit: "mol/s" }], rows: [{ label: "200", values: [0.02, 4e-6] }] } },
+      { key: "recycle.stop_limit", values: { recycle_change: q(0.02, "1"), tolerance: q(1e-8, "1"), iteration_limit: q(200, "1") } }] } };
+    const failed = { ...solved, converged: false, document: {}, issues: [], traces } as unknown as EngineResult;
+    renderWithApp(<><RunButton /><ResultsPage /></>, doc, () => ({ ...fakeEngine(), simulate: async () => ({ result: failed, ms: 5 }) }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Run" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Run" }));
+    await user.click(await screen.findByRole("button", { name: "Calculation steps" }));
+    const panel = screen.getByRole("tabpanel", { name: "Calculation of Recycle at S5" });
+    expect(within(panel).getByRole("heading", { name: "3. Why it stopped: limit of iterations" })).toBeInTheDocument();
+    expect(within(panel).getByText("1.000e-8")).toBeInTheDocument();
+    expect(within(panel).getByText("4.000e-6")).toBeInTheDocument(); // a small residual is not shown as zero
+  });
+
+  it("takes the steps of the quick economics from its own calculation", () => {
+    const { results, trace } = economicsWithSteps(input)!;
+    const value = (key: string, name: string) => trace.steps.find((s) => s.key === `economics.${key}`)!.values![name].value;
+    expect(value("npv_level", "npv")).toBe(results.npv);
+    expect(value("npv_level", "annual_net_cash_flow") * value("npv_level", "annuity_factor") - value("npv_level", "total_capex")).toBeCloseTo(results.npv, 6);
+    const other = economicsWithSteps({ ...input, discount_rate: 0.2 })!.trace.steps.find((s) => s.key === "economics.annuity")!;
+    expect(other.values!.annuity_factor.value).toBeLessThan(value("annuity", "annuity_factor"));
+  });
+
+  it("keeps the unit of the correlation, of the bar and of another currency", () => {
+    const units = { set: "ENGLISH", unit: () => "ft²", toDisplay: (_: string, v: number) => v * 10, digits: () => 1 } as never;
+    expect(traceValue("capacity", "m2", 12.5, units, "en")).toEqual({ text: "12.50", unit: "m²" });
+    expect(traceValue("npv", "EUR", 1500, units, "en")).toEqual({ text: "1,500", unit: "EUR" });
+    expect(traceValue("operating_time", "s", 28_800_000, units, "en")).toEqual({ text: "8,000", unit: "h" });
   });
 });

@@ -1,4 +1,711 @@
 {
+  "method_accuracy": {
+    "title": ["Compared with measurements", "Ölçümlerle karşılaştırma"],
+    "none": ["No published measurement in this app covers an equilibrium of this flowsheet. Nothing can be said about which method is closer.", "Bu uygulamadaki yayımlanmış ölçümlerden hiçbiri bu akış şemasındaki bir dengeyi kapsamıyor. Hangi yöntemin daha yakın olduğu söylenemez."],
+    "where": ["Speaks about the equilibrium in {{units}}.", "{{units}} içindeki denge için geçerli."],
+    "outside": ["{{what}}: here {{here}}, measured {{there}}", "{{what}}: burada {{here}}, ölçülen {{there}}"],
+    "quantities": {
+      "temperature": ["boiling temperature", "kaynama sıcaklığı"],
+      "pressure": ["boiling pressure", "kaynama basıncı"],
+      "y": ["vapour mole fractions", "buhar mol kesirleri"]
+    },
+    "mean": ["Mean error, {{quantity}}", "Ortalama hata, {{quantity}}"],
+    "largest": ["largest", "en büyük"],
+    "independent": ["Independent of the parameters?", "Parametrelerden bağımsız mı?"],
+    "independence": {
+      "yes": ["yes", "evet"],
+      "no": ["no, the parameters were fitted to them", "hayır, parametreler bunlara uyduruldu"],
+      "same_article": ["pairs from the same article were used", "aynı makaledeki ikili ölçümler kullanıldı"],
+      "unknown": ["not known", "bilinmiyor"]
+    },
+    "own_parameters": ["not compared: you entered parameters", "karşılaştırılmadı: parametre girdiniz"],
+    "not_usable": ["not usable for these components", "bu bileşenler için kullanılamaz"],
+    "order": ["From the smallest mean error in the {{quantity}} of \"{{title}}\", only methods for which these measurements are independent: {{names}}", "\"{{title}}\" ölçümünde {{quantity}} için en küçük ortalama hatadan başlayarak, yalnız bu ölçümlerin bağımsız olduğu yöntemler: {{names}}"],
+    "help": ["The errors hold for the measured points, not for the whole flowsheet. An order stands only where at least two methods have measurements that took no part in their parameters; the others are in the table without a place in it.", "Hatalar ölçülen noktalar için geçerlidir, bütün akış şeması için değil. Sıra, yalnız ölçümleri parametrelerine girmemiş en az iki yöntem varsa verilir; ötekiler tabloda sırasız durur."],
+    "export_pdf": ["Report as PDF", "PDF rapor"],
+    "export_docx": ["Report as Word", "Word rapor"],
+    "report_title": ["Comparison of property methods", "Özellik yöntemlerinin karşılaştırması"],
+    "report_basis": ["Basis of the costs", "Maliyetlerin temeli"]
+  },
+  "method_decisions": {
+    "title": ["What depends on the method", "Yönteme bağlı olanlar"],
+    "changing": ["Results that change with the method: {{count}} of {{total}}", "Yöntemle değişen sonuç: {{total}} içinden {{count}}"],
+    "changing_title": ["Results that change", "Değişen sonuçlar"],
+    "nothing": ["None of the {{total}} results changes by more than its threshold.", "{{total}} sonuçtan hiçbiri eşiğinden fazla değişmiyor."],
+    "steady": ["Results that do not change ({{count}})", "Değişmeyen sonuçlar ({{count}})"],
+    "unsolved": ["Whether the flowsheet can be solved depends on the method too. No solution with: {{names}}.", "Akış şemasının çözülüp çözülmemesi de yönteme bağlı. Çözüm vermeyen: {{names}}."],
+    "result": ["Result", "Sonuç"],
+    "spread": ["Largest difference", "En büyük fark"],
+    "threshold": ["Threshold", "Eşik"],
+    "limits": {
+      "phase": ["any change", "her değişiklik"],
+      "share": ["{{value}} %", "% {{value}}"],
+      "stages": ["1 and {{value}} %", "1 ve % {{value}}"]
+    },
+    "phases": {
+      "liquid": ["liquid", "sıvı"],
+      "vapour": ["vapour", "buhar"],
+      "both": ["liquid and vapour", "sıvı ve buhar"],
+      "none": ["no flow", "akış yok"]
+    },
+    "names": {
+      "annual": ["Annual cost [USD/year]", "Yıllık maliyet [USD/yıl]"],
+      "capital": ["Equipment with contingency and fee [USD]", "Beklenmeyen gider ve ücretle ekipman [USD]"],
+      "utilities": ["Utilities [USD/year]", "Yardımcı akışkanlar [USD/yıl]"],
+      "phase": ["phase", "faz"],
+      "stages": ["stages", "kademe sayısı"],
+      "column_actual_trays": ["trays", "raf sayısı"]
+    },
+    "help": ["The thresholds are conventions for what is worth a second look. A result that does not change is not proved right: all methods can be wrong together. Before a decision that rests on a changing result, look for measurements or fit parameters to them.", "Eşikler, neyin ikinci kez bakmaya değdiğini belirleyen kabullerdir. Değişmeyen bir sonuç doğrulanmış sayılmaz: bütün yöntemler birlikte yanılabilir. Değişen bir sonuca dayanan karardan önce ölçüm arayın ya da parametreleri ölçümlere uydurun."]
+  },
+  "method_costs": {
+    "title": ["What the difference costs", "Farkın maliyeti"],
+    "operating_hours": ["Operating hours per year", "Yıllık çalışma saati"],
+    "capital_charge": ["Capital charge per year", "Yıllık sermaye payı"],
+    "annual": ["Annual cost [USD/year]", "Yıllık maliyet [USD/yıl]"],
+    "capital": ["Equipment with contingency and fee [USD]", "Beklenmeyen gider ve ücretle ekipman [USD]"],
+    "utilities": ["Utilities [USD/year]", "Yardımcı akışkanlar [USD/yıl]"],
+    "sizes": ["Sizes", "Boyutlar"],
+    "loads": ["Duties and powers", "Isı yükleri ve güçler"],
+    "incomplete": ["No size or no utility for {{units}}, so there is no annual cost. The equipment sum leaves these out.", "{{units}} için boyut ya da yardımcı akışkan yok, bu yüzden yıllık maliyet verilmiyor. Ekipman toplamında bunlar yok."],
+    "help": ["All methods share the prices, the year and the hours. Annual cost: equipment times the capital charge, plus utilities. Feeds, products, labour and maintenance are not in it. Such estimates are good to about +50/−30 %, so look at the difference between methods, not at the sum.", "Bütün yöntemler aynı fiyatları, yılı ve saatleri kullanır. Yıllık maliyet: ekipman çarpı sermaye payı, artı yardımcı akışkanlar. Hammadde, ürün, işçilik ve bakım dahil değildir. Böyle tahminlerin doğruluğu yaklaşık +%50/−%30'dur; toplama değil yöntemler arasındaki farka bakın."]
+  },
+  "method_parting": {
+    "title": ["Where the methods part", "Yöntemlerin ayrıldığı yer"],
+    "against": ["Compared with {{name}}", "{{name}} ile karşılaştırılan"],
+    "running": ["Solving each unit with the same inlets", "Her ünite aynı girişlerle çözülüyor"],
+    "first": ["The two methods part at {{unit}}.", "İki yöntem {{unit}} ünitesinde ayrılıyor."],
+    "first_loop": ["The two methods part at {{unit}}, which is in a recycle: there the order of the units starts where the loop is cut.", "İki yöntem {{unit}} ünitesinde ayrılıyor. Ünite bir geri döngüde: orada sıra, döngünün kesildiği yerden başlar."],
+    "first_failed": ["The two methods part at {{unit}}: the second one cannot solve it with the same inlets.", "İki yöntem {{unit}} ünitesinde ayrılıyor: ikincisi onu aynı girişlerle çözemiyor."],
+    "none": ["No unit differs by more than the thresholds when it gets the same inlets.", "Aynı girişleri aldığında hiçbir ünite eşiklerden fazla ayrılmıyor."],
+    "what": ["Difference with the same inlets", "Aynı girişlerle fark"],
+    "flow": ["outlet flows by {{value}} % of the inlet", "çıkış debileri girişin % {{value}} kadarı"],
+    "temperature": ["temperature of {{stream}} by {{value}}", "{{stream}} sıcaklığı {{value}}"],
+    "vapor_fraction": ["vapour fraction of {{stream}} by {{value}}", "{{stream}} buhar kesri {{value}}"],
+    "heat": ["{{name}} {{first}} against {{second}}", "{{name}} {{first}}, ötekinde {{second}}"],
+    "not_compared": ["not compared: solids or a method of its own", "karşılaştırılmadı: katı madde ya da kendi yöntemi"],
+    "help": ["Each unit is solved with the second method and the inlets of the first, so a difference that comes in with a stream does not count. Thresholds: {{flow}} % of the inlet flow, {{temperature}}, {{vapour}} in the vapour fraction, {{heat}} % of a duty. Duties are differences of enthalpy inside one method.", "Her ünite ikinci yöntemle, birincinin girişleriyle çözülür; bir akımla gelen fark sayılmaz. Eşikler: giriş debisinin % {{flow}} kadarı, {{temperature}}, buhar kesrinde {{vapour}}, ısı yükünün % {{heat}} kadarı. Isı yükleri tek yöntem içindeki entalpi farklarıdır."]
+  },
+  "method_processes": {
+    "leave_out": ["Leave out unsuitable methods first", "Önce uygun olmayan yöntemleri ele"],
+    "leave_out_help": ["Searches azeotropes and second liquids with every method, as on the Thermodynamics page. It takes one to a few minutes.", "Termodinamik sayfasındaki gibi her yöntemle azeotropları ve ikinci sıvıları arar. Bir ile birkaç dakika sürer."],
+    "judged": ["Left out as unsuitable: {{count}}. The reasons are on the Thermodynamics page.", "Uygun olmadığı için elenen: {{count}}. Nedenleri Termodinamik sayfasında."],
+    "progress": ["{{done}} of {{total}} methods solved", "{{total}} yöntemden {{done}} tanesi çözüldü"],
+    "old": ["The flowsheet changed. These solutions belong to the earlier one.", "Akış şeması değişti. Bu çözümler önceki haline ait."],
+    "stopped": ["Stopped after {{done}} of {{total}} methods. Not solved: {{names}}. Compare again to go on; what is solved is kept.", "{{total}} yöntemden {{done}} tanesinden sonra durduruldu. Çözülmeyenler: {{names}}. Sürdürmek için yeniden karşılaştırın; çözülenler saklanır."],
+    "runs": ["Solutions", "Çözümler"],
+    "outcome": ["Result", "Sonuç"],
+    "time": ["Time", "Süre"],
+    "solved": ["solved", "çözüldü"]
+  },
+  "method_search": {
+    "title": ["Compare the methods for this mixture", "Yöntemleri bu karışım için karşılaştır"],
+    "intro": ["Every method is asked for its parameters, azeotropes and second liquids. What cannot describe the mixture is left out with the reason. The rest stays without a ranking, and nothing changes until you choose.", "Her yönteme parametreleri, azeotropları ve ikinci sıvıları sorulur. Karışımı anlatamayan yöntem nedeniyle birlikte elenir. Kalanlar sıralanmaz ve siz seçene kadar hiçbir şey değişmez."],
+    "open": ["Compare methods", "Yöntemleri karşılaştır"],
+    "again": ["Compare again", "Yeniden karşılaştır"],
+    "stop": ["Stop", "Durdur"],
+    "stopping": ["Stops after this method", "Bu yöntemden sonra duruyor"],
+    "progress": ["{{done}} of {{total}} methods searched", "{{total}} yöntemden {{done}} tanesi arandı"],
+    "now": ["now {{name}}", "şimdi {{name}}"],
+    "starting": ["Reading the parameters", "Parametreler okunuyor"],
+    "stopped": ["Stopped after {{done}} of {{total}} methods. The methods not asked can still change what is known of the mixture.", "{{total}} yöntemden {{done}} tanesinden sonra durduruldu. Sorulmayan yöntemler karışım hakkında bilineni değiştirebilir."],
+    "old": ["The components or their parameters changed. This comparison is for the earlier mixture.", "Bileşenler ya da parametreleri değişti. Bu karşılaştırma önceki karışım içindir."],
+    "user_kij": ["k_ij that you entered are used here only for the equations they were entered for. If you choose another equation of state, check them in the table of parameters.", "Girdiğiniz k_ij değerleri burada yalnız girildikleri denklem için kullanıldı. Başka bir hal denklemi seçerseniz onları parametre tablosunda kontrol edin."],
+    "known": ["What is known of the mixture", "Karışım hakkında bilinen"],
+    "known_help": ["From parameters that were fitted to measurements, and only where they agree. It is not a measurement of this mixture itself.", "Ölçümlere uydurulmuş parametrelerden, yalnız bunların anlaştığı yerde. Bu karışımın kendi ölçümü değildir."],
+    "asked": ["asked: {{methods}}", "sorulan: {{methods}}"],
+    "pair_at": ["{{i}} – {{j}} at {{pressure}}", "{{i}} – {{j}}, {{pressure}}"],
+    "facts": {
+      "split": ["two liquids when it boils", "kaynarken iki sıvı"],
+      "azeotrope": ["azeotrope", "azeotrop"],
+      "none": ["no azeotrope, one liquid", "azeotrop yok, tek sıvı"],
+      "one_liquid": ["one liquid; whether there is an azeotrope is open", "tek sıvı; azeotrop olup olmadığı belirsiz"],
+      "azeotrope_split_open": ["azeotrope; whether a second liquid forms is open", "azeotrop; ikinci sıvı oluşup oluşmadığı belirsiz"],
+      "no_azeotrope_split_open": ["no azeotrope; whether a second liquid forms is open", "azeotrop yok; ikinci sıvı oluşup oluşmadığı belirsiz"],
+      "solubility": ["{{x}} mole fraction of {{name}} dissolves in water at 25 °C", "25 °C'de suda {{name}} çözünürlüğü {{x}} mol kesri"]
+    },
+    "why_open": {
+      "no_measurements": ["not known: no parameters fitted to measurements", "bilinmiyor: ölçümlere uydurulmuş parametre yok"],
+      "measurements_disagree": ["not known: the methods fitted to measurements disagree", "bilinmiyor: ölçümlere uydurulan yöntemler anlaşmıyor"],
+      "gas": ["not searched: one of them is a gas here", "aranmadı: biri bu koşulda gaz"],
+      "unfinished": ["not known: the time was over before the search was done", "bilinmiyor: arama bitmeden süre doldu"],
+      "failed": ["not known: no method found the boiling points", "bilinmiyor: hiçbir yöntem kaynama noktalarını bulamadı"]
+    },
+    "conclusions": {
+      "remaining": ["Methods that remain: {{count}}. That a method remains does not mean that it is right.", "Kalan yöntem: {{count}}. Bir yöntemin kalması doğru olduğu anlamına gelmez."],
+      "none_remains": ["No method remains. Look at the reasons below: missing parameters can be entered or fitted.", "Hiçbir yöntem kalmadı. Aşağıdaki nedenlere bakın: eksik parametreler girilebilir ya da uydurulabilir."],
+      "nothing_known": ["Methods that remain: {{count}}. Nothing measured is known of the pairs, though: the mixture may have an azeotrope or a second liquid that these methods do not show.", "Kalan yöntem: {{count}}. Ama çiftler hakkında ölçüme dayanan bir bilgi yok: karışımda bu yöntemlerin göstermediği bir azeotrop ya da ikinci sıvı olabilir."]
+    },
+    "unclassed": ["Not classified: {{names}}. Limits by kind of component could not be checked for them.", "Sınıflandırılamadı: {{names}}. Bileşen türüne bağlı sınırlar bunlar için denetlenemedi."],
+    "remains": ["Methods that remain", "Kalan yöntemler"],
+    "left_out": ["Left out ({{count}})", "Elenenler ({{count}})"],
+    "method": ["Method", "Yöntem"],
+    "parameters": ["Parameters", "Parametreler"],
+    "behaviour": ["Phase behaviour", "Faz davranışı"],
+    "reasons": ["Reasons and limits", "Nedenler ve sınırlar"],
+    "evidence": ["Published measurements", "Yayımlanmış ölçümler"],
+    "no_evidence": ["None compared with this method", "Bu yöntemle karşılaştırılan yok"],
+    "part_only": ["part of the mixture", "karışımın bir kısmı"],
+    "evidence_help": ["Measurements are named where this app compares them with the method. How far off it was stands in the", "Ölçümler, bu uygulama onları yöntemle karşılaştırıyorsa yazılır. Ne kadar saptığı şurada:"],
+    "use": ["Use", "Kullan"],
+    "use_name": ["Use {{name}}", "{{name}} kullan"],
+    "in_use": ["In use", "Kullanımda"],
+    "with_henry": ["with Henry's law for {{names}}", "{{names}} için Henry yasasıyla"],
+    "details": ["Pairs", "Çiftler"],
+    "sources": {
+      "user": ["{{count}} entered by you", "{{count}} sizin girdiğiniz"],
+      "literature": ["{{count}} from the literature", "{{count}} literatürden"],
+      "regression": ["{{count}} fitted by you", "{{count}} sizin uydurduğunuz"],
+      "database": ["{{count}} from the database", "{{count}} veri tabanından"],
+      "published": ["{{count}} published with the method", "{{count}} yöntemle birlikte yayımlanmış"],
+      "completed": ["{{count}} completed from UNIFAC 2.0", "{{count}} UNIFAC 2.0 ile tamamlanmış"],
+      "estimated": ["{{count}} estimated", "{{count}} tahmin"],
+      "missing": ["{{count}} missing", "{{count}} eksik"],
+      "not_used": ["Needs none", "Gerekmiyor"]
+    },
+    "source_names": {
+      "user": ["entered by you", "sizin girdiğiniz"],
+      "literature": ["literature", "literatür"],
+      "regression": ["fitted by you", "sizin uydurduğunuz"],
+      "database": ["database", "veri tabanı"],
+      "published": ["published with the method", "yöntemle yayımlanmış"],
+      "completed": ["completed from UNIFAC 2.0", "UNIFAC 2.0 ile tamamlanmış"],
+      "estimated": ["estimated", "tahmin"],
+      "missing": ["missing", "eksik"],
+      "not_used": ["not needed", "gerekmiyor"]
+    },
+    "no_pairs": ["One component, no pairs", "Tek bileşen, çift yok"],
+    "not_searched": ["Not searched", "Aranmadı"],
+    "nothing_special": ["No azeotrope, no second liquid", "Azeotrop yok, ikinci sıvı yok"],
+    "ideal": ["Never an azeotrope or a second liquid", "Hiçbir zaman azeotrop ya da ikinci sıvı vermez"],
+    "found": {
+      "azeotrope": ["azeotrope at x({{i}}) = {{x}}, {{T}}", "azeotrop: x({{i}}) = {{x}}, {{T}}"],
+      "two_with_azeotrope": ["two liquids, azeotrope at x({{i}}) = {{x}}, {{T}}", "iki sıvı, azeotrop: x({{i}}) = {{x}}, {{T}}"],
+      "two_boiling": ["two liquids when it boils", "kaynarken iki sıvı"],
+      "two_at": ["two liquids at {{T}}", "{{T}} sıcaklıkta iki sıvı"],
+      "gas": ["not searched, one is a gas", "aranmadı, biri gaz"],
+      "failed": ["no boiling point found", "kaynama noktası bulunamadı"],
+      "unfinished": ["not finished in time", "süresinde bitmedi"]
+    },
+    "needs": {
+      "critical_constants": ["critical constants", "kritik sabitler"],
+      "vapour_pressure": ["vapour pressure", "buhar basıncı"],
+      "liquid_volume": ["liquid volume", "sıvı hacmi"],
+      "heat_of_vaporisation": ["heat of vaporisation", "buharlaşma ısısı"],
+      "unifac_groups": ["UNIFAC groups", "UNIFAC grupları"],
+      "dortmund_groups": ["Dortmund UNIFAC groups", "Dortmund UNIFAC grupları"],
+      "psrk_groups": ["PSRK groups", "PSRK grupları"],
+      "uniquac_size": ["molecular size (r, q)", "molekül boyutu (r, q)"],
+      "pcsaft": ["PC-SAFT parameters", "PC-SAFT parametreleri"],
+      "gerg_components": ["a place in the list of 21 gases", "21 gazlık listede yer"],
+      "electrolyte_components": ["a place in the list of salts with water", "suyla birlikte tuzlar listesinde yer"],
+      "water_only": ["pure water only", "yalnız saf su"],
+      "k_values": ["your own K-values", "kendi K değerleriniz"],
+      "solubility_parameter": ["solubility parameter", "çözünürlük parametresi"]
+    },
+    "codes": {
+      "no_data": ["Data missing: {{missing}}", "Veri eksik: {{missing}}"],
+      "missing_pair": ["No parameters for {{pairs}}", "{{pairs}} için parametre yok"],
+      "estimated_pair": ["Estimated parameters for {{pairs}}", "{{pairs}} için tahmini parametreler"],
+      "completed_pair": ["Interactions completed from UNIFAC 2.0 for {{pairs}}", "{{pairs}} için etkileşimler UNIFAC 2.0 ile tamamlandı"],
+      "one_liquid": ["Cannot give a second liquid, which {{pair}} forms ({{methods}})", "İkinci sıvı veremez; {{pair}} ikinci sıvı oluşturuyor ({{methods}})"],
+      "no_azeotrope": ["Cannot give the azeotrope of {{pair}} ({{methods}})", "{{pair}} azeotropunu veremez ({{methods}})"],
+      "misses_second_liquid": ["Misses the second liquid of {{pair}} ({{methods}})", "{{pair}} ikinci sıvısını kaçırıyor ({{methods}})"],
+      "false_second_liquid": ["Gives two liquids for {{pair}}, which mix when they boil ({{methods}})", "{{pair}} için iki sıvı veriyor, oysa kaynarken karışıyorlar ({{methods}})"],
+      "misses_azeotrope": ["Misses the azeotrope of {{pair}} ({{methods}})", "{{pair}} azeotropunu kaçırıyor ({{methods}})"],
+      "false_azeotrope": ["Gives {{pair}} an azeotrope that it does not have ({{methods}})", "{{pair}} için olmayan bir azeotrop veriyor ({{methods}})"],
+      "azeotrope_elsewhere": ["Azeotrope of {{pair}} at {{own}}, known at {{known}} ({{methods}})", "{{pair}} azeotropu {{own}}; bilinen {{known}} ({{methods}})"],
+      "nonpolar_only": ["Made for nonpolar components, not for {{names}}", "Apolar bileşenler için; {{names}} için değil"],
+      "supercritical": ["Needs a vapour pressure, but {{names}} is above its critical temperature", "Buhar basıncı ister, ama {{names}} kritik sıcaklığının üstünde"],
+      "no_petroleum": ["Does not take petroleum cuts: {{names}}", "Petrol kesimlerini almaz: {{names}}"],
+      "no_salts": ["Not for salts and ions: {{names}}", "Tuzlar ve iyonlar için değil: {{names}}"],
+      "no_association": ["Not made for molecules that are polar or form hydrogen bonds: {{names}}", "Polar ya da hidrojen bağı yapan moleküller için değil: {{names}}"],
+      "two_components": ["For two components only", "Yalnız iki bileşen için"],
+      "low_pressure": ["Takes the vapour as an ideal gas; the highest pressure here is {{pressure}}, the limit {{limit}}", "Buharı ideal gaz sayar; buradaki en yüksek basınç {{pressure}}, sınır {{limit}}"],
+      "k_low_pressure": ["K-values hold near the pressure of your data", "K değerleri verinizin basıncına yakın geçerlidir"],
+      "similar_molecules": ["Good for similar molecules, poor for {{names}}", "Benzer moleküller için iyi, {{names}} için zayıf"],
+      "one_kij": ["One k_ij per pair is little for {{names}}", "Çift başına tek k_ij, {{names}} için az kalır"],
+      "acid_vapour": ["Acid molecules pair up in the vapour, which this method leaves out: {{names}}", "Asit molekülleri buharda çiftleşir, bu yöntem bunu hesaba katmaz: {{names}}"],
+      "liquid_water_heat": ["Heat capacity of liquid water is off by up to {{percent}} %", "Sıvı suyun ısı kapasitesi en çok % {{percent}} sapar"],
+      "hydrocarbon_in_water": ["Solubility of hydrocarbons in water can be far off", "Hidrokarbonların sudaki çözünürlüğü çok sapabilir"],
+      "outside_range": ["Outside the range of the method", "Yöntemin geçerlilik aralığının dışında"],
+      "henry": ["{{names}} follows Henry's law", "{{names}} Henry yasasına uyar"],
+      "not_compared": ["Not compared with what is known of {{pairs}}", "{{pairs}} hakkında bilinenle karşılaştırılmadı"]
+    }
+  },
+  "trace": {
+    "how": ["How these numbers were calculated", "Bu sayılar nasıl hesaplandı"],
+    "which": ["Number", "Sayı"],
+    "total": ["Total", "Toplam"],
+    "rows": {
+      "year": ["Year", "Yıl"],
+      "utility": ["Utility", "Yardımcı akışkan"],
+      "equipment": ["Equipment", "Ekipman"],
+      "run": ["Run", "Çalışma"],
+      "trial": ["Trial", "Deneme"],
+      "input": ["Input", "Girdi"]
+    },
+    "names": {
+      "npv": ["Net present value", "Net bugünkü değer"],
+      "roi": ["Return on investment", "Yatırım getirisi"],
+      "payback": ["Payback time", "Geri ödeme süresi"],
+      "discounted_payback": ["Discounted payback time", "İskontolu geri ödeme süresi"],
+      "project_npv": ["Net present value of the project after tax", "Vergi sonrası proje net bugünkü değeri"],
+      "equity_npv": ["Net present value of the owners", "Öz sermayenin net bugünkü değeri"],
+      "recycle": ["Recycle at {{id}}", "{{id}} geri dönüşü"],
+      "optimiser": ["Optimiser", "Optimizasyon"]
+    },
+    "values": {
+      "capacity": ["Size A", "Boyut A"],
+      "capacity_each": ["Size of each item", "Tek ekipmanın boyutu"],
+      "capacity_on_curve": ["Size on the curve A", "Eğrideki boyut A"],
+      "largest_capacity": ["Largest size of the correlation", "Bağıntının en büyük boyutu"],
+      "smallest_capacity": ["Smallest size of the correlation", "Bağıntının en küçük boyutu"],
+      "parallel_items": ["Items in parallel n", "Paralel ekipman sayısı n"],
+      "items": ["Number of items N", "Ekipman sayısı N"],
+      "K1": ["K1", "K1"],
+      "K2": ["K2", "K2"],
+      "K3": ["K3", "K3"],
+      "C1": ["C1", "C1"],
+      "C2": ["C2", "C2"],
+      "C3": ["C3", "C3"],
+      "B1": ["B1", "B1"],
+      "B2": ["B2", "B2"],
+      "curve_cost": ["Cost on the curve", "Eğrideki maliyet"],
+      "base_cost": ["Base cost C°", "Temel maliyet C°"],
+      "curve_installed_cost": ["Installed cost on the curve", "Eğrideki kurulu maliyet"],
+      "gauge_pressure_bar": ["Gauge pressure p", "Gösterge basıncı p"],
+      "pressure_factor": ["Pressure factor F_P", "Basınç çarpanı F_P"],
+      "quantity_factor": ["Factor for few trays f_q", "Az raf çarpanı f_q"],
+      "cepci": ["Cost index of the estimate (CEPCI)", "Tahmin yılının maliyet endeksi (CEPCI)"],
+      "base_cepci": ["Cost index of the price data", "Fiyat verisinin maliyet endeksi"],
+      "purchase_cost": ["Purchase cost", "Satın alma maliyeti"],
+      "bare_module_cost": ["Installed cost (bare module)", "Kurulu maliyet (çıplak modül)"],
+      "base_module_cost": ["The same in carbon steel at ambient pressure", "Karbon çeliği ve ortam basıncında aynısı"],
+      "material_factor": ["Material factor F_M", "Malzeme çarpanı F_M"],
+      "base_material_factor": ["Material factor of carbon steel", "Karbon çeliğinin malzeme çarpanı"],
+      "material_extra": ["Extra cost of the material", "Malzemenin ek maliyeti"],
+      "low_temperature": ["Lowest process temperature", "En düşük proses sıcaklığı"],
+      "high_temperature": ["Highest process temperature", "En yüksek proses sıcaklığı"],
+      "difference_a": ["Difference at one end a", "Bir uçtaki fark a"],
+      "difference_b": ["Difference at the other end b", "Diğer uçtaki fark b"],
+      "utility_lmtd": ["Logarithmic mean difference", "Logaritmik ortalama fark"],
+      "assumed_u": ["Heat-transfer coefficient U (input)", "Isı aktarım katsayısı U (girdi)"],
+      "supply_temperature": ["Supply", "Gidiş"],
+      "return_temperature": ["Return", "Dönüş"],
+      "vessel_diameter": ["Diameter D", "Çap D"],
+      "vessel_height": ["Height H", "Yükseklik H"],
+      "active_height": ["Active height H", "Etkin yükseklik H"],
+      "extra_height": ["Added height", "Eklenen yükseklik"],
+      "shell_length": ["Length L", "Uzunluk L"],
+      "trays": ["Number of trays", "Raf sayısı"],
+      "wall_thickness": ["Wall thickness t", "Et kalınlığı t"],
+      "size_factor": ["Size factor", "Boyut çarpanı"],
+      "scale_factor": ["Factor for number, year and size", "Sayı, yıl ve boyut çarpanı"],
+      "total_module_cost": ["Total module cost", "Toplam modül maliyeti"],
+      "grassroots_cost": ["Cost on a new site", "Yeni sahadaki maliyet"],
+      "approach": ["Smallest temperature difference", "En küçük sıcaklık farkı"],
+      "price": ["Price", "Fiyat"],
+      "motor_efficiency": ["Motor efficiency", "Motor verimi"],
+      "consumption": ["Consumption", "Tüketim"],
+      "operating_time": ["Operating time per year", "Yıllık çalışma süresi"],
+      "annual_cost": ["Yearly cost", "Yıllık maliyet"],
+      "co2_factor": ["CO₂ per energy", "Enerji başına CO₂"],
+      "annual_co2": ["Yearly CO₂", "Yıllık CO₂"],
+      "heat_per_mass": ["Heat per mass", "Kütle başına ısı"],
+      "net_cash_flow": ["Net cash flow", "Net nakit akışı"],
+      "discount_rate": ["Discount rate i", "İskonto oranı i"],
+      "discount_factor": ["Discount factor", "İskonto çarpanı"],
+      "discounted_cash_flow": ["Discounted", "İskontolu"],
+      "npv": ["Net present value", "Net bugünkü değer"],
+      "revenue": ["Revenue", "Gelir"],
+      "variable_opex": ["Variable cost", "Değişken gider"],
+      "fixed_opex": ["Fixed cost", "Sabit gider"],
+      "fixed_capital": ["Fixed capital", "Sabit yatırım"],
+      "land": ["Land", "Arazi"],
+      "working_capital": ["Working capital", "İşletme sermayesi"],
+      "salvage": ["Sale at the end", "Sondaki satış"],
+      "operating_cash_flow": ["Revenue less cost", "Gelir eksi gider"],
+      "operating_years": ["Years of operation n", "İşletme yılı n"],
+      "investment": ["Fixed capital, land and working capital", "Sabit yatırım, arazi ve işletme sermayesi"],
+      "roi": ["Return on investment per year", "Yıllık yatırım getirisi"],
+      "payback": ["Payback time in years", "Yıl olarak geri ödeme süresi"],
+      "discounted_payback": ["Discounted payback time in years", "Yıl olarak iskontolu geri ödeme süresi"],
+      "discounted_capital": ["Discounted fixed capital", "İskontolu sabit yatırım"],
+      "covered": ["Sum so far", "O ana kadarki toplam"],
+      "tax_rate": ["Tax rate", "Vergi oranı"],
+      "total_tax": ["Tax over all years", "Bütün yılların vergisi"],
+      "depreciation": ["Depreciation", "Amortisman"],
+      "project_taxable_income": ["Taxable income", "Vergiye tabi gelir"],
+      "project_tax": ["Tax", "Vergi"],
+      "project_cash_flow": ["Cash flow of the project", "Projenin nakit akışı"],
+      "equity_taxable_income": ["Taxable income", "Vergiye tabi gelir"],
+      "equity_tax": ["Tax", "Vergi"],
+      "drawdown": ["Loan paid in", "Kullanılan kredi"],
+      "interest": ["Interest", "Faiz"],
+      "principal": ["Repayment", "Geri ödeme"],
+      "equity_cash_flow": ["Cash flow of the owners", "Öz sermayenin nakit akışı"],
+      "reference_purchase_cost": ["Purchase cost in its own year", "Kendi yılındaki satın alma maliyeti"],
+      "reference_cepci": ["Cost index of that year", "O yılın maliyet endeksi"],
+      "estimate_cepci": ["Cost index of the estimate", "Tahmin yılının maliyet endeksi"],
+      "installation_factor": ["Installation factor", "Kurulum çarpanı"],
+      "installed_cost": ["Installed cost", "Kurulu maliyet"],
+      "other_capex": ["Other capital expenditure", "Diğer yatırım harcamaları"],
+      "total_capex": ["Total capital expenditure", "Toplam yatırım harcaması"],
+      "annual_revenue": ["Yearly revenue", "Yıllık gelir"],
+      "annual_opex": ["Yearly operating cost", "Yıllık işletme gideri"],
+      "annual_net_cash_flow": ["Yearly net cash flow", "Yıllık net nakit akışı"],
+      "annuity_factor": ["Annuity factor", "Anüite çarpanı"],
+      "tear_streams": ["Streams at which the loop is cut", "Döngünün kesildiği akım sayısı"],
+      "start_temperature": ["Temperature at the start", "Başlangıç sıcaklığı"],
+      "start_pressure": ["Pressure at the start", "Başlangıç basıncı"],
+      "start_flow": ["Flow at the start", "Başlangıç debisi"],
+      "passes": ["Passes through the loop", "Döngüden geçiş sayısı"],
+      "refused_passes": ["Passes from an accelerated start that a unit refused", "Hızlandırılmış başlangıcı bir ünitenin kabul etmediği geçişler"],
+      "recycle_change": ["Largest relative change", "En büyük göreli değişim"],
+      "flow_change": ["Largest change of a flow", "En büyük debi değişimi"],
+      "tolerance": ["Tolerance", "Tolerans"],
+      "iteration_limit": ["Limit of iterations", "Yineleme sınırı"],
+      "start_top_temperature": ["Top temperature at the start", "Başlangıçta üst sıcaklık"],
+      "start_bottom_temperature": ["Bottom temperature at the start", "Başlangıçta alt sıcaklık"],
+      "start_vapor_flow": ["Vapour flow at the start", "Başlangıç buhar debisi"],
+      "temperature_change": ["Largest change of temperature", "En büyük sıcaklık değişimi"],
+      "relative_flow_change": ["Largest relative change of flow", "En büyük göreli debi değişimi"],
+      "temperature_tolerance": ["Tolerance of the temperature", "Sıcaklık toleransı"],
+      "flow_tolerance": ["Tolerance of the flow", "Debi toleransı"],
+      "target_fraction": ["Target", "Hedef"],
+      "searched_value": ["Reflux ratio or distillate rate", "Geri akış oranı ya da distilat debisi"],
+      "achieved_fraction": ["Purity or recovery", "Saflık ya da geri kazanım"],
+      "runs": ["Number of runs", "Çalışma sayısı"],
+      "scaled_residual": ["Largest scaled residual", "En büyük ölçekli kalan"],
+      "lower_bound": ["Lower limit", "Alt sınır"],
+      "upper_bound": ["Upper limit", "Üst sınır"],
+      "start_value": ["Start", "Başlangıç"],
+      "found_value": ["Found", "Bulunan"],
+      "objective": ["Objective", "Amaç"],
+      "trials": ["Trials", "Deneme sayısı"],
+      "failed_trials": ["Trials without a solution", "Çözümü olmayan denemeler"],
+      "smallest_move": ["Smallest move between two trials, as a share of the range", "İki deneme arasındaki en küçük yer değiştirme, aralığa oranla"]
+    },
+    "steps": {
+      "cost": {
+        "size_from_result": {
+          "title": ["Size from the solved flowsheet", "Çözülen akış şemasından boyut"],
+          "text": ["The size is a result of the unit: its power, area or volume.", "Boyut, ünitenin sonucudur: gücü, alanı ya da hacmi."]
+        },
+        "utility_exchanger": {
+          "title": ["Exchanger area from the duty and its utility", "Isı yükü ve yardımcı akışkandan eşanjör alanı"],
+          "text": ["The table names the utility. The two differences are those at the ends of a countercurrent exchanger; the coefficient is an input.", "Tablo yardımcı akışkanı gösterir. İki fark, ters akışlı bir eşanjörün uçlarındaki farklardır; katsayı bir girdidir."]
+        },
+        "fired_duty": {
+          "title": ["Fired heater from the duty", "Isı yükünden fırın"],
+          "text": ["No steam is hot enough, so the duty is met by a furnace.", "Hiçbir buhar yeterince sıcak olmadığından ısı yükünü bir fırın karşılar."]
+        },
+        "area_from_ua": {
+          "title": ["Area from the thermal conductance", "Isıl iletkenlikten alan"],
+          "text": ["The unit has UA but no area. The coefficient is an input.", "Ünitede UA var, alan yok. Katsayı bir girdidir."]
+        },
+        "vessel_volume": {
+          "title": ["Volume of the vessel", "Kabın hacmi"],
+          "text": ["A cylinder with the diameter and height of the unit.", "Ünitenin çapı ve yüksekliğiyle bir silindir."]
+        },
+        "reactor_vessel": {
+          "title": ["Vessel of the reactor", "Reaktör kabı"],
+          "text": ["Our assumption: the vessel is three diameters high.", "Bizim varsayımımız: kabın yüksekliği çapının üç katıdır."]
+        },
+        "column_shell": {
+          "title": ["Column shell", "Kolon gövdesi"],
+          "text": ["The active height plus an input for the ends of the column.", "Etkin yükseklik ile kolonun uçları için girilen ek yükseklik."]
+        },
+        "tray_area": {
+          "title": ["Area and number of the trays", "Rafların alanı ve sayısı"],
+          "text": ["Fewer than 20 trays cost more each.", "20'den az raf olduğunda raf başına maliyet artar."]
+        },
+        "packing_volume": {
+          "title": ["Volume of the packing", "Dolgu hacmi"],
+          "text": ["The bed fills the active height.", "Yatak etkin yüksekliği doldurur."]
+        },
+        "dryer_shell": {
+          "title": ["Shell surface of the dryer", "Kurutucunun gövde yüzeyi"],
+          "text": ["The price follows the surface of the drum.", "Fiyat, tamburun yüzeyine bağlıdır."]
+        },
+        "parallel_items": {
+          "title": ["Equal items in parallel", "Paralel eşit ekipman"],
+          "text": ["The size is above the range of the price correlation, so it is split.", "Boyut fiyat bağıntısının aralığını aştığı için bölünür."]
+        },
+        "base_curve": {
+          "title": ["Price curve", "Fiyat eğrisi"],
+          "text": ["Carbon steel at ambient pressure, in USD of 2001. A is in the unit shown.", "Karbon çeliği, ortam basıncı, 2001 yılı USD'si. A, gösterilen birimdedir."]
+        },
+        "six_tenths": {
+          "title": ["Below the price curve", "Fiyat eğrisinin altında"],
+          "text": ["The size is below the range: the smallest item is scaled with the six-tenths rule.", "Boyut aralığın altında: en küçük ekipman altı-onda kuralıyla ölçeklenir."]
+        },
+        "pressure_curve": {
+          "title": ["Pressure factor", "Basınç çarpanı"],
+          "text": ["p is the gauge pressure in bar, at the highest pressure of the unit.", "p, ünitedeki en yüksek basınçta bar cinsinden gösterge basıncıdır."]
+        },
+        "vessel_wall": {
+          "title": ["Pressure factor from the wall thickness", "Et kalınlığından basınç çarpanı"],
+          "text": ["Wall for the pressure with 3.15 mm of corrosion allowance, against the smallest wall of 6.3 mm. p is the gauge pressure in bar.", "3,15 mm korozyon payıyla basınca göre et kalınlığı, en küçük kalınlık olan 6,3 mm ile karşılaştırılır. p, bar cinsinden gösterge basıncıdır."]
+        },
+        "vessel_vacuum": {
+          "title": ["Pressure factor under vacuum", "Vakumda basınç çarpanı"],
+          "text": ["Below −0.5 bar gauge the factor is fixed.", "−0,5 bar gösterge basıncının altında çarpan sabittir."]
+        },
+        "purchase": {
+          "title": ["Purchase cost", "Satın alma maliyeti"],
+          "text": ["Price of all items, brought to the year of the estimate with the cost index.", "Bütün ekipmanın fiyatı, maliyet endeksiyle tahmin yılına taşınır."]
+        },
+        "bare_module": {
+          "title": ["Installed cost", "Kurulu maliyet"],
+          "text": ["Bare module cost with the material and the pressure, and the same for carbon steel at ambient pressure.", "Malzeme ve basınçla çıplak modül maliyeti; yanında karbon çeliği ve ortam basıncı için olanı."]
+        },
+        "open_curve": {
+          "title": ["Price from the printed curve", "Basılı eğriden fiyat"],
+          "text": ["Read between the points of the report, for one carbon steel item in USD of 1998.", "Raporun noktaları arasından okunur: karbon çeliği tek ekipman, 1998 yılı USD'si."]
+        },
+        "open_material": {
+          "title": ["Extra cost of the material", "Malzemenin ek maliyeti"],
+          "text": ["Only the purchased item is of stainless steel; the installation keeps its cost.", "Yalnızca satın alınan ekipman paslanmazdır; kurulumun maliyeti değişmez."]
+        },
+        "open_six_tenths": {
+          "title": ["Below the printed curve", "Basılı eğrinin altında"],
+          "text": ["The size is below the first point: the smallest item is scaled with the six-tenths rule.", "Boyut ilk noktanın altında: en küçük ekipman altı-onda kuralıyla ölçeklenir."]
+        },
+        "open_total": {
+          "title": ["Purchase and installed cost", "Satın alma ve kurulu maliyet"],
+          "text": ["All items, brought to the year of the estimate with the cost index.", "Bütün ekipman, maliyet endeksiyle tahmin yılına taşınır."]
+        },
+        "sum": {
+          "title": ["Sum over the equipment", "Ekipmanın toplamı"],
+          "text": ["Every row of the estimate.", "Tahminin bütün satırları."]
+        },
+        "total_module": {
+          "title": ["With contingency and fee", "Beklenmeyen gider ve ücretle"],
+          "text": ["15 % contingency and 3 % fee.", "%15 beklenmeyen gider ve %3 ücret."]
+        },
+        "grassroots": {
+          "title": ["On a new site", "Yeni sahada"],
+          "text": ["Auxiliary facilities are half of the installed cost in carbon steel at ambient pressure.", "Yardımcı tesisler, karbon çeliği ve ortam basıncındaki kurulu maliyetin yarısıdır."]
+        }
+      },
+      "utility": {
+        "cheapest": {
+          "title": ["Choice of the utility", "Yardımcı akışkanın seçimi"],
+          "text": ["Utilities that are hot or cold enough at both ends, the chosen one first: the cheapest, with fired heat only when no steam is hot enough.", "Her iki uçta da yeterince sıcak ya da soğuk olan yardımcı akışkanlar; seçilen başta: en ucuzu, fırın ise yalnızca hiçbir buhar yetmediğinde."]
+        },
+        "chosen": {
+          "title": ["Utility chosen by you", "Sizin seçtiğiniz yardımcı akışkan"],
+          "text": ["The choice of the user is not changed.", "Kullanıcının seçimi değiştirilmez."]
+        },
+        "motor": {
+          "title": ["Electricity of the motor", "Motorun elektriği"],
+          "text": ["Shaft power divided by the motor efficiency.", "Mil gücünün motor verimine bölümü."]
+        },
+        "generator": {
+          "title": ["Electricity from the generator", "Jeneratörden elektrik"],
+          "text": ["A negative consumption is electricity that is produced.", "Eksi tüketim, üretilen elektriktir."]
+        },
+        "annual_cost": {
+          "title": ["Yearly cost", "Yıllık maliyet"],
+          "text": ["Consumption over the operating hours at the price of the utility.", "Çalışma saatleri boyunca tüketim, yardımcı akışkanın fiyatıyla."]
+        },
+        "annual_co2": {
+          "title": ["Yearly CO₂", "Yıllık CO₂"],
+          "text": ["The factor counts the fuel or the electricity behind the utility.", "Çarpan, yardımcı akışkanın arkasındaki yakıtı ya da elektriği sayar."]
+        },
+        "mass_flow": {
+          "title": ["Flow of steam or water", "Buhar ya da su debisi"],
+          "text": ["Heat of condensation of the steam, or heat of the water between supply and return.", "Buharın yoğuşma ısısı ya da suyun gidiş ile dönüş arasındaki ısısı."]
+        },
+        "sum": {
+          "title": ["Sum over the utilities", "Yardımcı akışkanların toplamı"],
+          "text": ["Every utility of the flowsheet.", "Akış şemasının bütün yardımcı akışkanları."]
+        }
+      },
+      "economics": {
+        "yearly_cash_flow": {
+          "title": ["Cash flow of every year", "Her yılın nakit akışı"],
+          "text": ["Income is positive, spending negative; the net value is the sum of the row.", "Gelir artı, gider eksidir; net değer satırın toplamıdır."]
+        },
+        "discounting": {
+          "title": ["Net present value", "Net bugünkü değer"],
+          "text": ["Every cash flow is discounted to year 0; the sum is the result.", "Her nakit akışı 0. yıla indirgenir; toplamları sonuçtur."]
+        },
+        "roi": {
+          "title": ["Return on investment", "Yatırım getirisi"],
+          "text": ["Mean yearly gain after the fixed capital is recovered, over fixed capital, land and working capital.", "Sabit yatırım geri alındıktan sonraki ortalama yıllık kazancın sabit yatırım, arazi ve işletme sermayesine oranı."]
+        },
+        "payback": {
+          "title": ["Payback time", "Geri ödeme süresi"],
+          "text": ["Years of operation until the sum covers the fixed capital, interpolated in the last year.", "Toplamın sabit yatırımı karşılamasına kadar geçen işletme yılı; son yılda ara değer alınır."]
+        },
+        "discounted_payback": {
+          "title": ["Discounted payback time", "İskontolu geri ödeme süresi"],
+          "text": ["The same with cash flows and fixed capital discounted to year 0.", "Aynı hesap, nakit akışları ve sabit yatırım 0. yıla indirgenerek."]
+        },
+        "project_tax": {
+          "title": ["Tax and cash flow of the project", "Projenin vergisi ve nakit akışı"],
+          "text": ["Before financing. The taxable income leaves out the depreciation; losses follow the chosen rule.", "Finansman öncesi. Vergiye tabi gelirden amortisman düşülür; zararlar seçilen kurala uyar."]
+        },
+        "equity_tax": {
+          "title": ["Tax and cash flow of the owners", "Öz sermayenin vergisi ve nakit akışı"],
+          "text": ["After the loan: it is paid in, and interest and repayment are paid out.", "Kredi sonrası: kredi girer, faiz ve geri ödeme çıkar."]
+        },
+        "purchase_update": {
+          "title": ["Purchase cost in the year of the estimate", "Tahmin yılındaki satın alma maliyeti"],
+          "text": ["The cost index moves the price from its own year.", "Maliyet endeksi fiyatı kendi yılından taşır."]
+        },
+        "installed": {
+          "title": ["Installed cost", "Kurulu maliyet"],
+          "text": ["The installation factor is an input.", "Kurulum çarpanı bir girdidir."]
+        },
+        "total_capex": {
+          "title": ["Total capital expenditure", "Toplam yatırım harcaması"],
+          "text": ["Equipment and the other capital expenditure.", "Ekipman ve diğer yatırım harcamaları."]
+        },
+        "annual_net": {
+          "title": ["Net cash flow of a year", "Bir yılın net nakit akışı"],
+          "text": ["The same in every year, before tax.", "Her yıl aynı, vergi öncesi."]
+        },
+        "annuity": {
+          "title": ["Factor of equal yearly payments", "Eşit yıllık ödemelerin çarpanı"],
+          "text": ["Present value of 1 per year at year end. Without discounting it is the number of years.", "Her yıl sonunda 1'in bugünkü değeri. İskonto yoksa yıl sayısıdır."]
+        },
+        "npv_level": {
+          "title": ["Net present value", "Net bugünkü değer"],
+          "text": ["The capital is spent at the start.", "Yatırım başlangıçta harcanır."]
+        }
+      },
+      "recycle": {
+        "start": {
+          "title": ["Starting values of the recycle", "Geri dönüşün başlangıç değerleri"],
+          "text": ["The loop is cut at these streams. A stream without values starts empty.", "Döngü bu akımlarda kesilir. Değeri olmayan akım boş başlar."]
+        },
+        "wegstein": {
+          "title": ["Passes through the loop (Wegstein)", "Döngüden geçişler (Wegstein)"],
+          "text": ["g(x) is the stream that comes back when the loop starts from x. The first two passes are plain substitution. The table shows the largest relative change and the largest change of a flow in each pass.", "g(x), döngü x ile başladığında geri gelen akımdır. İlk iki geçiş düz yerine koymadır. Tablo her geçişteki en büyük göreli değişimi ve en büyük debi değişimini gösterir."]
+        },
+        "wegstein_broyden": {
+          "title": ["Passes through the loop (Wegstein, then Broyden)", "Döngüden geçişler (Wegstein, sonra Broyden)"],
+          "text": ["Wegstein's method was slow here, so Broyden's method went on. The table shows the largest relative change and the largest change of a flow in each pass.", "Wegstein yöntemi burada yavaş kaldığı için Broyden yöntemi devam etti. Tablo her geçişteki en büyük göreli değişimi ve en büyük debi değişimini gösterir."]
+        },
+        "broyden": {
+          "title": ["Passes through the loop (Broyden)", "Döngüden geçişler (Broyden)"],
+          "text": ["All variables of the cut streams together. The table shows the largest relative change and the largest change of a flow in each pass.", "Kesilen akımların bütün değişkenleri birlikte çözülür. Tablo her geçişteki en büyük göreli değişimi ve en büyük debi değişimini gösterir."]
+        },
+        "newton": {
+          "title": ["Iterations of the loop (Newton)", "Döngünün yinelemeleri (Newton)"],
+          "text": ["One more pass per variable gives the slopes, so there are more passes than rows.", "Eğimler için değişken başına bir geçiş daha yapılır; bu yüzden geçiş sayısı satır sayısından çoktur."]
+        },
+        "direct": {
+          "title": ["Passes through the loop (substitution)", "Döngüden geçişler (yerine koyma)"],
+          "text": ["Each pass starts from the stream that came back in the last one.", "Her geçiş, bir öncekinde geri gelen akımla başlar."]
+        },
+        "stop_converged": {
+          "title": ["Why it stopped: converged", "Neden durdu: yakınsadı"],
+          "text": ["The largest relative change of flows, temperature and pressure is within the tolerance.", "Debi, sıcaklık ve basınçtaki en büyük göreli değişim toleransın içinde."]
+        },
+        "stop_limit": {
+          "title": ["Why it stopped: limit of iterations", "Neden durdu: yineleme sınırı"],
+          "text": ["The loop did not come to rest, so there are no results.", "Döngü durulmadı; bu yüzden sonuç yok."]
+        },
+        "stop_pressure_falls": {
+          "title": ["Why it stopped: the pressure falls in every pass", "Neden durdu: basınç her geçişte düşüyor"],
+          "text": ["The stream comes back at a lower pressure each time. The loop needs a pump or a compressor.", "Akım her seferinde daha düşük basınçla geri geliyor. Döngüye pompa ya da kompresör gerekir."]
+        },
+        "stop_unit_failed": {
+          "title": ["Why it stopped: a unit could not be calculated", "Neden durdu: bir ünite hesaplanamadı"],
+          "text": ["The message of the run names the unit.", "Çalıştırmanın mesajı ünitenin adını verir."]
+        }
+      },
+      "column": {
+        "target_search": {
+          "title": ["Search for the specified purity or recovery", "İstenen saflık ya da geri kazanım için arama"],
+          "text": ["The column is solved for each value until the target is met.", "Kolon, hedef tutana kadar her değer için çözülür."]
+        },
+        "bubble_point_start": {
+          "title": ["Starting profile", "Başlangıç profili"],
+          "text": ["Temperatures between the bubble and the dew point of the feed, with constant molar flows.", "Beslemenin kabarcık ve çiy noktaları arasındaki sıcaklıklar, sabit molar debiler."]
+        },
+        "bubble_point_iterations": {
+          "title": ["Iterations of the bubble-point method", "Kabarcık noktası yönteminin yinelemeleri"],
+          "text": ["Largest change of a stage temperature and largest relative change of a vapour flow.", "Bir kademe sıcaklığındaki en büyük değişim ve bir buhar debisindeki en büyük göreli değişim."]
+        },
+        "stop_converged": {
+          "title": ["Why it stopped: converged", "Neden durdu: yakınsadı"],
+          "text": ["Both changes are below their tolerance.", "Her iki değişim de toleransının altında."]
+        },
+        "stop_limit": {
+          "title": ["Why it stopped: limit of iterations", "Neden durdu: yineleme sınırı"],
+          "text": ["The profile did not come to rest, so there are no results.", "Profil durulmadı; bu yüzden sonuç yok."]
+        },
+        "stop_negative_flow": {
+          "title": ["Why it stopped: a flow became negative", "Neden durdu: bir debi eksiye düştü"],
+          "text": ["With these specifications the energy balance leaves no vapour or liquid on a stage.", "Bu değerlerle enerji dengesi bir kademede buhar ya da sıvı bırakmıyor."]
+        },
+        "newton_runs": {
+          "title": ["Runs of Newton's method", "Newton yönteminin çalışmaları"],
+          "text": ["All stages together. A run that does not converge is followed by one from another start; a neighbouring problem, such as a new pressure profile, starts from the last solution. In a recycle these are the runs of the last pass.", "Bütün kademeler birlikte. Yakınsamayan bir çalışmayı başka bir başlangıç izler; yeni bir basınç profili gibi komşu bir problem son çözümden başlar. Geri dönüşlü akış şemasında bunlar son geçişin çalışmalarıdır."]
+        },
+        "newton_iterations": {
+          "title": ["Iterations of the last run", "Son çalışmanın yinelemeleri"],
+          "text": ["Largest scaled residual of the material, equilibrium and energy balances before each step.", "Her adımdan önce madde, denge ve enerji denkliklerinin en büyük ölçekli kalanı."]
+        },
+        "stop_newton": {
+          "title": ["Why it stopped: converged", "Neden durdu: yakınsadı"],
+          "text": ["The largest scaled residual is below the tolerance.", "En büyük ölçekli kalan toleransın altında."]
+        },
+        "stop_no_start": {
+          "title": ["Why it stopped: no start led to a solution", "Neden durdu: hiçbir başlangıç çözüme varmadı"],
+          "text": ["Every start was tried, so there are no results.", "Bütün başlangıçlar denendi; bu yüzden sonuç yok."]
+        }
+      },
+      "optimiser": {
+        "input": {
+          "title": ["Input that is varied", "Değiştirilen girdi"],
+          "text": ["Limits, starting value and the value that was found.", "Sınırlar, başlangıç değeri ve bulunan değer."]
+        },
+        "trials": {
+          "title": ["Trials that improved the result", "Sonucu iyileştiren denemeler"],
+          "text": ["Each trial solves the flowsheet once more. The table shows those that met the constraints and were better than all before.", "Her deneme akış şemasını yeniden çözer. Tablo, kısıtlara uyan ve öncekilerin hepsinden iyi olan denemeleri gösterir."]
+        },
+        "stop_every_combination": {
+          "title": ["Why it stopped: every combination was tried", "Neden durdu: bütün birleşimler denendi"],
+          "text": ["All inputs are whole numbers and their combinations are few.", "Bütün girdiler tam sayı ve birleşimleri az."]
+        },
+        "stop_settled": {
+          "title": ["The search closed in on one point", "Arama tek bir noktaya daraldı"],
+          "text": ["Two trials in a row differ by less than 0.00001 of the range of the inputs. This is the best result found, not a proof that there is no better one.", "Art arda iki deneme arasındaki fark girdi aralığının 0,00001'inden az. Bu, bulunan en iyi sonuçtur; daha iyisinin olmadığını kanıtlamaz."]
+        },
+        "stop_ended": {
+          "title": ["The search ended", "Arama bitti"],
+          "text": ["By its own tolerance or its limit of trials; the engine does not record which. This is the best result found, not a proof that there is no better one.", "Kendi toleransıyla ya da deneme sınırıyla bitti; hangisi olduğu kaydedilmez. Bu, bulunan en iyi sonuçtur; daha iyisinin olmadığını kanıtlamaz."]
+        },
+        "stop_no_result": {
+          "title": ["The search ended without a result", "Arama sonuçsuz bitti"],
+          "text": ["No trial could be solved and met the constraints.", "Çözülebilen ve kısıtlara uyan bir deneme yok."]
+        }
+      }
+    },
+    "refs": {
+      "turton": ["Turton et al., Analysis, Synthesis, and Design of Chemical Processes, appendix A (module costing, 2001, CEPCI 397)", "Turton et al., Analysis, Synthesis, and Design of Chemical Processes, appendix A (module costing, 2001, CEPCI 397)"],
+      "netl_costs": ["Loh, Lyons & White, Process Equipment Cost Estimation, DOE/NETL-2002/1169 (1998, index 389.5)", "Loh, Lyons & White, Process Equipment Cost Estimation, DOE/NETL-2002/1169 (1998, index 389.5)"],
+      "turton_economics": ["Turton et al., Analysis, Synthesis, and Design of Chemical Processes, ch. 10", "Turton et al., Analysis, Synthesis, and Design of Chemical Processes, ch. 10"],
+      "wvu_utilities": ["Default prices: West Virginia University design projects (ethylbenzene, appendix 1), year not stated", "Varsayılan fiyatlar: West Virginia University tasarım projeleri (etilbenzen, ek 1), yılı belirtilmemiş"],
+      "ipcc_2006": ["Natural gas 56.1 kg CO₂/GJ: IPCC 2006 Guidelines, vol. 2, table 2.2", "Doğal gaz 56,1 kg CO₂/GJ: IPCC 2006 Guidelines, cilt 2, tablo 2.2"],
+      "ember_2025": ["Electricity 473 g CO₂/kWh, world average of 2024: Ember, Global Electricity Review 2025", "Elektrik 473 g CO₂/kWh, 2024 dünya ortalaması: Ember, Global Electricity Review 2025"],
+      "iapws_if97": ["Steam and water: IAPWS-IF97", "Buhar ve su: IAPWS-IF97"],
+      "wegstein": ["Wegstein, Commun. ACM 1 (6) (1958) 9", "Wegstein, Commun. ACM 1 (6) (1958) 9"],
+      "broyden": ["Broyden, Math. Comput. 19 (1965) 577", "Broyden, Math. Comput. 19 (1965) 577"],
+      "process_flowsheeting": ["Westerberg, Hutchison, Motard & Winter, Process Flowsheeting, Cambridge University Press, 1979", "Westerberg, Hutchison, Motard & Winter, Process Flowsheeting, Cambridge University Press, 1979"],
+      "wang_henke": ["Wang & Henke, Hydrocarbon Process. 45 (8) (1966) 155", "Wang & Henke, Hydrocarbon Process. 45 (8) (1966) 155"],
+      "naphtali_sandholm": ["Naphtali & Sandholm, AIChE J. 17 (1971) 148", "Naphtali & Sandholm, AIChE J. 17 (1971) 148"],
+      "krishnamurthy_taylor": ["Krishnamurthy & Taylor, AIChE J. 31 (1985) 449", "Krishnamurthy & Taylor, AIChE J. 31 (1985) 449"],
+      "scipy_optimize": ["Search methods of SciPy (scipy.optimize): Brent for one input, COBYLA and SLSQP for several", "SciPy arama yöntemleri (scipy.optimize): tek girdide Brent, çok girdide COBYLA ve SLSQP"]
+    }
+  },
   "quantities": {
     "hot": ["Hot", "Sıcak"],
     "cold": ["Cold", "Soğuk"],
@@ -3192,6 +3899,201 @@
       "total_module_cost": ["Capital with contingency and fee", "Beklenmeyen gider ve ücret dahil yatırım"],
       "hydraulic_warnings": ["Warnings of the tray sizing", "Raf boyutlandırma uyarıları"],
       "unsuccessful_trials": ["Trials without a solution", "Çözüm vermeyen denemeler"]
+    }
+  },
+  "evidence": {
+    "errors": {
+      "title": ["Errors by kind of evidence", "Kanıt türüne göre hatalar"],
+      "help": ["Error = this engine minus the published value: in K for temperatures, as a difference for fractions and pH, else relative. A positive bias means too high. Known gaps are included. Another simulator shows agreement of two programs, not accuracy.", "Hata = bu motor eksi yayımlanan değer: sıcaklıklarda K, kesirlerde ve pH'ta fark, diğerlerinde bağıl. Pozitif yanlılık, sonucun yüksek olduğunu gösterir. Bilinen sapmalar dahildir. Başka bir simülatör iki programın uyumunu gösterir, doğruluğu değil."],
+      "field": ["Field", "Alan"],
+      "quantity": ["Quantity", "Büyüklük"],
+      "method": ["Method", "Yöntem"],
+      "evidence": ["Evidence", "Kanıt"],
+      "points": ["Points", "Nokta"],
+      "mean": ["Mean absolute error", "Ortalama mutlak hata"],
+      "rms": ["Root mean square error", "Karesel ortalama hata"],
+      "bias": ["Bias", "Yanlılık"],
+      "largest": ["Largest", "En büyük"],
+      "without_value": ["{{count}} without an answer", "{{count}} tanesinde sonuç yok"],
+      "near_zero": ["{{count}} near zero left out", "sıfıra yakın {{count}} değer hariç"],
+      "groups": {
+        "vle": ["Phase equilibrium", "Faz dengesi"],
+        "properties": ["Properties", "Özellikler"],
+        "reaction": ["Reactions", "Reaksiyonlar"],
+        "process": ["Whole plants", "Bütün tesisler"],
+        "units": ["Units and equipment", "Üniteler ve ekipman"]
+      },
+      "quantities": {
+        "bubble_temperature": ["Bubble temperature", "Kabarcık sıcaklığı"],
+        "bubble_pressure": ["Bubble pressure", "Kabarcık basıncı"],
+        "vapour_composition": ["Vapour composition", "Buhar bileşimi"],
+        "temperature": ["Temperature", "Sıcaklık"],
+        "pressure": ["Pressure", "Basınç"],
+        "pressure_drop": ["Pressure drop", "Basınç düşümü"],
+        "fraction": ["Fraction or conversion", "Kesir ya da dönüşüm"],
+        "flow": ["Flow", "Debi"],
+        "duty_or_power": ["Duty or power", "Isı yükü ya da güç"],
+        "density": ["Density", "Yoğunluk"],
+        "caloric": ["Enthalpy, entropy, heat capacity", "Entalpi, entropi, ısı kapasitesi"],
+        "speed_of_sound": ["Speed of sound", "Ses hızı"],
+        "diffusion": ["Diffusion coefficient", "Difüzyon katsayısı"],
+        "activity": ["Activity", "Aktiflik"],
+        "ph": ["pH", "pH"],
+        "loading": ["Adsorbed amount", "Adsorplanan miktar"],
+        "size": ["Size", "Boyut"],
+        "cost": ["Cost", "Maliyet"],
+        "other": ["Other", "Diğer"]
+      },
+      "methods": {
+        "gerg2008": ["GERG-2008", "GERG-2008"],
+        "electrolytes": ["Electrolyte solution", "Elektrolit çözeltisi"],
+        "electrolyte_flash": ["Electrolyte flash", "Elektrolit flaşı"],
+        "gas_chapman_enskog": ["Chapman–Enskog", "Chapman–Enskog"],
+        "gas_fuller": ["Fuller", "Fuller"],
+        "solid_liquid": ["Solid–liquid equilibrium", "Katı–sıvı dengesi"],
+        "solid_flash": ["Freezing", "Donma"],
+        "gas_hydrate": ["Gas hydrates", "Gaz hidratları"],
+        "glycol_drying": ["Glycol drying", "Glikolle kurutma"],
+        "sour_water": ["Sour water (SWEQ)", "Ekşi su (SWEQ)"],
+        "packed_bed": ["Packed bed", "Dolgulu yatak"],
+        "fluidised_bed": ["Fluidised bed", "Akışkan yatak"],
+        "adsorption_mixture": ["Adsorption of mixtures", "Karışım adsorpsiyonu"],
+        "separation": ["Membranes", "Membranlar"],
+        "evaporator": ["Evaporators", "Buharlaştırıcılar"],
+        "solids": ["Solids", "Katılar"],
+        "cooling_tower": ["Cooling tower", "Soğutma kulesi"],
+        "piping": ["Pipe friction", "Boru sürtünmesi"],
+        "costing": ["Equipment cost", "Ekipman maliyeti"],
+        "pressure_vessel": ["Pressure vessel", "Basınçlı kap"],
+        "water_targets": ["Water pinch", "Su pinch"]
+      }
+    },
+    "panel": {
+      "loading": ["Looking up the evidence…", "Kanıtlar aranıyor…"],
+      "failed": ["The evidence could not be looked up: {{error}}", "Kanıtlar aranamadı: {{error}}"],
+      "no_score": ["This list has no score on purpose: each line is a fact that you can check. Agreement with another simulator shows that two programs calculate alike; only measurements show accuracy.", "Bu listede bilerek puan yok: her satır kontrol edebileceğiniz bir olgudur. Başka bir simülatörle uyum, iki programın benzer hesapladığını gösterir; doğruluğu yalnızca ölçümler gösterir."],
+      "balances": ["Balances", "Denklikler"],
+      "balances_text": ["Mass closes within {{mass}} %, energy within {{energy}} % of the largest term.", "Kütle %{{mass}}, enerji en büyük terimin %{{energy}} kadarı içinde kapanıyor."],
+      "balances_open": ["Mass closes within {{mass}} %. The energy balance could not be checked.", "Kütle %{{mass}} içinde kapanıyor. Enerji denkliği kontrol edilemedi."],
+      "balances_none": ["This run has no balance check.", "Bu çözümde denklik kontrolü yok."],
+      "balances_link": ["Open the balance check", "Denklik kontrolünü aç"],
+      "ranges": ["Ranges", "Aralıklar"],
+      "ranges_text": ["Outside the range of their data: {{balance}} parameters of the balances, {{table}} of the stream table only.", "Verisinin aralığı dışında: denkliklere giren {{balance}}, yalnızca akım tablosuna giren {{table}} parametre."],
+      "ranges_ok": ["No parameter is used outside a stated range.", "Belirtilmiş aralığının dışında kullanılan parametre yok."],
+      "ranges_unknown": ["{{count}} have no stated range.", "{{count}} tanesinin aralığı belirtilmemiş."],
+      "parameters": ["Parameters", "Parametreler"],
+      "parameters_text": ["Of {{lines}} parameters {{estimate}} are estimated and {{missing}} are missing.", "{{lines}} parametrenin {{estimate}} tanesi tahmin, {{missing}} tanesi eksik."],
+      "cases": ["Published cases", "Yayımlanmış örnekler"],
+      "cases_text": ["Units: {{u_covered}} covered, {{u_partly}} partly, {{u_none}} without a case. Phase equilibria: {{e_covered}} covered, {{e_partly}} partly, {{e_none}} without a case.", "Üniteler: {{u_covered}} kapsanıyor, {{u_partly}} kısmen, {{u_none}} örneksiz. Faz dengeleri: {{e_covered}} kapsanıyor, {{e_partly}} kısmen, {{e_none}} örneksiz."],
+      "gaps": ["Gaps", "Boşluklar"],
+      "gaps_text": ["No evidence for {{count}} of {{all}}: {{list}}.", "{{all}} kalemden {{count}} tanesi için kanıt yok: {{list}}."],
+      "gaps_components": ["No published case contains {{names}}.", "Hiçbir yayımlanmış örnekte {{names}} yok."],
+      "gaps_ok": ["Every unit and phase equilibrium has at least a partly fitting case.", "Her ünite ve faz dengesi için en az kısmen uyan bir örnek var."],
+      "equilibrium_of": ["phase equilibrium", "faz dengesi"]
+    },
+    "match": {
+      "verdicts": {
+        "covered": ["Covered", "Kapsanıyor"],
+        "partly": ["Partly covered", "Kısmen kapsanıyor"],
+        "none": ["No evidence", "Kanıt yok"]
+      },
+      "own": ["This flowsheet is the case.", "Bu akış şeması örneğin kendisi."],
+      "same": ["Same components and method, inside its conditions.", "Aynı bileşenler ve yöntem, koşullarının içinde."],
+      "here_case": ["{{what}}: {{here}} here, {{case}} in the case", "{{what}}: burada {{here}}, örnekte {{case}}"],
+      "method": ["Method", "Yöntem"],
+      "temperature": ["Temperature", "Sıcaklık"],
+      "pressure": ["Pressure", "Basınç"],
+      "composition": ["Composition", "Bileşim"],
+      "fraction_of": ["Mole fraction of {{name}}", "{{name}} mol kesri"],
+      "parameters": ["Other pair parameters than in the case", "Çift parametreleri örnektekinden farklı"],
+      "unknown": ["Not stated in the case: {{list}}", "Örnekte belirtilmemiş: {{list}}"],
+      "more_cases": ["{{count}} more", "{{count}} örnek daha"],
+      "no_component": ["No case contains {{names}}.", "Hiçbir örnekte {{names}} yok."],
+      "no_unit": ["No case compares this kind of unit with these components.", "Bu tür bir üniteyi bu bileşenlerle karşılaştıran örnek yok."],
+      "no_mixture": ["No case compares this mixture.", "Bu karışımı karşılaştıran örnek yok."],
+      "other_methods": ["Cases of this mixture exist for: {{methods}}.", "Bu karışımın örnekleri şu yöntemler için var: {{methods}}."],
+      "pairs": ["Pairs with a case for this method: {{list}}.", "Bu yöntemle örneği olan çiftler: {{list}}."],
+      "pairs_open": ["Pairs without: {{list}}.", "Olmayanlar: {{list}}."],
+      "solve": ["Solve these cases here", "Bu örnekleri burada çöz"],
+      "solving": ["Case {{done}} of {{all}}: {{name}}", "Örnek {{done}} / {{all}}: {{name}}"],
+      "solve_help": ["Solves the {{count}} cases named here in your browser and shows how far this engine is from the published values. A large column can take minutes.", "Burada adı geçen {{count}} örneği tarayıcınızda çözer ve bu motorun yayımlanan değerlerden ne kadar saptığını gösterir. Büyük bir kolon dakikalar sürebilir."]
+    },
+    "report": {
+      "cases": ["Units and phase equilibria with their cases", "Üniteler, faz dengeleri ve örnekleri"],
+      "item": ["Unit or equilibrium", "Ünite veya denge"],
+      "verdict": ["Evidence", "Kanıt"],
+      "case": ["Published case", "Yayımlanmış örnek"],
+      "differs": ["Where the case differs, or why there is none", "Örneğin farkı veya neden örnek olmadığı"],
+      "parameters": ["Parameters outside their range, estimated or missing", "Aralığı dışında, tahmin veya eksik parametreler"],
+      "sources": ["Sources of the cases", "Örneklerin kaynakları"]
+    },
+    "releases": {
+      "title": ["Errors from release to release", "Sürümden sürüme hatalar"],
+      "older": ["From", "Şundan"],
+      "newer": ["to", "şuna"],
+      "state": ["Site on {{date}}", "{{date}} tarihli site"],
+      "case": ["Case", "Örnek"],
+      "change": ["Change", "Değişim"],
+      "all": ["Show all {{count}} changes", "{{count}} değişikliğin tümünü göster"],
+      "less": ["Show fewer", "Daha az göster"],
+      "help": ["Mean absolute error of the same published values in both states of the engine, with the comparison and the libraries of the newest one. A case that an older engine could not calculate shows a dash.", "Aynı yayımlanmış değerlerin motorun iki hâlindeki ortalama mutlak hatası; karşılaştırma ve kitaplıklar en yeni hâlinkidir. Eski motorun hesaplayamadığı örnekte çizgi görünür."],
+      "kinds": {
+        "smaller": ["Smaller error", "Hata küçüldü"],
+        "larger": ["Larger error", "Hata büyüdü"],
+        "other": ["Only bias, largest error or points", "Yalnız yanlılık, en büyük hata veya nokta sayısı"],
+        "new": ["Newly calculated", "Yeni hesaplanıyor"],
+        "lost": ["No answer any more", "Artık sonuç yok"],
+        "reference": ["Published values were edited", "Yayımlanan değerler düzenlendi"],
+        "same": ["Unchanged", "Değişmedi"]
+      }
+    },
+    "origins": {
+      "title": ["Parameters that this solution uses", "Bu çözümün kullandığı parametreler"],
+      "help": ["Only what the property method needs is listed. The range is that of the data behind a parameter; outside it the engine extrapolates.", "Yalnızca özellik yönteminin kullandıkları listelenir. Aralık, parametrenin dayandığı verinin aralığıdır; dışında motor ekstrapolasyon yapar."],
+      "parameter": ["Parameter", "Parametre"],
+      "source": ["Origin", "Kaynak"],
+      "range": ["Range", "Aralık"],
+      "used": ["Used at", "Kullanıldığı yer"],
+      "beyond": ["Outside by", "Aşım"],
+      "value": ["Value used", "Kullanılan değer"],
+      "all": ["Show all {{count}}", "{{count}} parametrenin hepsini göster"],
+      "less": ["Show only what needs a look", "Yalnızca bakılması gerekenleri göster"],
+      "nothing": ["Nothing here is estimated, missing or used outside its range.", "Burada tahmin, eksik ya da aralık dışı kullanılan bir şey yok."],
+      "unknown_range": ["not stated", "belirtilmemiş"],
+      "below": ["{{value}} below", "{{value}} altında"],
+      "above": ["{{value}} above", "{{value}} üstünde"],
+      "above_critical": ["above the critical temperature", "kritik sıcaklığın üstünde"],
+      "stream_table": ["only in the stream table", "yalnızca akım tablosunda"],
+      "own_method": ["for {{units}}", "{{units}} için"],
+      "kinds": {
+        "data": ["Data", "Veri"],
+        "user": ["Entered", "Girilen"],
+        "estimate": ["Estimate", "Tahmin"],
+        "missing": ["Missing", "Eksik"],
+        "default": ["Default", "Varsayılan"]
+      },
+      "names": {
+        "kij": ["k_ij", "k_ij"],
+        "nrtl": ["NRTL parameters", "NRTL parametreleri"],
+        "wilson": ["Wilson parameters", "Wilson parametreleri"],
+        "uniquac": ["UNIQUAC parameters", "UNIQUAC parametreleri"],
+        "margules": ["Margules constants", "Margules sabitleri"],
+        "vanlaar": ["van Laar constants", "van Laar sabitleri"],
+        "henry": ["Henry's law constant", "Henry sabiti"],
+        "k_value": ["K-value", "K değeri"],
+        "GERG2008": ["Equation of GERG-2008", "GERG-2008 denklemi"],
+        "PITZER": ["Pitzer's equations", "Pitzer denklemleri"],
+        "IAPWS97": ["Steam tables IAPWS-IF97", "IAPWS-IF97 buhar tabloları"]
+      },
+      "outside": ["{{name}}: used at {{used}}, but its data cover {{range}}.", "{{name}}: {{used}} sıcaklıkta kullanılıyor, verisi {{range}} aralığını kapsıyor."]
+    }
+  },
+  "results": {
+    "sections": {
+      "evidence": {
+        "title": ["Evidence", "Kanıtlar"],
+        "intro": ["What supports these results, and where nothing does: balances, ranges of the data, parameters and published cases.", "Bu sonuçları neyin desteklediği ve nerede hiçbir dayanak olmadığı: denklikler, veri aralıkları, parametreler ve yayımlanmış örnekler."]
+      }
     }
   },
   "studyBudget": {

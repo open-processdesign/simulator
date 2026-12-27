@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AssignmentBuilder, AssignmentCheck } from "@/assignment/AssignmentViews";
 import { SectionNav } from "@/components/SectionNav";
@@ -20,10 +20,12 @@ import { Summary } from "./Summary";
 import { TraceSection } from "./TraceView";
 import { UnitResultCards } from "./UnitResults";
 
+const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m) => ({ default: m.EvidenceSection })));
+
 /** Sections in the order of the list; a section without content is left out. */
 const GROUPS = [
   { key: "results", sections: ["summary", "streams", "units", "profiles"] },
-  { key: "check", sections: ["balance", "steps"] },
+  { key: "check", sections: ["balance", "evidence", "steps"] },
   { key: "evaluation", sections: ["studies", "heat", "economics"] },
   { key: "documents", sections: ["report", "equipment", "lines", "instruments"] },
   { key: "course", sections: ["assignment"] },
@@ -71,6 +73,8 @@ export function ResultsPage() {
     if (doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={results} kind="equipment" />;
     if (some(results.streams)) views.lines = <DocumentsSection doc={doc} results={results} kind="lines" />;
   }
+  if (!results && some(done?.traces)) views.steps = <TraceSection traces={done!.traces!} doc={doc} />;
+  if (current && some(current.streams)) views.evidence = <Suspense fallback={null}><EvidenceSection doc={doc} results={current} go={go} /></Suspense>;
   if (current) views.report = <DesignReport doc={doc} results={current} />;
   if (doc.pid && doc.pid.instruments.length + doc.pid.valves.length > 0) views.instruments = <InstrumentList doc={doc} results={current} />;
   if (!doc.assignment) {

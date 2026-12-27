@@ -20,5 +20,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["opd_engine*"]
 
+[tool.setuptools.package-data]
+"opd_engine.methods" = ["*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

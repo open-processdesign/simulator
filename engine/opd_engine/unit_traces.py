@@ -10,12 +10,14 @@ for equipment model references and limits. Reactor energy flows include ideal-ga
 formation enthalpies at 298.15 K. Kinetic traces use the steady balances in
 adapters/kinetics.py (Fogler); column traces use the Fenske-Underwood-Gilliland
 and bubble-point methods in adapters/reference.py and adapters/column.py
-(Seader, Henley & Roper). Detailed property and solver iterations are omitted.
+(Seader, Henley & Roper). The iterations of the columns come from solver_traces.py
+(T1408); those of the property calculations are omitted.
 """
 
 import math
 
 from .adapters.trace import PACKAGE_REFERENCES, q, step, table, trace
+from .solver_traces import bubble_point, target_search
 
 
 def _build(builder, args):
@@ -276,12 +278,14 @@ def _shortcut(feed, products, results, ids, f, d, b, alpha, lk, hk, r_lk, r_hk,
     ], ["felder"])
 
 
-def _rigorous(products, results, feeds, draws, solved, partial):
+def _rigorous(products, results, feeds, draws, solved, partial, trials, target, searched):
     ports = {"distillate": 1, "bottoms": len(solved.T), **{p: d.stage for p, d in draws.items()}}
     rows = [(str(i), [f.stage, f.flow, 0, f.enthalpy]) for i, f in enumerate(feeds, 1)]
     rows += [(p, [ports[p], 0, out.F, out.H]) for p, out in products.items()]
     stage_rows = [(str(i), [T, L, V]) for i, (T, L, V) in enumerate(zip(solved.T, solved.L, solved.V), 1)]
     return trace([
+        *([target_search(trials, target, searched)] if trials else []),
+        *bubble_point(solved.log, True),
         step("column.bubble_point_stages", {
             "pressure": results["pressure"], "stages": q(len(solved.T), "1"),
             **{k: results[k] for k in ("iterations", "reflux_rate", "boilup_rate", "top_temperature", "bottom_temperature")},
@@ -291,4 +295,4 @@ def _rigorous(products, results, feeds, draws, solved, partial):
             "reflux_rate": results["reflux_rate"], "reflux_enthalpy": q(solved.HL[0], "J/mol"),
             "condenser_duty": results["condenser_duty"], "reboiler_duty": results["reboiler_duty"],
         }, table([("stage", "1"), ("inlet_flow", "mol/s"), ("total_outlet_flow", "mol/s"), ("h", "J/mol")], rows)),
-    ], ["felder"])
+    ], ["felder", "wang_henke"])

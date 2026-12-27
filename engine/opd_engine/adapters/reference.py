@@ -92,7 +92,7 @@ from thermo import (
 from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
-from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, unit_models, unit_traces as _ut
+from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, solver_traces as _st, unit_models, unit_traces as _ut
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
@@ -237,9 +237,10 @@ _ZERO_FLOW = 1e-12
 class _InputError(Exception):
     """Raised during the solve when an input problem is found; carries the issue."""
 
-    def __init__(self, issue: Issue) -> None:
+    def __init__(self, issue: Issue, trace: Any = None) -> None:
         super().__init__(issue.code)
         self.issue = issue
+        self.trace = trace  # steps of the solver that failed (T1408)
 
 
 @dataclass
@@ -1457,14 +1458,21 @@ class ReferenceAdapter:
         issues = self.validate(doc)
         if any(i.severity is Severity.ERROR for i in issues):
             return self._result(doc, False, issues)
+        search = None
         try:
-            result, details = StudyRunner(doc, load(doc).study).run(self._simulate)
+            runner = StudyRunner(doc, load(doc).study)
+            search = _st.StudyRecorder(runner, self._simulate) if runner.study.optimize is not None else None
+            result, details = runner.run(search or self._simulate)
         except StudyError as exc:
-            return self._result(doc, False, issues + [_error("invalid_study", "thermo", None, detail=str(exc), reason=exc.reason)])
+            notes = _ut._build(search.build, (None,)) if search else None
+            return self._result(doc, False, issues + [_error("invalid_study", "thermo", None, detail=str(exc), reason=exc.reason)],
+                                {"study/optimiser": notes} if notes else {})
         if not result.converged:
-            return self._result(doc, False, result.issues)
+            return self._result(doc, False, result.issues, result.traces)
         solved = copy.deepcopy(doc)
         solved["results"] = {**result.document["results"], "study": details}
+        if search and (notes := _ut._build(search.build, (details["optimum"],))):
+            solved["results"]["traces"] = {**solved["results"].get("traces", {}), "study/optimiser": notes}
         return SimulationResult(True, solved, result.issues, self.name, self.version())
 
     def _simulate(self, doc: OPDDocument) -> SimulationResult:
@@ -1506,6 +1514,8 @@ class ReferenceAdapter:
         profiles: dict[str, dict[str, Any]] = {}
         traces: dict[str, dict[str, Any] | tuple[Any, ...]] = {}
         unit_warnings: dict[str, list[Issue]] = {}
+        failed: dict[str, tuple[Any, ...]] = {}  # steps of a unit whose last solve failed (T1408)
+        loops: dict[str, _st.LoopLog] = {}
 
         def solve_unit(uid: str) -> Issue | None:
             u = fs.unit(uid)
@@ -1516,6 +1526,8 @@ class ReferenceAdapter:
                 outlets, results, carried = calculate_unit(
                     u, inlets, outs.get(uid, {}), fs, th, own.get(uid), self.own_units.get(uid), parts, live, solids if u.type == "feed" else {})
             except (_InputError, slurry.SolidsError) as exc:
+                if found := getattr(exc, "trace", None):
+                    failed[uid] = found
                 return exc.issue
             except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
                 return _error(exc.code, "unit", u.id, target=u.id, **exc.params)
@@ -1530,6 +1542,7 @@ class ReferenceAdapter:
             for port, state in outlets.items():
                 states[outs[uid][port]] = state
             unit_results.pop(uid, None)
+            failed.pop(uid, None)
             profile = results.pop(_PROFILE, None)
             if profile is not None:
                 profiles[uid] = profile
@@ -1547,7 +1560,10 @@ class ReferenceAdapter:
             if not block.is_loop:
                 problem = solve_unit(block.units[0])
             else:
-                problem = self._converge(block, fs, th, states, solve_unit, issues)
+                loops[f"recycle/{block.tears[0]}"] = log = _st.LoopLog(block.tears, self.recycle_method, self.tolerance, self.max_iterations)
+                problem = self._converge(block, fs, th, states, solve_unit, issues, log)
+                if problem is not None and problem.code == "recycle_pressure_falls":
+                    log.reason = "pressure_falls"
                 if problem is None and live:
                     problem = _settle_solids(block, solids, solve_unit)
                 if problem is None and not live:
@@ -1563,10 +1579,13 @@ class ReferenceAdapter:
                                 table.update(before)
             if problem is not None:
                 issues.append(problem)
-                return self._result(doc, False, issues)
+                notes = {**{key: (log.build,) for key, log in loops.items()}, **failed}
+                built = {key: _ut._build(found[0], found[1:]) for key, found in notes.items()}
+                return self._result(doc, False, issues, {key: found for key, found in built.items() if found})
 
         for found in unit_warnings.values():
             issues += found
+        traces.update({key: (log.build,) for key, log in loops.items()})
         # Build equipment traces once, from the final solve of each unit in a recycle.
         for uid, found in list(traces.items()):
             if isinstance(found, tuple):
@@ -1615,20 +1634,21 @@ class ReferenceAdapter:
         return SimulationResult(True, out, issues, self.name, self.version())
 
     def _converge(self, block: Block, fs: Flowsheet, th: "_Thermo", states: dict[str, _State],
-                  solve_unit: Callable[[str], Issue | None], issues: list[Issue]) -> Issue | None:
+                  solve_unit: Callable[[str], Issue | None], issues: list[Issue], log: _st.LoopLog) -> Issue | None:
         """Iterate a recycle loop until its tear streams stop changing (see recycle.py)."""
         n = len(th.ids)
         for sid in block.tears:
             states[sid] = _initial_guess(fs.stream(sid), th)
+        log.start = [(st.T, st.P, st.F) for st in (states[sid] for sid in block.tears)]
         acc = Accelerator(method="direct" if self.recycle_method == "newton" else self.recycle_method)
         residual = math.inf
         th.in_loop = True
         try:
-            return self._iterate(block, fs, th, states, solve_unit, issues, acc, n, residual)
+            return self._iterate(block, fs, th, states, solve_unit, issues, acc, n, residual, log)
         finally:
             th.in_loop = False
 
-    def _iterate(self, block, fs, th, states, solve_unit, issues, acc, n, residual):
+    def _iterate(self, block, fs, th, states, solve_unit, issues, acc, n, residual, log):
         width = n + 2
         passes = 0
         plain: dict[str, _State] | None = None  # while a pass runs from extrapolated tears: what the units gave
@@ -1638,6 +1658,7 @@ class ReferenceAdapter:
             before = dict(states) if self.recorder or plain else {}
             problem = next(filter(None, map(solve_unit, block.units)), None)
             passes += 1
+            log.passes = passes
             if problem is not None:
                 if plain is None:
                     return self._pressure_falls(drops) or problem
@@ -1645,6 +1666,7 @@ class ReferenceAdapter:
                 states.update({**before, **plain})
                 plain = None
                 acc.restart()
+                log.refused += 1
                 continue
             plain = None
             g = {sid: states[sid] for sid in block.tears}
@@ -1656,9 +1678,13 @@ class ReferenceAdapter:
             # visible is not a steady state.
             inside = set(block.units)
             fed = sum(states[s.id].F for s in fs.streams if s.to.unit in inside and s.from_.unit not in inside and s.id in states)
-            settled = not fed or max(abs(x[sid].F - g[sid].F) for sid in block.tears) <= 1e-3 * fed
+            moved_flow = max(abs(x[sid].F - g[sid].F) for sid in block.tears)
+            log.rows.append((residual, moved_flow))
+            log.handed_over = acc.handed_over
+            settled = not fed or moved_flow <= 1e-3 * fed
             if residual <= self.tolerance and settled:
                 # The last pass started from x ≈ g, so every stream in the loop is consistent.
+                log.reason = "converged"
                 issues.append(_issue(Severity.INFO, "recycle_converged", "stream", block.tears[0],
                                      streams=block.tears, iterations=acc.iterations + 1,
                                      method=self.recycle_method, passes=passes))
@@ -1677,6 +1703,7 @@ class ReferenceAdapter:
                         if solve_unit(uid) is not None:
                             raise ValueError("loop pass failed")
                     passes += 1
+                    log.passes = passes
                     return [val for sid in block.tears for val in _to_vector(states[sid], n)]
 
                 try:
@@ -1698,6 +1725,7 @@ class ReferenceAdapter:
                 continue
             states.update(moved)
             plain = g
+        log.reason = "limit"
         return self._pressure_falls(drops) or _error(
             "recycle_not_converged", "stream", block.tears[0], target=block.tears[0],
             streams=block.tears, iterations=self.max_iterations, residual=float(f"{residual:.3g}"))
@@ -1708,8 +1736,8 @@ class ReferenceAdapter:
         sid = falling(drops)
         return _error("recycle_pressure_falls", "stream", sid, target=sid) if sid else None
 
-    def _result(self, doc: OPDDocument, converged: bool, issues: list[Issue]) -> SimulationResult:
-        return SimulationResult(converged, doc, issues, self.name, self.version())
+    def _result(self, doc: OPDDocument, converged: bool, issues: list[Issue], traces: dict[str, Any] | None = None) -> SimulationResult:
+        return SimulationResult(converged, doc, issues, self.name, self.version(), traces or {})
 
 
 # ---------------------------------------------------------------------- helpers
@@ -4059,6 +4087,9 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
     partial = u.options.get("condenser_type", "total") == "partial"
     first, *extra = feeds
 
+    trials: list[tuple[float, float]] = []  # of the search for a purity or a recovery
+    wanted, searched = (None, "1") if metric == "fixed" else (u.specs["column_target_fraction"].value, "1" if metric == "purity" else "mol/s")
+
     def calculate(reflux, distillate):
         try:
             return solve_column(th, first.composition, first.flow, first.enthalpy, P,
@@ -4066,7 +4097,8 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
                                 distillate, partial_condenser=partial, extra_feeds=tuple(extra),
                                 side_draws=tuple(draws.values()))
         except ColumnError as exc:
-            raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params)) from exc
+            raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params),
+                              exc.log and (_st.failed_bubble_point, exc.log, trials, wanted, searched)) from exc
 
     target_results = {}
     if metric == "fixed":
@@ -4091,7 +4123,9 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
                 rate = profile.D
             else:
                 fraction, rate = profile.x[-1][key], profile.B
-            return profile, fraction if metric == "purity" else fraction * rate / component_feed
+            achieved = fraction if metric == "purity" else fraction * rate / component_feed
+            trials.append((value, achieved))
+            return profile, achieved
 
         if (trial(lower)[1] - target) * (trial(upper)[1] - target) > 0.0:
             raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
@@ -4149,7 +4183,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             },
         },
     }
-    results[_TRACE] = (_ut._rigorous, products, results, feeds, draws, r, partial)
+    results[_TRACE] = (_ut._rigorous, products, results, feeds, draws, r, partial, trials, wanted, searched)
     return products, results
 
 

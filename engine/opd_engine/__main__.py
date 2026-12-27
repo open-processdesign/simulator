@@ -23,6 +23,8 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from . import __version__, compare_table, own_units, runtime
+from .evidence.errors import statistics
+from .evidence.history import changes, snapshot
 
 _FIRST = ("temperature", "pressure", "molar_flow", "vapor_fraction")
 
@@ -120,6 +122,42 @@ def benchmark_markdown(answers: list[tuple[dict[str, Any], dict[str, Any]]]) -> 
     return "\n".join(lines + ([""] + details if details else []))
 
 
+def errors_markdown(answers: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
+    """Errors by quantity, method and kind of evidence (T1403). Kinds of evidence are never pooled."""
+    def size(value: float, scale: str) -> str:
+        return f"{100 * value:.2g} %" if scale == "relative" else f"{value:.2g}{' K' if scale == 'K' else ''}"
+
+    lines = ["| Field | Quantity | Method | Evidence | Points | Mean absolute error | Root mean square | Bias | Largest | in |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for s in statistics([{"case": case, "answer": answer} for case, answer in answers]):
+        numbers = [size(v, s["scale"]) for v in (s["mean_absolute"], s["root_mean_square"], s["bias"], s["largest"]["error"])] if s["points"] else ["–"] * 4
+        left_out = "".join(f", {s[k]} {text}" for k, text in (("without_value", "without an answer"), ("near_zero", "near zero")) if s[k])
+        lines.append(" | ".join([f"| {s['group']}", s["quantity"].replace("_", " "), s["method"], s["evidence"], f"{s['points']}{left_out}", *numbers,
+                                 (s["largest"]["case"] if s["points"] else "–") + " |"]))
+    return "\n".join(lines)
+
+
+def changes_markdown(folder: str, answers: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
+    """What the errors were in the last file of `releases/` and what they are now (T1406); empty without such a file."""
+    kept = [json.loads(path.read_text(encoding="utf-8")) for path in Path(folder).glob("releases/*.json")]
+    if not kept:
+        return ""
+    last = max(kept, key=lambda k: k["date"])
+    found = changes(last, snapshot([{"case": case, "answer": answer} for case, answer in answers], "now", ""))
+
+    def size(line: dict[str, Any] | None) -> str:
+        if line is None:
+            return "–"
+        value = line["mean_absolute"]
+        return f"{100 * value:.3g} %" if line["scale"] == "relative" else f"{value:.3g}{' K' if line['scale'] == 'K' else ''}"
+
+    counts = ", ".join(f"{n} {name}" for name, n in found["counts"].items() if n)
+    lines = [f"### Errors against {last['label']} ({last['date']})", "", f"Mean absolute errors per case, quantity and method: {counts}."]
+    if found["lines"]:
+        lines += ["", f"| Case | Quantity | Method | Evidence | {last['label']} | Now | Change |", "|---|---|---|---|---|---|---|"]
+        lines += [f"| {x['title']['en']} | {x['quantity'].replace('_', ' ')} | {x['method']} | {x['evidence']} | {size(x['before'])} | {size(x['after'])} | {x['change']} |" for x in found["lines"]]
+    return "\n".join(lines)
+
+
 def _change(text: str) -> tuple[str, float]:
     target, _, value = text.partition("=")
     try:
@@ -157,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "benchmark":
             answers = run_benchmarks(args.folder)
             print(benchmark_markdown(answers))
+            print("\n### Errors by kind of evidence\n\n" + errors_markdown(answers))
+            print("\n" + changes_markdown(args.folder, answers))
             return int(any(answer["status"] == "fail" for _, answer in answers))
         doc = _read(args.file)
         if args.command == "compare":

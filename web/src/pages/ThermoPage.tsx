@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,36 +13,12 @@ import { UnitThermoScope, useFlowsheet } from "@/state/FlowsheetProvider";
 import { suggestPackage, maxPressure } from "@/thermo/suggest";
 import { HENRY_PACKAGES, HenryGases } from "@/thermo/HenryGases";
 import { SelectField } from "@/analysis/SafetyFields";
+import { METHODS } from "@/thermo/methods";
 import { EnthalpyMethod, KValues } from "@/thermo/KValues";
 import { ThermoSuggestion } from "@/thermo/ThermoSuggestion";
 
-/** Property methods offered in the demo; must match the reference engine's capabilities. */
-const PACKAGES: { id: ThermoPackage; available: boolean }[] = [
-  { id: "IDEAL", available: true },
-  { id: "PR", available: true },
-  { id: "PRSV", available: true },
-  { id: "TCPR", available: true },
-  { id: "BWRS", available: true },
-  { id: "LKP", available: true },
-  { id: "SRK", available: true },
-  { id: "PCSAFT", available: true },
-  { id: "CPA", available: true },
-  { id: "NRTL", available: true },
-  { id: "WILSON", available: true },
-  { id: "UNIQUAC", available: true },
-  { id: "MARGULES", available: true },
-  { id: "VANLAAR", available: true },
-  { id: "REGULAR", available: true },
-  { id: "GERG2008", available: true },
-  { id: "PSRK", available: true },
-  { id: "FLORY", available: true },
-  { id: "GRAYSON", available: true },
-  { id: "KVALUE", available: true },
-  { id: "UNIFAC", available: true },
-  { id: "UNIFAC_DORTMUND", available: true },
-  { id: "IAPWS97", available: true },
-  { id: "PITZER", available: true },
-];
+/** Loaded after the page: not part of what the first visit waits for. */
+const MethodScreen = lazy(() => import("@/thermo/MethodScreen").then((m) => ({ default: m.MethodScreen })));
 
 const SOURCE_STYLE: Record<string, string> = {
   database: "bg-surface-muted text-muted",
@@ -77,13 +53,13 @@ export function ThermoPage() {
           {unit && <p className="text-sm text-muted">{t(unit.thermo ? "thermo.scope.note" : "thermo.scope.same", { unit: unit.id })}</p>}
         </section>
       )}
-      {!unit ? <Method /> : unit.thermo && <UnitThermoScope key={unit.id} id={unit.id}><Method /></UnitThermoScope>}
+      {!unit ? <Method /> : unit.thermo && <UnitThermoScope key={unit.id} id={unit.id}><Method unit={unit.id} /></UnitThermoScope>}
     </div>
   );
 }
 
 /** The method, its parameters and the enthalpy method: of the flowsheet, or of a unit inside `UnitThermoScope`. */
-function Method() {
+function Method({ unit }: { unit?: string }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
   const pkg = doc.thermo.package;
@@ -96,17 +72,17 @@ function Method() {
     <>
       {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} henry={doc.thermo.henry_components ?? []} missingPairs={missingPairs}
         onUse={(id, henry) => dispatch({ type: "set_package", package: id, ...(henry ? { henry } : {}) })} />}
+      {doc.components.length > 0 && <Suspense><MethodScreen unit={unit} /></Suspense>}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("thermo.package_label")}</legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {PACKAGES.map(({ id, available }) => (
+          {METHODS.map(({ id }) => (
             <label
               key={id}
               className={cn(
                 "flex cursor-pointer gap-3 rounded-md border bg-surface p-3",
                 pkg === id ? "border-accent bg-accent-soft" : "border-border",
-                !available && "cursor-not-allowed opacity-60",
               )}
             >
               <input
@@ -114,14 +90,12 @@ function Method() {
                 name="thermo-package"
                 value={id}
                 checked={pkg === id}
-                disabled={!available}
                 onChange={() => dispatch({ type: "set_package", package: id })}
                 className="mt-1 accent-[var(--opd-accent)]"
               />
               <span className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">
                   {t(`thermo.packages.${id}.name`)}
-                  {!available && <span className="ml-2 text-xs font-normal text-muted">{t("thermo.coming_later")}</span>}
                   {suggestion?.package === id && (
                     <span className="ml-2 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-normal text-accent-strong">{t("thermo.suggest.badge")}</span>
                   )}

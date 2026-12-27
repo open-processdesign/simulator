@@ -41,6 +41,7 @@ class StageError(Exception):
     def __init__(self, code: str, **params: Any) -> None:
         super().__init__(code)
         self.code, self.params = code, params
+        self.trace: Any = None  # what the solver did, for the calculation steps (T1408)
 
 
 @dataclass
@@ -66,6 +67,8 @@ class Specs:
     heat: float = 0.0  # W, given to the stages without condenser and reboiler in equal parts
     temperatures: list[float] | None = None  # K of every stage, instead of the energy balances
     two_liquids: bool = False  # the liquid of a stage may split
+    # Every run of Newton's method: temperatures of the first and last stage at its start and the residual at each iteration (T1408).
+    log: list[dict[str, Any]] = field(default_factory=list, repr=False, compare=False)
 
 
 @dataclass
@@ -471,8 +474,11 @@ class _Stages:
         is_T, signed = self.kinds(len(X))
         r, scale, J = self.equations(X, True)
         stuck, fresh = 0, not self.specs.two_liquids
+        run = {"start": (float(X[self.c]), float(X[(self.N - 1) * self.width + self.c])), "errors": []}
+        self.specs.log.append(run)
         for iteration in range(1, limit + 1):
             error = float(np.abs(r / scale).max())
+            run["errors"].append(error)
             if error < _TOLERANCE and fresh:
                 return X, iteration
             if error < _TOLERANCE:  # the test for a second liquid was skipped where the liquid had changed little
@@ -673,7 +679,9 @@ def solve_stages(th: Any, feeds: list[StageFeed], P: list[float], specs: Specs, 
     if states and specs.given and not stays:  # a neighbouring problem stays in its state
         from .column_states import steady_states
 
+        solved = len(specs.log)
         others = steady_states(column, X)
+        del specs.log[solved:]  # the steps are those of the first steady state
         X = others[-1 if states == "hot" else 0]
     N, c = specs.stages, len(th.ids)
     rows = X[:N * (2 * c + 1)].reshape(N, -1)

@@ -10,14 +10,15 @@
  */
 import type { Component, Flowsheet, ThermoPackage } from "@/opd/types";
 import { COMPONENTS, SALT_CAS, SALT_SOLUTION } from "@/components-db/search";
+import { FAMILIES, limitOf } from "./methods";
 
 export type Family = "water" | "light_gas" | "hydrocarbon" | "polar" | "electrolyte";
 
 /** Above this pressure (Pa) the ideal-gas vapour of activity models is flagged (Carlson: 10 bar). */
-export const ACTIVITY_P_LIMIT = 10e5;
+export const ACTIVITY_P_LIMIT = limitOf("NRTL", "low_pressure")!.pressure_max!;
 
-const LIGHT_GASES = new Set(["H2", "N2", "O2", "CO", "CO2", "Ar", "He", "Ne", "H2S", "CH4", "C2H6", "C2H4"]);
-const METALS = new Set(["Li", "Na", "K", "Rb", "Cs", "Mg", "Ca", "Sr", "Ba", "Al", "Fe", "Cu", "Zn", "Ni", "Co", "Mn", "Cr", "Ag", "Pb"]);
+const LIGHT_GASES = new Set(FAMILIES.light_gas);
+const METALS = new Set(FAMILIES.metal);
 
 /** Element counts of a formula such as "C2H6O"; no brackets, which only salts have. */
 export function elements(formula: string): Record<string, number> {

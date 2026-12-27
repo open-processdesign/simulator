@@ -87,7 +87,7 @@ def _check_rows(case: dict[str, Any], results: Any, model: str | None) -> list[d
         si = _look_up(results, c["path"]) * (_look_up(results, c["times"]) if "times" in c else 1.0)
         si /= _look_up(results, c["per"]) if "per" in c else 1.0
         rows.append(_row(c["label"], model, c["reference"], si, c["unit"], c["tolerance"], c.get("gap"),
-                         relative=c.get("relative", False)))
+                         relative=c.get("relative", False)) | {"path": c["path"]})
     return rows
 
 

@@ -46,6 +46,7 @@ def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str
         "engine_version": result.engine_version,
         "document": result.document,
         "issues": [_issue_dict(i) for i in result.issues],
+        **({"traces": result.traces} if result.traces else {}),  # what the solvers did in a run without results (T1408)
     }
 
 
@@ -330,6 +331,7 @@ def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
         return table
     found = module.profitability(request)
     table["measures"] = {k: found[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    table["traces"] = found["traces"]
     if taxes is not None:
         if not isinstance(taxes, dict):
             taxes = {"taxes": taxes}  # let after_tax name the bad option
@@ -337,6 +339,7 @@ def cash_flow(request: dict[str, Any]) -> dict[str, Any]:
         if not taxed["ok"]:
             return {**table, "ok": False, "issues": taxed["issues"]}
         table["after_tax"] = {k: taxed[k] for k in ("years", "project", "equity")}
+        table["traces"] |= taxed["traces"]
         dep = taxes.get("depreciation")
         schedule = module.depreciation({**dep, "basis": request["fixed_capital"], "currency": table["currency"]})
         table["depreciation"] = {k: schedule[k] for k in ("method", "years", "total")}
@@ -610,6 +613,70 @@ def benchmark(doc: dict[str, Any] | None, case: dict[str, Any]) -> dict[str, Any
 
 def benchmark_json(doc_json: str, case_json: str) -> str:
     return json.dumps(benchmark(json.loads(doc_json), json.loads(case_json)))
+
+
+def evidence_index(request: dict[str, Any]) -> dict[str, Any]:
+    """What every published case covers; `request` holds the "cases" and the "examples" they name (see evidence/ranges.py)."""
+    from .evidence.ranges import index
+
+    return {"ok": True, "entries": index(request["cases"], request.get("examples") or {}), "issues": []}
+
+
+def evidence_index_json(request_json: str) -> str:
+    return json.dumps(evidence_index(json.loads(request_json)))
+
+
+def evidence_match(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """The units and phase equilibria of a solved flowsheet, each with the published cases that say something about it
+    (see evidence/match.py). `request` is the answer of `evidence_index`."""
+    from .evidence.match import match, summary
+
+    if not (doc.get("results") or {}).get("streams"):
+        return {"ok": False, "items": [], "counts": None, "issues": [
+            _issue_dict(adapter.Issue(adapter.Severity.ERROR, "evidence_need_results", "issues.evidence_need_results"))]}
+    rows = match(doc, request["entries"])
+    return {"ok": True, "items": rows, "counts": summary(rows), "issues": []}
+
+
+def evidence_match_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(evidence_match(json.loads(doc_json), json.loads(request_json)))
+
+
+def evidence_origins(doc: dict[str, Any], _request: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Origin and range of every correlation and pair parameter that a solved flowsheet uses (see evidence/origins.py)."""
+    from .evidence.origins import origins, summary
+
+    if not (doc.get("results") or {}).get("streams"):
+        return {"ok": False, "lines": [], "counts": None, "issues": [
+            _issue_dict(adapter.Issue(adapter.Severity.ERROR, "evidence_need_results", "issues.evidence_need_results"))]}
+    lines = origins(doc)
+    return {"ok": True, "lines": lines, "counts": summary(lines), "issues": []}
+
+
+def evidence_origins_json(doc_json: str, request_json: str = "{}") -> str:
+    return json.dumps(evidence_origins(json.loads(doc_json), json.loads(request_json)))
+
+
+def evidence_errors(request: dict[str, Any]) -> dict[str, Any]:
+    """Error statistics of cases that were solved: `request` is {"results": [{"case", "answer"}]} (see evidence/errors.py)."""
+    from .evidence.errors import statistics
+
+    return {"ok": True, "statistics": statistics(request["results"]), "issues": []}
+
+
+def evidence_errors_json(request_json: str) -> str:
+    return json.dumps(evidence_errors(json.loads(request_json)))
+
+
+def evidence_changes(request: dict[str, Any]) -> dict[str, Any]:
+    """Errors of the cases that differ between two releases: `request` is {"older", "newer"}, two files of `validation/releases/` (see evidence/history.py)."""
+    from .evidence.history import changes
+
+    return {"ok": True, "issues": [], **changes(request["older"], request["newer"])}
+
+
+def evidence_changes_json(request_json: str) -> str:
+    return json.dumps(evidence_changes(json.loads(request_json)))
 
 
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
@@ -1020,6 +1087,72 @@ def screen_sequences_json(comparison_json: str) -> str:
     return json.dumps(screen_sequences(json.loads(comparison_json)), allow_nan=False)
 
 
+def _with_comparison(comparison: dict[str, Any], run: Any) -> dict[str, Any]:
+    from pydantic import ValidationError
+
+    from .adapter import Severity
+    from .diagrams import _issue
+    from .synthesis.contract import Comparison
+
+    try:
+        return {"ok": True, "comparison": run(Comparison.model_validate(comparison)).to_dict(), "issues": []}
+    except (ValidationError, ValueError, TypeError) as exc:
+        issue = _issue(Severity.ERROR, "invalid_document", where="comparison", detail=str(exc)[:200])
+        return {"ok": False, "comparison": None, "issues": [_issue_dict(issue)]}
+
+
+def evaluate_sequences(comparison: dict[str, Any], request: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The screened comparison with its rigorous solutions at equal purity (see synthesis/evaluate.py).
+
+    request: {"candidate"?: id}. One candidate can take a minute, so the screen asks for them one by one; the others
+    keep what they have.
+    """
+    from .synthesis.contract import Comparison
+    from .synthesis.evaluate import evaluate
+
+    only = (request or {}).get("candidate")
+
+    def run(found: Comparison) -> Comparison:
+        if only is None:
+            return evaluate(found)
+        chosen = [c for c in found.candidates if c.id == only]
+        if not chosen:
+            raise ValueError(f"no candidate {only}")
+        answer = evaluate(found.model_copy(update={"candidates": chosen}))
+        return answer.model_copy(update={"candidates": [answer.candidates[0] if c.id == only else c for c in found.candidates]})
+
+    return _with_comparison(comparison, run)
+
+
+def evaluate_sequences_json(comparison_json: str, request_json: str = "{}") -> str:
+    return json.dumps(evaluate_sequences(json.loads(comparison_json), json.loads(request_json)), allow_nan=False)
+
+
+def cost_sequences(comparison: dict[str, Any], request: dict[str, Any], stop: Any = None) -> dict[str, Any]:
+    """The solved comparison with sizes and costs, improved within a budget (see synthesis/evaluate.py).
+
+    request: {"operating_hours": h/year, "capital_charge": 1/year, "relative_uncertainty": share, "budget"?: further
+    solutions of a flowsheet}. `stop(done)` is asked before each of them with their number so far; a true answer ends
+    the search with the best result.
+    """
+    from .synthesis.evaluate import cost_and_search
+
+    done = 0
+
+    def ask() -> bool:
+        nonlocal done
+        if stop(done):
+            return True
+        done += 1
+        return False
+
+    return _with_comparison(comparison, lambda c: cost_and_search(c, **request, stop=ask if stop is not None else None))
+
+
+def cost_sequences_json(comparison_json: str, request_json: str, stop: Any = None) -> str:
+    return json.dumps(cost_sequences(json.loads(comparison_json), json.loads(request_json), stop), allow_nan=False)
+
+
 def sequence_report(comparison: dict[str, Any]) -> dict[str, Any]:
     """The verdict on every candidate of a comparison and the report of its reasons (see synthesis/report.py)."""
     from .synthesis import report as module
@@ -1053,3 +1186,112 @@ def study_step_json(doc_json: str, request_json: str) -> str:
     if not result["paused"]:
         _study_checkpoint = None
     return json.dumps(result, allow_nan=False)
+
+
+def method_parameters(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Which data and binary parameters each property method would have (see methods/parameters.py)."""
+    from .methods import parameters as module
+
+    result = module.parameters(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_parameters_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_parameters(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_behaviour(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Azeotropes and second liquids under each property method (see methods/behaviour.py)."""
+    from .methods import behaviour as module
+
+    result = module.behaviour(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_behaviour_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_variants(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property method and parameters of the copies that are solved with each method (see methods/variant.py)."""
+    from .methods import variant as module
+
+    result = module.variants(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_variants_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_variants(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_evidence(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Published measurements of the mixture and the methods compared with them (see methods/evidence.py)."""
+    from .methods import evidence as module
+
+    result = module.published(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_evidence_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_evidence(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_difference(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """The unit at which two property methods part (see methods/difference.py)."""
+    from .methods import difference as module
+
+    result = module.difference(solved, request)
+    units = [{**row, "issue": _issue_dict(row["issue"])} if "issue" in row else row for row in result["units"]]
+    return {**result, "units": units, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_difference_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_difference(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_cost(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Sizes, utilities and annual cost with the results of one property method (see methods/cost.py)."""
+    from .methods import cost as module
+
+    result = module.cost(solved, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_cost_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_cost(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_decisions(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Which results change with the property method, and which do not (see methods/decisions.py)."""
+    from .methods import decisions as module
+
+    result = module.decisions(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_decisions_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_decisions(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def method_accuracy(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Errors of each property method against published measurements that cover the flowsheet (see methods/accuracy.py)."""
+    from .methods import accuracy as module
+
+    result = module.accuracy(solved, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_accuracy_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_accuracy(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
+    from .methods import elimination as module
+
+    result = module.eliminate(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def eliminate_methods_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(eliminate_methods(json.loads(doc_json), json.loads(request_json)), allow_nan=False)

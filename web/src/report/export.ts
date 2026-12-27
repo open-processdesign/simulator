@@ -5,8 +5,10 @@ import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { fileName } from "@/state/persistence";
 import type { Margins } from "@/results/documents";
+import type { Evidences } from "@/evidence/types";
 import { buildReport, type Units } from "./model";
 import type { Figure, PartKey } from "./parts";
+import type { MethodReport } from "./methods";
 import type { SequenceTexts } from "./sequences";
 
 /** What the design report adds to the run: the parts wanted, the margins and how values read on the P&ID. */
@@ -14,9 +16,9 @@ export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; va
 
 /** Build and hand over the report: print dialog (PDF) or a .docx download. With `design` it is the design report (T285). */
 export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results: RunResults, issues: EngineIssue[],
-  t: TFunction, units: Units, lang: string | undefined, design?: DesignOptions): Promise<void> {
-  const [{ flowsheetSvg, svgToPng }, render, { designParts, hasPid, inOrder, standardParts, PARTS }] =
-    await Promise.all([import("./figure"), import("./render"), import("./parts")]);
+  t: TFunction, units: Units, lang: string | undefined, evidence: () => Promise<Evidences>, design?: DesignOptions): Promise<void> {
+  const [{ flowsheetSvg, svgToPng }, render, { designParts, hasPid, inOrder, standardParts, PARTS }, { evidencePart }] =
+    await Promise.all([import("./figure"), import("./render"), import("./parts"), import("./evidence")]);
   const model = buildReport(doc, results, issues, t, units, lang);
   if (design) model.subtitle = t("report.design");
   const figure = async (drawn: ReturnType<typeof flowsheetSvg>): Promise<Figure> =>
@@ -24,6 +26,10 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
   const look = getWorkspace();
   const wanted = design ? design.parts : PARTS;
   const parts = standardParts(model, await figure(flowsheetSvg(doc, results, look)));
+  if (wanted.includes("evidence")) {
+    const found = await evidence().then((e) => ({ evidence: e }), (e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
+    parts.push(evidencePart(found, results, !!design, t, units, lang));
+  }
   if (design) {
     const pid = hasPid(doc) && wanted.includes("pid") ? await figure(flowsheetSvg(doc, results, look, { value: design.value })) : null;
     parts.push(...designParts(doc, results, design.margins, pid, t, units, lang));
@@ -39,6 +45,14 @@ export async function exportSequenceReport(kind: "pdf" | "docx", texts: Sequence
   const { model, parts } = sequenceReport(texts);
   if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, texts.lang ?? "en"));
   else save(await render.reportDocx(model, parts), `${name}-report.docx`);
+}
+
+/** The report of a comparison of property methods (T1422), printed or as a Word file. */
+export async function exportMethodReport(kind: "pdf" | "docx", report: MethodReport, t: TFunction, units: Units, lang: string | undefined): Promise<void> {
+  const [{ methodReport }, render] = await Promise.all([import("./methods"), import("./render")]);
+  const { model, parts } = methodReport(report, t, units, lang);
+  if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, lang ?? "en"));
+  else save(await render.reportDocx(model, parts), fileName(report.doc).replace(/\.opd\.json$/, "-methods.docx"));
 }
 
 function save(blob: Blob, name: string) {

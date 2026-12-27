@@ -8,7 +8,7 @@ import type { Flowsheet } from "@/opd/types";
 import type { Margins } from "@/results/documents";
 import { equipmentTable, instrumentTable, lineTable, type List } from "@/results/lists";
 import { TRACE_STEPS } from "@/results/traceCatalog";
-import { traceLabel, traceTable, traceValue } from "@/results/traceValue";
+import { traceName, traceLabel, traceTable, traceValue } from "@/results/traceValue";
 import { formatNumber } from "@/lib/format";
 import type { RunResults } from "@/state/RunProvider";
 import type { ReportModel, Table, Units } from "./model";
@@ -32,7 +32,7 @@ export interface Part {
 }
 
 /** Parts of the design report in their order; the last one, the messages, always stays. */
-export const PARTS = ["components", "flowsheet", "pid", "streams", "units", "balance", "equipment", "lines", "instruments",
+export const PARTS = ["components", "flowsheet", "pid", "streams", "units", "balance", "evidence", "equipment", "lines", "instruments",
   "materials", "calculations", "issues"] as const;
 export type PartKey = (typeof PARTS)[number];
 
@@ -119,7 +119,7 @@ function calculations(doc: Flowsheet, results: RunResults, t: TFunction, units: 
   const sources = [...new Set(traces.flatMap(([, trace]) => trace.references ?? []))];
   return [
     ...traces.flatMap(([id, trace]): Block[] => [
-      { kind: "heading", text: id, note: t(`units.${doc.units.find((u) => u.id === id)?.type ?? ""}`, { defaultValue: "" }) },
+      { kind: "heading", text: traceName(t, id), note: t(`units.${doc.units.find((u) => u.id === id)?.type ?? ""}`, { defaultValue: "" }) },
       ...trace.steps.flatMap((step, n): Block[] => {
         const values = Object.entries(step.values ?? {}).map(([name, v]) => {
           const shown = traceValue(name, v.unit, v.value, units, lang);

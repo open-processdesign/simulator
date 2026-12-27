@@ -27,7 +27,8 @@ import numpy as np
 from ..calc.core import Problem, q, warning
 from ..diagrams import DiagramError
 from ..liquid_stability import two_liquids
-from ..stage_column import Specs, StageError, StageFeed, solve_stages
+from .. import solver_traces
+from ..stage_column import _TOLERANCE, Specs, StageError, StageFeed, solve_stages
 from . import WARNINGS
 
 FEEDS = {"in": "feed_stage", "in2": "feed_stage_in2", "in3": "feed_stage_in3"}
@@ -103,7 +104,7 @@ def _drops(fs: Any, th: Any, profile: Any, v: dict[str, Any], first: int, last: 
 
 
 def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, react: Any = None, nu: Any = None, solver: Any = solve_stages):
-    from ..adapters.reference import _ZERO_FLOW, _PROFILE, _State
+    from ..adapters.reference import _TRACE, _ZERO_FLOW, _PROFILE, _State
 
     N = int(v["number_of_stages"])
     feeds = [(int(v[name]), inlets[port]) for port, name in FEEDS.items() if port in inlets and inlets[port].F > _ZERO_FLOW]
@@ -122,6 +123,7 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
     given = {n: v[n] for n in PRODUCT_SPECS if v[n] is not None}
     specs = Specs(N, condenser, reboiler, given, v.get("murphree_efficiency", 1.0), -(v["stage_heat_loss"] or 0.0), temperatures,
                   v.get("liquid_phases") == "two")
+    sources = ["naphtali_sandholm"] + ([] if solver is solve_stages else ["krishnamurthy_taylor"])
     issues = []
     total = sum(f.F for _, f in feeds)
     for name in ("top_rate", "bottom_rate"):
@@ -168,7 +170,9 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
                 raise Problem("column_not_converged", iterations=20, reason="pressure profile")
             issues += [warning(code, u.id) for code in sorted(codes)]
     except StageError as exc:
-        raise Problem(exc.code, **exc.params) from exc
+        problem = Problem(exc.code, **exc.params)
+        problem.trace = (solver_traces.stage_column, specs.log, _TOLERANCE, False, sources)
+        raise problem from exc
 
     l, g = profile.l, profile.v  # noqa: E741
     liquid_top = condenser == "total"
@@ -216,6 +220,7 @@ def _solve(u: Any, v: dict[str, Any], inlets: dict[str, Any], th: Any, fs: Any, 
         results[_PROFILE]["series"]["second_liquid"] = {"unit": "1", "values": [float(a) for a in profile.second]}
     if issues:
         results[WARNINGS] = issues
+    results[_TRACE] = (solver_traces.stage_column, specs.log, _TOLERANCE, True, sources)
     return states, results, profile
 
 

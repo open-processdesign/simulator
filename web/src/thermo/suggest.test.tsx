@@ -6,6 +6,9 @@ import { EXAMPLES } from "@/examples";
 import { emptyFlowsheet, type Component, type Flowsheet } from "@/opd/types";
 import { renderWithApp } from "@/test/render";
 import { ThermoPage } from "@/pages/ThermoPage";
+import en from "@locales/en.json";
+import { MODELS } from "@/analysis/ModelComparison";
+import { METHODS } from "./methods";
 import { classify, elements, maxPressure, suggestPackage } from "./suggest";
 
 const c = (name: string, cas: string, formula?: string): Component => ({ id: name, name, cas, formula });
@@ -51,6 +54,42 @@ describe("property-method suggestion rules (T101)", () => {
       const s = suggestPackage(doc.components, maxPressure(doc))!;
       expect(family(s.package), file).toBe(family(doc.thermo.package));
     }
+  });
+});
+
+describe("one file on the property methods (T1412)", () => {
+  it("names every method of the page and keeps the list of the comparison (T199)", () => {
+    expect(METHODS.map((m) => m.id).sort()).toEqual(Object.keys(en.thermo.packages).sort());
+    expect(MODELS).toEqual(["IDEAL", "PR", "PRSV", "TCPR", "SRK", "NRTL", "WILSON", "UNIQUAC", "UNIFAC", "UNIFAC_DORTMUND", "MARGULES", "VANLAAR", "REGULAR", "FLORY"]);
+  });
+
+  it("gives every example the suggestion it had before", () => {
+    const now = Object.fromEntries(EXAMPLES.map(({ file, doc }) => { const s = suggestPackage(doc.components, maxPressure(doc))!; return [file, [s.package, s.reason, ...s.warnings].join(" ")]; }));
+    expect(now).toMatchInlineSnapshot(`
+      {
+        "acetone-absorber-stripper.opd.json": "NRTL henry_gases",
+        "baking-soda-carbonation.opd.json": "PITZER salts",
+        "benzene-toluene-column.opd.json": "PR nonpolar",
+        "benzene-toluene-rigorous-column.opd.json": "PR nonpolar",
+        "butanol-water-decanter.opd.json": "NRTL polar_liquid",
+        "cumene-unit-800-validation.opd.json": "PR nonpolar",
+        "dme-unit-200-validation.opd.json": "NRTL polar_liquid high_pressure_activity",
+        "ethane-cracking-pfr.opd.json": "PR nonpolar",
+        "ethanol-extractive-distillation.opd.json": "NRTL polar_liquid",
+        "flash-drum.opd.json": "PR nonpolar",
+        "glauber-salt-neutralisation.opd.json": "PITZER salts",
+        "hda-benzene-plant-template.opd.json": "PR nonpolar",
+        "hda-chemcad-validation.opd.json": "PR nonpolar",
+        "hda-recycle-loop.opd.json": "PR nonpolar",
+        "methanol-water-column-nrtl.opd.json": "NRTL polar_liquid",
+        "mtbe-liquid-equilibrium.opd.json": "NRTL polar_liquid high_pressure_activity",
+        "salt-works-recycle.opd.json": "PITZER salts",
+        "steam-vaporizer-zones.opd.json": "PR nonpolar water_hydrocarbon",
+        "toluene-cooler-shell-and-tube.opd.json": "PR nonpolar water_hydrocarbon",
+        "two-stage-co2-membranes.opd.json": "PR nonpolar",
+        "water-gas-shift-equilibrium.opd.json": "PR polar_gases polar_eos",
+      }
+    `);
   });
 });
 

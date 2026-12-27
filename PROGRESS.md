@@ -4,6 +4,7 @@ Append one entry per session, newest at the bottom. Keep it short.
 
 Template:
 ```
+
 ## YYYY-MM-DD — <agent> — <task id>
 - Done:
 - Tests:
@@ -2715,15 +2716,148 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Checked the benchmark and T1377 suites. No engine changes, tolerance changes or Emtir rerun.
 - Next / blockers: Keep #382 open for ranking. Emtir still lacks matched recovery specifications. No reversal was observed.
 
+## 2026-12-27 · T1400 · Claude (Duet)
+- done: `evidence_index` lists what every case of `validation/` covers: components, methods, kind of unit, temperature, pressure, composition and kind of evidence, read from the case files (D900).
+- checked: every case file is in the index and every compared value is counted once (`test_evidence_ranges.py`). 96 cases give 209 entries in about 5 ms.
+- results that change: none.
+- not visible on the site yet; the panel is T1404.
+- next / blockers: T1401 matches a solved flowsheet to this index.
+
+## 2026-12-27 · T1401 · Claude (Duet)
+- done: `evidence_match` gives for every unit and phase equilibrium of a solved flowsheet: covered, partly covered with the differences, or no evidence with the reason (D901).
+- checked: the flowsheets of the Validation Center find their own case, unchanged and after a change; a component without a case gives no evidence; an ethanol–water drum inside the measured range is covered (`test_evidence_match.py`). Run by hand over all examples of the site: 1 to 3 ms each. Most units of the examples are partly covered or have no evidence, which is the state of the cases.
+- results that change: none.
+- not visible on the site yet; the panel is T1404.
+- next / blockers: T1402 (ranges and origin of the parameters), T1403 (error statistics).
+
 ## 2026-12-27 · T1400–T1451, T1500–T1551 registered · Claude
 - done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
 - results that change: none.
 - next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.
 
+## 2026-12-27 · T1412 · Claude (Duet)
+- done: one data file on what each of the 24 property methods can do, with a source for every statement (D932). The suggestion, the comparison, the Thermodynamics page and the engine read it.
+- checked: the statements against the engine that applies the methods (vapour, number of liquids, names of the parameters, refused components, ranges; `test_methods_catalogue.py`). The suggestion for the 21 examples is the same as before.
+- results that change: none. The two UNIFAC methods moved up in the list of methods.
+- not known: ranges of Grayson–Streed and Lee–Kesler–Plöcker, for want of a source that can be opened.
+- next / blockers: T1413.
+
+## 2026-12-27 · T1413 · Claude (Duet)
+- done: for the components of a flowsheet and every method, which data and binary parameters it would have: source, temperatures of the measurements, missing pairs and missing component data by name (`methods/parameters.py`, `runtime.method_parameters`). Entered k_ij stay with their equation (D933).
+- checked: on nine mixtures and all 24 methods against the engine set up with that method: the same methods can be used, and the missing pairs are the ones the solver warns about.
+- results that change: none.
+- next / blockers: T1414. The screen comes with T1416.
+
+## 2026-12-27 · T1414 · Claude (Duet)
+- done: azeotropes and second liquids of every pair under each method at the conditions of the flowsheet, with a time budget, and the pairs about which the methods disagree (`methods/behaviour.py`, `runtime.method_behaviour`, D934).
+- checked: the azeotropes against the T–x–y diagram of the same method; water with butanol, where Wilson finds an azeotrope and NRTL two liquids; gases, a time that is over, three components.
+- seen: Peng–Robinson and SRK split ethanol and water into two liquids, for want of a k_ij; PC-SAFT and CPA miss their azeotrope.
+- results that change: none.
+- next / blockers: T1415. Published azeotropes are compared in T1417.
+
+## 2026-12-27 · T1415 · Claude (Duet)
+- done: property methods that cannot describe the mixture are left out, each with the fact and its source; the rest stay in the order of the list, with cautions and without a score (`methods/elimination.py`, `runtime.eliminate_methods`, D935). Gases follow Henry's law in the methods that have it.
+- checked: water and butanol, ethanol and water, hexane and ethanol, benzene and toluene, gases in water, salts; five examples keep the method they are validated with. Published mixtures follow in T1417.
+- results that change: none.
+- next / blockers: T1416 needs T1401; T1417 can start.
+
+## 2026-12-27 · T1416 · Claude (Duet)
+
+- done: *Compare the methods for this mixture* on the Thermodynamics page: parameters, azeotropes and second liquids, reasons with their source and published measurements for every method, the left-out ones folded; *Use* and undo; progress and stop (`thermo/methodSearch.ts`, `MethodScreen.tsx`, `methods/evidence.py`, D941).
+- tests: `methodScreen.test.tsx`, `test_method_evidence.py`; `web/e2e/methods.spec.ts` with the real engine, on a desktop and in Turkish on a phone.
+- next / blockers: T1418.
+
+## 2026-12-27 · T1417 · Claude (Duet)
+
+- done: the elimination was run against 44 published azeotropes and second liquids. Rules added (D936): an azeotrope elsewhere counts as wrong, solubility in water as a witness, limits for nonpolar mixtures yield to agreement. Numbers and every failure by name in docs/VALIDATION.md.
+- tests: `engine/tests/test_known_mixtures.py`; all methods with `python scripts/check_method_elimination.py`.
+- next / blockers: T1416 needs T1401.
+
+## 2026-12-27 · T1418 · Claude (Duet)
+
+- done: *Model comparison* → *Whole flowsheet* solves copies with every method that was not left out; progress, stop, results kept outside the page, nothing solved twice, failures with their reason (`web/src/thermo/methodSolve.ts`, `MethodProcesses.tsx`, `runtime.method_variants`, D937).
+- tests: `engine/tests/test_method_solutions.py`, `web/src/analysis/compare.test.tsx`.
+- next / blockers: T1419.
+
+## 2026-12-27 · T1419 · Claude (Duet)
+
+- done: *Model comparison* names the unit at which another method parts from the flowsheet's own, by solving each unit with the same inlets (`methods/difference.py`, `MethodParting.tsx`, D938).
+- checked: flash where Raoult's law parts from NRTL; heater where Peng–Robinson's heat of liquid water does; a decanter; a recycle of hydrocarbons where PR and SRK agree on every unit.
+- next / blockers: T1420.
+
+## 2026-12-27 · T1420 · Claude (Duet)
+
+- done: sizes, utilities and annual cost of the solution with each method, side by side on one basis (`methods/cost.py`, `MethodCosts.tsx`, D939).
+- checked: the sums against the cost, utility and hydraulics tools; hours, charge and index change only their part; a flowsheet with units without a size has no annual cost.
+- next / blockers: T1421.
+
+## 2026-12-27 · T1421 · Claude (Duet)
+
+- done: stages, purity, phases, sizes, duties and costs under every solved method, each against a stated threshold: what changes with the method and what does not (`methods/decisions.py`, `MethodDecisions.tsx`, D940).
+- checked: Raoult's law against NRTL and Wilson on methanol and water; PR, SRK and Raoult's law on benzene and toluene; one answer twice changes nothing.
+- next / blockers: T1422 needs T1401.
+
+## 2026-12-27 · T1422 · Claude (Duet)
+
+- done: *Model comparison* shows the error of every method at published measurements that cover the flowsheet, orders by accuracy only where the measurements are independent of the parameters, and exports the whole comparison as PDF or Word (`methods/accuracy.py`, `MethodAccuracy.tsx`, `report/methods.ts`, D942).
+- checked: errors against the Validation Center; a case whose article the parameters name is not independent; no case, own parameters and unusable methods are said.
+- next / blockers: none in T1412–T1422.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.
 - Next / blockers: T1501 after merge. G1 remains closed under D851 (#400).
+
+## 2026-12-27 · T1402 · Claude (Duet)
+- done: `evidence_origins` lists every correlation and pair parameter that a solution uses with origin, source, range, use, distance outside the range and value (D902). *Data quality* shows it after a run and takes its "outside their range" from it.
+- results that change: none in the solver. *Data quality* now counts pairs outside their measurements and leaves out properties that the method does not read, so its number "Outside their range" changes.
+- checked: known gaps of the HDA plant (hydrogen–benzene measured at 303 K only), estimated and missing pairs, dissolved gases with and without Henry's law, entered correlations, columns, K-values, GERG-2008 (`test_evidence_origins.py`); the values are those of the property table.
+- next / blockers: none.
+
+## 2026-12-27 · T1403 · Claude (Duet)
+- done: number of points, mean absolute error, root mean square error, bias and largest deviation per quantity, method, field and kind of evidence, from the run of the cases (D903). Shown in the Validation Center after a run and in the summary of `opd benchmark` in every pull request.
+- checked: two groups recalculated without the runner (bubble pressures of propane and butane from the fugacities of Peng–Robinson, hydrate temperatures) agree to 1e-6; kinds of evidence are never pooled; no compared value is lost (`test_evidence_errors.py`). All 96 cases: 1669 values.
+- results that change: none.
+- next / blockers: T1404 puts T1401 to T1403 into the results.
+
+## 2026-12-27 · T1404 · Claude (Duet)
+- done: *Results → Evidence* lists balances, ranges, parameters, published cases and gaps of the solved flowsheet; each line opens what is behind it, and the named cases can be solved there to see the errors (D904).
+- results that change: none.
+- checked: `evidence.test.tsx` (sentences, links, failure), `e2e/evidence.spec.ts` (HDA example, Turkish, 390 px).
+- next / blockers: T1405 prints the same list.
+
+## 2026-12-27 · T1405 · Claude (Duet)
+- done: part *Evidence* in both reports (PDF and Word): the sentences of the screen, their limits, and in the design report the cases, the parameters to look at and the numbered sources (D905).
+- results that change: none.
+- checked: `report/evidence.test.ts` compares the printed sentences with those of the screen in both languages.
+- next / blockers: none.
+
+## 2026-12-27 · T1406 · Claude (Duet)
+- done: errors of all cases for releases 0.1.0 to 0.1.3 and today's state (`validation/releases/`, D906); the Validation Center and `opd benchmark` show each change with both values; `docs/EVIDENCE_GAPS.md` lists what the examples calculate and no case covers.
+- found, 0.1.3 against today: 16 errors smaller, 7 larger, 224 newly calculated. Larger by more than a few percent: outlet temperature of `dwsim-adiabatic-shift` 0.35 → 1.17 K, `dme-reactor` 2.6 → 3.0 K, `dwsim-conversion-reactor` 0.21 → 0.24 K. The second is a known gap, the others are within their limits. The cause was not looked into.
+- gaps: 25 of 42 phase equilibria and 39 of 99 units of the examples have no case.
+- results that change: none.
+- next / blockers: no new case was added; each needs an open source with its inputs.
+
+## 2026-12-27 · T1376 · Claude (Duet)
+- done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
+- checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
+- results that change: none.
+- known limits: at the default targets of 98 % a sequence can take minutes in the browser. Mixtures with a wide boiling range (pentane, heptane, nonane) stop at `column_not_converged` ("negative flow") at once; they get no verdict.
+
+## 2026-12-27 · T1407 · Claude (Duet)
+- done: *How these numbers were calculated* under the tables of utilities, equipment costs and cash flow and in the project economics: equation, inputs, result and source of each number, in English and Turkish (D916).
+- checked: each step of a price recalculated by hand in a test; the sums of the steps are the totals shown, on a solved column; a changed coefficient, price, operating time and discount rate changes its step.
+- results that change: none. The answers of `utilities`, `costing` and `cash_flow` have a new field `traces`.
+- not done: steps for the internal rate of return, the depreciation schedule and the minimum selling price.
+- next / blockers: T1408.
+
+## 2026-12-27 · T1408 · Claude (Duet)
+- done: steps of recycle loops (all four methods), of the bubble-point column with its search for a purity or recovery, of the columns solved all at once (general, reactive, rate-based) and of the optimiser: starting values, iterations, tolerance, last residuals and why it stopped (D917). A run without results shows them too.
+- checked: the numbers are those of the run in converged and failed runs; the answers of the examples are unchanged; fifteen examples and a plant with five loops take 15.50 s together, against 15.55 s before (best of six runs each, in turns; one flowsheet alone varies by up to 20 % from run to run, so the profile was read too: the steps take less than 0.3 % of a solve).
+- results that change: none. `results.traces` has entries for loops and the optimiser; the answer of a failed run has a new field `traces`.
+- not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
+- next / blockers: T1409.
 
 ## 2026-12-27 · T1501 · ChatGPT
 - Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).

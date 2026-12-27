@@ -16,7 +16,7 @@ export interface EngineClient {
   componentProperties(doc: unknown): Promise<OwnComponentRow[]>;
   validate(doc: unknown): Promise<EngineIssue[]>;
   /** One of the calculations next to the flowsheet, such as a phase diagram. */
-  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void): Promise<AnalysisResult>;
+  calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void, /** From `stopSignal`, for the calculations that can end early. */ stop?: string): Promise<AnalysisResult>;
   onProgress(listener: (step: string) => void): void;
   terminate(): void;
 }
@@ -97,7 +97,7 @@ export function startEngine(): EngineClient {
     binaryParameters: (doc) => call({ type: "binary_parameters", doc }),
     componentProperties: (doc) => call({ type: "component_properties", doc }),
     validate: (doc) => call({ type: "validate", doc }),
-    calculate: (name, doc, request, onPartial) => call({ type: "calculate", name, doc, request }, onPartial),
+    calculate: (name, doc, request, onPartial, stop) => call({ type: "calculate", name, doc, request, ...(stop ? { stop } : {}) }, onPartial),
     terminate: () => worker.terminate(),
   };
 }

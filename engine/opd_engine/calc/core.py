@@ -14,6 +14,7 @@ class Problem(ValueError):
     def __init__(self, code: str, **params: Any) -> None:
         super().__init__(code)
         self.code, self.params = code, params
+        self.trace: Any = None  # calculation steps up to the failure, as in `results.traces` (T1408)
 
 
 def issue(severity: Severity, code: str, unit: str | None = None, **params: Any) -> Issue:

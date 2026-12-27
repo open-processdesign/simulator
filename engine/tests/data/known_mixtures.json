@@ -1,0 +1,94 @@
+{
+ "about": "Published behaviour of boiling pairs at 1 atm for T1417. mass_fraction and layers are those of the first component.",
+ "sources": {
+  "handbooks": {
+   "text": "Lange's Handbook of Chemistry, 10th ed., and CRC Handbook of Chemistry and Physics, 44th ed., as listed in Wikipedia, Azeotrope tables",
+   "url": "https://en.wikipedia.org/wiki/Azeotrope_tables"
+  },
+  "edinburgh": {
+   "text": "Azeotrope Databank, University of Edinburgh, heterogeneous azeotropes",
+   "url": "https://www.homepages.ed.ac.uk/jwp/Chemeng/azeotrope/hetero.html"
+  },
+  "vle_methanol_water": {
+   "text": "measured boiling points, validation/methanol-ethanol-water-1atm.case.json"
+  },
+  "vle_cyclohexane_nonane": {
+   "text": "measured boiling points, validation/cyclohexane-nonane-1atm.case.json"
+  },
+  "vle_toluene_nonane": {
+   "text": "measured boiling points, validation/toluene-nonane-1atm.case.json"
+  }
+ },
+ "cas": {
+  "water": "7732-18-5",
+  "ethanol": "64-17-5",
+  "1-propanol": "71-23-8",
+  "2-propanol": "67-63-0",
+  "acetonitrile": "75-05-8",
+  "tetrahydrofuran": "109-99-9",
+  "pyridine": "110-86-1",
+  "methanol": "67-56-1",
+  "benzene": "71-43-2",
+  "toluene": "108-88-3",
+  "hexane": "110-54-3",
+  "heptane": "142-82-5",
+  "cyclohexane": "110-82-7",
+  "ethyl acetate": "141-78-6",
+  "butanone": "78-93-3",
+  "chloroform": "67-66-3",
+  "acetone": "67-64-1",
+  "methyl acetate": "79-20-9",
+  "acetic acid": "64-19-7",
+  "1-butanol": "71-36-3",
+  "isobutanol": "78-83-1",
+  "butyl acetate": "123-86-4",
+  "methyl isobutyl ketone": "108-10-1",
+  "nonane": "111-84-2"
+ },
+ "mixtures": [
+  {"components": ["ethanol", "water"], "kind": "homogeneous", "mass_fraction": 0.955, "temperature_C": 78.1, "source": "handbooks"},
+  {"components": ["1-propanol", "water"], "kind": "homogeneous", "mass_fraction": 0.717, "temperature_C": 87.7, "source": "handbooks"},
+  {"components": ["2-propanol", "water"], "kind": "homogeneous", "mass_fraction": 0.877, "temperature_C": 80.4, "source": "handbooks"},
+  {"components": ["acetonitrile", "water"], "kind": "homogeneous", "mass_fraction": 0.837, "temperature_C": 76.5, "source": "handbooks"},
+  {"components": ["tetrahydrofuran", "water"], "kind": "homogeneous", "mass_fraction": 0.95, "temperature_C": 64.2, "source": "handbooks"},
+  {"components": ["pyridine", "water"], "kind": "homogeneous", "mass_fraction": 0.57, "temperature_C": 92.6, "source": "handbooks"},
+  {"components": ["ethanol", "benzene"], "kind": "homogeneous", "mass_fraction": 0.324, "temperature_C": 68.2, "source": "handbooks"},
+  {"components": ["ethanol", "toluene"], "kind": "homogeneous", "mass_fraction": 0.68, "temperature_C": 76.7, "source": "handbooks"},
+  {"components": ["ethanol", "hexane"], "kind": "homogeneous", "mass_fraction": 0.21, "temperature_C": 58.7, "source": "handbooks"},
+  {"components": ["ethanol", "heptane"], "kind": "homogeneous", "mass_fraction": 0.49, "temperature_C": 70.9, "source": "handbooks"},
+  {"components": ["ethanol", "cyclohexane"], "kind": "homogeneous", "mass_fraction": 0.305, "temperature_C": 64.9, "source": "handbooks"},
+  {"components": ["ethanol", "ethyl acetate"], "kind": "homogeneous", "mass_fraction": 0.308, "temperature_C": 71.8, "source": "handbooks"},
+  {"components": ["ethanol", "butanone"], "kind": "homogeneous", "mass_fraction": 0.4, "temperature_C": 74.8, "source": "handbooks"},
+  {"components": ["ethanol", "chloroform"], "kind": "homogeneous", "mass_fraction": 0.07, "temperature_C": 59.4, "source": "handbooks"},
+  {"components": ["methanol", "acetone"], "kind": "homogeneous", "mass_fraction": 0.121, "temperature_C": 55.7, "source": "handbooks"},
+  {"components": ["methanol", "benzene"], "kind": "homogeneous", "mass_fraction": 0.395, "temperature_C": 58.3, "source": "handbooks"},
+  {"components": ["methanol", "chloroform"], "kind": "homogeneous", "mass_fraction": 0.126, "temperature_C": 53.5, "source": "handbooks"},
+  {"components": ["methanol", "toluene"], "kind": "homogeneous", "mass_fraction": 0.69, "temperature_C": 63.8, "source": "handbooks"},
+  {"components": ["methanol", "methyl acetate"], "kind": "homogeneous", "mass_fraction": 0.187, "temperature_C": 53.8, "source": "handbooks"},
+  {"components": ["acetone", "chloroform"], "kind": "homogeneous", "mass_fraction": 0.2, "temperature_C": 64.7, "source": "handbooks"},
+  {"components": ["acetone", "hexane"], "kind": "homogeneous", "mass_fraction": 0.59, "temperature_C": 49.8, "source": "handbooks"},
+  {"components": ["acetone", "cyclohexane"], "kind": "homogeneous", "mass_fraction": 0.67, "temperature_C": 53.0, "source": "handbooks"},
+  {"components": ["benzene", "cyclohexane"], "kind": "homogeneous", "mass_fraction": 0.55, "temperature_C": 77.8, "source": "handbooks"},
+  {"components": ["ethyl acetate", "cyclohexane"], "kind": "homogeneous", "mass_fraction": 0.54, "temperature_C": 72.8, "source": "handbooks"},
+  {"components": ["2-propanol", "benzene"], "kind": "homogeneous", "mass_fraction": 0.333, "temperature_C": 71.9, "source": "handbooks"},
+  {"components": ["2-propanol", "toluene"], "kind": "homogeneous", "mass_fraction": 0.58, "temperature_C": 80.6, "source": "handbooks"},
+  {"components": ["2-propanol", "hexane"], "kind": "homogeneous", "mass_fraction": 0.23, "temperature_C": 62.7, "source": "handbooks"},
+  {"components": ["2-propanol", "ethyl acetate"], "kind": "homogeneous", "mass_fraction": 0.25, "temperature_C": 75.3, "source": "handbooks"},
+  {"components": ["acetic acid", "toluene"], "kind": "homogeneous", "mass_fraction": 0.28, "temperature_C": 105.0, "source": "handbooks"},
+  {"components": ["acetic acid", "heptane"], "kind": "homogeneous", "mass_fraction": 0.3, "temperature_C": 92.3, "source": "handbooks"},
+  {"components": ["benzene", "water"], "kind": "heterogeneous", "mass_fraction": 0.911, "temperature_C": 69.4, "layers": [0.9994, 0.0007], "source": "edinburgh"},
+  {"components": ["1-butanol", "water"], "kind": "heterogeneous", "mass_fraction": 0.555, "temperature_C": 93.0, "layers": [0.799, 0.077], "source": "edinburgh"},
+  {"components": ["isobutanol", "water"], "kind": "heterogeneous", "mass_fraction": 0.7, "temperature_C": 89.7, "layers": [0.85, 0.087], "source": "edinburgh"},
+  {"components": ["butyl acetate", "water"], "kind": "heterogeneous", "mass_fraction": 0.729, "temperature_C": 90.7, "layers": [0.988, 0.0068], "source": "edinburgh"},
+  {"components": ["ethyl acetate", "water"], "kind": "heterogeneous", "mass_fraction": 0.919, "temperature_C": 70.4, "layers": [0.967, 0.087], "source": "edinburgh"},
+  {"components": ["toluene", "water"], "kind": "heterogeneous", "mass_fraction": 0.798, "temperature_C": 85.0, "layers": [0.9995, 0.0006], "source": "edinburgh"},
+  {"components": ["heptane", "water"], "kind": "heterogeneous", "mass_fraction": 0.871, "temperature_C": 79.2, "layers": [0.9998, 0.0001], "source": "edinburgh"},
+  {"components": ["cyclohexane", "water"], "kind": "heterogeneous", "mass_fraction": 0.915, "temperature_C": 69.8, "layers": [0.9999, 0.0001], "source": "edinburgh"},
+  {"components": ["chloroform", "water"], "kind": "heterogeneous", "mass_fraction": 0.97, "temperature_C": 56.3, "layers": [0.008, 0.998], "source": "edinburgh"},
+  {"components": ["methyl isobutyl ketone", "water"], "kind": "heterogeneous", "mass_fraction": 0.76, "temperature_C": 87.9, "layers": [0.984, 0.02], "source": "edinburgh"},
+  {"components": ["methanol", "hexane"], "kind": "heterogeneous", "mass_fraction": 0.269, "temperature_C": 50.0, "layers": [0.15, 0.58], "source": "edinburgh"},
+  {"components": ["methanol", "water"], "kind": "none", "source": "vle_methanol_water"},
+  {"components": ["cyclohexane", "nonane"], "kind": "none", "source": "vle_cyclohexane_nonane"},
+  {"components": ["toluene", "nonane"], "kind": "none", "source": "vle_toluene_nonane"}
+ ]
+}

@@ -6,7 +6,7 @@ import { useRun, type Trace, type TraceStep } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { useExplanation, type Finding } from "./useExplanation";
 import { TRACE_STEPS } from "./traceCatalog";
-import { traceLabel, traceTable, traceValue } from "./traceValue";
+import { traceLabel, traceName, traceTable, traceValue } from "./traceValue";
 
 const NO_ISSUES: EngineIssue[] = [];
 
@@ -35,19 +35,45 @@ export function TraceSection({ traces, doc }: { traces: Record<string, Trace>; d
             onClick={() => setSelected(id)}
             className={`num rounded-md border px-2 py-1 text-sm ${id === active ? "border-accent bg-accent-soft text-text" : "border-border text-muted hover:text-text"}`}
           >
-            {id} <span className="font-sans text-xs text-subtle">{t(`units.${typeOf(id)}`, { defaultValue: "" })}</span>
+            {traceName(t, id)} <span className="font-sans text-xs text-subtle">{t(`units.${typeOf(id)}`, { defaultValue: "" })}</span>
           </button>
         ))}
       </div>
-      {current && <TraceView id={active} trace={current} findings={explanation?.units[active]?.findings} />}
+      {current && <TraceView tab id={traceName(t, active)} trace={current} findings={explanation?.units[active]?.findings} />}
     </section>
   );
 }
 
-export function TraceView({ id, trace, findings }: { id: string; trace: Trace; /** What the numbers of a step say (T318). */ findings?: Finding[] }) {
+/** The steps of numbers that belong to no unit alone, such as costs (T1407): one number is chosen, its steps are shown. */
+export function CalculationSteps({ traces, label }: { traces?: Record<string, Trace>; label: (id: string) => string }) {
+  const { t } = useTranslation();
+  const [selected, setSelected] = useState("");
+  const [open, setOpen] = useState(false);
+  const ids = Object.keys(traces ?? {});
+  if (!traces || ids.length === 0) return null;
+  const active = traces[selected] ? selected : traces.total ? "total" : ids[0];
+  return (
+    <details className="rounded-md border border-border bg-surface p-4" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer text-sm font-semibold">{t("trace.how")}</summary>
+      {open && (
+        <div className="mt-3 flex flex-col gap-3">
+          <label className="flex flex-wrap items-center gap-2 text-sm text-muted">
+            {t("trace.which")}
+            <select value={active} onChange={(e) => setSelected(e.target.value)} className="h-7 max-w-full rounded-sm border border-border-strong bg-surface px-1.5 text-sm text-text">
+              {ids.map((id) => <option key={id} value={id}>{label(id)}</option>)}
+            </select>
+          </label>
+          <TraceView key={active} id={label(active)} trace={traces[active]} />
+        </div>
+      )}
+    </details>
+  );
+}
+
+export function TraceView({ id, trace, findings, tab }: { id: string; trace: Trace; /** Shown under a tab. */ tab?: boolean; /** What the numbers of a step say (T318). */ findings?: Finding[] }) {
   const { t } = useTranslation();
   return (
-    <div role="tabpanel" aria-label={t("trace.for_unit", { id })} className="rounded-md border border-border bg-surface p-4">
+    <div role={tab ? "tabpanel" : "group"} aria-label={t("trace.for_unit", { id })} className="rounded-md border border-border bg-surface p-4">
       <ol className="flex flex-col gap-4">
         {trace.steps.map((step, n) => (
           <TraceStepView key={`${step.key}-${n}`} step={step} n={n + 1} findings={findings?.filter((f) => f.step === n) ?? []} />
@@ -76,7 +102,7 @@ function TraceStepView({ step, n, findings }: { step: TraceStep; n: number; find
     <li className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold"><span className="num text-accent-strong">{n}.</span> {t(`trace.steps.${step.key}.title`, { defaultValue: step.key })}</h3>
       <p className="text-sm text-muted">{t(`trace.steps.${step.key}.text`, { defaultValue: "" })}</p>
-      {info && <p className="num rounded bg-surface-muted px-2 py-1 text-sm" aria-label={t("trace.equation")}>{info.equation}</p>}
+      {info?.equation && <p className="num rounded bg-surface-muted px-2 py-1 text-sm" aria-label={t("trace.equation")}>{info.equation}</p>}
       {step.values && Object.keys(step.values).length > 0 && (
         <dl className="grid grid-cols-[auto_auto_auto] justify-start gap-x-3 text-sm">
           {Object.entries(step.values).map(([name, q]) => {

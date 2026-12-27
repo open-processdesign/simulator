@@ -1582,11 +1582,36 @@ The baseline costs require no further flowsheet solves. The improvement budget c
 
 ## D776 — The comparison screen shows only what the engine calculated (Claude, Duet; T1376)
 
-The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that is not in the engine yet is listed as "not available yet" and leaves its places empty, so the tool can be on the site before the prototype is complete without an invented number. After every step the report (T1375) judges what is known so far; the verdicts, reasons and numbers on the screen are those of the report, in its words, so that screen and printed report cannot differ. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.
+The screen runs the parts of the prototype as steps (`web/src/synthesis/steps.ts`); each takes the `Comparison` of the step before. A step that has not run leaves its places empty and is listed as not run. After every step the report (T1375) judges what is known so far; the verdicts, reasons and numbers on the screen are those of the report, in its words, so that screen and printed report cannot differ. Data marked `fixture` are refused when an answer arrives and again when it is drawn; a test keeps the fixtures out of the code of the app.
 
 The answer belongs to the open process, not to the page: opening an alternative leaves the page, and the calculation goes on meanwhile. An alternative opens in a tab of its own, so the user's flowsheet is never replaced. Once there is a rigorous solution, its flowsheet is the one that opens, because the numbers on the screen come from it; the shortcut version stays available.
 
-**Stop** ends after the step that runs, because the worker takes no message while Python calculates. A long step has to come in pieces to be stopped earlier: a call that solves a few flowsheets, returns the comparison with what is known, and is called again until nothing is `not_run`.
+**Stop** ends after the piece that runs, because the worker takes no message while Python calculates. The rigorous solution of one sequence can take minutes in a browser, so the screen asks for one sequence at a time and shows each at once. The search is one call and is stopped through D777.
+
+## D900 — What a published case covers is read from its file, not from its solution (Claude, Duet; T1400)
+
+The index of the cases holds only what a file states: feeds, specifications, conditions of a calculation and the reference values. Solving a case would give the temperatures and compositions inside a plant as well, but those are answers of our own engine and nobody published them. What is not stated is `None`, and later steps have to say "not stated". Five rules follow:
+
+- **One entry for each thing that is compared.** A plant with sixteen compared units has sixteen entries; a unit whose results are not compared has none.
+- **Components of a unit** are those that can reach it from the feeds and the reactions before it, because the file says which feeds there are.
+- **The equilibrium of a drum** is at the conditions of the drum, not of its feed.
+- **A calculation asked for a temperature** is at the printed temperature. The one in the request is a start value.
+- **Names are not substances.** Some calculations call a component "n2" without a registry number. Such names are kept as labels and never matched.
+
+## D901 — When a published case speaks about a flowsheet (Claude, Duet; T1401)
+
+Each unit, and each phase equilibrium, of a solved flowsheet is held against the index of the cases (D900). The rule uses stated facts only:
+
+1. A case **counts** if it compares the same thing (a unit of the same type, or an equilibrium of the same phases) and contains every component that is present, from a mole fraction of 1e-6 as in *Data quality*. For an equilibrium the method must be the same, because the method is what the measurement tests. For a unit another method is a difference.
+2. Then **differences** are listed with both sides: method, parameters entered by hand, temperature, pressure, and composition of each component. A component that only the case has counts as absent here, so it differs if the case never came near zero. Conditions that the case does not state are listed as **unknown**.
+3. **Covered** means a case without a difference and without an unknown. **Partly covered** means there is a case, with a difference or an unknown. **No evidence** means no case. A component that no case has therefore always gives no evidence.
+4. Whoever opens the flowsheet of a case itself gets **covered** for the units that the case compares: this solution is the one that was compared. A fingerprint of everything that decides the solution recognises it; one changed value ends it.
+
+Rounded values need room at the edges: 0.5 K, 1 % of the pressure, 0.005 in mole fraction. That is room for digits, not a judgement of what is near enough. Several units of a case with the same components, method and parameters form one series, as the points of a measured mixture do. The range is that of temperature, pressure and composition each for itself; that every combination inside was tested is not claimed.
+
+For a mixture of three or more the pairs that a case with the same method contains are listed as well, because activity models are built from pairs. That does not change the verdict. There is no score and no percentage, and the counts are kept apart for units and equilibria.
+
+"Covered" says that a published value was compared under these conditions, not that the engine agreed with it. How far it was off is T1403.
 
 ## D899 — The full vision in two independent tracks (maintainer, 27 December 2026)
 
@@ -1598,6 +1623,166 @@ Three choices keep the sides apart: templates get a file beside the OPD file, so
 
 Not registered, with reasons: an automatic mode that changes the property method (the choice stays with the user), genetic algorithms and NSGA-II (thousands of solves of seconds each), a composite score of reliability, detailed plant layout. Languages and 3D are registered as asked, and come last.
 
+## D932 — One file says what every property method can do (Claude, Duet; T1412)
+
+`engine/opd_engine/methods/methods.json` holds kind, phases, needed data, binary parameters, range and limits of the 24 methods, each statement with its source. The engine and the site read the same file. It is JSON and not a Python table because the site needs it without the engine; the bundle of the engine now takes `*.json` too.
+
+- **Two effects.** `cannot` is something a method is unable to describe whatever its parameters are, such as two liquids with Wilson; `approximate` is something it describes poorly. Only the first can leave a method out later.
+- **The limit of 10 bar** for an ideal-gas vapour is a rule of thumb (Carlson; the authors of UNIFAC 2.0 chose the same limit for their data and call it a compromise), so it is `approximate`. A component above its critical temperature has no vapour pressure, so there an activity model without Henry's law is `cannot`.
+- **Unknown stays unknown.** Temperature and pressure ranges stand only where a source that can be opened states them: GERG-2008, IF97 and Pitzer. For Grayson–Streed and Lee–Kesler–Plöcker only vendor manuals or no open text were found, so the range is null.
+- **Not listed as limits of a method:** missing parameters. They depend on the components (T1413).
+- The suggestion (T101) and the comparison (T199) read the file; their answers for the 21 examples and the list of methods stay the same, which tests hold. On the Thermodynamics page the two UNIFAC methods now stand after UNIQUAC.
+
+## D933 — A k_ij of the user stays with the equation it was fitted with (Claude, Duet; T1413)
+
+All equations of state store their pair parameter under the name `kij`. Changing the method of a flowsheet therefore carries a k_ij fitted for Peng–Robinson over to PC-SAFT or SRK, where the same number means something else. When methods are compared (`methods/parameters.py: with_method`), an entered k_ij goes along only between Peng–Robinson, PRSV and tc-PR, which share their k_ij in the engine's own tables; every other method takes its own table or estimate. A separate enthalpy method, chosen for the first method, is left behind as well. The flowsheet itself is not changed, and neither is the behaviour when the user changes the method by hand.
+
+## D934 — Phase behaviour of every method at the conditions of the flowsheet (Claude, Duet; T1414)
+
+`methods/behaviour.py` asks every usable method for the azeotropes and second liquids of each pair, at the lowest and highest pressure of the separators, and for second liquids also at 25 °C and at the temperatures of the separators. It uses the searches that exist: the flash with two liquids, `synthesis/screening.py: obstacles` and `ternary.py`.
+
+- **Two liquids first.** On the boiling line of one liquid that would split, equations of state have azeotropes without meaning (Peng–Robinson: four for hexane and water, near 160 K) and take 20 s to find them. A pair that splits when it boils therefore gets its heterogeneous azeotrope only.
+- **Gases.** A pair with a component above its critical point where the other boils is reported as `gas`, not as "no azeotrope".
+- **Time.** The budget holds per method and is looked at between the searches. What had no turn is `unfinished`.
+- **Not looked for:** azeotropes of three components with an equation of state or with a pair that splits, and of four and more.
+
+## D935 — What leaves a property method out (Claude, Duet; T1415)
+
+A method is left out for a stated fact, never for a rank. `methods/elimination.py` knows three kinds of facts:
+
+1. **Data and parameters.** A component without the data that the method needs; for an activity model also a pair without parameters, because the engine then counts the pair as ideal and the method says nothing about it. An equation of state with k_ij = 0 still says something, so there it is a caution.
+2. **Limits that are `cannot`** in `methods.json` and meet the components: salts, petroleum cuts, bonding molecules, components above their critical temperature.
+3. **What is known of the boiling pairs.** The app has no table of measured azeotropes, but parameters that were fitted to measurements. If the methods with such parameters agree that a pair splits, mixes or has an azeotrope, a method that gives the opposite is left out. The names of the methods that were asked stand in the reason.
+
+- **A second liquid needs a second witness.** NRTL and UNIQUAC with ChemSep's parameters split boiling hexane and ethanol, which mix; parameters fitted to boiling data do that. Modified UNIFAC (Dortmund), fitted to liquid–liquid equilibria too, must agree, else the question stays open and leaves nothing out.
+- **Too close to call.** An azeotrope within 0.05 of a pure component, or between components that boil within 2 K of each other and hardly below them, counts neither way.
+- **Gases.** NRTL and Wilson are judged with Henry's law for the gases if constants are known for every solvent, as the suggestion (T101) proposes them. The document is not changed.
+- **Pressure above 10 bar, estimated parameters, one k_ij for a polar pair** are cautions. So is Raoult's law for polar mixtures without an azeotrope: it is poor there, but no fact at hand forbids it.
+- If all methods are left out the answer is `none_remains`; if nothing is known of any pair it is `nothing_known`, and what remains was only checked against 1 and 2.
+
+## D941 — The methods side by side on the Thermodynamics page (Claude, Duet; T1416)
+
+- **The user chooses.** The search changes nothing; *Use* changes the method, with Henry's law for the gases with which the method was judged, and is one step of undo. The remaining methods stay in the order of the list and are not ranked.
+- **Order of the search.** First the methods whose parameters say what is known of a pair; PSRK, PC-SAFT and CPA last, because they take most of the time. *Stop* ends after the method that runs, judges with what is known by then, and says that this can still change. A method that is out for another reason (a missing component, a salt) is not searched.
+- **Evidence** is a published measurement of the mixture, or of a part of it, that the Validation Center compares with the method. The screen names it and does not say how good the method was; T1422 does that for a solved flowsheet. The rule of D901 is for solved flowsheets and is not used here, because the method is chosen before.
+- The search lives outside the page and goes on when the user leaves it. Changed components or parameters make the answer old; the choice of a method does not.
+
+## D936 — What the known mixtures changed in the elimination (Claude, Duet; T1417)
+
+The rules of D935 were run against 44 published azeotropes and miscibility gaps. The rules changed, the list did not: a mixture on which the app fails stays in it and is named in `docs/VALIDATION.md`.
+
+- **An azeotrope in another place counts as wrong**, if it is more than 0.1 mole fraction or 3 K outside the range of the known ones. Before, any azeotrope at all was enough.
+- **A second liquid without fitted parameters:** the solubility in water that follows from a measured Henry's constant and the vapour pressure at 25 °C counts as a witness if it is below 0.01, together with modified UNIFAC (Dortmund). Without it nothing was known of heptane or chloroform with water.
+- **The general rule yields to the special fact.** Regular solution and Flory–Huggins are for nonpolar mixtures; where they agree with what is known of every pair of the polar components, that limit becomes a caution. Grayson–Streed, which is no plain activity model here, keeps the limit.
+- **What was not compared is said:** a method without an answer for a pair with a fact gets the caution `not_compared`.
+- **Remaining is not a recommendation.** Where nothing fitted to measurements is known, even Raoult's law remains, though the pair may have an azeotrope. The site must say so beside the result.
+
+## D937 — One flowsheet with every method (Claude, Duet; T1418)
+
+- **Copies.** `methods/variant.py` gives each copy its property method and parameters by the rules of the elimination (D933, D935): k_ij stay with their equation, and gases follow Henry's law where the method has it. The flowsheet's own method is taken exactly as the user has it. Methods of single units stay.
+- **Which methods.** The ones that the elimination did not leave out, plus the own one; without an elimination the usual family as before (T199). The user can tick any other, also one that was left out.
+- **Not solved twice.** The key is the whole input of a run (`runInput`) with the method in it. Solutions are kept while the process stays the same, whichever methods are shown; the last run of the flowsheet counts too. A solution that did not converge is kept as such; one where the engine broke off is asked for again.
+- **Stop** ends after the method that runs, because a solve in the browser cannot be broken off without starting Python again.
+
+## D938 — The unit at which two methods part (Claude, Duet; T1419)
+
+- **Same inlets.** Every unit is solved once more with the other method, alone, with the streams of the first solution. Comparing the two solved flowsheets would blame every unit behind the first difference.
+- **Order.** The first unit in the order of the calculation that differs is named. In a recycle that order begins where the loop is cut, and the answer says so.
+- **Heat** is compared as duty or power, each a difference of enthalpies inside one method. The enthalpies of a stream itself are never compared: their zero points differ by kilojoules per mole.
+- **A stream keeps its phase.** A boiling liquid at the temperature of the first method can be a wet vapour for the second. If the stream was one phase, it keeps phase and pressure, its temperature follows, and that shift is taken off the outlet difference.
+- **Thresholds**, by convention and shown on the screen: 1 % of the inlet flow for a component in an outlet, 1 K, 0.01 in the vapour fraction, 2 % of a duty and at least 100 J per mole of feed. They say what is worth looking at, not what is accurate.
+- Units with solids or with a method of their own, and salt solutions, are not compared.
+
+## D939 — Cost of the difference between methods (Claude, Duet; T1420)
+
+- `methods/cost.py` adds nothing of its own: equipment from `costing.py`, duties and powers from `utilities.py`, and the diameter of a rigorous column without one from `hydraulics.py`, as the comparison of distillation sequences does (T1374). Annual cost = total module cost × capital charge + utilities, with the same starting values (8000 h, 20 % per year).
+- One basis for all methods of a comparison: hours, capital charge, cost index and the default prices. It comes back with every answer.
+- A unit without a size or a duty without a utility gives no annual cost for that method. The units are named; the sums of what has a price are shown.
+
+## D940 — When a result depends on the method (Claude, Duet; T1421)
+
+A result changes with the method if the solutions lie further apart than its threshold: 0.005 in a product's mole fraction; one whole stage and more than 10 % of the stages; 10 % of a size or of the equipment cost; 5 % of a duty, of the utilities or of the annual cost; any change of the phase of a stream. An item of equipment or a duty that only some methods need changes too. The thresholds are conventions for what deserves a second look, chosen below the accuracy of the cost estimate; they stand beside every row.
+
+That the methods agree is never shown as accuracy. The list of steady results is folded, and the text says that all methods can be wrong together. A method without a solution is named: whether the flowsheet can be solved depends on the method too.
+
+## D942 — Methods against measurements (Claude, Duet; T1422)
+
+- **Which measurements speak** is decided by the rule of T1401 (D901) for the phase equilibria of the solved flowsheet. Conditions outside the measured range are listed with both sides. Only measured equilibria of the Validation Center are used, and every method is calculated at the measured points anew, with its default parameters. A method with parameters entered by the user for these components is not compared, because its points were not calculated with them.
+- **Independent** means that the measurements took no part in the parameters. The parameters name their articles where they were fitted to the NIST archive, so the same article is found by its DOI. Points of three or more components are independent of parameters fitted to pairs, unless pairs of the same article were used. Tables that do not list their measurements (ChemSep, UNIFAC, PSRK) give *not known*.
+- **An order appears only** for one quantity of one named case, and only among at least two methods for which the measurements are independent and every point was found. The errors of the others stand in the table without a place in the order. There is no order over quantities, cases or the flowsheet.
+- **Report.** `report/methods.ts` prints every card in the words of the screen (`thermo/methodTexts.ts`), as PDF or Word.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
+
+## D902 — A range counts only where the solution reads the parameter (Claude, Duet; T1402)
+
+*Data quality* compared the data range of every property with the temperatures of the streams, also of properties that the method never reads. Peng–Robinson takes no vapour pressure, so its range says nothing there; and the pairs, which decide a separation most, had no range at all. The list of T1402 is made by the engine from the places where it reads a correlation:
+
+- the ideal-gas heat capacity everywhere; vapour pressure, heat of vaporization and liquid heat capacity in the balances of activity models only;
+- viscosity and heat capacity of the stream table for streams of one phase; the density of a liquid as long as no component is above its critical temperature (D830). These lines are marked "only in the stream table", because they do not touch the balances;
+- a pair where its phases are in equilibrium and both components are present with more than 0.001, which is the rule of the solver's own warning (T1345). That warning starts 50 K outside the measurements; the list says it from half a kelvin on, with the distance.
+
+Each line has source, range, use, distance and the value that was used. A range that the source does not state (ChemSep) is "not stated" and not counted as inside. Estimates have no range. Conductivity and surface tension enter no solution, only the sizing of equipment, and are not listed.
+
+## D903 — What an error statistic may pool (Claude, Duet; T1403)
+
+The statistics are made from a run of the cases, in the Validation Center and in `opd benchmark`. One line holds one quantity, one method, one field (the `group` of the case) and one kind of evidence. The kinds are never added up: agreement with CHEMCAD says that two programs do the same, a measurement says something about nature. The field stays apart because the temperature of a dew point and that of a plant stream are errors of different things.
+
+- **Scale.** Temperatures as a difference in K, fractions and pH as a difference, everything else relative to the reference.
+- **Near zero.** A flow, a duty, an adsorbed amount or an enthalpy below 1 % of the largest one of its case gives no relative error. It is counted and named, not dropped in silence. Densities and sizes are never near zero, however small the number is in its unit.
+- **Known gaps are included.** They are errors like all others; leaving them out would make the engine look better than it is.
+- A value without an answer is counted and not averaged.
+- "Field" and "quantity" follow from the case file (`group`, path and unit); nothing is added to the files.
+
+## D904 — The evidence list states facts and gives no score (Claude, Duet; T1404)
+
+*Results → Evidence* has five lines in a fixed order: balances, ranges, parameters, published cases, gaps. A line says how many, and opens what is behind it.
+
+- **No score, no colour for "good".** Only what needs a look is marked. A single number would hide which of the five is weak.
+- **"No evidence" is a line of its own** and never folded into the cases. It says why there is none and what is nearest: the same mixture with another method, or the pairs that have a case.
+- **Another simulator is named "Simulator" beside each such case**, and the list says that only measurements show accuracy.
+- **The errors are not shown until asked.** They come from solving the named cases in the browser, so they belong to the engine that is running.
+- The sentences are made in one place (`web/src/evidence/words.ts`), so that screen and report cannot differ.
+
+## D905 — How much of the evidence is printed (Claude, Duet; T1405)
+
+- **The short report** gets the five lines and the sentence on their limits. **The design report** adds a table of units and equilibria with up to two cases each, a table of the parameters that are outside their range, estimated or missing, and the numbered sources of the cases named.
+- The part can be left out of the design report like any other. When it is in, its limits are in: they are one part.
+- When the engine cannot answer, the report is still made and says that the evidence could not be looked up.
+- Errors of the cases are not printed. They exist only after the reader has solved the cases on the screen, and a report must not depend on that.
+
+## D906 — How errors are kept from release to release (Claude, Duet; T1406)
+
+- **One file per release** in `validation/releases/`, one line per case, quantity and method. A new version cannot pass the tests without its file.
+- **Only the engine differs between two files.** The releases 0.1.0 to 0.1.3 had no Validation Center. Their engines were unpacked from the tags and given today's cases, comparison and libraries. What an old engine cannot calculate has no line; that is "newly calculated" later, not an improvement.
+- **The published values have a fingerprint.** If a case was corrected, the line says so and does not show a change of the engine.
+- **A state between two releases** is kept under its date. The first one is 27 December 2026, because the last release is three weeks and many methods older.
+- A change below 0.001 K or 0.001 % is the last digit of an iteration and not shown.
+- **The gaps** are what the examples calculate and no case covers, made by solving every example. No case was added with this task: that needs an open source with the inputs.
+
+## D777 — Stop reaches the search through an address that the page withdraws (Claude, Duet; T1376)
+
+A search for better designs (T1374) asks between two flowsheets whether to stop, but it runs in the worker, which takes no message until Python returns. Shared memory would solve this, but needs response headers that GitHub Pages cannot send; ending the worker would lose the results and load Python again. So the page makes a small object with an address of its own (`URL.createObjectURL`), the worker asks for that address before every flowsheet with a synchronous request, and **Stop** withdraws it (`web/src/engine/stopSignal.ts`). Nothing leaves the computer, and it works offline. The search returns the best designs so far, and the next one goes on from them.
+
+The search never starts by itself, because every flowsheet takes many seconds: the user says how many. Operating time, capital charge and uncertainty are inputs with starting values (8000 h/year, 20 % per year, 10 %), not properties of the plant. 8000 h/year is also that of the published comparison for T1377. The uncertainty is only what can differ between two sequences (whole stages, the reach of the search, cost correlations at different sizes): the full error of such an estimate, usually taken as about ±30 %, is mostly common to all and cancels in a difference (D772), and with it a sequence would have to cost 42 % more to be rejected. That the differing part is 10 % is an assumption, not a measurement, so the screen says what it does and the user can change it. The report prints these inputs with every result.
+
+## D916 — Steps of costs and economics (Claude, Duet; T1407)
+
+`utilities`, `costing` and the cash flow return `traces` in the format of the unit traces (D050): one per load, per row of equipment, per total and per measure, under the same id as the number. Each step is written at the place where the calculation runs and holds its variables, so there is no second calculation that could differ. The answers of the tools are not saved in the flowsheet, so the file format does not change. The quick project economics in *Results* calculates in the browser and returns its steps in the same way.
+
+A source is named only for a number that comes from it: a price or a CO₂ factor of the user removes the source of the default. The size in a price correlation, the gauge pressure in bar and money in another currency keep their unit in every unit set, because the coefficients beside them hold for that unit only.
+
+The internal rate of return has no steps: it is a root found by bisection, and its check is the present value at that rate. A result without steps will say so (T1410).
+The search never starts by itself, because every flowsheet takes many seconds: the user says how many. Operating time, capital charge and uncertainty are inputs with starting values (8000 h/year, 20 % per year, 10 %), not properties of the plant. 8000 h/year is also that of the published comparison for T1377. The uncertainty is only what can differ between two sequences (whole stages, the reach of the search, cost correlations at different sizes): the full error of such an estimate, usually taken as about ±30 %, is mostly common to all and cancels in a difference (D772), and with it a sequence would have to cost 55 % more than the cheapest one to be rejected (at 10 % it is 15 %). That the differing part is 10 % is an assumption, not a measurement, so the screen says what it does and the user can change it. The report prints these inputs with every result.
+
+## D917 — Steps of the iterative solvers (Claude, Duet; T1408)
+
+A solver notes its starting values and the size of its residuals while it runs, a few numbers per iteration that it calculates anyway; `solver_traces.py` puts them into the format of the unit traces when the run is over. The steps of a column stand in the trace of the unit, those of a loop under `recycle/<stream at which it is cut>` and those of the optimiser under `study/optimiser` in `results.traces`. A slash cannot be part of the id of a unit.
+
+A run that fails has no results, and nothing is added to the flowsheet. Its steps come back beside the messages, in the field `traces` of the answer, and the app shows them under *Calculation steps* until the next run.
+
+**The optimiser is watched from outside.** `adapters/study.py` belongs to the other side (`docs/WORK_SPLIT.md`), so the recorder sees the flowsheets that it solves, not the answer of SciPy. It can say that every combination was tried, or that two trials in a row came within 10⁻⁵ of the range of the inputs; otherwise it says that the search ended and that the reason is not recorded. It never says that the limit of trials or the tolerance was the cause without knowing it.
+
+Not covered: the search for the temperature of a flash, the integration of a reactor and the simultaneous solution of a flowsheet, which has its own convergence chart.

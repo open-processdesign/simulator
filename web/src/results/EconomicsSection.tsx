@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { RunResults } from "@/state/RunProvider";
-import { calculateEconomics } from "./economics";
+import { economicsWithSteps } from "./economics";
+import { CalculationSteps } from "./TraceView";
 import { equipmentPurchaseCost, TURTON_BASE_CEPCI } from "./equipmentCost";
 
 const FIELDS = [
@@ -27,7 +28,8 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
   const basis = useCorrelations
     ? { ...input, currency: "USD", reference_cepci: TURTON_BASE_CEPCI, reference_purchase_cost: total }
     : input;
-  const result = calculateEconomics(basis);
+  const calculated = economicsWithSteps(basis);
+  const result = calculated?.results;
   const money = result && new Intl.NumberFormat(i18n.resolvedLanguage, {
     style: "currency", currency: basis.currency, currencyDisplay: "code",
   });
@@ -109,6 +111,7 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
       ) : <p className="mt-3 text-sm text-muted">
         {t(useCorrelations ? "economics.correlation_requirements" : "economics.requirements")}
       </p>}
+      {calculated && <div className="mt-4"><CalculationSteps traces={{ npv: calculated.trace }} label={(id) => t(`trace.names.${id}`)} /></div>}
     </section>
   );
 }

@@ -1,0 +1,1824 @@
+{
+ "doc": {
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "t",
+  "thermo": {
+   "package": "NRTL"
+  },
+  "components": [
+   {
+    "id": "a",
+    "name": "acetone",
+    "cas": "67-64-1"
+   },
+   {
+    "id": "m",
+    "name": "methanol",
+    "cas": "67-56-1"
+   }
+  ],
+  "units": [
+   {
+    "id": "FEED",
+    "type": "feed"
+   },
+   {
+    "id": "F-1",
+    "type": "flash",
+    "specs": {
+     "temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325.0,
+      "unit": "Pa"
+     }
+    }
+   },
+   {
+    "id": "TOP",
+    "type": "product"
+   },
+   {
+    "id": "END",
+    "type": "product"
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": {
+     "unit": "FEED",
+     "port": "out"
+    },
+    "to": {
+     "unit": "F-1",
+     "port": "in"
+    },
+    "state": {
+     "temperature": {
+      "value": 300.0,
+      "unit": "K"
+     },
+     "pressure": {
+      "value": 101325.0,
+      "unit": "Pa"
+     },
+     "molar_flow": {
+      "value": 1.0,
+      "unit": "mol/s"
+     },
+     "mole_fractions": {
+      "a": 0.3,
+      "m": 0.7
+     }
+    }
+   },
+   {
+    "id": "S2",
+    "from": {
+     "unit": "F-1",
+     "port": "vapor"
+    },
+    "to": {
+     "unit": "TOP",
+     "port": "in"
+    }
+   },
+   {
+    "id": "S3",
+    "from": {
+     "unit": "F-1",
+     "port": "liquid"
+    },
+    "to": {
+     "unit": "END",
+     "port": "in"
+    }
+   }
+  ]
+ },
+ "solutions": [
+  {
+   "method": "NRTL",
+   "thermo": {
+    "package": "NRTL"
+   },
+   "input": "NRTL",
+   "issues": [],
+   "results": {
+    "engine": "reference",
+    "engine_version": "opd-reference 0.1 (thermo 0.6.1)",
+    "converged": true,
+    "timestamp": "2026-12-27T20:01:51+00:00",
+    "streams": {
+     "S1": {
+      "temperature": {
+       "value": 300.0,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 1.0,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.3,
+       "m": 0.7
+      },
+      "mass_flow": {
+       "value": 0.039853044,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039853044,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -34503.53062050771,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -34503.53062050771,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -99.05324910402962,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 94.52386020660222,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.00038288227756660465,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 783.7274165973506,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 5.0850644185738595e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.43719977826536915,
+       "m": 0.5628002217346308
+      }
+     },
+     "S2": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.19399697343168104,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 1.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.4049554232484431,
+       "m": 0.5950445767515569
+      },
+      "mass_flow": {
+       "value": 0.00826151587324553,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.04258579774263822,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": 1940.946247893024,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": 376.53769768482397,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": 11.779538135854443,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 60.03982467602961,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 9.654147794915035e-06,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 1.5655382455032338,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 0.00527710894127017,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.5522841878586476,
+       "m": 0.4477158121413523
+      }
+     },
+     "S3": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.8060030265683189,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.27473826550983405,
+       "m": 0.725261734490166
+      },
+      "mass_flow": {
+       "value": 0.03159152812675447,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039195297145793895,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -31630.37197737567,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -25494.175545246533,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -89.99893857344658,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 100.1578818380533,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.00027443316666118527,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 751.080386324221,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 4.2061447352344075e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.4071039983840293,
+       "m": 0.5928960016159708
+      }
+     }
+    },
+    "units": {
+     "F-1": {
+      "duty": {
+       "value": 9385.892772945997,
+       "unit": "W"
+      },
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "vapor_fraction": {
+       "value": 0.19399697343168104,
+       "unit": "1"
+      }
+     }
+    }
+   }
+  },
+  {
+   "method": "WILSON",
+   "thermo": {
+    "package": "WILSON",
+    "binary_parameters": []
+   },
+   "input": "WILSON",
+   "issues": [],
+   "results": {
+    "engine": "reference",
+    "engine_version": "opd-reference 0.1 (thermo 0.6.1)",
+    "converged": true,
+    "timestamp": "2026-12-27T20:01:51+00:00",
+    "streams": {
+     "S1": {
+      "temperature": {
+       "value": 300.0,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 1.0,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.3,
+       "m": 0.7
+      },
+      "mass_flow": {
+       "value": 0.039853044,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039853044,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -34576.04820857621,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -34576.04820857621,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -99.25613056389476,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 94.52386020660222,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.00038288227756660465,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 783.7274165973506,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 5.0850644185738595e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.43719977826536915,
+       "m": 0.5628002217346308
+      }
+     },
+     "S2": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.15625393002562551,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 1.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.4094486312229788,
+       "m": 0.5905513687770212
+      },
+      "mass_flow": {
+       "value": 0.006672478550673927,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.04270278865676944,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": 1945.7829731901575,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": 304.03623653790845,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": 11.808931399193902,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 60.19242977332547,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 9.643720178094034e-06,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 1.5698390631503676,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 0.004250422038348017,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.5568822347118068,
+       "m": 0.4431177652881933
+      }
+     },
+     "S3": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.8437460699743745,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.2797311307594769,
+       "m": 0.720268869240523
+      },
+      "mass_flow": {
+       "value": 0.03318056544932608,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039325297776301116,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -31637.442459209138,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -26693.967738998123,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -89.98298655686533,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 100.36257278731729,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.00027339321704685155,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 751.0309944845717,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 4.41800214545043e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.4131321165870164,
+       "m": 0.5868678834129836
+      }
+     }
+    },
+    "units": {
+     "F-1": {
+      "duty": {
+       "value": 8186.116706115998,
+       "unit": "W"
+      },
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "vapor_fraction": {
+       "value": 0.15625393002562551,
+       "unit": "1"
+      }
+     }
+    }
+   }
+  },
+  {
+   "method": "PR",
+   "thermo": {
+    "package": "PR",
+    "binary_parameters": []
+   },
+   "input": "PR",
+   "issues": [],
+   "results": {
+    "engine": "reference",
+    "engine_version": "opd-reference 0.1 (thermo 0.6.1)",
+    "converged": true,
+    "timestamp": "2026-12-27T20:01:51+00:00",
+    "streams": {
+     "S1": {
+      "temperature": {
+       "value": 300.0,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 1.0,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.3,
+       "m": 0.7
+      },
+      "mass_flow": {
+       "value": 0.039853044,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039853044,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -36359.02535198421,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -36359.02535198421,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -104.5791452602354,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 94.52386020660222,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.00038288227756660465,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 783.7274165973506,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 5.0850644185738595e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.43719977826536915,
+       "m": 0.5628002217346308
+      }
+     },
+     "S2": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.33877574865935395,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 1.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.38166691221942445,
+       "m": 0.6183330877805754
+      },
+      "mass_flow": {
+       "value": 0.014221612237138378,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.04197942826019257,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": 1738.942679388137,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": 589.111608085419,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": 11.269366950043919,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 60.08896550473464,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 9.708502189825537e-06,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 1.5791240027976925,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 0.00900601359484266,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.5280416372220973,
+       "m": 0.4719583627779027
+      }
+     },
+     "S3": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.6612242513406461,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.25815826586556934,
+       "m": 0.7418417341344304
+      },
+      "mass_flow": {
+       "value": 0.025631431762861617,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.038763599052656264,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -33209.60046805608,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -21958.993206812353,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -94.6825479416102,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 99.47815673106712,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.0002779703063817385,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 751.2468758383187,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 3.4118520272393046e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.3867961291467385,
+       "m": 0.6132038708532616
+      }
+     }
+    },
+    "units": {
+     "F-1": {
+      "duty": {
+       "value": 14989.143753257275,
+       "unit": "W"
+      },
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "vapor_fraction": {
+       "value": 0.33877574865935395,
+       "unit": "1"
+      }
+     }
+    }
+   }
+  },
+  {
+   "method": "IDEAL",
+   "thermo": {
+    "package": "IDEAL",
+    "binary_parameters": []
+   },
+   "input": "IDEAL",
+   "issues": [],
+   "results": {
+    "engine": "reference",
+    "engine_version": "opd-reference 0.1 (thermo 0.6.1)",
+    "converged": true,
+    "timestamp": "2026-12-27T20:01:51+00:00",
+    "streams": {
+     "S1": {
+      "temperature": {
+       "value": 300.0,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 1.0,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.3,
+       "m": 0.7
+      },
+      "mass_flow": {
+       "value": 0.039853044,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039853044,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -34834.79056202142,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -34834.79056202142,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -98.99816416604132,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 94.52386020660222,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.00038288227756660465,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 783.7274165973506,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 5.0850644185738595e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.43719977826536915,
+       "m": 0.5628002217346308
+      }
+     },
+     "S2": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 0.0,
+       "unit": "mol/s"
+      }
+     },
+     "S3": {
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "molar_flow": {
+       "value": 1.0,
+       "unit": "mol/s"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      },
+      "mole_fractions": {
+       "a": 0.3,
+       "m": 0.7
+      },
+      "mass_flow": {
+       "value": 0.039853044,
+       "unit": "kg/s"
+      },
+      "molar_mass": {
+       "value": 0.039853044,
+       "unit": "kg/mol"
+      },
+      "molar_enthalpy": {
+       "value": -31756.79752363534,
+       "unit": "J/mol"
+      },
+      "enthalpy_flow": {
+       "value": -31756.79752363534,
+       "unit": "W"
+      },
+      "molar_entropy": {
+       "value": -89.24740709569296,
+       "unit": "J/(mol*K)"
+      },
+      "molar_heat_capacity": {
+       "value": 101.19352933789652,
+       "unit": "J/(mol*K)"
+      },
+      "viscosity": {
+       "value": 0.0002692902842408944,
+       "unit": "Pa*s"
+      },
+      "density": {
+       "value": 750.8338590164366,
+       "unit": "kg/m3"
+      },
+      "volumetric_flow": {
+       "value": 5.307837882032378e-05,
+       "unit": "m3/s"
+      },
+      "mass_fractions": {
+       "a": 0.43719977826536915,
+       "m": 0.5628002217346308
+      }
+     }
+    },
+    "units": {
+     "F-1": {
+      "duty": {
+       "value": 3077.993038386081,
+       "unit": "W"
+      },
+      "temperature": {
+       "value": 331.5,
+       "unit": "K"
+      },
+      "pressure": {
+       "value": 101325.0,
+       "unit": "Pa"
+      },
+      "vapor_fraction": {
+       "value": 0.0,
+       "unit": "1"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "basis": {
+  "operating_hours": 8000,
+  "capital_charge": 0.2,
+  "cepci": 397
+ },
+ "differences": [
+  {
+   "ok": true,
+   "issues": [],
+   "thresholds": {
+    "flow": 0.01,
+    "temperature": 1.0,
+    "vapor_fraction": 0.01,
+    "heat": 0.02,
+    "heat_floor": 100.0
+   },
+   "units": [
+    {
+     "unit": "FEED",
+     "type": "feed",
+     "status": "same",
+     "why": [],
+     "loop": false,
+     "kept_phase": [],
+     "flow": 0.0,
+     "temperature": {
+      "value": 0.0,
+      "stream": null
+     },
+     "vapor_fraction": {
+      "value": 0.0,
+      "stream": null
+     },
+     "heat": null
+    },
+    {
+     "unit": "F-1",
+     "type": "flash",
+     "status": "differs",
+     "why": [
+      "flow",
+      "heat"
+     ],
+     "loop": false,
+     "kept_phase": [],
+     "flow": 0.023160874693315736,
+     "temperature": {
+      "value": 0.0,
+      "stream": null
+     },
+     "vapor_fraction": {
+      "value": 0.0,
+      "stream": null
+     },
+     "heat": {
+      "name": "duty",
+      "first": 9385.892772945997,
+      "second": 8186.116706115998
+     }
+    }
+   ],
+   "first": "F-1",
+   "failed": []
+  },
+  {
+   "ok": true,
+   "issues": [],
+   "thresholds": {
+    "flow": 0.01,
+    "temperature": 1.0,
+    "vapor_fraction": 0.01,
+    "heat": 0.02,
+    "heat_floor": 100.0
+   },
+   "units": [
+    {
+     "unit": "FEED",
+     "type": "feed",
+     "status": "same",
+     "why": [],
+     "loop": false,
+     "kept_phase": [],
+     "flow": 0.0,
+     "temperature": {
+      "value": 0.0,
+      "stream": null
+     },
+     "vapor_fraction": {
+      "value": 0.0,
+      "stream": null
+     },
+     "heat": null
+    },
+    {
+     "unit": "F-1",
+     "type": "flash",
+     "status": "differs",
+     "why": [
+      "flow",
+      "heat"
+     ],
+     "loop": false,
+     "kept_phase": [],
+     "flow": 0.09403940778697684,
+     "temperature": {
+      "value": 0.0,
+      "stream": null
+     },
+     "vapor_fraction": {
+      "value": 0.0,
+      "stream": null
+     },
+     "heat": {
+      "name": "duty",
+      "first": 9385.892772945997,
+      "second": 14989.143753257275
+     }
+    }
+   ],
+   "first": "F-1",
+   "failed": []
+  },
+  {
+   "ok": true,
+   "issues": [],
+   "thresholds": {
+    "flow": 0.01,
+    "temperature": 1.0,
+    "vapor_fraction": 0.01,
+    "heat": 0.02,
+    "heat_floor": 100.0
+   },
+   "units": [
+    {
+     "unit": "FEED",
+     "type": "feed",
+     "status": "same",
+     "why": [],
+     "loop": false,
+     "kept_phase": [],
+     "flow": 0.0,
+     "temperature": {
+      "value": 0.0,
+      "stream": null
+     },
+     "vapor_fraction": {
+      "value": 0.0,
+      "stream": null
+     },
+     "heat": null
+    },
+    {
+     "unit": "F-1",
+     "type": "flash",
+     "status": "differs",
+     "why": [
+      "flow",
+      "heat"
+     ],
+     "loop": false,
+     "kept_phase": [],
+     "flow": 0.11543684694673773,
+     "temperature": {
+      "value": 0.0,
+      "stream": null
+     },
+     "vapor_fraction": {
+      "value": 0.0,
+      "stream": null
+     },
+     "heat": {
+      "name": "duty",
+      "first": 9385.892772945997,
+      "second": 3077.993038386081
+     }
+    }
+   ],
+   "first": "F-1",
+   "failed": []
+  }
+ ],
+ "costs": [
+  {
+   "ok": true,
+   "issues": [
+    {
+     "severity": "warning",
+     "code": "cost_size_missing",
+     "message_key": "issues.cost_size_missing",
+     "target": {
+      "kind": "unit",
+      "id": "F-1"
+     },
+     "params": {
+      "target": "F-1"
+     }
+    }
+   ],
+   "basis": {
+    "operating_hours": 8000.0,
+    "capital_charge": 0.2,
+    "cepci": 397.0,
+    "currency": "USD",
+    "prices": {
+     "lp_steam": {
+      "value": 7.780000000000001e-09,
+      "unit": "USD/J"
+     },
+     "mp_steam": {
+      "value": 8.22e-09,
+      "unit": "USD/J"
+     },
+     "hp_steam": {
+      "value": 9.83e-09,
+      "unit": "USD/J"
+     },
+     "fired_heat": {
+      "value": 6.666666666666667e-09,
+      "unit": "USD/J"
+     },
+     "cooling_water": {
+      "value": 3.5399999999999997e-10,
+      "unit": "USD/J"
+     },
+     "refrigerated_water": {
+      "value": 4.43e-09,
+      "unit": "USD/J"
+     },
+     "refrigeration": {
+      "value": 7.89e-09,
+      "unit": "USD/J"
+     },
+     "electricity": {
+      "value": 1.6666666666666667e-08,
+      "unit": "USD/J"
+     }
+    }
+   },
+   "complete": false,
+   "missing": [
+    "F-1"
+   ],
+   "equipment": [],
+   "loads": [
+    {
+     "id": "F-1/duty",
+     "unit": "F-1",
+     "result": "duty",
+     "kind": "heating",
+     "duty": {
+      "value": 9385.892772945997,
+      "unit": "W"
+     },
+     "utility": "lp_steam",
+     "low_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "high_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "consumption": {
+      "value": 9385.892772945997,
+      "unit": "W"
+     },
+     "annual_cost": {
+      "value": 2103.040678277372,
+      "unit": "USD"
+     },
+     "annual_co2": {
+      "value": 17840.70498281575,
+      "unit": "kg"
+     },
+     "mass_flow": {
+      "value": 0.004508363605021205,
+      "unit": "kg/s"
+     }
+    }
+   ],
+   "totals": {
+    "capital": {
+     "value": 0.0,
+     "unit": "USD"
+    },
+    "utilities": {
+     "value": 2103.040678277372,
+     "unit": "USD/year"
+    }
+   }
+  },
+  {
+   "ok": true,
+   "issues": [
+    {
+     "severity": "warning",
+     "code": "cost_size_missing",
+     "message_key": "issues.cost_size_missing",
+     "target": {
+      "kind": "unit",
+      "id": "F-1"
+     },
+     "params": {
+      "target": "F-1"
+     }
+    }
+   ],
+   "basis": {
+    "operating_hours": 8000.0,
+    "capital_charge": 0.2,
+    "cepci": 397.0,
+    "currency": "USD",
+    "prices": {
+     "lp_steam": {
+      "value": 7.780000000000001e-09,
+      "unit": "USD/J"
+     },
+     "mp_steam": {
+      "value": 8.22e-09,
+      "unit": "USD/J"
+     },
+     "hp_steam": {
+      "value": 9.83e-09,
+      "unit": "USD/J"
+     },
+     "fired_heat": {
+      "value": 6.666666666666667e-09,
+      "unit": "USD/J"
+     },
+     "cooling_water": {
+      "value": 3.5399999999999997e-10,
+      "unit": "USD/J"
+     },
+     "refrigerated_water": {
+      "value": 4.43e-09,
+      "unit": "USD/J"
+     },
+     "refrigeration": {
+      "value": 7.89e-09,
+      "unit": "USD/J"
+     },
+     "electricity": {
+      "value": 1.6666666666666667e-08,
+      "unit": "USD/J"
+     }
+    }
+   },
+   "complete": false,
+   "missing": [
+    "F-1"
+   ],
+   "equipment": [],
+   "loads": [
+    {
+     "id": "F-1/duty",
+     "unit": "F-1",
+     "result": "duty",
+     "kind": "heating",
+     "duty": {
+      "value": 8186.116706115998,
+      "unit": "W"
+     },
+     "utility": "lp_steam",
+     "low_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "high_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "consumption": {
+      "value": 8186.116706115998,
+      "unit": "W"
+     },
+     "annual_cost": {
+      "value": 1834.2140536391753,
+      "unit": "USD"
+     },
+     "annual_co2": {
+      "value": 15560.170634985288,
+      "unit": "kg"
+     },
+     "mass_flow": {
+      "value": 0.003932070343983438,
+      "unit": "kg/s"
+     }
+    }
+   ],
+   "totals": {
+    "capital": {
+     "value": 0.0,
+     "unit": "USD"
+    },
+    "utilities": {
+     "value": 1834.2140536391753,
+     "unit": "USD/year"
+    }
+   }
+  },
+  {
+   "ok": true,
+   "issues": [
+    {
+     "severity": "warning",
+     "code": "cost_size_missing",
+     "message_key": "issues.cost_size_missing",
+     "target": {
+      "kind": "unit",
+      "id": "F-1"
+     },
+     "params": {
+      "target": "F-1"
+     }
+    }
+   ],
+   "basis": {
+    "operating_hours": 8000.0,
+    "capital_charge": 0.2,
+    "cepci": 397.0,
+    "currency": "USD",
+    "prices": {
+     "lp_steam": {
+      "value": 7.780000000000001e-09,
+      "unit": "USD/J"
+     },
+     "mp_steam": {
+      "value": 8.22e-09,
+      "unit": "USD/J"
+     },
+     "hp_steam": {
+      "value": 9.83e-09,
+      "unit": "USD/J"
+     },
+     "fired_heat": {
+      "value": 6.666666666666667e-09,
+      "unit": "USD/J"
+     },
+     "cooling_water": {
+      "value": 3.5399999999999997e-10,
+      "unit": "USD/J"
+     },
+     "refrigerated_water": {
+      "value": 4.43e-09,
+      "unit": "USD/J"
+     },
+     "refrigeration": {
+      "value": 7.89e-09,
+      "unit": "USD/J"
+     },
+     "electricity": {
+      "value": 1.6666666666666667e-08,
+      "unit": "USD/J"
+     }
+    }
+   },
+   "complete": false,
+   "missing": [
+    "F-1"
+   ],
+   "equipment": [],
+   "loads": [
+    {
+     "id": "F-1/duty",
+     "unit": "F-1",
+     "result": "duty",
+     "kind": "heating",
+     "duty": {
+      "value": 14989.143753257275,
+      "unit": "W"
+     },
+     "utility": "lp_steam",
+     "low_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "high_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "consumption": {
+      "value": 14989.143753257275,
+      "unit": "W"
+     },
+     "annual_cost": {
+      "value": 3358.5275059298383,
+      "unit": "USD"
+     },
+     "annual_co2": {
+      "value": 28491.364446191426,
+      "unit": "kg"
+     },
+     "mass_flow": {
+      "value": 0.007199795672330642,
+      "unit": "kg/s"
+     }
+    }
+   ],
+   "totals": {
+    "capital": {
+     "value": 0.0,
+     "unit": "USD"
+    },
+    "utilities": {
+     "value": 3358.5275059298383,
+     "unit": "USD/year"
+    }
+   }
+  },
+  {
+   "ok": true,
+   "issues": [
+    {
+     "severity": "warning",
+     "code": "cost_size_missing",
+     "message_key": "issues.cost_size_missing",
+     "target": {
+      "kind": "unit",
+      "id": "F-1"
+     },
+     "params": {
+      "target": "F-1"
+     }
+    }
+   ],
+   "basis": {
+    "operating_hours": 8000.0,
+    "capital_charge": 0.2,
+    "cepci": 397.0,
+    "currency": "USD",
+    "prices": {
+     "lp_steam": {
+      "value": 7.780000000000001e-09,
+      "unit": "USD/J"
+     },
+     "mp_steam": {
+      "value": 8.22e-09,
+      "unit": "USD/J"
+     },
+     "hp_steam": {
+      "value": 9.83e-09,
+      "unit": "USD/J"
+     },
+     "fired_heat": {
+      "value": 6.666666666666667e-09,
+      "unit": "USD/J"
+     },
+     "cooling_water": {
+      "value": 3.5399999999999997e-10,
+      "unit": "USD/J"
+     },
+     "refrigerated_water": {
+      "value": 4.43e-09,
+      "unit": "USD/J"
+     },
+     "refrigeration": {
+      "value": 7.89e-09,
+      "unit": "USD/J"
+     },
+     "electricity": {
+      "value": 1.6666666666666667e-08,
+      "unit": "USD/J"
+     }
+    }
+   },
+   "complete": false,
+   "missing": [
+    "F-1"
+   ],
+   "equipment": [],
+   "loads": [
+    {
+     "id": "F-1/duty",
+     "unit": "F-1",
+     "result": "duty",
+     "kind": "heating",
+     "duty": {
+      "value": 3077.993038386081,
+      "unit": "W"
+     },
+     "utility": "lp_steam",
+     "low_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "high_temperature": {
+      "value": 331.5,
+      "unit": "K"
+     },
+     "consumption": {
+      "value": 3077.993038386081,
+      "unit": "W"
+     },
+     "annual_cost": {
+      "value": 689.6674321529389,
+      "unit": "USD"
+     },
+     "annual_co2": {
+      "value": 5850.649167364262,
+      "unit": "kg"
+     },
+     "mass_flow": {
+      "value": 0.001478464769037937,
+      "unit": "kg/s"
+     }
+    }
+   ],
+   "totals": {
+    "capital": {
+     "value": 0.0,
+     "unit": "USD"
+    },
+    "utilities": {
+     "value": 689.6674321529389,
+     "unit": "USD/year"
+    }
+   }
+  }
+ ],
+ "decisions": {
+  "ok": true,
+  "thresholds": {
+   "purity": 0.005,
+   "stages": 0.1,
+   "size": 0.1,
+   "duty": 0.05,
+   "capital": 0.1,
+   "utilities": 0.05,
+   "annual": 0.05
+  },
+  "methods": [
+   "NRTL",
+   "WILSON",
+   "PR",
+   "IDEAL"
+  ],
+  "unsolved": [
+   "SRK"
+  ],
+  "rows": [
+   {
+    "quantity": "phase",
+    "of": "phase",
+    "name": "phase",
+    "stream": "S1",
+    "values": {
+     "NRTL": "liquid",
+     "WILSON": "liquid",
+     "PR": "liquid",
+     "IDEAL": "liquid"
+    },
+    "spread": null,
+    "changes": false
+   },
+   {
+    "quantity": "purity",
+    "of": "purity",
+    "name": "mole_fraction",
+    "stream": "S2",
+    "component": "m",
+    "values": {
+     "NRTL": 0.5950445767515569,
+     "WILSON": 0.5905513687770212,
+     "PR": 0.6183330877805754,
+     "IDEAL": null
+    },
+    "spread": 0.027781719003554195,
+    "changes": true
+   },
+   {
+    "quantity": "phase",
+    "of": "phase",
+    "name": "phase",
+    "stream": "S2",
+    "values": {
+     "NRTL": "vapour",
+     "WILSON": "vapour",
+     "PR": "vapour",
+     "IDEAL": "none"
+    },
+    "spread": null,
+    "changes": true
+   },
+   {
+    "quantity": "purity",
+    "of": "purity",
+    "name": "mole_fraction",
+    "stream": "S3",
+    "component": "m",
+    "values": {
+     "NRTL": 0.725261734490166,
+     "WILSON": 0.720268869240523,
+     "PR": 0.7418417341344304,
+     "IDEAL": 0.7
+    },
+    "spread": 0.041841734134430486,
+    "changes": true
+   },
+   {
+    "quantity": "phase",
+    "of": "phase",
+    "name": "phase",
+    "stream": "S3",
+    "values": {
+     "NRTL": "liquid",
+     "WILSON": "liquid",
+     "PR": "liquid",
+     "IDEAL": "liquid"
+    },
+    "spread": null,
+    "changes": false
+   },
+   {
+    "quantity": "duty",
+    "of": "duty",
+    "name": "duty",
+    "unit": "F-1",
+    "measure": "W",
+    "values": {
+     "NRTL": 9385.892772945997,
+     "WILSON": 8186.116706115998,
+     "PR": 14989.143753257275,
+     "IDEAL": 3077.993038386081
+    },
+    "spread": 0.7946518434238643,
+    "changes": true
+   }
+  ],
+  "changes": 4,
+  "issues": []
+ },
+ "accuracy": {
+  "ok": true,
+  "issues": [],
+  "cases": [
+   {
+    "case": "acetone-methanol-1atm",
+    "title": {
+     "en": "Acetone and methanol at 101.3 kPa",
+     "tr": "101,3 kPa'da aseton ve metanol"
+    },
+    "source": {
+     "kind": "experiment",
+     "text": "Li, Sun, Zhang et al., Fluid Phase Equilib. 383 (2014) 182–187",
+     "url": "https://doi.org/10.1016/j.fluid.2014.10.011",
+     "data": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2014.10.011.html"
+    },
+    "components": [
+     "Acetone",
+     "Methanol"
+    ],
+    "units": [
+     "F-1"
+    ],
+    "differences": [],
+    "fixed": {
+     "pressure": {
+      "value": 101.3,
+      "unit": "kPa"
+     }
+    },
+    "methods": [
+     {
+      "method": "NRTL",
+      "status": "compared",
+      "independence": "unknown",
+      "quantities": {
+       "temperature": {
+        "unit": "K",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.1611221713824989,
+        "bias": -0.09224441249816664,
+        "largest": 0.3252713012090567
+       },
+       "y": {
+        "unit": "1",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.007891003228999771,
+        "bias": 0.004615592799655299,
+        "largest": 0.014148283875093925
+       }
+      }
+     },
+     {
+      "method": "WILSON",
+      "status": "compared",
+      "independence": "unknown",
+      "quantities": {
+       "temperature": {
+        "unit": "K",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.1405051135126655,
+        "bias": -0.07517563366119476,
+        "largest": 0.2867109687786069
+       },
+       "y": {
+        "unit": "1",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.0075534192854358724,
+        "bias": 0.0048970085027358915,
+        "largest": 0.012855357830555594
+       }
+      }
+     },
+     {
+      "method": "PR",
+      "status": "compared",
+      "independence": "yes",
+      "quantities": {
+       "temperature": {
+        "unit": "K",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.5014327014967762,
+        "bias": 0.01975563495499273,
+        "largest": 0.6595422412822245
+       },
+       "y": {
+        "unit": "1",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.01331093221301366,
+        "bias": 0.0010564348650622946,
+        "largest": 0.028899237665044986
+       }
+      }
+     },
+     {
+      "method": "IDEAL",
+      "status": "compared",
+      "independence": "yes",
+      "quantities": {
+       "temperature": {
+        "unit": "K",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 2.6185477212373938,
+        "bias": 2.6185477212373938,
+        "largest": 4.020451374393076
+       },
+       "y": {
+        "unit": "1",
+        "absolute": true,
+        "points": 5,
+        "failed": 0,
+        "mean": 0.03546412338276341,
+        "bias": -0.002873898327289967,
+        "largest": 0.06565419907175202
+       }
+      }
+     }
+    ],
+    "order": {
+     "temperature": [
+      "PR",
+      "IDEAL"
+     ],
+     "y": [
+      "PR",
+      "IDEAL"
+     ]
+    }
+   }
+  ]
+ }
+}

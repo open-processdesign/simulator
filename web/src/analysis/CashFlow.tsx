@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import { calculateEconomics } from "@/results/economics";
+import { CalculationSteps } from "@/results/TraceView";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { Grid, useShow } from "./CostTools";
 import { XYChart } from "./charts";
@@ -173,6 +174,7 @@ function Years({ result }: { result: AnalysisResult }) {
               .map((v) => (v ? show("number", v / MILLION, 3) : "–"))] }))} />
         <p className="text-xs text-subtle">{t("analysis.cash_flow.table_help")}</p>
       </Card>
+      <CalculationSteps traces={result.traces} label={(id) => t(`trace.names.${id}`)} />
     </>
   );
 }

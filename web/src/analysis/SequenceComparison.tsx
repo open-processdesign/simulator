@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, CircleHelp, CircleX, Download, FileText, Loader2, Minus, Printer, Workflow } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { Flowsheet } from "@/opd/types";
 import { exportSequenceReport } from "@/report/export";
@@ -9,7 +10,7 @@ import { useDocuments } from "@/state/Documents";
 import { downloadDocument } from "@/state/persistence";
 import { flowsheetOf, type Candidate, type Comparison } from "@/synthesis/comparison";
 import type { Session } from "@/synthesis/session";
-import type { Step } from "@/synthesis/steps";
+import { STEPS } from "@/synthesis/steps";
 import { useUnits } from "@/units/UnitSetProvider";
 import { SequenceDrawing } from "./SequenceDrawing";
 import { Card } from "./shared";
@@ -17,26 +18,46 @@ import { Card } from "./shared";
 /** So many are shown at first; six components give 42. */
 const FIRST = 12;
 
-/** What is calculated, what is not, and what the engine cannot do yet. */
-export function StepList({ session, steps }: { session: Session; steps: readonly Step[] }) {
+/** What is calculated and what runs. */
+export function StepList({ session }: { session: Session }) {
   const { t } = useTranslation();
-  const absent = steps.some((s) => !s.call);
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <ol className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-        {steps.map(({ key, call }) => {
-          const state = !call ? "absent" : session.step === key ? "running" : session.finished.includes(key) ? "finished" : session.state === "running" ? "waiting" : "skipped";
-          const Icon = state === "running" ? Loader2 : state === "finished" ? Check : Minus;
-          return (
-            <li key={key} className={`flex items-center gap-1.5 ${state === "running" || state === "finished" ? "text-text" : "text-subtle"}`}>
-              <Icon size={14} aria-hidden className={state === "running" ? "animate-spin" : state === "finished" ? "text-ok" : ""} />
-              {t(`analysis.sequences.steps.${key}`)}{state !== "finished" && <span className="text-xs">({t(`analysis.sequences.step_states.${state}`)})</span>}
-            </li>
-          );
-        })}
-      </ol>
-      {absent && <p className="max-w-prose text-sm text-muted">{t("analysis.sequences.unfinished")}</p>}
+      {STEPS.map(({ key }) => {
+        const state = session.step === key ? "running" : session.finished.includes(key) ? "finished" : session.state === "running" ? "waiting" : "skipped";
+        const Icon = state === "running" ? Loader2 : state === "finished" ? Check : Minus;
+        return (
+          <li key={key} className={`flex items-center gap-1.5 ${state === "running" || state === "finished" ? "text-text" : "text-subtle"}`}>
+            <Icon size={14} aria-hidden className={state === "running" ? "animate-spin" : state === "finished" ? "text-ok" : ""} />
+            {t(`analysis.sequences.steps.${key}`)}{state !== "finished" && <span className="text-xs">({state === "running" && session.progress
+              ? t("analysis.sequences.step_progress", { number: session.progress.done + 1, count: session.progress.budget }) : t(`analysis.sequences.step_states.${state}`)})</span>}
+          </li>
+        );
+      })}
+    </ol>
+    {session.step === "rigorous" && session.progress && <p className="max-w-prose text-sm text-muted">{t("analysis.sequences.rigorous_help")}</p>}
     </div>
+  );
+}
+
+/** Looks for cheaper designs of the solved sequences; every further flowsheet takes seconds, so the user says how many. */
+export function Improve({ session, onStart, onStop }: { session: Session; onStart: (budget: number) => void; onStop: () => void }) {
+  const { t } = useTranslation();
+  const [budget, setBudget] = useState(8);
+  const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
+  const { progress, state, stopping } = session, search = session.comparison?.search;
+  return (
+    <Card title={name("improve")}>
+      <p className="max-w-prose text-sm text-muted">{name("improve_help")}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <QuantityField compact label={name("budget")} name="number" suffix="×" value={budget} onCommit={(v) => v !== null && setBudget(Math.min(500, Math.max(1, Math.round(v))))} />
+        {progress ? <Button type="button" size="sm" variant="secondary" disabled={stopping} onClick={onStop}>{name(stopping ? "stopping" : "stop")}</Button>
+          : <Button type="button" size="sm" disabled={state === "running"} onClick={() => onStart(budget)}>{name("improve_start")}</Button>}
+        {progress ? <span className="flex items-center gap-1.5 text-sm text-muted"><Loader2 size={14} aria-hidden className="animate-spin" />{name("improve_progress", { done: progress.done, count: progress.budget })}</span>
+          : !!search?.budget && <span className="text-sm text-muted">{name("improve_done", { count: search.used })}</span>}
+      </div>
+    </Card>
   );
 }
 

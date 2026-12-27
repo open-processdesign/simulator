@@ -638,6 +638,7 @@ def test_the_app_gets_the_same_table_as_json():
     answer = json.loads(cash_flow_json(json.dumps(request)))
     measures = profitability(request)
     assert answer.pop("measures") == {k: measures[k] for k in ("irr", "roi", "payback", "discounted_payback")}
+    assert answer.pop("traces") == measures["traces"]
     assert answer == cash_flow(request)
     assert json.loads(cash_flow_json("{}"))["issues"][0]["severity"] == "error"
 

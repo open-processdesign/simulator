@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import type { AnalysisResult } from "@/engine/bootstrap";
@@ -57,6 +58,7 @@ export function RegressionTool() {
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={text} />
         <div>
           <Button type="button" variant="secondary" size="sm" onClick={() => picker.current?.click()}>{t("analysis.regression.open_file")}</Button>
           <input ref={picker} type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label={t("analysis.regression.open_file")}

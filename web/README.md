@@ -10,7 +10,9 @@ npm run build    # type-check + production build to dist/
 ```
 
 - Design tokens are imported from `design/tokens.css` and exposed to Tailwind in `src/index.css` (`bg-surface`, `text-muted`, `text-accent`, …). Never use raw hex values in components.
-- Fonts (Geist, Geist Mono, Source Serif 4; SIL OFL) are self-hosted via Fontsource packages and bundled into `dist/`.
+- Fonts (Geist, Geist Mono, Source Serif 4; SIL OFL) are self-hosted via Fontsource packages and bundled into `dist/`. Hindi, Chinese, Japanese, Korean and Arabic load Noto Sans for their script (SIL OFL as well) when they are chosen (`src/i18n/scripts.ts`).
+- `npm run languages -- es` lists what a further language lacks and what a reader should look at.
+- Write `left` and `right` as usual: the build turns them into start and end, so that Arabic goes from right to left (`src/css/logical.ts`).
 - All user-visible strings live in `locales/en.json` and `locales/tr.json`; a test checks both files have the same keys.
 - Workflow step routing uses the URL hash (`#/flowsheet`) so the static build works on GitHub Pages.
 - New shadcn/ui components: copy from the shadcn registry into `src/components/ui/` and theme them with tokens (see `components.json`).

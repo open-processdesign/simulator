@@ -8,7 +8,7 @@
  */
 import type { TFunction } from "i18next";
 import { issueText } from "@/flowsheet/SidePanel";
-import { formatNumber } from "@/lib/format";
+import { formatExponent, formatNumber } from "@/lib/format";
 import { COUNTS, traceKind } from "@/results/traceCatalog";
 import type { ReportModel, Table, Units } from "./model";
 import type { Block, Part } from "./parts";
@@ -74,7 +74,7 @@ export function quantityName({ t, ...rest }: SequenceTexts, figure: SequenceFigu
 /** A figure in the unit set of the user; `extra` decimals tell apart two numbers that would read the same. */
 export function figureValue({ t, units, lang }: SequenceTexts, figure: SequenceFigure, extra = 0): { text: string; unit: string } {
   const f = plainFigure(figure);
-  const plain = (v: number) => (v !== 0 && Math.abs(v) < 1e-4 ? v.toExponential(1 + extra).replace(".", lang === "tr" ? "," : ".") : Math.abs(v) >= 1000 || (COUNTS.has(f.quantity) && Number.isInteger(v))
+  const plain = (v: number) => (v !== 0 && Math.abs(v) < 1e-4 ? formatExponent(v, lang, 1 + extra) : Math.abs(v) >= 1000 || (COUNTS.has(f.quantity) && Number.isInteger(v))
     ? formatNumber(v, lang, extra) : v.toLocaleString(lang, { maximumSignificantDigits: 4 + extra }));
   // Shares: of the lowest estimate, and of the annual cost.
   if (["screening_error", "relative_uncertainty"].includes(f.quantity) && f.unit === "1") return { text: f.value.toLocaleString(lang, { style: "percent", maximumFractionDigits: 1 + extra }), unit: "" };

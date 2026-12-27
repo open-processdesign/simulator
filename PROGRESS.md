@@ -2960,6 +2960,39 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not done: no button beside the figures of the other analysis tools, which have no steps.
 - next / blockers: T1411 needs T1401.
 
+## 2026-12-27 · T1432 · Claude (Duet)
+- done: a hint at every number field, table cell and box for rows of data when a typed number has two readings (D921).
+- checked: tests in both languages, for what gives a hint and what does not; the reading itself has the same test as before.
+- results that change: none.
+- not done: fields of type "number" (a few counts and tolerances), where the browser reads the number.
+- next / blockers: T1433.
+
+## 2026-12-27 · T1433 · Claude (Duet)
+- done: tests for each language of the list: texts, placeholders, numbers, formulas and units; print, Word and table with the same numbers as in English; every view without an error and within the width of a phone; the flash drum solved in each language gives the same file (D922).
+- checked: the test of the texts finds each kind of mistake that is put into it; Turkish passes with 8423 texts.
+- results that change: none. In Turkish small numbers of the salt solution tool have a decimal comma.
+- next / blockers: T1434.
+
+## 2026-12-27 · T1434 · Claude (Duet)
+- done: a further language is one file and one line in the list of languages; missing texts appear in English and are counted by the build (D923).
+- checked: a site built with a nearly empty test language (8444 texts missing) passes the language tests; the start stays at 406 of 420 kB; the service worker lists only English and Turkish.
+- results that change: none.
+- next / blockers: T1435.
+
+## 2026-12-27 · T1435 · Claude (Duet)
+- done: a glossary with 65 terms in thirteen languages, the words that stay as they are, and the checks that use them (D924).
+- checked: a kept word that was translated and a term translated in another way are reported in a test.
+- results that change: none.
+- known limits: the terms have a source for their meaning; the translations have none and wait for a person who knows the subject.
+- next / blockers: T1436.
+
+## 2026-12-27 · T1436–T1451 · Claude (Duet)
+- done: thirteen further languages with the texts of the app (D925), fonts for their scripts on the site, in print and in Word (D926), Arabic from right to left (D927), and the user guide in each (D928).
+- checked: no text missing and no mistake found by the tests of the texts; the fonts and the direction in the browser test, on the page and in the page that is printed; the Word file from right to left in a test. The start of the site stays within its limit, and a language that is not chosen loads nothing.
+- results that change: none; the flash drum gives the same file in all fifteen languages.
+- known limits: machine translations that nobody has reviewed. Titles of examples, lessons and published cases are English in the further languages.
+- next / blockers: a reader for each language.
+
 ## 27 December 2026 — T1411: limits, other ways and evidence at the step (Claude, Duet)
 
 A fold at every calculation step shows the range of use with its source, what else the app offers, and the published cases of the unit (D920). Costs send the range of their correlation with the step, so the app prints it beside the size that was used. The limits of the property methods come from the data file of T1412 and the cases from T1401; nothing is copied. The tests cover the choice of limits, a unit with a method of its own, a size outside its range, and the published cases.

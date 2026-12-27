@@ -8,9 +8,9 @@
 
 /* Font family names as published by Fontsource (variable fonts). */
 :root {
-  --opd-font-ui: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --opd-font-num: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
-  --opd-font-display: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --opd-font-ui: "Geist Variable", "Geist", var(--opd-font-script, system-ui), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --opd-font-num: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", var(--opd-font-script, monospace), monospace;
+  --opd-font-display: "Source Serif 4 Variable", "Source Serif 4", Georgia, var(--opd-font-script, serif), serif;
 }
 
 /* Categorical chart series (validated: dataviz validate_palette.js, light #FFF / dark #24221F).
@@ -138,4 +138,17 @@
 .react-flow__edgelabel-renderer {
   position: absolute;
   z-index: 1001;
+}
+
+/* Right to left (T1449). left and right in the classes become start and end when the site is built (css/logical.ts). Drawings,
+   formulas, numbers and code keep their direction. */
+[dir="rtl"] :is(svg, math, code, pre, .num, .font-mono, .eq, .react-flow, input[type="number"], input[inputmode="decimal"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .react-flow :is([data-text], .react-flow__panel) {
+  direction: rtl;
+}
+[dir="rtl"] :is(.lucide-chevron-left, .lucide-chevron-right, .lucide-arrow-left, .lucide-arrow-right) {
+  transform: scaleX(-1);
 }

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/QuantityField";
 import { parseNumber } from "@/lib/format";
@@ -69,6 +70,7 @@ export function PumpCurve() {
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} spellCheck={false}
             className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
         </label>
+        <NumberReadings text={text} />
         <div>
           <Button type="button" variant="secondary" size="sm" onClick={() => file.current?.click()}>{t("analysis.pump.open_file")}</Button>
           <input ref={file} type="file" hidden accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label={t("analysis.pump.open_file")}

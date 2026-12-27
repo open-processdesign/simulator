@@ -2723,6 +2723,13 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not visible on the site yet; the panel is T1404.
 - next / blockers: T1401 matches a solved flowsheet to this index.
 
+## 2026-12-27 · T1401 · Claude (Duet)
+- done: `evidence_match` gives for every unit and phase equilibrium of a solved flowsheet: covered, partly covered with the differences, or no evidence with the reason (D901).
+- checked: the flowsheets of the Validation Center find their own case, unchanged and after a change; a component without a case gives no evidence; an ethanol–water drum inside the measured range is covered (`test_evidence_match.py`). Run by hand over all examples of the site: 1 to 3 ms each. Most units of the examples are partly covered or have no evidence, which is the state of the cases.
+- results that change: none.
+- not visible on the site yet; the panel is T1404.
+- next / blockers: T1402 (ranges and origin of the parameters), T1403 (error statistics).
+
 ## 2026-12-27 · T1400–T1451, T1500–T1551 registered · Claude
 - done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
 - results that change: none.

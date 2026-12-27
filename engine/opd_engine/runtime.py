@@ -626,6 +626,22 @@ def evidence_index_json(request_json: str) -> str:
     return json.dumps(evidence_index(json.loads(request_json)))
 
 
+def evidence_match(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """The units and phase equilibria of a solved flowsheet, each with the published cases that say something about it
+    (see evidence/match.py). `request` is the answer of `evidence_index`."""
+    from .evidence.match import match, summary
+
+    if not (doc.get("results") or {}).get("streams"):
+        return {"ok": False, "items": [], "counts": None, "issues": [
+            _issue_dict(adapter.Issue(adapter.Severity.ERROR, "evidence_need_results", "issues.evidence_need_results"))]}
+    rows = match(doc, request["entries"])
+    return {"ok": True, "items": rows, "counts": summary(rows), "issues": []}
+
+
+def evidence_match_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(evidence_match(json.loads(doc_json), json.loads(request_json)))
+
+
 def validate(doc: dict[str, Any], engine: str = "reference") -> list[dict[str, Any]]:
     """Input checks only (no calculation): fast enough to run on every edit."""
     return [_issue_dict(i) for i in _load_engine(engine).validate(doc)]

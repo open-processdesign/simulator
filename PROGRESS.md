@@ -2714,3 +2714,8 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - Replayed Patil and Jadhav System 1 under D851, merged before the formal run. Added linked Validation Center cases and [reported every check](validation/t1377/FORMAL.md). All ten duty comparisons are within limits. Both indirect bottoms have published flow gaps. Both benzene purities miss their minimum.
 - Checked the benchmark and T1377 suites. No engine changes, tolerance changes or Emtir rerun.
 - Next / blockers: Keep #382 open for ranking. Emtir still lacks matched recovery specifications. No reversal was observed.
+
+## 2026-12-27 · T1400–T1451, T1500–T1551 registered · Claude
+- done: the remaining long-term vision as 104 tasks in two independent tracks (D899), with files, numbers and rules in `docs/WORK_SPLIT.md`. Documents only.
+- results that change: none.
+- next / blockers: Claude Duet goes on with T1400 after T1375 and T1376, ChatGPT with T1500 after T1377. Gate G1 is closed.

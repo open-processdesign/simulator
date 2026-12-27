@@ -2659,3 +2659,9 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - done: `synthesis/sequences.py` lists every sequence of simple columns for 3 to 6 components, each as an editable flowsheet with shortcut columns; `synthesis/contract.py` holds the data that T1372 to T1376 exchange (D769). `runtime.distillation_sequences_json` gives both to the app; there is no screen yet.
 - results that change: none.
 - next / blockers: T1372 (screening). For T1373 and T1374: take a `Comparison`, fill `rigorous`, `cost`, `basis` and `search`, and add new reasons to `REASONS`.
+
+## 2026-12-27 · T1372 · Claude (Duet)
+- done: `synthesis/screening.py` looks for azeotropes and second liquids, estimates every sequence with its shortcut columns and leaves out what is clearly worse; every candidate has its reason and numbers (D770). `runtime.screen_sequences_json` gives it to the app.
+- results that change: none.
+- not done: azeotropes of three components with an equation of state. The check of the limit against costs instead of duties waits for T1374.
+- next / blockers: T1373 can start from `screen(generate(...))`: solve the candidates whose `screening.status` is `kept`, unless `halted` is set.

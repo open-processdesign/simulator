@@ -141,18 +141,19 @@ def solve(case: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-j", type=int, default=4)
-    parser.add_argument("--only", type=int, nargs="*")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-j", type=int, default=2, help="feeds at a time; each needs up to 4 GB")
+    parser.add_argument("--all", action="store_true", help="solve again what the file has already")
     args = parser.parse_args()
-    chosen = cases() if args.only is None else [cases()[k] for k in args.only]
-    with ProcessPoolExecutor(args.j) as pool:
-        rows = []
-        for row in pool.map(solve, chosen):
-            rows.append(row)
+    known = [] if args.all or not OUT.exists() else json.loads(OUT.read_text(encoding="utf-8"))
+    rows = {json.dumps([r["document"], r["request"]]): r for r in known}
+    wanted = {json.dumps(case): case for case in cases()}
+    # A process for every feed: the property package keeps what it has calculated.
+    with ProcessPoolExecutor(args.j, max_tasks_per_child=1) as pool:
+        for row in pool.map(solve, [case for key, case in wanted.items() if key not in rows]):
+            rows[json.dumps([row["document"], row["request"]])] = row
             print(row["document"]["name"], list(row["request"]["feed"]["mole_fractions"].values()), row["reboiler_duty"], flush=True)
-    if args.only is None:
-        OUT.write_text("[\n" + ",\n".join(json.dumps(r) for r in rows) + "\n]\n", encoding="utf-8")
+            OUT.write_text("[\n" + ",\n".join(json.dumps(rows[key]) for key in wanted if key in rows) + "\n]\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

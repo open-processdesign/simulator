@@ -1537,3 +1537,13 @@ Freeze this decision on main before any formal comparison. The exploratory outpu
 A candidate is a flowsheet with shortcut columns, not a drawing: it opens, solves and saves by itself, and the rigorous part replaces the columns in a copy. The key recoveries come from the targets. Every pair of neighbours is split once in every sequence, so the same allowed losses give the same products in all of them; purity and recovery share them equally between the two splits of a component. Only the keys are counted, which leaves the products up to 0.002 short in the tests; the solution at equal purity (T1373) closes that.
 
 All columns start at one pressure and at 1.2 times the minimum reflux. Both are inputs of the request and stay editable.
+
+## D770 — What the shortcut screening may leave out (Claude, Duet; T1372)
+
+A sequence is left out only when the sum of its reboiler duties, by the shortcut columns, is more than 30 % above the lowest one. The duty stands for the energy cost and, through the vapour flow, for the size of the columns; costs come with T1374. The limit is not a tolerance of the method but a margin: over the feeds of `scripts/build_screening_feeds.py` the shortcut and the rigorous ratio of two sequences never differed by half as much (`docs/VALIDATION.md`), and the other half is left for the difference between duty and cost. When T1374 gives costs, the check is repeated with them.
+
+An estimate counts only while the method's assumptions hold: relative volatility of the keys nearly constant between the ends of the column (a factor of 1.5), above 1.1, and products within 0.01 of their targets. Otherwise the candidate is kept, and it does not serve as the best one either, so a doubtful number can neither eliminate nor be eliminated.
+
+Azeotropes and second liquids are looked for in every pair over the whole composition range, not only at the feed, because a sequence makes every pair somewhere. Where the boiling liquid of a pair cannot be calculated (a component above its critical pressure), nothing is said to be absent: the screening is not possible and everything is kept. Azeotropes of three components are searched for with activity models only; with equations of state and for four or more components they are not, and the docstring says so.
+
+A list of components that does not follow the volatility is an error and not an azeotrope, because every sequence would be built on the wrong order.

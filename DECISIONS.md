@@ -1860,6 +1860,32 @@ A run that fails has no results, and nothing is added to the flowsheet. Its step
 
 Not covered: the search for the temperature of a flash, the integration of a reactor and the simultaneous solution of a flowsheet, which has its own convergence chart.
 
+## D918 — Steps of stream properties (Claude, Duet; T1409)
+
+`stream_properties` hands the phases and volumes that it has just used to `property_traces.py`, which shows them with the values of the stream table. The enthalpy of a phase is split into ideal gas and departure for every family of methods, because each phase object knows both. The steps say what is easily overlooked: the volume of a liquid and its heat capacity come from correlations of the pure liquids, whatever the property method.
+
+**Not saved.** A plant with 200 streams would add about 400 kB to its file. The steps of the streams therefore come back beside the results and are gone when a file is opened again; the next run brings them back. Streams of salt solutions (Pitzer) have no enthalpy or density in the stream table and no steps either.
+
+The K-values of the user and of Grayson and Streed were described as those of an equation of state in the steps of a flash drum. They now have steps of their own.
+
+## D919 — From a result to its calculation (Claude, Duet; T1410)
+
+An information button opens a window with the one step that gave the number; all steps of the same unit, stream or cost are behind a fold. The stream table has one button for each row, not for each cell, and the stream is chosen in the window: a button in every cell of a plant with 100 streams would hide the numbers and add thousands of stops for the keyboard. Utilities and equipment work the same way, one button for each row.
+
+**How the step is found.** By the name of the result *and its value*: a step is shown only if it holds that number (to nine digits, as the engine sends it). A step that ends with the number comes before one that only uses it. So an earlier trial with another number is never shown as the origin of a result. Properties of a stream come from the steps of the stream; its temperature, pressure, flow and composition come from the unit it leaves.
+
+**Without a step** the window says which of three it is: the number was entered; it has no step of its own (internal rates of return, viscosity, entropy, results of rigorous columns that belong to all stages at once), with the steps of its unit below; or the file was opened and not run, since the steps of streams are not saved (D918).
+
+## D920 — Limits, other ways and evidence at a calculation step (Claude, Duet; T1411)
+
+Every step has a fold with three parts. It is closed at first, because the equation and its numbers are what was asked for.
+
+- **Range of use.** Three origins, all with a source beside them: limits written in the theory manual for this equation (with the book named there), limits of the property method from the file of T1412, and the range of a correlation that the engine itself used, printed next to the number of this flowsheet. A balance, a definition or a choice of the user is called that and gets no limit. Where nothing states one, the step says that no range is known from the source; none is estimated.
+- **Other ways** are only those that the app offers today for the same task: other methods, a rigorous unit instead of a shortcut, an input instead of a rating. It is a list, not a recommendation; which one suits is the subject of T1413–T1422.
+- **Published cases** are those of the evidence list (T1401, D901) for the unit whose step it is. A case is compared with a unit or its phase equilibrium, never with one equation, so all steps of a unit show the same cases. Steps of costs, streams and solvers have no such comparison and say so. After a change of the flowsheet the cases are hidden until the next run, since they were matched to the old conditions.
+
+The table that joins steps with limits is `web/src/results/stepLimits.ts`. A test fails when a step has no rule or a rule fits no step, so a new step cannot arrive without this question being answered.
+
 ## D952 — Recheck the selected Study point (T1503)
 
 Use the existing final solve on the input document stripped of results, outside the optimiser's trial cache. A deterministic replay must return the same finite objective and raw constraint values exactly. Reject any mismatch. Report signed distances from the limits in original SI units. This does not change feasibility tolerances. Only a completely solved exhaustive search can establish infeasibility. Other searches report missed constraints at the closest trial, a convergence failure or an unfinished search. Read property correlation ranges at the repeated point, leaving unavailable ranges explicit.

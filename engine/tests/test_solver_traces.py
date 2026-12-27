@@ -33,7 +33,7 @@ def rows(step):
 @pytest.mark.parametrize("method", ["wegstein", "direct", "broyden", "newton"])
 def test_recycle_that_converges(method):
     result = ReferenceAdapter(recycle_method=method).simulate(example("hda-recycle-loop"))
-    assert result.converged and result.traces == {}
+    assert result.converged and all(k.startswith("stream/") for k in result.traces)
     s = steps(result.document["results"]["traces"]["recycle/S11"])
     said = next(i.params for i in result.issues if i.code == "recycle_converged")
     stop, passes = values(s["recycle.stop_converged"]), rows(s[f"recycle.{method}"])
@@ -163,4 +163,4 @@ def test_optimiser_without_a_result():
 def test_the_answer_does_not_depend_on_the_notes():
     doc = example("hda-recycle-loop")
     a, b = simulate(doc), simulate(copy.deepcopy(doc))
-    assert a["document"]["results"]["streams"] == b["document"]["results"]["streams"] and "traces" not in a
+    assert a["document"]["results"]["streams"] == b["document"]["results"]["streams"]

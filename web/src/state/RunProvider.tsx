@@ -47,6 +47,8 @@ export interface TraceStep {
   key: string;
   values?: Record<string, Quantity>;
   table?: { columns: { name: string; unit: string }[]; rows: { label: string; values: number[] }[] };
+  /** Lowest and highest number for which the source gives the equation, in the unit of the value (T1411). */
+  limits?: Record<string, [number, number]>;
 }
 
 export interface Trace {
@@ -62,7 +64,7 @@ export interface Profile {
 export type RunState =
   | { state: "idle" }
   | { state: "running" }
-  | { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; input: string; /** Steps of the solvers when there are no results (T1408). */ traces?: Record<string, Trace> }
+  | { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; input: string; /** Steps that are not saved: of the streams (T1409) or, without results, of the solvers (T1408). */ traces?: Record<string, Trace> }
   | { state: "failed"; error: string };
 
 /** Process data used to identify the input to a simulation run. */

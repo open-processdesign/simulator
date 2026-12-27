@@ -6,7 +6,7 @@
  */
 import type { Kind } from "@/units/units";
 
-export type RowLabel = "component" | "iteration" | "stream" | "point" | "stage" | "reaction" | "year" | "utility" | "equipment" | "tear" | "run" | "trial" | "input";
+export type RowLabel = "component" | "iteration" | "stream" | "point" | "stage" | "reaction" | "year" | "utility" | "equipment" | "tear" | "run" | "trial" | "input" | "phase";
 
 export interface StepInfo {
   /** Absent where a step states a choice and calculates nothing. */
@@ -159,12 +159,28 @@ export const TRACE_STEPS: Record<string, StepInfo> = {
   "optimiser.stop_settled": { equation: "min_k |x_k − x_(k−1)|/(x_high − x_low) ≤ 10⁻⁵" },
   "optimiser.stop_ended": {},
   "optimiser.stop_no_result": {},
+  // Properties of a stream (T1409)
+  "flash.k_values_curve": { equation: "K_i = y_i / x_i = K_i(T)", rows: "component" },
+  "flash.k_values_grayson": { equation: "K_i = y_i / x_i = ν_i° γ_i / φ_i^V", rows: "component" },
+  "stream.phases_single": { equation: "(T, P, z) → one phase", rows: "phase" },
+  "stream.phases_two": { equation: "(T, P, z) → V/F, x, y", rows: "phase" },
+  "stream.phases_liquids": { equation: "(T, P, z) → β_j", rows: "phase" },
+  "stream.molar_mass": { equation: "M = Σ_i z_i M_i;   w_i = z_i M_i/M;   ṁ = F · M", rows: "component" },
+  "stream.enthalpy_eos": { equation: "h = Σ_j β_j (h_j^ig + h_j^dep);   h^ig = Σ_i z_i ∫ Cp_i^ig dT", rows: "phase" },
+  "stream.enthalpy_activity": { equation: "h = Σ_j β_j (h_j^ig + h_j^dep);   h_L^dep = h^E − Σ_i x_i ΔH_vap,i (at low pressure)", rows: "phase" },
+  "stream.enthalpy_steam": { equation: "h = Σ_j β_j h_j(T, P)", rows: "phase" },
+  "stream.density_correlation": { equation: "V = Σ_j β_j V_j;   ρ = M/V;   V̇ = F · V", rows: "phase" },
+  "stream.density_method": { equation: "V = Σ_j β_j V_j;   ρ = M/V;   V̇ = F · V", rows: "phase" },
+  "stream.heat_capacity_gas": { equation: "Cp = Cp^ig + Cp^dep" },
+  "stream.heat_capacity_liquid": { equation: "Cp from the pure liquids at T" },
+  "stream.heat_capacity_steam": { equation: "Cp(T, P)" },
 };
 
 const BY_UNIT: Record<string, Kind> = {
   K: "temperature", Pa: "pressure", "mol/s": "molar_flow", W: "power", "J/mol": "molar_energy", "m3/mol": "molar_volume",
   "J/mol/K": "molar_heat_capacity", "W/K": "ua", "W/m2/K": "htc", m: "length", m2: "area", m3: "volume", "m/s": "velocity",
   "kg/s": "mass_flow", kg: "mass", s: "time", USD: "money", "USD/J": "energy_price", "J/kg": "specific_energy",
+  "kg/mol": "molar_mass", "kg/m3": "density", "m3/s": "volumetric_flow", "J/(mol*K)": "molar_heat_capacity",
 };
 const BY_NAME: Record<string, Kind> = {
   lmtd: "temperature_difference", mean_temperature_difference: "temperature_difference", minimum_approach: "temperature_difference",

@@ -2,8 +2,8 @@
 import data from "../../../engine/opd_engine/methods/methods.json";
 import type { ThermoPackage } from "@/opd/types";
 
-export interface MethodLimit { code: string; effect: string; source: string; families?: string[]; components?: string[]; pressure_max?: number }
-export interface Method { id: ThermoPackage; kind: string; vapour: string; liquids: number; limits: MethodLimit[] }
+export interface MethodLimit { code: string; effect: string; source: string; families?: string[]; components?: string[]; pressure_max?: number; percent?: number }
+export interface Method { id: ThermoPackage; kind: string; vapour: string; liquids: number; range: { temperature: [number, number] | null; pressure_max: number | null; source: string | null }; limits: MethodLimit[] }
 
 /** In the order in which the site offers them. */
 export const METHODS = data.methods as unknown as Method[];

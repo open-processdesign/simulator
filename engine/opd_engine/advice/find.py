@@ -76,7 +76,9 @@ def advise(doc: Mapping[str, Any]) -> dict[str, Any]:
             if not speaks(rule, found["values"]):
                 continue
             quantities = {key: {name: {"value": v, "unit": unit} for name, (v, unit) in found[key].items()} for key in ("values", "estimate")}
-            advice.append({"id": "/".join([rule["id"], *found["units"]]), "rule": rule["id"], "units": found["units"], "change": found["change"], **quantities})
+            about = found.get("about")
+            advice.append({"id": "/".join([rule["id"], *found["units"], *([about] if about else [])]), "rule": rule["id"], "units": found["units"], "about": about,
+                           "check": rule["check"], "change": found["change"], **quantities})
     return {"version": VERSION, "advice": advice}
 
 

@@ -1,6 +1,6 @@
 """A flowsheet before and after a change, both solved (T1424, D908).
 
-    {"outcome": "better" | "running_cost_lower" | "no_gain" | "cost_unknown" | "product_lost" | "not_solved",
+    {"outcome": "better" | "simpler" | "running_cost_lower" | "no_gain" | "cost_unknown" | "product_lost" | "not_solved",
      "figures": {name: {"before", "after", "difference", "unit"}}, "payback": years | None, "products": [...], "missing": {...}, "document": ...}
 
 Everything here is calculated from two solutions; the estimate of a rule is not used. The figures are the duties, the power, the yearly cost and
@@ -135,6 +135,9 @@ def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, An
     def lower(name: str) -> bool:
         return figures[name]["difference"] < -_SAME * max(abs(figures[name]["before"]), 1.0)
 
+    def higher(name: str) -> bool:
+        return figures[name]["difference"] > _SAME * max(abs(figures[name]["before"]), 1.0)
+
     if not all(r["kept"] for r in rows):
         outcome = "product_lost"
     elif "running_cost" in unknown:
@@ -143,6 +146,8 @@ def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, An
         outcome = "running_cost_lower" if lower("running_cost") else "no_gain"
     else:
         outcome = "better" if lower("annual_cost") else "no_gain"
+    if outcome == "no_gain" and len(after["units"]) < len(before["units"]) and not any(figures[k]["difference"] and higher(k) for k in ("running_cost", "annual_cost")):
+        outcome = "simpler"  # the same plant with fewer units
     return {"outcome": outcome, "figures": figures, "payback": payback, "products": rows, "missing": {"utilities": open_loads, "equipment": open_units}, "added": _added(before, after, equipment),
             "economics": {"discount_rate": rate, "operating_years": years, "assumed": assumed}}
 

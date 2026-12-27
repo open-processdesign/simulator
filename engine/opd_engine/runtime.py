@@ -680,7 +680,7 @@ def evidence_changes_json(request_json: str) -> str:
 
 
 def advise(doc: dict[str, Any], _request: dict[str, Any] | None = None) -> dict[str, Any]:
-    """What the rules of `advice/rules.py` say about a solved flowsheet; nothing is solved and the estimates are rough."""
+    """What the rules of `advice/rules.py` say about a solved flowsheet; the estimates are rough. Only the recycles are solved again, to count their passes."""
     from .advice.find import advise as rules_speak
 
     if not (doc.get("results") or {}).get("converged"):
@@ -694,15 +694,16 @@ def advise_json(doc_json: str, request_json: str = "{}") -> str:
 
 
 def try_advice(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
-    """Apply `request["change"]` to a copy of a solved flowsheet, solve it and compare energy, cost, emissions and payback (see advice/compare.py)."""
+    """Run the check of an advice, `request` = {"change", "check"}: by default apply the change to a copy of a solved flowsheet, solve it and compare
+    energy, cost, emissions and payback (see advice/compare.py and advice/facts.py)."""
     from .advice.check import ChangeError
-    from .advice.compare import try_change
+    from .advice.facts import try_advice as run_check
 
     failed = {"ok": False, "outcome": None, "figures": {}, "payback": None, "products": [], "document": None}
     if not (doc.get("results") or {}).get("converged"):
         return {**failed, "issues": [_issue_dict(adapter.Issue(adapter.Severity.ERROR, "advice_need_results", "issues.advice_need_results"))]}
     try:
-        return {"ok": True, **try_change(doc, request["change"])}
+        return {"ok": True, **run_check(doc, request["change"], request.get("check", "solve_copy"))}
     except ChangeError as error:
         return {**failed, "issues": [_issue_dict(adapter.Issue(adapter.Severity.ERROR, "advice_change", "issues.advice_change", params={"reason": str(error)}))]}
 

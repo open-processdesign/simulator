@@ -1,3 +1,5 @@
+import { InputEffect } from "./InputEffect";
+import { domain, independentInputs, validRange } from "./studyLimits";
 import { StudyBudget } from "./StudyBudget";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -325,16 +327,17 @@ export function Optimiser() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   const names = useNames();
-  const { inputs, outputs, solved } = useOptions();
+  const { outputs, solved } = useOptions();
+  const inputs = independentInputs(doc);
   const old = doc.study?.optimize;
   const [goal, setGoal] = useState<"minimize" | "maximize">(old?.goal ?? "minimize");
   const [objective, setObjective] = useState(old?.objective);
   const [variables, setVariables] = useState<Bounded[]>(old?.variables ?? [{}]);
   const [constraints, setConstraints] = useState<Limit[]>(old?.constraints ?? []);
   const ordered = (x: { lower?: number; upper?: number }) => x.lower === undefined || x.upper === undefined || x.lower < x.upper;
-  const complete = objective && variables.length > 0 && variables.every((x) => x.variable && x.lower !== undefined && x.upper !== undefined && ordered(x))
+  const complete = objective && variables.length > 0 && variables.every((x) => x.variable && inputs.some(o => keyOf(o.variable) === keyOf(x.variable!)) && validRange(doc, x.variable, x.lower, x.upper))
     && constraints.every((x) => x.observe && (x.lower !== undefined || x.upper !== undefined) && ordered(x));
-  const parts = complete ? { optimize: { goal, objective, variables: variables as Required<Bounded>[], constraints: constraints as (Limit & { observe: StudyVariable })[] } } : undefined;
+  const parts = complete ? { optimize: { goal, objective, variables: (variables as Required<Bounded>[]).map(v => ["count", "tray"].includes(domain(doc, v.variable).reason) ? { ...v, integer: true } : v), constraints: constraints as (Limit & { observe: StudyVariable })[] } } : undefined;
   return (
     <StudyTool owns={["optimize"]} parts={parts} saved={!!old} inputs={<>
       <StudyBudget doc={doc} mode="optimize" request={parts?.optimize} />
@@ -345,8 +348,11 @@ export function Optimiser() {
       <List title={t("analysis.study.input")} items={variables} onChange={setVariables} blank={{}} max={5}>
         {(item, set) => <>
           <VariableChoice label={t("analysis.study.by_changing")} value={item.variable} options={inputs}
-            onChange={(o) => set({ variable: o?.variable, lower: o?.value && 0.5 * o.value, upper: o?.value && 1.5 * o.value })} />
+            onChange={(o) => set({ variable: o?.variable, lower: undefined, upper: undefined })} />
           <Range variable={item.variable} item={item} set={set} />
+          {item.variable && <InputEffect key={JSON.stringify([doc, objective, item])} doc={doc} objective={objective}
+            variable={item.variable} lower={item.lower} upper={item.upper}
+            unit={inputs.find(o => keyOf(o.variable) === keyOf(item.variable!))?.unit ?? ""} />}
         </>}
       </List>
       <List title={t("analysis.study.constraint")} items={constraints} onChange={setConstraints} blank={{}} max={10}>

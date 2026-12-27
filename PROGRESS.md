@@ -2861,6 +2861,39 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - tried on the examples: only the pressure rule speaks (3 columns): lower yearly cost in one, lower running cost in one, no gain in one.
 - next / blockers: T1427 to T1431.
 
+## 2026-12-27 · T1427 · Claude (Duet)
+- done: rules for pressure that a valve takes away again, for hot single-stage compressors and for gas valves that could drive an expander. Limits from Walas and a tip sheet of the U.S. Department of Energy.
+- checked: `test_advice_pressure.py`: power before and after against hand calculations with an ideal gas and an incompressible liquid; the outlet pressure of the valve stays.
+- tried on the examples: 4 pieces of advice; 3 lower the yearly cost, 1 does not: the hot gas of the HDA compressor goes to a furnace, which has to make up for the cooling.
+- next / blockers: T1428.
+
+## 2026-12-27 · T1452 · Claude (Duet)
+- done: a flash at given temperature and pressure that fails with a component below 1e-10 is repeated with 1e-10 of it. `thermo` ran in a circle for the water of the acetone example at 12 of 140 temperatures.
+- results that change: none; the repeat runs only where there was an error.
+- checked: `test_trace_flash.py`.
+
+## 2026-12-27 · T1428 · Claude (Duet)
+- done: rules for a duty that one utility covers alone although a cheaper one could do a part, for heating followed by cooling, and for units without effect (D911).
+- tried on the examples: 7 pieces of advice; 6 lower the cost, 1 makes the plant simpler (a valve of the HDA plant without a pressure drop). The effluent coolers of the HDA examples are given to refrigeration for their last 2 K; cooling water for the first part saves most of the cost.
+- checked: `test_advice_steps.py`: saving by hand from duty and prices, state behind the units, references elsewhere in the file.
+- next / blockers: needs T1452. T1429 next.
+
+## 2026-12-27 · T1429 · Claude (Duet)
+- done: rules for slow recycles, components that build up, open balances and uncertain pair parameters, each with a check of its own (D912).
+- found: from its own solution the HDA loop closes in 1 pass instead of 40 to 163. In the examples most uncertain pairs do not matter; benzene–toluene does, for the columns.
+- checked: `test_advice_loops.py`: passes against the diagnosis, turns of an inert against 1/purge, the price at which a purge pays by hand.
+- next / blockers: T1430.
+
+## 2026-12-27 · T1430 · Claude (Duet)
+- done: *Results → Advice* with reason, change, rough estimate, *Calculate*, result, and the changed copy as a flowsheet; hidden rules; the same in the design report (D913). English and Turkish.
+- checked: `advice.test.tsx`; every sentence has the values it needs (`test_advice_rules.py`); 23 pieces of advice of seven examples calculated: 13 better, 4 with lower running cost, 5 pairs that do not matter, 1 that does.
+- next / blockers: `web/e2e/advice.spec.ts` runs in CI only. T1431.
+
+## 2026-12-27 · T1431 · Claude (Duet)
+- done: 17 rules on 156 built flowsheets and 21 examples; share of advice that did not improve per rule in `docs/ADVICE_RULES.md` (D914). `uncertain_pair` looks at liquids only.
+- found: intercooling does not pay in front of a heater; a second heater does not pay for 10 mol/s of nitrogen; a propane column with few stages cannot be moved to cooling water.
+- next / blockers: none.
+
 ## 2026-12-27 · T1376 · Claude (Duet)
 - done: the comparison screen runs the whole calculation: rigorous solution of T1373 one sequence at a time, sizes and costs of T1374 with the user's operating time, capital charge and uncertainty, and a search for better designs that says how far it is and stops on request (D776, D777). `runtime.evaluate_sequences_json` and `runtime.cost_sequences_json` give them to the app.
 - checked: a browser test solves and costs both sequences of pentane, hexane and octane, stops a search after one of eight runs, and gets the purity of the comparison from the saved file. A Python test solves every saved flowsheet again: same product purities and reboiler duties to 1e-9.
@@ -2880,6 +2913,11 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - results that change: none. `results.traces` has entries for loops and the optimiser; the answer of a failed run has a new field `traces`.
 - not done: why SciPy ended a search is not recorded, because `study.py` belongs to ChatGPT's track.
 - next / blockers: T1409.
+
+## 2026-12-27 · T1501 · ChatGPT
+- Filtered dependent inputs in the optimiser. Explained known physical bounds and left unsupported limits explicit. Users supply ranges and may request an endpoint comparison using Study sensitivity on a copy (#405).
+- Eight Study tests passed, TypeScript passed, checked both layouts with the flash example. An endpoint difference measures a signed change over that interval only.
+- Next / blockers: T1502 after merge. G1 remains closed.
 
 ## 2026-12-27 · T1502 · ChatGPT
 - Seeded starts in the Study preview (#417). One start remains the default. Additional starts participate in the same solve budget.

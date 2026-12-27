@@ -1,5 +1,5 @@
 /** The languages of the app, in the order of the menu. Everything that goes through all languages, tests included, reads this list. */
-export const LANGUAGES = ["en", "tr", "es", "pt-BR", "de", "fr", "it", "pl"] as const;
+export const LANGUAGES = ["en", "tr", "es", "pt-BR", "de", "fr", "it", "pl", "nl"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /**
@@ -18,6 +18,7 @@ export const NAMES: Record<Language, { name: string; note?: string }> = {
   fr: { name: "Français", note: "traduction automatique, non relue" },
   it: { name: "Italiano", note: "traduzione automatica, non revisionata" },
   pl: { name: "Polski", note: "tłumaczenie maszynowe, niesprawdzone" },
+  nl: { name: "Nederlands", note: "machinevertaling, niet nagekeken" },
 };
 
 /** Units and words in square brackets that a language writes in its own way. All others stay as they are in English. */

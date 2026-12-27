@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "{{about}} のより良いデータは重要か",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "この成分対の相互作用は推算値か、データなしです。両成分で、同じ液の少なくとも {{together}} % を占めます。",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "{{value}} の代わりに {{tried_value}} でフローシートを解きます。これは試算であり、より良い値ではありません。",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "この成分対のパラメーターは、データの範囲から {{beyond}} 外れて使われています。両成分で、同じ液の少なくとも {{together}} % を占めます。"
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "この成分対のパラメーターは、データの範囲から {{beyond}} 外れて使われています。両成分で、同じ液の少なくとも {{together}} % を占めます。",
+  "Absolute temperature must exceed absolute zero.": "絶対温度は絶対零度より高くなければなりません。",
+  "Absolute pressure must be positive.": "絶対圧力は正でなければなりません。",
+  "A feed cannot supply a negative amount.": "フィードは負の量を供給できません。",
+  "Vapour ranges from none to the whole stream.": "蒸気はゼロから流れ全体までの範囲です。",
+  "Efficiency must be positive and cannot exceed unity.": "効率は正で、1 を超えることはできません。",
+  "Reflux must exceed minimum reflux.": "還流は最小還流より大きくなければなりません。",
+  "Whole stages between condenser and reboiler at the current stage count.": "現在の段数での、凝縮器とリボイラーの間の整数の段。",
+  "Whole stages including both ends and the current feed and draw stages.": "両端と現在のフィード段・抜き出し段を含む整数の段数。",
+  "This column model requires a positive product rate and reflux ratio.": "この塔モデルには正の製品流量と正の還流比が必要です。",
+  "No general bound is known. Check equipment and method limits.": "一般的な限界は知られていません。機器と方法の限界を確認してください。",
+  "Check the order and physical limits of the range.": "範囲の順序と物理的な限界を確認してください。",
+  "Test both endpoints": "両端を試す",
+  "Objective change (upper − lower), other inputs fixed": "目的の変化（上限 − 下限）、ほかの入力は固定",
+  "Solving…": "計算中…",
+  "Could not solve both endpoints.": "両端を解くことができませんでした。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "フィッティング対象",

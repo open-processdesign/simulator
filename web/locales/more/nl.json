@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "Maken betere gegevens voor {{about}} uit?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "De interactie van dit paar is geschat of ontbreekt. Beide maken minstens {{together}} % van dezelfde vloeistof uit.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "Het processchema wordt opgelost met {{tried_value}} in plaats van {{value}}. Dit is een proef, geen betere waarde.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "De parameters van dit paar worden {{beyond}} buiten het bereik van hun gegevens gebruikt. Beide maken minstens {{together}} % van dezelfde vloeistof uit."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "De parameters van dit paar worden {{beyond}} buiten het bereik van hun gegevens gebruikt. Beide maken minstens {{together}} % van dezelfde vloeistof uit.",
+  "Absolute temperature must exceed absolute zero.": "De absolute temperatuur moet boven het absolute nulpunt liggen.",
+  "Absolute pressure must be positive.": "De absolute druk moet positief zijn.",
+  "A feed cannot supply a negative amount.": "Een voeding kan geen negatieve hoeveelheid leveren.",
+  "Vapour ranges from none to the whole stream.": "De damp loopt van niets tot de hele stroom.",
+  "Efficiency must be positive and cannot exceed unity.": "Het rendement moet positief zijn en kan niet groter zijn dan één.",
+  "Reflux must exceed minimum reflux.": "De reflux moet groter zijn dan de minimale reflux.",
+  "Whole stages between condenser and reboiler at the current stage count.": "Hele trappen tussen condensor en reboiler bij het huidige aantal trappen.",
+  "Whole stages including both ends and the current feed and draw stages.": "Hele trappen, inclusief beide uiteinden en de huidige voedings- en aftaptrappen.",
+  "This column model requires a positive product rate and reflux ratio.": "Dit kolommodel vraagt een positieve productstroom en een positieve refluxverhouding.",
+  "No general bound is known. Check equipment and method limits.": "Er is geen algemene grens bekend. Controleer de grenzen van het apparaat en de methode.",
+  "Check the order and physical limits of the range.": "Controleer de volgorde en de fysische grenzen van het bereik.",
+  "Test both endpoints": "Beide uiteinden proberen",
+  "Objective change (upper − lower), other inputs fixed": "Verandering van het doel (boven − onder), andere invoer vast",
+  "Solving…": "Bezig met oplossen…",
+  "Could not solve both endpoints.": "Beide uiteinden konden niet worden opgelost."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Niet uitgevoerd",

@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "Sind bessere Daten für {{about}} wichtig?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "Die Wechselwirkung dieses Paars ist geschätzt oder fehlt. Beide machen mindestens {{together}} % derselben Flüssigkeit aus.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "Das Fließbild wird mit {{tried_value}} statt {{value}} gelöst. Das ist ein Versuch, kein besserer Wert.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Die Parameter dieses Paars werden {{beyond}} außerhalb ihres Datenbereichs verwendet. Beide machen mindestens {{together}} % derselben Flüssigkeit aus."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Die Parameter dieses Paars werden {{beyond}} außerhalb ihres Datenbereichs verwendet. Beide machen mindestens {{together}} % derselben Flüssigkeit aus.",
+  "Absolute temperature must exceed absolute zero.": "Die absolute Temperatur muss über dem absoluten Nullpunkt liegen.",
+  "Absolute pressure must be positive.": "Der absolute Druck muss positiv sein.",
+  "A feed cannot supply a negative amount.": "Ein Feed kann keine negative Menge liefern.",
+  "Vapour ranges from none to the whole stream.": "Der Dampf reicht von nichts bis zum ganzen Strom.",
+  "Efficiency must be positive and cannot exceed unity.": "Der Wirkungsgrad muss positiv sein und darf eins nicht überschreiten.",
+  "Reflux must exceed minimum reflux.": "Der Rücklauf muss über dem Mindestrücklauf liegen.",
+  "Whole stages between condenser and reboiler at the current stage count.": "Ganze Stufen zwischen Kondensator und Verdampfer bei der aktuellen Stufenzahl.",
+  "Whole stages including both ends and the current feed and draw stages.": "Ganze Stufen einschließlich beider Enden und der aktuellen Feed- und Abzugsstufen.",
+  "This column model requires a positive product rate and reflux ratio.": "Dieses Kolonnenmodell verlangt einen positiven Produktstrom und ein positives Rücklaufverhältnis.",
+  "No general bound is known. Check equipment and method limits.": "Keine allgemeine Grenze bekannt. Grenzen des Apparats und der Methode prüfen.",
+  "Check the order and physical limits of the range.": "Reihenfolge und physikalische Grenzen des Bereichs prüfen.",
+  "Test both endpoints": "Beide Endpunkte testen",
+  "Objective change (upper − lower), other inputs fixed": "Änderung des Ziels (oben − unten), andere Eingaben fest",
+  "Solving…": "Wird gelöst…",
+  "Could not solve both endpoints.": "Die beiden Endpunkte ließen sich nicht lösen."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Nicht ausgeführt",

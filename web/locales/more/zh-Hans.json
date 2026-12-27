@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "{{about}} 的更好数据是否重要？",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "该组分对的相互作用为估算值或缺失。两者合计至少占同一液相的 {{together}} %。",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "流程图以 {{tried_value}} 代替 {{value}} 求解。这是一次试算，而不是更好的数值。",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "该组分对的参数在超出其数据范围 {{beyond}} 处使用。两者合计至少占同一液相的 {{together}} %。"
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "该组分对的参数在超出其数据范围 {{beyond}} 处使用。两者合计至少占同一液相的 {{together}} %。",
+  "Absolute temperature must exceed absolute zero.": "绝对温度必须高于绝对零度。",
+  "Absolute pressure must be positive.": "绝对压力必须为正。",
+  "A feed cannot supply a negative amount.": "进料不能提供负的量。",
+  "Vapour ranges from none to the whole stream.": "汽相可以从零到整个物流。",
+  "Efficiency must be positive and cannot exceed unity.": "效率必须为正，且不能超过 1。",
+  "Reflux must exceed minimum reflux.": "回流必须大于最小回流。",
+  "Whole stages between condenser and reboiler at the current stage count.": "在当前级数下，冷凝器与再沸器之间的整数级。",
+  "Whole stages including both ends and the current feed and draw stages.": "整数级，包括两端以及当前的进料级和采出级。",
+  "This column model requires a positive product rate and reflux ratio.": "该塔模型要求产品流量和回流比为正。",
+  "No general bound is known. Check equipment and method limits.": "没有已知的通用界限。请检查设备和方法的限制。",
+  "Check the order and physical limits of the range.": "请检查范围的顺序和物理界限。",
+  "Test both endpoints": "试算两个端点",
+  "Objective change (upper − lower), other inputs fixed": "目标变化（上限 − 下限），其他输入不变",
+  "Solving…": "正在求解…",
+  "Could not solve both endpoints.": "两个端点未能求解。"
  },
  "places": {
   "analysis.electrolyte_fit.kind": "拟合对象",

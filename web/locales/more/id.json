@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "Apakah data yang lebih baik untuk {{about}} berpengaruh?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "Interaksi pasangan ini diestimasi atau tidak ada. Keduanya mencakup setidaknya {{together}} % dari cairan yang sama.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "Diagram alir diselesaikan dengan {{tried_value}} sebagai ganti {{value}}. Ini percobaan, bukan nilai yang lebih baik.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Parameter pasangan ini dipakai {{beyond}} di luar rentang datanya. Keduanya mencakup setidaknya {{together}} % dari cairan yang sama."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Parameter pasangan ini dipakai {{beyond}} di luar rentang datanya. Keduanya mencakup setidaknya {{together}} % dari cairan yang sama.",
+  "Absolute temperature must exceed absolute zero.": "Suhu mutlak harus di atas nol mutlak.",
+  "Absolute pressure must be positive.": "Tekanan mutlak harus positif.",
+  "A feed cannot supply a negative amount.": "Umpan tidak dapat memasok jumlah negatif.",
+  "Vapour ranges from none to the whole stream.": "Uap berkisar dari tidak ada sampai seluruh aliran.",
+  "Efficiency must be positive and cannot exceed unity.": "Efisiensi harus positif dan tidak boleh melebihi satu.",
+  "Reflux must exceed minimum reflux.": "Refluks harus lebih besar dari refluks minimum.",
+  "Whole stages between condenser and reboiler at the current stage count.": "Tahap bulat antara kondensor dan reboiler pada jumlah tahap saat ini.",
+  "Whole stages including both ends and the current feed and draw stages.": "Tahap bulat termasuk kedua ujung serta tahap umpan dan tahap pengambilan saat ini.",
+  "This column model requires a positive product rate and reflux ratio.": "Model kolom ini memerlukan laju produk dan rasio refluks yang positif.",
+  "No general bound is known. Check equipment and method limits.": "Tidak ada batas umum yang diketahui. Periksa batas peralatan dan metode.",
+  "Check the order and physical limits of the range.": "Periksa urutan dan batas fisik rentang ini.",
+  "Test both endpoints": "Uji kedua ujung",
+  "Objective change (upper − lower), other inputs fixed": "Perubahan sasaran (atas − bawah), masukan lain tetap",
+  "Solving…": "Menyelesaikan…",
+  "Could not solve both endpoints.": "Kedua ujung tidak dapat diselesaikan."
  },
  "places": {
   "flowsheet.type": "Tipe",

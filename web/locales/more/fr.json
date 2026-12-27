@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "De meilleures données pour {{about}} comptent-elles ?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "L'interaction de cette paire est estimée ou manquante. Les deux constituent au moins {{together}} % du même liquide.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "Le schéma est résolu avec {{tried_value}} au lieu de {{value}}. C'est un essai, pas une meilleure valeur.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Les paramètres de cette paire sont utilisés {{beyond}} hors du domaine de leurs données. Les deux constituent au moins {{together}} % du même liquide."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Les paramètres de cette paire sont utilisés {{beyond}} hors du domaine de leurs données. Les deux constituent au moins {{together}} % du même liquide.",
+  "Absolute temperature must exceed absolute zero.": "La température absolue doit être supérieure au zéro absolu.",
+  "Absolute pressure must be positive.": "La pression absolue doit être positive.",
+  "A feed cannot supply a negative amount.": "Une alimentation ne peut pas fournir une quantité négative.",
+  "Vapour ranges from none to the whole stream.": "La vapeur va de rien à la totalité du courant.",
+  "Efficiency must be positive and cannot exceed unity.": "Le rendement doit être positif et ne peut pas dépasser un.",
+  "Reflux must exceed minimum reflux.": "Le reflux doit être supérieur au reflux minimal.",
+  "Whole stages between condenser and reboiler at the current stage count.": "Étages entiers entre le condenseur et le rebouilleur pour le nombre d’étages actuel.",
+  "Whole stages including both ends and the current feed and draw stages.": "Étages entiers, y compris les deux extrémités et les étages actuels d’alimentation et de soutirage.",
+  "This column model requires a positive product rate and reflux ratio.": "Ce modèle de colonne exige un débit de produit et un taux de reflux positifs.",
+  "No general bound is known. Check equipment and method limits.": "Aucune limite générale n’est connue. Vérifiez les limites de l’appareil et de la méthode.",
+  "Check the order and physical limits of the range.": "Vérifiez l’ordre et les limites physiques de la plage.",
+  "Test both endpoints": "Tester les deux extrémités",
+  "Objective change (upper − lower), other inputs fixed": "Variation de l’objectif (haut − bas), autres données fixes",
+  "Solving…": "Résolution…",
+  "Could not solve both endpoints.": "Impossible de résoudre les deux extrémités."
  },
  "places": {
   "analysis.validation.coverage.not_run": "Non calculés",

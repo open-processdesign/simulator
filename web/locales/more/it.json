@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "Dati migliori per {{about}} contano?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "L'interazione di questa coppia è stimata o manca. Entrambi costituiscono almeno il {{together}} % dello stesso liquido.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "Lo schema di processo si risolve con {{tried_value}} invece di {{value}}. È una prova, non un valore migliore.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "I parametri di questa coppia sono usati {{beyond}} fuori dal campo dei loro dati. Entrambi costituiscono almeno il {{together}} % dello stesso liquido."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "I parametri di questa coppia sono usati {{beyond}} fuori dal campo dei loro dati. Entrambi costituiscono almeno il {{together}} % dello stesso liquido.",
+  "Absolute temperature must exceed absolute zero.": "La temperatura assoluta deve essere maggiore dello zero assoluto.",
+  "Absolute pressure must be positive.": "La pressione assoluta deve essere positiva.",
+  "A feed cannot supply a negative amount.": "Un’alimentazione non può fornire una quantità negativa.",
+  "Vapour ranges from none to the whole stream.": "Il vapore va da nulla all’intera corrente.",
+  "Efficiency must be positive and cannot exceed unity.": "L’efficienza deve essere positiva e non può superare uno.",
+  "Reflux must exceed minimum reflux.": "Il riflusso deve essere maggiore del riflusso minimo.",
+  "Whole stages between condenser and reboiler at the current stage count.": "Stadi interi tra condensatore e ribollitore con il numero attuale di stadi.",
+  "Whole stages including both ends and the current feed and draw stages.": "Stadi interi, compresi i due estremi e gli stadi attuali di alimentazione e di prelievo.",
+  "This column model requires a positive product rate and reflux ratio.": "Questo modello di colonna richiede una portata di prodotto e un rapporto di riflusso positivi.",
+  "No general bound is known. Check equipment and method limits.": "Non è noto un limite generale. Controllare i limiti dell’apparecchiatura e del metodo.",
+  "Check the order and physical limits of the range.": "Controllare l’ordine e i limiti fisici dell’intervallo.",
+  "Test both endpoints": "Provare entrambi gli estremi",
+  "Objective change (upper − lower), other inputs fixed": "Variazione dell’obiettivo (superiore − inferiore), altri dati fissi",
+  "Solving…": "Risoluzione in corso…",
+  "Could not solve both endpoints.": "Non è stato possibile risolvere entrambi gli estremi."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

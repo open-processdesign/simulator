@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "Czy lepsze dane dla {{about}} mają znaczenie?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "Oddziaływanie tej pary jest oszacowane lub go brakuje. Oba składniki stanowią co najmniej {{together}} % tej samej cieczy.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "Schemat jest rozwiązywany z {{tried_value}} zamiast {{value}}. To próba, a nie lepsza wartość.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Parametry tej pary są używane {{beyond}} poza zakresem swoich danych. Oba składniki stanowią co najmniej {{together}} % tej samej cieczy."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "Parametry tej pary są używane {{beyond}} poza zakresem swoich danych. Oba składniki stanowią co najmniej {{together}} % tej samej cieczy.",
+  "Absolute temperature must exceed absolute zero.": "Temperatura bezwzględna musi być wyższa od zera bezwzględnego.",
+  "Absolute pressure must be positive.": "Ciśnienie bezwzględne musi być dodatnie.",
+  "A feed cannot supply a negative amount.": "Surówka nie może dostarczać ujemnej ilości.",
+  "Vapour ranges from none to the whole stream.": "Para stanowi od zera do całego strumienia.",
+  "Efficiency must be positive and cannot exceed unity.": "Sprawność musi być dodatnia i nie może przekraczać jedności.",
+  "Reflux must exceed minimum reflux.": "Powrót musi być większy od minimalnego.",
+  "Whole stages between condenser and reboiler at the current stage count.": "Całkowite numery stopni między skraplaczem a reboilerem przy obecnej liczbie stopni.",
+  "Whole stages including both ends and the current feed and draw stages.": "Całkowita liczba stopni, łącznie z oboma końcami oraz obecnymi stopniami zasilania i odbioru.",
+  "This column model requires a positive product rate and reflux ratio.": "Ten model kolumny wymaga dodatniego natężenia produktu i dodatniej liczby powrotu.",
+  "No general bound is known. Check equipment and method limits.": "Nie jest znana ogólna granica. Należy sprawdzić granice urządzenia i metody.",
+  "Check the order and physical limits of the range.": "Należy sprawdzić kolejność i fizyczne granice zakresu.",
+  "Test both endpoints": "Sprawdź oba końce",
+  "Objective change (upper − lower), other inputs fixed": "Zmiana celu (górna − dolna), pozostałe dane bez zmian",
+  "Solving…": "Rozwiązywanie…",
+  "Could not solve both endpoints.": "Nie udało się rozwiązać obu końców."
  },
  "plurals": {
   "Save {{count}} flowsheets": {

@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "क्या {{about}} के लिए बेहतर डेटा से फ़र्क पड़ता है?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "इस युग्म की अन्योन्यक्रिया आकलित या अनुपस्थित है। दोनों मिलकर उसी द्रव का कम से कम {{together}} % हैं।",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "प्रवाह आरेख {{value}} के बजाय {{tried_value}} से हल किया जाता है। यह एक परीक्षण है, बेहतर मान नहीं।",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "इस युग्म के प्राचल अपने डेटा की सीमा से {{beyond}} बाहर उपयोग हुए हैं। दोनों मिलकर उसी द्रव का कम से कम {{together}} % हैं।"
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "इस युग्म के प्राचल अपने डेटा की सीमा से {{beyond}} बाहर उपयोग हुए हैं। दोनों मिलकर उसी द्रव का कम से कम {{together}} % हैं।",
+  "Absolute temperature must exceed absolute zero.": "परम तापमान परम शून्य से अधिक होना चाहिए।",
+  "Absolute pressure must be positive.": "परम दाब धनात्मक होना चाहिए।",
+  "A feed cannot supply a negative amount.": "फ़ीड ऋणात्मक मात्रा नहीं दे सकती।",
+  "Vapour ranges from none to the whole stream.": "वाष्प शून्य से लेकर पूरी धारा तक हो सकती है।",
+  "Efficiency must be positive and cannot exceed unity.": "दक्षता धनात्मक होनी चाहिए और एक से अधिक नहीं हो सकती।",
+  "Reflux must exceed minimum reflux.": "पश्चवाह न्यूनतम पश्चवाह से अधिक होना चाहिए।",
+  "Whole stages between condenser and reboiler at the current stage count.": "चरणों की वर्तमान संख्या पर संघनित्र और रीबॉयलर के बीच के पूर्ण चरण।",
+  "Whole stages including both ends and the current feed and draw stages.": "दोनों सिरों तथा वर्तमान फ़ीड और निकासी चरणों सहित पूर्ण चरण।",
+  "This column model requires a positive product rate and reflux ratio.": "इस स्तंभ मॉडल को धनात्मक उत्पाद दर और पश्चवाह अनुपात चाहिए।",
+  "No general bound is known. Check equipment and method limits.": "कोई सामान्य सीमा ज्ञात नहीं है। उपकरण और विधि की सीमाएँ जाँचें।",
+  "Check the order and physical limits of the range.": "परास का क्रम और भौतिक सीमाएँ जाँचें।",
+  "Test both endpoints": "दोनों सिरे जाँचें",
+  "Objective change (upper − lower), other inputs fixed": "उद्देश्य में बदलाव (ऊपरी − निचला), बाकी इनपुट स्थिर",
+  "Solving…": "हल हो रहा है…",
+  "Could not solve both endpoints.": "दोनों सिरे हल नहीं हो सके।"
  },
  "places": {
   "analysis.validation.coverage.not_run": "नहीं चलाए गए",

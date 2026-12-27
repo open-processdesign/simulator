@@ -7630,7 +7630,22 @@
   "Do better data for {{about}} matter?": "{{about}}의 더 나은 데이터가 중요한가요?",
   "The interaction of this pair is estimated or missing. Both make up at least {{together}} % of the same liquid.": "이 쌍의 상호작용은 추정값이거나 없습니다. 두 성분은 같은 액체의 적어도 {{together}} %를 차지합니다.",
   "The flowsheet is solved with {{tried_value}} instead of {{value}}. This is a trial, not a better value.": "공정흐름도를 {{value}} 대신 {{tried_value}}(으)로 풉니다. 이것은 시험이며 더 나은 값이 아닙니다.",
-  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "이 쌍의 매개변수는 데이터 범위에서 {{beyond}} 벗어나 사용됩니다. 두 성분은 같은 액체의 적어도 {{together}} %를 차지합니다."
+  "The parameters of this pair are used {{beyond}} outside the range of their data. Both make up at least {{together}} % of the same liquid.": "이 쌍의 매개변수는 데이터 범위에서 {{beyond}} 벗어나 사용됩니다. 두 성분은 같은 액체의 적어도 {{together}} %를 차지합니다.",
+  "Absolute temperature must exceed absolute zero.": "절대 온도는 절대 영도보다 높아야 합니다.",
+  "Absolute pressure must be positive.": "절대 압력은 양수여야 합니다.",
+  "A feed cannot supply a negative amount.": "원료는 음의 양을 줄 수 없습니다.",
+  "Vapour ranges from none to the whole stream.": "증기는 없음부터 흐름 전체까지입니다.",
+  "Efficiency must be positive and cannot exceed unity.": "효율은 양수여야 하며 1을 넘을 수 없습니다.",
+  "Reflux must exceed minimum reflux.": "환류는 최소 환류보다 커야 합니다.",
+  "Whole stages between condenser and reboiler at the current stage count.": "현재 단수에서 응축기와 재비기 사이의 정수 단.",
+  "Whole stages including both ends and the current feed and draw stages.": "양 끝과 현재의 원료단 및 추출단을 포함한 정수 단수.",
+  "This column model requires a positive product rate and reflux ratio.": "이 탑 모델에는 양의 제품 유량과 환류비가 필요합니다.",
+  "No general bound is known. Check equipment and method limits.": "알려진 일반 한계가 없습니다. 장치와 방법의 한계를 확인하세요.",
+  "Check the order and physical limits of the range.": "범위의 순서와 물리적 한계를 확인하세요.",
+  "Test both endpoints": "양 끝점 시험",
+  "Objective change (upper − lower), other inputs fixed": "목표의 변화(상한 − 하한), 다른 입력은 고정",
+  "Solving…": "계산 중…",
+  "Could not solve both endpoints.": "두 끝점을 풀 수 없었습니다."
  },
  "places": {
   "flowsheet.type": "형식",

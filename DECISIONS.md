@@ -1677,6 +1677,13 @@ The rules of D935 were run against 44 published azeotropes and miscibility gaps.
 - **What was not compared is said:** a method without an answer for a pair with a fact gets the caution `not_compared`.
 - **Remaining is not a recommendation.** Where nothing fitted to measurements is known, even Raoult's law remains, though the pair may have an azeotrope. The site must say so beside the result.
 
+## D937 — One flowsheet with every method (Claude, Duet; T1418)
+
+- **Copies.** `methods/variant.py` gives each copy its property method and parameters by the rules of the elimination (D933, D935): k_ij stay with their equation, and gases follow Henry's law where the method has it. The flowsheet's own method is taken exactly as the user has it. Methods of single units stay.
+- **Which methods.** The ones that the elimination did not leave out, plus the own one; without an elimination the usual family as before (T199). The user can tick any other, also one that was left out.
+- **Not solved twice.** The key is the whole input of a run (`runInput`) with the method in it. Solutions are kept while the process stays the same, whichever methods are shown; the last run of the flowsheet counts too. A solution that did not converge is kept as such; one where the engine broke off is asked for again.
+- **Stop** ends after the method that runs, because a solve in the browser cannot be broken off without starting Python again.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

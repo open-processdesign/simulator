@@ -1175,6 +1175,18 @@ def method_behaviour_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_behaviour(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def method_variants(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Property method and parameters of the copies that are solved with each method (see methods/variant.py)."""
+    from .methods import variant as module
+
+    result = module.variants(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_variants_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(method_variants(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
 def method_evidence(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Published measurements of the mixture and the methods compared with them (see methods/evidence.py)."""
     from .methods import evidence as module

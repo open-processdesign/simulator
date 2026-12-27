@@ -4,6 +4,9 @@ import type { EngineClient } from "@/engine/client";
 import flash from "../../../examples/flash-drum.opd.json";
 import type { Flowsheet } from "@/opd/types";
 import { fakeEngine, renderWithApp } from "@/test/render";
+import answers from "@/thermo/fixtures/butanol-water.json";
+import { clearMethodSearches } from "@/thermo/methodSearch";
+import { clearMethodSolutions } from "@/thermo/methodSolve";
 import { AnalysisPage } from "./AnalysisPage";
 import { largestGap, usualModels } from "./ModelComparison";
 
@@ -33,7 +36,12 @@ it("compares streams and duties of the whole flowsheet", async () => {
     return { ms: 1, result: { converged: true, issues: [], document: { results: { converged: true, streams: { [sid]: { temperature: { value: 350 + 2 * k, unit: "K" } } },
       units: { [uid]: { duty: { value: 1000 + 100 * k, unit: "W" } } } } } } };
   });
-  await open({ simulate } as never);
+  const calculate = vi.fn(async (name: string, _: unknown, { methods }: { methods: string[] }) => {
+    expect(name).toBe("method_variants");
+    return { ok: true, issues: [], methods: methods.map((m) => ({ method: m, thermo: { ...doc.thermo, package: m } })) };
+  });
+  clearMethodSolutions();
+  await open({ simulate, calculate } as never);
   fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "flowsheet" } });
   fireEvent.click(screen.getByRole("button", { name: "Compare" }));
   const streams = await screen.findByRole("region", { name: "Streams" });
@@ -42,6 +50,58 @@ it("compares streams and duties of the whole flowsheet", async () => {
   await waitFor(() => expect(within(streams).getByRole("row", { name: new RegExp(`^${sid}`) })).toHaveTextContent(/350\.00.*352\.00.*2\.00 K/));
   expect(within(screen.getByRole("region", { name: "Heat and power" })).getByRole("row", { name: new RegExp(uid) })).toHaveTextContent("10.0 %");
   expect(screen.getByText(/gave no answer/)).toHaveTextContent("Soave–Redlich–Kwong");
+  expect(within(screen.getByRole("region", { name: "Solutions" })).getAllByRole("row")).toHaveLength(4);
+
+  // A second press solves nothing again, and another method is solved alone.
+  await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+  await waitFor(() => expect(calculate).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());
+  expect(simulate).toHaveBeenCalledTimes(3);
+  fireEvent.click(screen.getByRole("checkbox", { name: "NRTL" }));
+  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(4));
+  expect((simulate.mock.calls[3][0] as Flowsheet).thermo.package).toBe("NRTL");
+});
+
+it("stops after the method that runs, keeps what is solved and leaves the flowsheet alone (T1418)", async () => {
+  clearMethodSolutions();
+  let release!: () => void;
+  const gate = new Promise<void>((next) => { release = next; });
+  const simulate = vi.fn(async (variant: unknown) => {
+    if ((variant as Flowsheet).thermo.package === "IDEAL") await gate;
+    return { ms: 1200, result: { converged: true, issues: [], document: { results: { converged: true, streams: {}, units: {} } } } };
+  });
+  const calculate = vi.fn(async (_n: string, _d: unknown, { methods }: { methods: string[] }) => ({ ok: true, issues: [], methods: methods.map((m) => ({ method: m, thermo: { ...doc.thermo, package: m } })) }));
+  const before = JSON.stringify(doc);
+  await open({ simulate, calculate } as never);
+  fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "flowsheet" } });
+  fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("1 of 3 methods solved"));
+  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+  release();
+  expect(await screen.findByText(/^Stopped after 2 of 3 methods\. Not solved: Soave/)).toBeInTheDocument();
+  expect(simulate).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(doc)).toBe(before);
+  fireEvent.click(screen.getByRole("button", { name: "Compare" })); // goes on where it stopped
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(3));
+  await waitFor(() => expect(screen.queryByText(/^Stopped after/)).toBeNull());
+});
+
+it("takes the methods that were not left out, and the flowsheet's own (T1418)", async () => {
+  clearMethodSolutions(); clearMethodSearches();
+  const calculate = vi.fn(async (name: string, _d: unknown, request: { methods?: string[]; behaviour?: unknown[] }) =>
+    name === "method_evidence" ? { ok: true, issues: [], cases: [] } : name === "method_parameters" ? answers.method_parameters : name === "eliminate_methods" ? (request.behaviour!.length ? answers.last : answers.first)
+      : { ok: true, issues: [], methods: answers.behaviour.methods.filter((m) => m.method === request.methods![0]) });
+  await open({ calculate } as never);
+  fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "flowsheet" } });
+  fireEvent.click(screen.getByRole("button", { name: "Leave out unsuitable methods first" }));
+  expect(await screen.findByText(/^Left out as unsuitable: 2\./)).toBeInTheDocument();
+  const chosen = screen.getAllByRole("checkbox", { checked: true }).map((c) => c.closest("label")!.textContent);
+  expect(chosen).toContain("NRTL");
+  expect(chosen.some((c) => c!.startsWith("Peng–Robinson"))).toBe(true);
+  expect(chosen).not.toContain("Wilson");
+  expect(screen.getByRole("checkbox", { name: "Wilson", hidden: true })).not.toBeChecked(); // still there for whoever wants it
 });
 
 it("draws the diagrams of the models over each other and lists azeotropes", async () => {

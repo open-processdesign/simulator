@@ -1,4 +1,16 @@
 {
+  "method_processes": {
+    "leave_out": ["Leave out unsuitable methods first", "Önce uygun olmayan yöntemleri ele"],
+    "leave_out_help": ["Searches azeotropes and second liquids with every method, as on the Thermodynamics page. It takes one to a few minutes.", "Termodinamik sayfasındaki gibi her yöntemle azeotropları ve ikinci sıvıları arar. Bir ile birkaç dakika sürer."],
+    "judged": ["Left out as unsuitable: {{count}}. The reasons are on the Thermodynamics page.", "Uygun olmadığı için elenen: {{count}}. Nedenleri Termodinamik sayfasında."],
+    "progress": ["{{done}} of {{total}} methods solved", "{{total}} yöntemden {{done}} tanesi çözüldü"],
+    "old": ["The flowsheet changed. These solutions belong to the earlier one.", "Akış şeması değişti. Bu çözümler önceki haline ait."],
+    "stopped": ["Stopped after {{done}} of {{total}} methods. Not solved: {{names}}. Compare again to go on; what is solved is kept.", "{{total}} yöntemden {{done}} tanesinden sonra durduruldu. Çözülmeyenler: {{names}}. Sürdürmek için yeniden karşılaştırın; çözülenler saklanır."],
+    "runs": ["Solutions", "Çözümler"],
+    "outcome": ["Result", "Sonuç"],
+    "time": ["Time", "Süre"],
+    "solved": ["solved", "çözüldü"]
+  },
   "method_search": {
     "title": ["Compare the methods for this mixture", "Yöntemleri bu karışım için karşılaştır"],
     "intro": ["Every method is asked for its parameters, azeotropes and second liquids. What cannot describe the mixture is left out with the reason. The rest stays without a ranking, and nothing changes until you choose.", "Her yönteme parametreleri, azeotropları ve ikinci sıvıları sorulur. Karışımı anlatamayan yöntem nedeniyle birlikte elenir. Kalanlar sıralanmaz ve siz seçene kadar hiçbir şey değişmez."],

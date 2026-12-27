@@ -1468,7 +1468,7 @@ Module 4. Extends T199, T313 and T317. A difference between methods does not say
 
 | ID | Task | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|
-| T1418 | **All suitable methods at once.** Solve copies of the flowsheet with every method that was not left out; progress, stop, results kept. | T1415 | The original is untouched. Stopping keeps what is finished. A failed solve is shown as failed, with its reason. The same input is not solved twice. | todo (Claude Duet) |
+| T1418 | **All suitable methods at once.** Solve copies of the flowsheet with every method that was not left out; progress, stop, results kept. | T1415 | The original is untouched. Stopping keeps what is finished. A failed solve is shown as failed, with its reason. The same input is not solved twice. | done (Claude Duet, D937) |
 | T1419 | **Where the difference begins.** Find the unit at which two methods part, by solving each unit with the same inlets. | T1418 | On a flowsheet with a known cause that unit is named. Duties are compared as differences of enthalpy, so that different zero points do not count. | todo (Claude Duet) |
 | T1420 | **What the difference costs.** Sizes, utilities and annual cost per method, on one basis. | T1418 | Uses `costing.py` and `utilities.py` as they are. Same prices, year and hours for all methods. | todo (Claude Duet) |
 | T1421 | **Decisions that depend on the method.** Stages, purity, phases, equipment size and cost: which of them change with the method and which do not. | T1419, T1420 | The threshold for "changes" is stated for each quantity. Where the methods agree this is not presented as accuracy. | todo (Claude Duet) |

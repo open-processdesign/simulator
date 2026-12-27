@@ -4,6 +4,8 @@
   goes along only between Peng–Robinson, PRSV and tc-PR, which share their k_ij in the tables too (D933).
 - `candidate`: the same, and a gas (a light gas of `methods.json`, or above its critical temperature) follows Henry's law where the method offers it (NRTL, Wilson), the user has
   not chosen the gases himself, and a constant is known for every solvent. That is what the suggestion (T101) does for water.
+- `variants`: the property method and parameters with which the site solves its copies of a flowsheet (T1418). The method of the
+  flowsheet itself stays exactly as the user has it.
 - `conditions`: the pressures (lowest and highest) and liquid temperatures of the streams that leave the separators of a solved
   flowsheet; without results, the pressures that the user entered; else 1 atm.
 """
@@ -14,6 +16,7 @@ import math
 from functools import lru_cache
 from typing import Any
 
+from ..adapter import Issue
 from ..adapters.henry import henry
 from ..adapters.reference import _EQUILIBRIUM_UNITS, _HENRY_PACKAGES
 from . import catalogue
@@ -108,3 +111,15 @@ def candidate(doc: dict[str, Any], method: str, at: dict[str, Any]) -> dict[str,
     solvents = [c for c in doc["components"] if c["id"] not in dissolved]
     known = [c["id"] for c in doc["components"] if c["id"] in dissolved and solvents and all(henry(c["cas"], s.get("cas")) for s in solvents)]
     return {**changed, "thermo": {**changed["thermo"], "henry_components": known}} if known else changed
+
+
+def variants(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """variants(doc, {"methods"?: [ids]}) -> {"ok", "issues", "methods": [{"method", "thermo"}]}; nothing is solved."""
+    from .parameters import requested
+
+    wanted = requested(request)
+    if isinstance(wanted, Issue):
+        return {"ok": False, "issues": [wanted], "methods": []}
+    at, own = conditions(doc), doc.get("thermo") or {}
+    return {"ok": True, "issues": [], "methods": [
+        {"method": m, "thermo": own if own.get("package") == m else candidate(doc, m, at)["thermo"]} for m in wanted]}

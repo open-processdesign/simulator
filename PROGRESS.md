@@ -2773,6 +2773,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - tests: `engine/tests/test_known_mixtures.py`; all methods with `python scripts/check_method_elimination.py`.
 - next / blockers: T1416 needs T1401.
 
+## 2026-12-27 · T1418 · Claude (Duet)
+
+- done: *Model comparison* → *Whole flowsheet* solves copies with every method that was not left out; progress, stop, results kept outside the page, nothing solved twice, failures with their reason (`web/src/thermo/methodSolve.ts`, `MethodProcesses.tsx`, `runtime.method_variants`, D937).
+- tests: `engine/tests/test_method_solutions.py`, `web/src/analysis/compare.test.tsx`.
+- next / blockers: T1419.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

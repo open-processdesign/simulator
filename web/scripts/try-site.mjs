@@ -51,7 +51,7 @@ const example = (id) => EXAMPLES.find((e) => e.id === id);
 /** Flowsheets for the tools that need one, in this order; the first that a tool accepts is used. */
 const BASES = ["benzene-toluene-rigorous-column", "hda-benzene-plant-template", "toluene-cooler-shell-and-tube", "ethanol-extractive-distillation", "two-stage-co2-membranes", "acetone-absorber-stripper"];
 /** Tools whose button is not the one of their form: what to press, after choosing something where the tool asks for it. */
-const BUTTONS = { quality: "analysis.quality.run", validation: "analysis.validation.run", hazop: "safety.hazop.prepare", processes: "analysis.processes.solve", profiles: "analysis.profiles.solve" };
+const BUTTONS = { quality: "analysis.quality.run", validation: "analysis.validation.run", hazop: "safety.hazop.prepare", processes: "analysis.processes.solve", profiles: "analysis.profiles.solve", sequences: "analysis.sequences.compare" };
 /** Lists, and tools that show their numbers without a button. */
 const NO_BUTTON = ["film", "tray_equations", "data_library", "tags", "material_schedule", "alarms", "sheets", "hazards", "compatibility", "safety_report", "class_check", "revisions"];
 

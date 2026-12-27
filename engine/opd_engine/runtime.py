@@ -1199,6 +1199,19 @@ def method_evidence_json(doc_json: str, request_json: str) -> str:
     return json.dumps(method_evidence(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def method_difference(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """The unit at which two property methods part (see methods/difference.py)."""
+    from .methods import difference as module
+
+    result = module.difference(solved, request)
+    units = [{**row, "issue": _issue_dict(row["issue"])} if "issue" in row else row for row in result["units"]]
+    return {**result, "units": units, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def method_difference_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(method_difference(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
 def eliminate_methods(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Property methods that cannot describe the mixture, with their reasons (see methods/elimination.py)."""
     from .methods import elimination as module

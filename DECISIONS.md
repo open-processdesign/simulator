@@ -1684,6 +1684,15 @@ The rules of D935 were run against 44 published azeotropes and miscibility gaps.
 - **Not solved twice.** The key is the whole input of a run (`runInput`) with the method in it. Solutions are kept while the process stays the same, whichever methods are shown; the last run of the flowsheet counts too. A solution that did not converge is kept as such; one where the engine broke off is asked for again.
 - **Stop** ends after the method that runs, because a solve in the browser cannot be broken off without starting Python again.
 
+## D938 — The unit at which two methods part (Claude, Duet; T1419)
+
+- **Same inlets.** Every unit is solved once more with the other method, alone, with the streams of the first solution. Comparing the two solved flowsheets would blame every unit behind the first difference.
+- **Order.** The first unit in the order of the calculation that differs is named. In a recycle that order begins where the loop is cut, and the answer says so.
+- **Heat** is compared as duty or power, each a difference of enthalpies inside one method. The enthalpies of a stream itself are never compared: their zero points differ by kilojoules per mole.
+- **A stream keeps its phase.** A boiling liquid at the temperature of the first method can be a wet vapour for the second. If the stream was one phase, it keeps phase and pressure, its temperature follows, and that shift is taken off the outlet difference.
+- **Thresholds**, by convention and shown on the screen: 1 % of the inlet flow for a component in an outlet, 1 K, 0.01 in the vapour fraction, 2 % of a duty and at least 100 J per mole of feed. They say what is worth looking at, not what is accurate.
+- Units with solids or with a method of their own, and salt solutions, are not compared.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

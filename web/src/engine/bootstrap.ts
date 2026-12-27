@@ -130,6 +130,7 @@ export type Calculation =
   | "method_behaviour"
   | "eliminate_methods"
   | "method_variants"
+  | "method_difference"
   | "method_evidence"
   | "price_records"
   | "plant_data"
@@ -590,6 +591,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       method_behaviour: runtime.method_behaviour_json as (doc: string, request: string) => string,
       eliminate_methods: runtime.eliminate_methods_json as (doc: string, request: string) => string,
       method_variants: runtime.method_variants_json as (doc: string, request: string) => string,
+      method_difference: runtime.method_difference_json as (doc: string, request: string) => string,
       method_evidence: runtime.method_evidence_json as (doc: string, request: string) => string,
       study_step: runtime.study_step_json as (doc: string, request: string) => string,
       pareto: runtime.pareto_json as (doc: string, request: string) => string,

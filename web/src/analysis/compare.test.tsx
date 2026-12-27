@@ -36,8 +36,14 @@ it("compares streams and duties of the whole flowsheet", async () => {
     return { ms: 1, result: { converged: true, issues: [], document: { results: { converged: true, streams: { [sid]: { temperature: { value: 350 + 2 * k, unit: "K" } } },
       units: { [uid]: { duty: { value: 1000 + 100 * k, unit: "W" } } } } } } };
   });
-  const calculate = vi.fn(async (name: string, _: unknown, { methods }: { methods: string[] }) => {
+  const difference = vi.fn(async (_solved: Flowsheet, _request: { thermo: { package: string } }) => ({ ok: true, issues: [], first: uid, failed: [], thresholds: { flow: 0.01, temperature: 1, vapor_fraction: 0.01, heat: 0.02, heat_floor: 100 },
+    units: [{ unit: "FEED", type: "feed", status: "same", why: [], loop: false },
+      { unit: uid, type: "flash", status: "differs", why: ["flow", "heat"], loop: false, flow: 0.031, heat: { name: "duty", first: 1000, second: 1100 } }] }));
+  const variants = vi.fn();
+  const calculate = vi.fn(async (name: string, solved: unknown, { methods, ...request }: { methods: string[] }) => {
+    if (name === "method_difference") return difference(solved as Flowsheet, request as never);
     expect(name).toBe("method_variants");
+    variants();
     return { ok: true, issues: [], methods: methods.map((m) => ({ method: m, thermo: { ...doc.thermo, package: m } })) };
   });
   clearMethodSolutions();
@@ -52,10 +58,19 @@ it("compares streams and duties of the whole flowsheet", async () => {
   expect(screen.getByText(/gave no answer/)).toHaveTextContent("Soave–Redlich–Kwong");
   expect(within(screen.getByRole("region", { name: "Solutions" })).getAllByRole("row")).toHaveLength(4);
 
+  // Where the methods part: the streams of the first one, the parameters of the second (T1419).
+  const parting = await screen.findByRole("region", { name: "Where the methods part" });
+  expect(await within(parting).findByText(`The two methods part at ${uid}.`)).toBeInTheDocument();
+  expect(within(parting).getByRole("row", { name: new RegExp(uid) })).toHaveTextContent(/outlet flows by 3\.1 % of the inlet; Duty .* against /);
+  expect(within(parting).queryByRole("row", { name: /FEED/ })).toBeNull();
+  expect(difference.mock.calls[0][0].thermo.package).toBe(own);
+  expect(difference.mock.calls[0][0].results).toMatchObject({ converged: true });
+  expect(difference.mock.calls[0][1].thermo.package).toBe("IDEAL");
+
   // A second press solves nothing again, and another method is solved alone.
   await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "Compare" }));
-  await waitFor(() => expect(calculate).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(variants).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled());
   expect(simulate).toHaveBeenCalledTimes(3);
   fireEvent.click(screen.getByRole("checkbox", { name: "NRTL" }));

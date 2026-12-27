@@ -90,3 +90,14 @@ export async function solveMethods(id: string, client: EngineClient, doc: Flowsh
     update({ state: "failed", running: undefined, stopping: false, error: String(error) });
   }
 }
+
+/** Differences of one unit that was solved with the other method and the same inlets (`methods/difference.py`). */
+export interface UnitDifference {
+  unit: string; type: string; status: "same" | "differs" | "failed" | "not_compared"; why: ("flow" | "temperature" | "vapor_fraction" | "heat")[]; loop: boolean;
+  flow?: number; temperature?: { value: number; stream: string | null }; vapor_fraction?: { value: number; stream: string | null };
+  heat?: { name: string; first: number; second: number } | null; issue?: EngineIssue;
+}
+export interface MethodDifference {
+  ok: boolean; issues: EngineIssue[]; units: UnitDifference[]; first: string | null; failed: string[];
+  thresholds: { flow: number; temperature: number; vapor_fraction: number; heat: number; heat_floor: number };
+}

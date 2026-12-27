@@ -1,4 +1,20 @@
 {
+  "method_parting": {
+    "title": ["Where the methods part", "Yöntemlerin ayrıldığı yer"],
+    "against": ["Compared with {{name}}", "{{name}} ile karşılaştırılan"],
+    "running": ["Solving each unit with the same inlets", "Her ünite aynı girişlerle çözülüyor"],
+    "first": ["The two methods part at {{unit}}.", "İki yöntem {{unit}} ünitesinde ayrılıyor."],
+    "first_loop": ["The two methods part at {{unit}}, which is in a recycle: there the order of the units starts where the loop is cut.", "İki yöntem {{unit}} ünitesinde ayrılıyor. Ünite bir geri döngüde: orada sıra, döngünün kesildiği yerden başlar."],
+    "first_failed": ["The two methods part at {{unit}}: the second one cannot solve it with the same inlets.", "İki yöntem {{unit}} ünitesinde ayrılıyor: ikincisi onu aynı girişlerle çözemiyor."],
+    "none": ["No unit differs by more than the thresholds when it gets the same inlets.", "Aynı girişleri aldığında hiçbir ünite eşiklerden fazla ayrılmıyor."],
+    "what": ["Difference with the same inlets", "Aynı girişlerle fark"],
+    "flow": ["outlet flows by {{value}} % of the inlet", "çıkış debileri girişin % {{value}} kadarı"],
+    "temperature": ["temperature of {{stream}} by {{value}}", "{{stream}} sıcaklığı {{value}}"],
+    "vapor_fraction": ["vapour fraction of {{stream}} by {{value}}", "{{stream}} buhar kesri {{value}}"],
+    "heat": ["{{name}} {{first}} against {{second}}", "{{name}} {{first}}, ötekinde {{second}}"],
+    "not_compared": ["not compared: solids or a method of its own", "karşılaştırılmadı: katı madde ya da kendi yöntemi"],
+    "help": ["Each unit is solved with the second method and the inlets of the first, so a difference that comes in with a stream does not count. Thresholds: {{flow}} % of the inlet flow, {{temperature}}, {{vapour}} in the vapour fraction, {{heat}} % of a duty. Duties are differences of enthalpy inside one method.", "Her ünite ikinci yöntemle, birincinin girişleriyle çözülür; bir akımla gelen fark sayılmaz. Eşikler: giriş debisinin % {{flow}} kadarı, {{temperature}}, buhar kesrinde {{vapour}}, ısı yükünün % {{heat}} kadarı. Isı yükleri tek yöntem içindeki entalpi farklarıdır."]
+  },
   "method_processes": {
     "leave_out": ["Leave out unsuitable methods first", "Önce uygun olmayan yöntemleri ele"],
     "leave_out_help": ["Searches azeotropes and second liquids with every method, as on the Thermodynamics page. It takes one to a few minutes.", "Termodinamik sayfasındaki gibi her yöntemle azeotropları ve ikinci sıvıları arar. Bir ile birkaç dakika sürer."],

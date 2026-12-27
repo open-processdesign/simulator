@@ -2779,6 +2779,12 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - tests: `engine/tests/test_method_solutions.py`, `web/src/analysis/compare.test.tsx`.
 - next / blockers: T1419.
 
+## 2026-12-27 · T1419 · Claude (Duet)
+
+- done: *Model comparison* names the unit at which another method parts from the flowsheet's own, by solving each unit with the same inlets (`methods/difference.py`, `MethodParting.tsx`, D938).
+- checked: flash where Raoult's law parts from NRTL; heater where Peng–Robinson's heat of liquid water does; a decanter; a recycle of hydrocarbons where PR and SRK agree on every unit.
+- next / blockers: T1420.
+
 ## 2026-12-27 · T1500 · ChatGPT
 - Added optional solve budgets, stop and continue to optimiser, Pareto and uncertainty previews (#402). No document writes.
 - 69 engine and 7 interface tests passed. The three resumed heater studies matched uninterrupted runs. Checked English and Turkish layouts.

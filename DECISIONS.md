@@ -1885,6 +1885,7 @@ Every step has a fold with three parts. It is closed at first, because the equat
 - **Published cases** are those of the evidence list (T1401, D901) for the unit whose step it is. A case is compared with a unit or its phase equilibrium, never with one equation, so all steps of a unit show the same cases. Steps of costs, streams and solvers have no such comparison and say so. After a change of the flowsheet the cases are hidden until the next run, since they were matched to the old conditions.
 
 The table that joins steps with limits is `web/src/results/stepLimits.ts`. A test fails when a step has no rule or a rule fits no step, so a new step cannot arrive without this question being answered.
+
 ## D921 — Numbers that can be read two ways (Claude, Duet; T1432)
 
 A comma and a point are both read as the decimal sign, as before. 1,234 typed in English can also mean 1234 with a thousands separator, so the field now says "Read as 1.234, not as 1234." The hint appears when one to three digits, the first not zero, stand before the sign, exactly three behind it, and the sign is not the decimal sign of the language of the app. It stays after the field is left, because the field then shows the number in its own way and the difference is easy to miss. Boxes for rows of data name the first such number and count the others.

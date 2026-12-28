@@ -3044,6 +3044,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Upright and lying vessels, columns with platforms, reactors, beds, stirred tanks, evaporators and crystallisers drawn from their dimensions (D947). Tests check the shell against the table, and that each shape stands on the ground within its place, from 16 mm to 45 m.
 - Next / blockers: T1544, the other equipment.
 
+## 2026-12-28 · T1544 · Claude (Duet)
+- Shapes for exchangers, kettles, air coolers, fired heaters, machines, solids equipment, membranes and pipe fittings. A test reads the list of shapes from the engine: all 64 kinds of units have a drawing, the multi-stream exchanger the neutral box.
+- Next / blockers: T1545, the arrangement along the flow.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.
@@ -3146,15 +3150,3 @@ A fold at every calculation step shows the range of use with its source, what el
 - Added the standalone El-Dessouky and Ettouney single-effect sizing case. All four literature checks pass the precommitted D968 limits. Recorded the IF97 superheat treatment and the source's steam-flow rounding in validation/T1532.md.
 - Ran 50 affected Python tests with four workers, including the case schema and replay, the benchmark inventory checks, and the focused mass, salt and first-law closure test.
 - Next / blockers: maintainer commit. The evaporator template needs a documented seawater composition and liquid-feed pressure. Reverse osmosis needs reconciled first-pass stream readings and matching transport data listed in QUESTIONS.md. G1 stays closed.
-## 2026-12-28 · T1542 · Claude (Duet)
-- New section *3D plant* in the results: viewer on three.js, loaded on opening (589 kB, 150 kB compressed), and a table with the source of every dimension. Items are drawn as bare outlines in rows until T1543–T1545. Start of the site 416 of 420 kB, texts 176 of 180 kB.
-- Tested with the real engine in `web/e2e/plant3d.spec.ts`: loading only when opened, ten times open and closed, and a picture that is not empty.
-- Next / blockers: T1543. The texts are close to their limit; keep new ones short.
-
-## 2026-12-28 · T1543 · Claude (Duet)
-- Upright and lying vessels, columns with platforms, reactors, beds, stirred tanks, evaporators and crystallisers drawn from their dimensions (D947). Tests check the shell against the table, and that each shape stands on the ground within its place, from 16 mm to 45 m.
-- Next / blockers: T1544, the other equipment.
-
-## 2026-12-28 · T1544 · Claude (Duet)
-- Shapes for exchangers, kettles, air coolers, fired heaters, machines, solids equipment, membranes and pipe fittings. A test reads the list of shapes from the engine: all 64 kinds of units have a drawing, the multi-stream exchanger the neutral box.
-- Next / blockers: T1545, the arrangement along the flow.

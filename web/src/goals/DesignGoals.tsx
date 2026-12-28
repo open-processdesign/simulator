@@ -1,3 +1,4 @@
+import { TemplateLibrary } from "@/templates/TemplateLibrary";
 import { SizeForm } from "@/templates/SizeForm";
 import { supported } from "@/templates/size";
 import { useTranslation } from "react-i18next";
@@ -23,7 +24,7 @@ export function GoalGallery() {
   const { doc, dispatch } = useFlowsheet();
   const documents = useDocuments();
   const text = useGoalText();
-  const open = (g: DesignGoal, project = goalDocument(g)) => {
+  const open = (project: Flowsheet) => {
     if (doc.components.length > 0 && documents) return documents.open([project]);
     if (doc.components.length > 0 && !window.confirm(t("file.confirm_replace", { name: doc.name }))) return;
     dispatch({ type: "replace", doc: project });
@@ -32,6 +33,7 @@ export function GoalGallery() {
     <section aria-label={t("goals.title")} className="pointer-events-auto flex w-full flex-col gap-2 text-left">
       <h2 className="text-center text-sm font-semibold text-text">{t("goals.title")}</h2>
       <p className="text-center text-xs">{t("goals.intro")}</p>
+      <TemplateLibrary open={open} />
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {GOALS.map((g) => (
           <li key={g.id} className="flex flex-col gap-1 rounded-md border border-border bg-surface p-3">
@@ -41,10 +43,10 @@ export function GoalGallery() {
             </h3>
             <p className="flex-1 text-xs">{text(g).goal}</p>
             <Button size="sm" variant="secondary" className="self-start" aria-label={t("goals.open_named", { name: text(g).title })}
-              onClick={() => open(g)}>
+              onClick={() => open(goalDocument(g))}>
               {t("goals.open")}
             </Button>
-          {supported.includes(g.file) && <SizeForm doc={goalDocument(g)} open={project => open(g, project)} />}
+          {supported.includes(g.file) && <SizeForm doc={goalDocument(g)} open={open} />}
           </li>
         ))}
       </ul>

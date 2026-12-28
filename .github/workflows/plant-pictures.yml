@@ -2,7 +2,7 @@
 name: plant pictures
 on:
   pull_request:
-    paths: ["web/src/plant3d/**", "web/scripts/plant-pictures.mjs", ".github/workflows/plant-pictures.yml"]
+    paths: ["web/src/plant3d/**", "web/scripts/plant-pictures.mjs", "web/scripts/plant-speed.mjs", ".github/workflows/plant-pictures.yml"]
   workflow_dispatch:
 
 permissions:
@@ -42,3 +42,21 @@ jobs:
           name: ${{ matrix.site == 'dist' && 'this build' || 'the site' }}
           path: web/shots
           retention-days: 14
+
+  # The three steps of detail, compared on a machine that does nothing else (T1551).
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/plant-speed.mjs dist

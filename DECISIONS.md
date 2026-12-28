@@ -1987,6 +1987,12 @@ Require absolute error at most 0.001 per coordinate and 0.000001 in objective, t
 
 Separately enumerate both endpoints and every half-unit for Beale and whole unit for Booth and camel. These are the coarsest uniform subdivisions of one unit containing the printed solutions. Require exact grid minima and coordinates since all three evaluate exactly to zero at binary-representable grid points. The scans check finite grids only.
 
+## D958 — Prospective System 2 replay (T1509)
+
+Patil and Jadhav (2016), Table 1 p. 1626 and Table 4 pp. 1629–1630. Freeze before solving. Keep D851 unchanged. For System 2 use the same fixed-input conventions, PR defaults, saturated liquid transfer and zero pressure drop. Require the printed stage numbers, feeds, reflux and distillate rates, allowing only floating-point conversion. Require column closure within 0.00001 kmol/h and derived bottoms within half the last printed digit. Check each signed duty and each sequence reboiler total separately for the correct sign and absolute error within 2% of the printed magnitude plus half its last printed digit. The same simulator comparison and printed-resolution rationale as D851 applies.
+
+Require both designs to meet every printed purity minimum without rounding. Report component recoveries. An ordering counts only if all checks pass, the published and calculated gaps exceed the sum of the half-digits of the printed totals and their signs agree, and common product recoveries are documented and met. Fixed rates alone do not establish equivalent separation. Missing recovery specifications bar a G1 claim. CET 76 Tables 3–4 supply rankings only and cannot fill missing inputs here.
+
 ## D956 — Freeze and compare Study projects (T1507)
 
 An opt-in preview keeps up to three distinct feasible input tuples ordered by the selected objective. Exact tuples avoid arbitrary similarity thresholds. Adjacent trials may represent the same local minimum. Reuse the best point's final verification and spend additional budget on fresh solves of the other candidates. Drop any candidate failing exact observation replay. Project copies preserve formulas, Set and Adjust and omit optimisation, sensitivity and saved results. This holds the selected inputs fixed when the project is opened again.

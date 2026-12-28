@@ -3050,6 +3050,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Compared Study with three published optima after freezing D957 (#428). All finite scans and cold replays agreed. Continuous Beale missed the coordinate and objective limits. See validation/T1508.md.
 - Next / blockers: T1509. G1 remains closed. These analytic functions give no evidence for distillation rankings.
 
+## 2026-12-28 · T1509 · ChatGPT
+- Added a reproducible System 2 replay and three published indirect winners (#429). Fixed D958 first. Both System 2 totals miss and the indirect train misses two purity targets.
+- Next / blockers: T1510. Missing CET inputs recorded in QUESTIONS.md. G1 stays closed.
+
 ## 2026-12-27 · T1507 · ChatGPT
 - Compare up to three verified designs with objective, inputs and constraint values. Open or download a separate editable OPD file for each (#423).
 - Round-tripped heater projects through JSON and engine validation. Solving again reproduced objectives and constraints. Tested ranking in both directions and fewer feasible points. Inspected English and Turkish result tables at phone width.

@@ -5,9 +5,9 @@ Decided by the maintainer on 27 December 2026 (D899). Two agents work at the sam
 | | Claude Duet | ChatGPT |
 |---|---|---|
 | First finish | T1375, T1376 | T1377 |
-| Then | T1400–T1451, top to bottom | T1500–T1551, top to bottom |
+| Then | T1400–T1451, top to bottom; since 28 December (D944) T1541–T1551 | T1500–T1540, top to bottom |
 | New tasks found on the way | T1452–T1499 | T1552–T1599 |
-| Decisions | D900–D949 | D950–D998 |
+| Decisions | D900–D949, then D1000–D1049 | D950–D998 |
 | Branches | `duet/<task>-<name>` | `gpt/<task>-<name>` |
 
 ## Files
@@ -16,8 +16,8 @@ Only the owner changes a file. Everybody may import from any file; the owner kee
 
 | Owner | Engine (`engine/opd_engine/`) | Site (`web/src/`) and data |
 |---|---|---|
-| Claude Duet | `benchmark.py`, `assistant.py`, `diagnostics.py`, `unit_traces.py`, `adapters/trace.py`, `costing.py`, `utilities.py`, `economics.py`; new: `evidence/`, `methods/`, `advice/` | `thermo/`, `results/`, `i18n/`, `lib/format.ts`; in `analysis/`: validation, data quality, model and process comparison; new: `evidence/`, `advice/`; language files |
-| ChatGPT | `adapters/study.py`, `pareto.py`, `uncertainty.py`, `exchanger_network.py`, `synthesis/`; new: `templates/`, `design/` | `synthesis/`, `goals/`, `report/sequences.ts`; in `analysis/`: study, Pareto, uncertainty, sequences; new: `templates/`, `plant3d/`; `examples/`, `schema/` |
+| Claude Duet | `benchmark.py`, `assistant.py`, `diagnostics.py`, `unit_traces.py`, `adapters/trace.py`, `costing.py`, `utilities.py`, `economics.py`; new: `evidence/`, `methods/`, `advice/`, `plant_dimensions.py` | `thermo/`, `results/`, `i18n/`, `lib/format.ts`; in `analysis/`: validation, data quality, model and process comparison; new: `evidence/`, `advice/`, `plant3d/`; language files |
+| ChatGPT | `adapters/study.py`, `pareto.py`, `uncertainty.py`, `exchanger_network.py`, `synthesis/`; new: `templates/`, `design/` | `synthesis/`, `goals/`, `report/sequences.ts`; in `analysis/`: study, Pareto, uncertainty, sequences; new: `templates/`; `examples/`, `schema/` |
 
 - `synthesis/sequences.py`, `screening.py`, `report.py`, `contract.py` and the screen of the sequences pass from Duet to ChatGPT when T1375 and T1376 are merged. ChatGPT's first tasks (T1500–T1508) do not touch them. If they are still open after that, ChatGPT goes on with T1522.
 - **Shared, add only:** `runtime.py`, `web/src/engine/bootstrap.ts`, the menu of the Analysis page, `web/locales/tools.json`, `validation/` (one file per case), `docs/VALIDATION.md`, the user guides, `TASKS.md` (own rows), `PROGRESS.md`, `DECISIONS.md`. Add your lines and do not rearrange others; in a conflict keep both sides. In `tools.json` use your own top-level keys: Duet at the beginning of the file, ChatGPT at its end.

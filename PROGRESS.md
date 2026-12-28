@@ -3127,3 +3127,7 @@ A fold at every calculation step shows the range of use with its source, what el
 - Added two R-134a OPD templates, English and Turkish catalog text, and paired reference cases. Both PRSV loops close. Purdue passes 13 of 13. The biomass loop passes three of ten, with seven recorded gaps under D967.
 - Replayed both cases and ran 87 affected Python tests with four workers. Template metadata paths now compare in POSIX form on Windows. The catalog contains 35 matching project and metadata pairs.
 - Next / blockers: maintainer commit. The biomass comparison remains partial pending the Table 5 REFPROP details and missing state results. T1532 follows the checkpoint. G1 stays closed.
+
+## 2026-12-28 · T1541 · Claude (Duet)
+- T1541–T1551 passed to Claude Duet (D944). New engine calculation `plant_dimensions`: shape and dimensions of all 64 kinds of units, each marked calculated, entered or schematic (D945). 75 tests.
+- Next / blockers: T1542, the viewer. The dimensions are not on a screen before that.

@@ -146,6 +146,7 @@ export type Calculation =
   | "regress"
   | "utilities"
   | "costing"
+  | "plant_dimensions"
   | "cash_flow"
   | "assay"
   | "safety"
@@ -198,6 +199,14 @@ export interface EquipmentCost {
   unit: string; equipment: string; items: number; size: Quantity; material: "CS" | "SS"; extrapolated: boolean;
   purchase_cost: Quantity; bare_module_cost: Quantity;
 }
+
+/** One dimension of the drawing in three dimensions, with where it comes from (T1541). */
+export interface PlantDimension {
+  value: number; unit: string; source: "calculated" | "entered" | "schematic";
+  basis: "result" | "input" | "cost_estimate" | "geometry" | "stages" | "ends" | "proportion" | "typical";
+}
+export interface PlantPart { role: "condenser" | "reboiler" | "intercooler"; shape: string; count: number; dimensions: Record<string, PlantDimension> }
+export interface PlantItem { unit: string; type: string; shape: string; count: number; packed?: boolean; dimensions: Record<string, PlantDimension>; parts: PlantPart[] }
 
 /** Spread of one result over the samples; one rank correlation per uncertain input. */
 export interface SpreadStatistics {
@@ -284,6 +293,8 @@ export interface AnalysisResult {
   issues: EngineIssue[];
   /** Steps of the numbers of costs, utilities and cash flow (T1407), by the number they lead to. */
   traces?: Record<string, Trace>;
+  /** `plant_dimensions`: every unit in the order of the flowsheet. */
+  plant_items?: PlantItem[];
   /** Safety records (T264–T270): checked rows, findings and the status of the report. */
   rows?: CheckedAlarm[];
   findings?: SafetyFinding[];
@@ -612,6 +623,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       rate_column: runtime.rate_column_json as (doc: string, request: string) => string,
       utilities: runtime.utilities_json as (doc: string, request: string) => string,
       costing: runtime.costing_json as (doc: string, request: string) => string,
+      plant_dimensions: runtime.plant_dimensions_json as (doc: string, request: string) => string,
       solids: runtime.solids_json as (doc: string, request: string) => string,
       separation: runtime.separation_json as (doc: string, request: string) => string,
       heat_equipment: runtime.heat_equipment_json as (doc: string, request: string) => string,

@@ -2046,3 +2046,17 @@ Replay the Purdue valve example and the Nakaravarayut–Prasartkaew refrigerant 
 For each calculated temperature use 1 K at saturation and 3 K at compressor discharge (including the isentropic discharge where reported), plus half the last printed digit. The saturation limit follows `validation/README.md`. The larger compressor limit accounts for the entropy and enthalpy flashes, and the paper's reported temperature uncertainty of ±1.5 K is within it. Use 0.02 absolute plus half the last digit for calculated two-phase quality, following the repository's vapour-fraction limit. For enthalpy rises and drops, heat duties and compressor power, use 4% relative plus rounding. Use 4.8% for the paper's evaporator duty to reflect its stated calorimetric uncertainty. The 4% limit is the upper end of the repository's normal simulator duty range. Compare enthalpy differences on a mass basis and add the half-digit allowances of both endpoints. For COP, use 8% relative plus rounding for Purdue, allowing for uncertainty in both numerator and denominator. For the paper use its published ±0.23 absolute COP allowance, inclusive of rounding.
 
 Exclude imposed values and unreported outputs from the literature pass count. Preserve any discrepancies and unresolved results as gaps. Require return-state temperature within 0.01 K and relative pressure, molar-flow and first-law closure within 1e-5, with the energy residual scaled by evaporator duty. These are internal checks for the cut loop, following the energy balance scale in D962. See `validation/T1531.md` for source values and file plan.
+
+## D944 — The plant in three dimensions passes to Claude Duet (T1541–T1551)
+
+- The maintainer moved the eleven tasks from ChatGPT's list to Claude Duet's on 28 December 2026. ChatGPT keeps T1500–T1540. Neither side waits for, reviews or merges work of the other.
+- `web/src/plant3d/` and `engine/opd_engine/plant_dimensions.py` belong to Claude Duet; `docs/WORK_SPLIT.md` says so. Decisions: D944–D949, then D1000–D1049.
+- T1551 (large plants, phones) comes before T1548–T1550, so that a slow view is noticed early.
+
+## D945 — Dimensions of the equipment, and what is only drawn (T1541)
+
+- `plant_dimensions` designs nothing. It reads diameters, heights, areas and volumes from the results, the inputs and the cost estimate, and marks each as calculated or entered. What the drawing needs beyond that is marked schematic and says on what it rests.
+- A size that is derived from a schematic one is schematic. The shell of a column is schematic even where its internals are calculated, because the 4 m for both ends are an assumption of the cost estimate.
+- Units without any known size get one fixed size for their shape. It does not grow with the flow, since that would look like a result.
+- Pumps, compressors and turbines have a calculated power but no dimensions; no size is guessed from the power.
+- Theoretical stages are called stages. Trays are counted only where a tray efficiency gave their number.

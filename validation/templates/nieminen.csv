@@ -1,0 +1,23 @@
+case,measurement,path,unit,reference,value,deviation,absolute,tolerance,status
+nieminen-s1-rplug-alternate-srk,S13 total mass rate,streams.S13.mass_flow,kg/h,22614,22614.0,0.0,True,452.78000000000003,pass
+nieminen-s1-rplug-alternate-srk,S13 co2 mass rate,streams.S13.mass_flow.co2,kg/h,12773,12771.776520542862,-1.2234794571377279,True,255.96,pass
+nieminen-s1-rplug-alternate-srk,S13 co mass rate,streams.S13.mass_flow.co,kg/h,2834,2813.7698498542068,-20.230150145793232,True,57.18,pass
+nieminen-s1-rplug-alternate-srk,S13 methanol mass rate,streams.S13.mass_flow.methanol,kg/h,2538,2561.7240877785866,23.724087778586636,True,51.26,pass
+nieminen-s1-rplug-alternate-srk,S13 h2 mass rate,streams.S13.mass_flow.h2,kg/h,3085,3081.368676897579,-3.6313231024209927,True,62.2,pass
+nieminen-s1-rplug-alternate-srk,S13 h2o mass rate,streams.S13.mass_flow.h2o,kg/h,1384,1385.3608649267692,1.3608649267691817,True,28.18,pass
+nieminen-s1-rplug-alternate-srk,S13 outlet temperature,streams.S13.temperature,degC,274.4,276.6798933896672,2.2798933896672224,True,1.05,gap
+nieminen-s2-flash3-alternate-pr,S32 total mass rate,streams.S32.mass_flow,kg/h,2329,2272.1173487211568,-56.88265127884324,True,47.08,gap
+nieminen-s2-flash3-alternate-pr,S32 co2 mass rate,streams.S32.mass_flow.co2,kg/h,18,3.9273233989078515,-14.072676601092148,True,0.86,gap
+nieminen-s2-flash3-alternate-pr,S32 co mass rate,streams.S32.mass_flow.co,kg/h,0,0.0,0.0,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,S32 methanol mass rate,streams.S32.mass_flow.methanol,kg/h,2311,2268.182659802517,-42.81734019748319,True,46.72,pass
+nieminen-s2-flash3-alternate-pr,S32 h2 mass rate,streams.S32.mass_flow.h2,kg/h,0,0.007365519731920337,0.007365519731920337,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,S32 h2o mass rate,streams.S32.mass_flow.h2o,kg/h,0,0.0,0.0,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,S32 sec-butanol mass rate,streams.S32.mass_flow.sec-butanol,kg/h,0,0.0,0.0,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,S33 total mass rate,streams.S33.mass_flow,kg/h,616,673.8826512788435,57.88265127884347,True,12.82,gap
+nieminen-s2-flash3-alternate-pr,S33 co2 mass rate,streams.S33.mass_flow.co2,kg/h,337,351.07267660109216,14.072676601092155,True,7.24,gap
+nieminen-s2-flash3-alternate-pr,S33 co mass rate,streams.S33.mass_flow.co,kg/h,0,0.0,0.0,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,S33 h2 mass rate,streams.S33.mass_flow.h2,kg/h,34,33.9926344802681,-0.007365519731898473,True,1.1800000000000002,pass
+nieminen-s2-flash3-alternate-pr,S33 h2o mass rate,streams.S33.mass_flow.h2o,kg/h,0,0.0,0.0,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,S33 sec-butanol mass rate,streams.S33.mass_flow.sec-butanol,kg/h,0,0.0,0.0,True,0.5,pass
+nieminen-s2-flash3-alternate-pr,FLASH3 molar vapour split,units.FLASH3.vapor_fraction,1,0.3,0.32323083943956177,0.02323083943956178,True,0.07,pass
+nieminen-s2-flash3-alternate-pr,S32 methanol purity,streams.S32.mass_fractions.methanol,%,99.2,99.82682721379446,0.6268272137944564,True,0.55,gap

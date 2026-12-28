@@ -10,6 +10,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def rows(category):
+    if category == "nieminen":
+        from nieminen import rows as nieminen_rows
+
+        yield from nieminen_rows()
+        return
     for path in sorted((ROOT / "examples").rglob("*.template.json")):
         meta = json.loads(path.read_text())
         if meta["category"] != category:

@@ -1824,3 +1824,13 @@ A method **describes** the publication if it gives the same kind of behaviour, t
 - Modified UNIFAC (Dortmund) for pyridine, SRK for chloroform and for methyl isobutyl ketone, each with water: the azeotrope boils 3.1 to 3.4 K away from the published one, just inside the rule because the known ones differ among themselves. NRTL for ethyl acetate and water, NRTL and modified UNIFAC (Dortmund) for methanol and hexane: they give two boiling liquids, as published, but no azeotrope was found with them.
 
 Not checked: pressures other than 1 atm, mixtures of three or more components, gases and salts against measurements. That a method remains does not mean that it is right.
+
+## Nieminen methanol unit screens (T1530)
+
+The [S1 and S2 checks](../validation/T1530.md) compare with Nieminen et al.
+(2019), DOI 10.3390/pr7070405, against the limits fixed in D965.
+The alternate SRK reactor passes the six mass-rate checks and misses the
+1.05 K outlet-temperature limit by 1.23 K. The alternate Peng–Robinson flash
+passes the molar split limit of 0.07 and misses five checks covering outlet
+totals, CO2 rates and liquid methanol purity. The regression is in
+`test_nieminen_replay.py`. The matched Aspen replay remains partial.

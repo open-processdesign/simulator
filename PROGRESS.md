@@ -3110,3 +3110,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Audited the Nieminen article and supplementary S1–S2 streams, recorded replay inputs and gaps, and fixed D965 before any simulation comparison.
 - Added candidate reference notes to T1514 and T1518 after reading Mtogo Tables 1–4.
 - Next / blockers: maintainer commit first. Gas-phase RPLUG and isolated flashes are candidates for an alternate-property-method check. The exact Aspen methods, RADFRAC feed trays/specifications and liquid-reactive equilibrium remain unresolved. Keep T1530 partial.
+
+## 2026-12-28 — T1530 Nieminen replay — ChatGPT
+
+- Ran the isolated S1 packed bed with alternate SRK and S2 FLASH3 with alternate Peng–Robinson. Under D965, 16 of 22 checks pass. RPLUG misses outlet temperature. FLASH3 misses both outlet totals, both CO2 rates and liquid methanol purity. The case, CSV and exclusions are linked from validation/T1530.md.
+- 50 targeted Python tests passed with four workers. The chemical and Nieminen replay outputs match their recorded CSVs.
+- Next / blockers: T1531 after the maintainer's commit checkpoint. The matched Nieminen replay stays partial pending the Aspen input deck or equivalent settings and clarification of the disputed references. G1 stays closed.

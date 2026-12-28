@@ -77,3 +77,9 @@ For the Rossetti ammonia loop, can you provide the article's supporting file wit
 reference values available for either D961 shortcut template? The present
 lower capacity and reflux-factor bounds and both recovery bounds are open.
 Default is to preserve the sidecars and report each exact boundary rejection.
+
+**T1537 (ChatGPT).** For a future costed library comparison, are matched
+product rates and equipment sizing data available for the Patil direct and
+indirect routes? Default is to retain both saved points and refuse any
+unsupported load or missing equipment cost. The common-basis engine
+function does not depend on these data.

@@ -1,0 +1,27 @@
+case,measurement,path,unit,reference,value,deviation,absolute,tolerance,status
+co2-water-high-pressure,"298.15 K, 3.26 MPa: CO₂ in the water",streams.L1.mole_fractions.c,1,0.0154,0.015618604639481497,0.014195106459837419,False,0.1,pass
+co2-water-high-pressure,"298.15 K, 3.26 MPa: water in the gas",streams.G1.mole_fractions.w,1,0.0016,0.0014427954977498728,-0.09825281390632958,False,0.1,pass
+co2-water-high-pressure,"323.15 K, 2.98 MPa: CO₂ in the water",streams.L2.mole_fractions.c,1,0.00901,0.008618523731180668,-0.04344908643943763,False,0.1,pass
+co2-water-high-pressure,"323.15 K, 2.98 MPa: water in the gas",streams.G2.mole_fractions.w,1,0.00507,0.005558291439144661,0.09630994854924277,False,0.1,pass
+co2-water-high-pressure,"323.15 K, 10.02 MPa: CO₂ in the water",streams.L3.mole_fractions.c,1,0.02054,0.02077168081759761,0.011279494527634331,False,0.1,pass
+co2-water-high-pressure,"323.15 K, 10.02 MPa: water in the gas",streams.G3.mole_fractions.w,1,0.00403,0.005681206218904605,0.40972859029890946,False,0.1,gap
+co2-water-high-pressure,"323.15 K, 17.53 MPa: CO₂ in the water",streams.L4.mole_fractions.c,1,0.02255,0.023941043567390134,0.06168707615920767,False,0.1,pass
+co2-water-high-pressure,"323.15 K, 17.53 MPa: water in the gas",streams.G4.mole_fractions.w,1,0.00614,0.011361393582721657,0.8503898343194881,False,0.1,gap
+co2-water-high-pressure,"373.15 K, 2.43 MPa: CO₂ in the water",streams.L5.mole_fractions.c,1,0.0039,0.0037824901353022745,-0.03013073453787829,False,0.1,pass
+co2-water-high-pressure,"373.15 K, 2.43 MPa: water in the gas",streams.G5.mole_fractions.w,1,0.04691,0.049444662921460575,0.05403246475081165,False,0.1,pass
+co2-water-high-pressure,"373.15 K, 10.23 MPa: CO₂ in the water",streams.L6.mole_fractions.c,1,0.01365,0.013511791053203338,-0.010125197567521074,False,0.1,pass
+co2-water-high-pressure,"373.15 K, 10.23 MPa: water in the gas",streams.G6.mole_fractions.w,1,0.01747,0.02168393043445332,0.24120952687197034,False,0.1,gap
+co2-water-high-pressure,"373.15 K, 17.07 MPa: CO₂ in the water",streams.L7.mole_fractions.c,1,0.01872,0.01851785584498714,-0.010798298878892174,False,0.1,pass
+co2-water-high-pressure,"373.15 K, 17.07 MPa: water in the gas",streams.G7.mole_fractions.w,1,0.01712,0.024878962440762774,0.45321042294175085,False,0.1,gap
+co2-water-high-pressure,"423.15 K, 2.99 MPa: CO₂ in the water",streams.L8.mole_fractions.c,1,0.00348,0.003318864665068325,-0.046303257164274435,False,0.1,pass
+co2-water-high-pressure,"423.15 K, 2.99 MPa: water in the gas",streams.G8.mole_fractions.w,1,0.18927,0.18310339204840936,-0.03258101099799562,False,0.1,pass
+co2-water-high-pressure,"423.15 K, 10.01 MPa: CO₂ in the water",streams.L9.mole_fractions.c,1,0.01231,0.011335171007000912,-0.07919000755475938,False,0.1,pass
+co2-water-high-pressure,"423.15 K, 10.01 MPa: water in the gas",streams.G9.mole_fractions.w,1,0.07499,0.0796921954995354,0.06270430056721436,False,0.1,pass
+co2-water-high-pressure,"423.15 K, 17.36 MPa: CO₂ in the water",streams.L10.mole_fractions.c,1,0.01905,0.017716762758712336,-0.06998620689174091,False,0.1,pass
+co2-water-high-pressure,"423.15 K, 17.36 MPa: water in the gas",streams.G10.mole_fractions.w,1,0.05661,0.07015565526850455,0.23928025558213298,False,0.1,gap
+two-stage-co2-membranes,Captured CO₂,streams.S9.molar_flow,kmol/h,15199,15207.092848607823,0.0005324592807304965,False,0.02,pass
+two-stage-co2-membranes,CO₂ to the stack,streams.S5.molar_flow,kmol/h,676,666.9071544648181,-0.01345095493370109,False,0.04,pass
+two-stage-co2-membranes,Nitrogen to the stack,streams.S5.molar_flow,kmol/h,96865,96761.50789066736,-0.0010684159328203284,False,0.02,pass
+two-stage-co2-membranes,Nitrogen through stage 1,streams.S6.molar_flow,kmol/h,26639,26648.4412658488,0.0003544151750741378,False,0.02,pass
+two-stage-co2-membranes,Nitrogen with the CO₂,streams.S9.molar_flow,kmol/h,878,978.4921529376261,0.11445575505424384,False,0.04,gap
+two-stage-co2-membranes,CO₂ into the first compressor,streams.S2.molar_flow,kmol/h,30250,28197.06919239812,-0.06786548124303732,False,0.04,gap

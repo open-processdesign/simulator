@@ -7,7 +7,7 @@ import type { Flowsheet } from "@/opd/types";
 type Variable = { id: string; field: string; unit: string;
   limits: { lower: number; upper: number; source: string } | null };
 type Metadata = { example: string; source: string; category: string; variables: Variable[];
-  validation: "unverified" | "reference_cases"; cases: string[] };
+  validation: "unverified" | "reference_cases"; cases: string[]; evidence?: { scope: string; gaps: string[] } };
 
 const extra = import.meta.glob("../../../examples/templates/*.opd.json", { eager: true, import: "default" }) as Record<string, Flowsheet>;
 const files = import.meta.glob("../../../examples/**/*.template.json", { eager: true, import: "default" }) as Record<string, Metadata>;
@@ -50,6 +50,10 @@ export default function TemplateList({ open }: { open: (doc: Flowsheet) => void 
           <p>{t("templateLibrary.source")} · {row.source}</p>
           <p lang="en">{row.doc.description}</p>
           {row.cases.map(path => <p key={path}>{path}</p>)}
+          {row.evidence && <div lang="en" className="my-1 border-l-2 border-border pl-2">
+            <p>{row.evidence.scope}</p>
+            {row.evidence.gaps.map(gap => <p key={gap}>{gap}</p>)}
+          </div>}
           <p>{t("templateLibrary.limits")}</p>
           {row.variables.map(v => <p key={v.id+"."+v.field}>
             {v.id} · {t("templateLibrary.fields." + v.field, { defaultValue: v.field })} · {v.limits ? <>{v.limits.lower} – {v.limits.upper} {v.unit} ({v.limits.source})</> : t("templateLibrary.saved")}

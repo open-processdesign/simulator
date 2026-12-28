@@ -31,6 +31,6 @@ def rows(category):
 if __name__ == "__main__":
     writer = csv.writer(sys.stdout, lineterminator="\n")
     fields = ("path", "unit", "reference", "value", "deviation", "absolute", "tolerance", "status")
-    writer.writerow(("case", *fields))
+    writer.writerow(("case", "measurement", *fields))
     for name, row in rows(sys.argv[1]):
-        writer.writerow((name, *(row[k] for k in fields)))
+        writer.writerow((name, row["label"]["en"], *(row[k] for k in fields)))

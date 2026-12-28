@@ -4634,6 +4634,7 @@
     "saved": ["Saved point only", "Yalnız kayıtlı nokta"],
     "open": ["Open template", "Şablonu aç"],
     "names": {
+      "co2-water-high-pressure": ["Physical absorption · CO₂–water equilibrium", "Fiziksel soğurma · CO₂–su dengesi"],
       "ideal-rankine": ["Ideal Rankine cycle", "İdeal Rankine çevrimi"],
       "rankine-turbine": ["Steam expansion", "Buhar türbini"],
       "dwsim-exchanger-ua": ["Heat recovery at specified UA", "Belirli UA ile ısı geri kazanımı"],

@@ -3068,6 +3068,7 @@ A fold at every calculation step shows the range of use with its source, what el
 
 ## 2026-12-28 · T1548 · Claude (Duet)
 - Colours for temperature, pressure and flow with a scale, and marks that move along the pipes (D1002).
+- Found by the pictures of the site during an update: an open page asked for a file of the old version and showed the crash page. The 3D plant now says what is missing and offers to reload.
 - Next / blockers: T1549, looking inside.
 
 ## 2026-12-27 · T1504 · ChatGPT

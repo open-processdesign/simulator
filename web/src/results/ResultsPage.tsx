@@ -5,6 +5,7 @@ import { SectionNav } from "@/components/SectionNav";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { sectionFromHash } from "@/steps";
+import { PlantSection } from "@/plant3d/open";
 import { BalanceSection } from "./BalanceSection";
 import { DesignReport } from "./DesignReport";
 import { DocumentsSection } from "./DocumentsSection";
@@ -21,7 +22,6 @@ import { TraceSection } from "./TraceView";
 import { UnitResultCards } from "./UnitResults";
 
 const AdviceSection = lazy(() => import("@/advice/AdviceSection").then((m) => ({ default: m.AdviceSection })));
-const PlantSection = lazy(() => import("@/plant3d/PlantSection").then((m) => ({ default: m.PlantSection })));
 const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m) => ({ default: m.EvidenceSection })));
 
 /** Sections in the order of the list; a section without content is left out. */

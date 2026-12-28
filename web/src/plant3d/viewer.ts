@@ -1,12 +1,14 @@
 import {
-  Box3, BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial,
-  PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Sphere, Spherical, Vector2, Vector3, WebGLRenderer,
+  Box3, BufferAttribute, BufferGeometry, Color, ConeGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshLambertMaterial,
+  PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, Scene, ShadowMaterial, Sphere, Spherical, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { halves } from "./arrange";
 import { Pace } from "./pace";
 import { merge, paint, UP, type Palette } from "./build";
 import type { Placed, Solid } from "./model";
+import type { Colouring } from "./colours";
+import { marks, MOST, SPEED } from "./flow";
 import { pipeSolids, type Pipe } from "./pipes";
 
 /** Steps of the grid on the ground, in metres. */
@@ -46,14 +48,21 @@ export class Viewer {
   private entries: Entry[] = [];
   /** All pipes are one geometry, so that a large plant stays one draw call; `spans` says which corners and triangles belong to which. */
   private lineup: { mesh: Mesh; tones: Uint8Array; spans: { pipe: Pipe; corners: number; triangles: number }[] } | null = null;
+  /** Pipes that something flows through; without results all of them. */
+  flowing: Pipe[] = [];
   private shown: { placed: Placed[]; pipes: Pipe[] } = { placed: [], pipes: [] };
   /** 0 full, 1 without shadows and with fewer points, 2 also without outlines and with coarser rounding. */
   detail = 0;
   onDetail: ((detail: number) => void) | null = null;
   private pace = new Pace();
+  private colours: Colouring | null = null;
+  private flow: { mesh: InstancedMesh; moving: boolean; from: number } | null = null;
+  private visible = true;
+  private seen = new IntersectionObserver((entries) => { this.visible = entries[entries.length - 1].isIntersecting; if (this.visible) this.draw(); });
   private faces = new MeshLambertMaterial({ vertexColors: true });
   private lines = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private waiting = 0;
+  private closed = false;
   private resize: ResizeObserver;
   private box = new Box3();
   private ray = new Raycaster();
@@ -88,6 +97,7 @@ export class Viewer {
     this.controls.addEventListener("change", this.draw);
     this.resize = new ResizeObserver(() => this.fitWindow());
     this.resize.observe(host);
+    this.seen.observe(host);
     canvas.addEventListener("pointerdown", this.grab, { capture: true });
     canvas.addEventListener("pointerdown", this.down);
     canvas.addEventListener("plant-measure", this.measure);
@@ -136,11 +146,55 @@ export class Viewer {
 
   /** Paints everything: what is selected in the accent colour. */
   private colour() {
-    const { palette, picked } = this, chosen = (kind: string, id?: string) => picked?.kind === kind && picked.id === id;
-    this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette, chosen("unit", e.placed.item.unit) ? palette.accent : undefined));
+    const { palette, picked, colours } = this, accent = colours ? palette.frame : palette.accent, chosen = (kind: string, id?: string) => picked?.kind === kind && picked.id === id;
+    this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette, chosen("unit", e.placed.item.unit) ? accent : e.placed.item.role ? undefined : colours?.units[e.placed.item.unit]));
     if (!this.lineup) return;
     const { mesh, tones, spans } = this.lineup;
-    spans.forEach(({ pipe, corners }, k) => paint(mesh.geometry, tones, palette, chosen("stream", pipe.stream) ? palette.accent : palette.pipe, k ? spans[k - 1].corners : 0, corners));
+    spans.forEach(({ pipe, corners }, k) => paint(mesh.geometry, tones, palette, chosen("stream", pipe.stream) ? accent : (pipe.stream && colours?.streams[pipe.stream]) || palette.pipe, k ? spans[k - 1].corners : 0, corners));
+  }
+
+  /** Colours by a result; null goes back to the greys. */
+  setColours(colours: Colouring | null) {
+    this.colours = colours;
+    this.colour();
+    this.paintFlow();
+    this.draw();
+  }
+
+  /** Marks that point along the pipes. Without `moving` they stand still, for people who asked their system for less movement. */
+  setFlow(on: boolean, moving: boolean) {
+    if (this.flow) {
+      this.scene.remove(this.flow.mesh);
+      this.flow.mesh.geometry.dispose();
+      (this.flow.mesh.material as MeshLambertMaterial).dispose();
+      this.flow.mesh.dispose();
+      this.flow = null;
+    }
+    if (on) {
+      const mesh = new InstancedMesh(new ConeGeometry(1, 2.6, 10), new MeshLambertMaterial(), MOST);
+      mesh.frustumCulled = false;
+      this.scene.add(mesh);
+      this.flow = { mesh, moving, from: performance.now() };
+      this.paintFlow();
+    }
+    this.draw();
+  }
+
+  private paintFlow() {
+    if (this.flow) (this.flow.mesh.material as MeshLambertMaterial).color.set(this.colours ? this.palette.frame : this.palette.accent);
+  }
+
+  private flowTo(now: number) {
+    if (!this.flow) return;
+    const { mesh, moving, from } = this.flow, place = new Matrix4(), turn = new Quaternion(), wide = new Vector3(), at = new Vector3(), along = new Vector3();
+    const list = marks(this.flowing, moving ? (Math.max(0, now - from) / 1000) * SPEED : 0);
+    list.forEach((m, k) => {
+      const r = Math.max(0.09, m.radius * 1.9);
+      mesh.setMatrixAt(k, place.compose(at.set(...m.at), turn.setFromUnitVectors(UP, along.set(...m.along)), wide.set(r, r, r)));
+    });
+    mesh.count = list.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (moving && this.visible) this.draw();
   }
 
   /** Names over the units; where two would cover each other, the nearer one stays. */
@@ -284,7 +338,7 @@ export class Viewer {
   get memory() { return { ...this.renderer.info.memory, calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles }; }
 
   draw = () => {
-    if (this.waiting) return;
+    if (this.waiting || this.closed) return;
     this.pace.ask(performance.now());
     this.waiting = requestAnimationFrame(this.drawNow);
   };
@@ -295,6 +349,7 @@ export class Viewer {
     if (document.hidden) this.pace.forget();
     else if (this.pace.drawn(performance.now()) && this.detail < 2) this.setDetail(this.detail + 1);
     this.step(now);
+    this.flowTo(now);
     this.renderer.render(this.scene, this.camera);
     this.placeLabels();
   };
@@ -347,6 +402,7 @@ export class Viewer {
     this.scene.background = new Color(palette.background);
     this.lines.color.set(palette.line);
     this.colour();
+    this.paintFlow();
     if (this.entries.length) this.setStage();
     this.draw();
   }
@@ -447,8 +503,11 @@ export class Viewer {
   }
 
   dispose() {
+    this.closed = true;
     cancelAnimationFrame(this.waiting);
     this.resize.disconnect();
+    this.seen.disconnect();
+    this.setFlow(false, false);
     this.controls.dispose();
     this.clear(this.plant);
     this.clear(this.stage);

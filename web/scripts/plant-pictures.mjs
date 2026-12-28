@@ -40,7 +40,7 @@ const PICTURES = [
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
 let bad = 0;
-async function take([name, id, language, press = [], choose = {}, unit = null, settings = {}]) {
+async function take([name, id, language, press = [], choose = {}, unit = null, settings = {}], again = true) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ...settings });
   await context.addInitScript((l) => localStorage.setItem("opd.language", l), language);
   const page = await context.newPage();
@@ -79,6 +79,8 @@ async function take([name, id, language, press = [], choose = {}, unit = null, s
     await page.locator("main canvas").first().screenshot({ path: `${folder}/${name}-view.png` });
     console.log(`${name}: taken${errors.length ? `, but: ${errors.join("; ")}` : ""}`);
   } catch (error) {
+    // The site may have been replaced by a new version meanwhile.
+    if (again) { console.log(`${name}: once more`); await context.close(); return take([name, id, language, press, choose, unit, settings], false); }
     bad++;
     console.log(`${name}: ${String(error.message).slice(0, 400)}`);
     await page.screenshot({ path: `${folder}/${name}-failed.png` }).catch(() => {});

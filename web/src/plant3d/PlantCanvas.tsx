@@ -4,6 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import type { Placed } from "./model";
+import type { Colouring } from "./colours";
 import { paletteAt } from "./palette";
 import type { Pipe } from "./pipes";
 import { SLOW } from "./pace";
@@ -12,8 +13,8 @@ import { PERSON, Viewer, type Pick, type Way } from "./viewer";
 const PAD: [Way, typeof ArrowUp][] = [["left", ArrowLeft], ["up", ArrowUp], ["down", ArrowDown], ["right", ArrowRight]];
 
 /** The drawing itself. It lives as long as the section is open; closing it gives everything back. */
-export function PlantCanvas({ placed, pipes, dark, labels, walk, selected, onPick, onMove }: {
-  placed: Placed[]; pipes: Pipe[]; dark: boolean; labels: boolean; walk: boolean; selected: Pick; onPick: (pick: Pick) => void;
+export function PlantCanvas({ placed, pipes, dark, labels, walk, colours, flow, flowing, selected, onPick, onMove }: {
+  placed: Placed[]; pipes: Pipe[]; dark: boolean; labels: boolean; walk: boolean; colours: Colouring | null; flow: boolean; flowing: Pipe[]; selected: Pick; onPick: (pick: Pick) => void;
   /** Lets the pointer move equipment. */
   onMove?: (unit: string, by: [number, number]) => void;
 }) {
@@ -58,6 +59,9 @@ export function PlantCanvas({ placed, pipes, dark, labels, walk, selected, onPic
   }, [placed, pipes]);
   useEffect(() => { viewer.current?.setLabels(labels); }, [labels, placed]);
   useEffect(() => { viewer.current?.select(selected); }, [selected]);
+  useEffect(() => { viewer.current?.setColours(colours); }, [colours]);
+  useEffect(() => { if (viewer.current) { viewer.current.flowing = flowing; viewer.current.draw(); } }, [flowing]);
+  useEffect(() => { viewer.current?.setFlow(flow, !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches); }, [flow]);
   const walked = useRef(false);
   useEffect(() => {
     if (walk !== walked.current) viewer.current?.walk(walk);

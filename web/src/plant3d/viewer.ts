@@ -4,6 +4,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { halves } from "./arrange";
+import { Pace } from "./pace";
 import { merge, paint, UP, type Palette } from "./build";
 import type { Placed, Solid } from "./model";
 import { pipeSolids, type Pipe } from "./pipes";
@@ -28,6 +29,8 @@ export type Way = "left" | "right" | "up" | "down" | "near" | "far";
 const EYES = 1.65, PACE = 5;
 const KEYS: Record<string, Way> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", "+": "near", "=": "near", "-": "far", a: "left", d: "right", w: "up", s: "down" };
 
+const PIPE_SIDES = [10, 8, 6], SHARPNESS = [2, 1.25, 1];
+
 interface Entry { placed: Placed; mesh: Mesh; lines: LineSegments; tones: Uint8Array }
 
 /** The one place that talks to three.js while the view is open. It draws only when something changed. */
@@ -41,7 +44,13 @@ export class Viewer {
   private plant = new Group();
   private stage = new Group();
   private entries: Entry[] = [];
-  private pipes: { pipe: Pipe; mesh: Mesh; tones: Uint8Array }[] = [];
+  /** All pipes are one geometry, so that a large plant stays one draw call; `spans` says which corners and triangles belong to which. */
+  private lineup: { mesh: Mesh; tones: Uint8Array; spans: { pipe: Pipe; corners: number; triangles: number }[] } | null = null;
+  private shown: { placed: Placed[]; pipes: Pipe[] } = { placed: [], pipes: [] };
+  /** 0 full, 1 without shadows and with fewer points, 2 also without outlines and with coarser rounding. */
+  detail = 0;
+  onDetail: ((detail: number) => void) | null = null;
+  private pace = new Pace();
   private faces = new MeshLambertMaterial({ vertexColors: true });
   private lines = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private waiting = 0;
@@ -113,8 +122,8 @@ export class Viewer {
 
   private under(e: PointerEvent): Pick {
     this.aim(e);
-    const hit = this.ray.intersectObjects([...this.entries.map((x) => x.mesh), ...this.pipes.map((x) => x.mesh)], false)[0]?.object;
-    const entry = this.entries.find((x) => x.mesh === hit), pipe = this.pipes.find((x) => x.mesh === hit)?.pipe;
+    const hit = this.ray.intersectObjects([...this.entries.map((x) => x.mesh), ...(this.lineup ? [this.lineup.mesh] : [])], false)[0];
+    const entry = this.entries.find((x) => x.mesh === hit?.object), pipe = hit && hit.object === this.lineup?.mesh ? this.lineup.spans.find((s) => hit.faceIndex! < s.triangles)?.pipe : undefined;
     return entry ? { kind: "unit", id: entry.placed.item.unit } : pipe ? (pipe.stream ? { kind: "stream", id: pipe.stream } : { kind: "unit", id: pipe.id.split("/")[0] }) : null;
   }
 
@@ -128,7 +137,9 @@ export class Viewer {
   private colour() {
     const { palette, picked } = this, chosen = (kind: string, id?: string) => picked?.kind === kind && picked.id === id;
     this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette, chosen("unit", e.placed.item.unit) ? palette.accent : undefined));
-    this.pipes.forEach((p) => paint(p.mesh.geometry, p.tones, palette, chosen("stream", p.pipe.stream) ? palette.accent : palette.pipe));
+    if (!this.lineup) return;
+    const { mesh, tones, spans } = this.lineup;
+    spans.forEach(({ pipe, corners }, k) => paint(mesh.geometry, tones, palette, chosen("stream", pipe.stream) ? palette.accent : palette.pipe, k ? spans[k - 1].corners : 0, corners));
   }
 
   /** Names over the units; where two would cover each other, the nearer one stays. */
@@ -272,16 +283,29 @@ export class Viewer {
   get memory() { return { ...this.renderer.info.memory, calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles }; }
 
   draw = () => {
-    if (!this.waiting) this.waiting = requestAnimationFrame(this.drawNow);
+    if (this.waiting) return;
+    this.pace.ask(performance.now());
+    this.waiting = requestAnimationFrame(this.drawNow);
   };
 
   drawNow = (now = performance.now()) => {
     cancelAnimationFrame(this.waiting);
     this.waiting = 0;
+    if (document.hidden) this.pace.forget();
+    else if (this.pace.drawn(performance.now()) && this.detail < 2) this.setDetail(this.detail + 1);
     this.step(now);
     this.renderer.render(this.scene, this.camera);
     this.placeLabels();
   };
+
+  setDetail(detail: number) {
+    this.detail = detail;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SHARPNESS[detail]));
+    this.sun.castShadow = detail === 0;
+    if (detail === 2) this.show(this.shown.placed, this.shown.pipes, false);
+    this.fitWindow();
+    this.onDetail?.(detail);
+  }
 
   private fitWindow() {
     const { clientWidth: w, clientHeight: h } = this.host;
@@ -289,7 +313,7 @@ export class Viewer {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.drawNow();
+    this.draw();
   }
 
   setPalette(palette: Palette) {
@@ -303,27 +327,32 @@ export class Viewer {
 
   /** Replaces everything that is drawn. The camera stays unless `frame` asks for a new view. */
   show(placed: Placed[], pipes: Pipe[], frame: boolean) {
+    this.shown = { placed, pipes };
     this.clear(this.plant);
+    const sides = this.detail === 2 ? 10 : placed.length > 150 ? 16 : placed.length > 60 ? 22 : 32;
     this.entries = placed.map((p) => {
-      const { faces, edges, tones } = merge(p.shape.solids);
+      const { faces, edges, tones } = merge(p.shape.solids, sides);
       const mesh = new Mesh(faces, this.faces), lines = new LineSegments(edges, this.lines);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.name = p.item.id;
+      lines.visible = this.detail < 2;
       mesh.add(lines);
       mesh.position.set(p.at[0], 0, p.at[1]);
       mesh.rotation.y = p.turn;
       this.plant.add(mesh);
       return { placed: p, mesh, lines, tones };
     });
-    this.pipes = pipes.map((pipe) => {
-      const { faces, edges, tones } = merge(pipeSolids(pipe), 12);
+    this.lineup = null;
+    if (pipes.length) {
+      const solids = pipes.map(pipeSolids), { faces, edges, tones, ends } = merge(solids.flat(), PIPE_SIDES[this.detail]);
       edges.dispose();
+      let last = -1;
+      const spans = pipes.map((pipe, k) => ({ pipe, ...ends[(last += solids[k].length)] }));
       const mesh = new Mesh(faces, this.faces);
       mesh.castShadow = mesh.receiveShadow = true;
-      mesh.name = pipe.id;
       this.plant.add(mesh);
-      return { pipe, mesh, tones };
-    });
+      this.lineup = { mesh, tones, spans };
+    }
     this.colour();
     this.box.setFromObject(this.plant);
     if (this.box.isEmpty()) this.box.set(new Vector3(-2, 0, -2), new Vector3(2, 2, 2));
@@ -398,7 +427,7 @@ export class Viewer {
     this.clear(this.plant);
     this.clear(this.stage);
     this.entries = [];
-    this.pipes = [];
+    this.lineup = null;
     this.faces.dispose();
     this.lines.dispose();
     this.sun.dispose();

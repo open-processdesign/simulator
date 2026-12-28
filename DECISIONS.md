@@ -1769,6 +1769,13 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - Orbit is the start; walking has the eyes at 1.65 m and stops at equipment. Everything a pointer does also works with keys: arrows, + and −, Home, Esc, the names in the table for selecting, the buttons for moving.
 - Names are drawn by the page over the picture. Where two would cover each other, the nearer unit keeps its name.
 
+## D1001 — Less detail where the picture comes too slowly (T1551)
+
+- The limit is 30 pictures per second. The measure is the time from asking for a picture to drawing it, so a pause while nobody moves anything does not count, and a machine that needs a second for a picture is found after four of them.
+- First go the shadows and the sharpness, which cost most and say least, then the outlines and some sides of round bodies. Sizes, places, names and colours never change. A line under the picture says that it is simpler. The detail does not come back by itself, since it would then go up and down.
+- All pipes are one body for the graphics card.
+- The numbers in `docs/PLANT_3D_SPEED.md` come from a machine without a graphics card and from an imitated phone. No limit on the number of units follows from them.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

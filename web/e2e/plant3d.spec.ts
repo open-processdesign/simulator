@@ -30,7 +30,7 @@ test("the plant opens in three dimensions, and three.js comes only then (T1542)"
   await expect(picture(page)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("Concept drawing, not for construction")).toBeVisible();
   await expect(page.getByRole("table", { name: "Dimensions of the equipment" }).getByRole("rowheader", { name: /^T-15 · condenser/ })).toBeVisible();
-  expect(files.length).toBe(1);
+  expect(files.filter((f) => f.endsWith(".js")).length).toBe(1); // its style sheet comes with it
   expect(await colours(page)).toBeGreaterThan(12);
   expect(errors).toEqual([]);
 });

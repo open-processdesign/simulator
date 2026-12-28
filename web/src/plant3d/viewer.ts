@@ -62,6 +62,7 @@ export class Viewer {
   private faces = new MeshLambertMaterial({ vertexColors: true });
   private lines = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private waiting = 0;
+  private closed = false;
   private resize: ResizeObserver;
   private box = new Box3();
   private ray = new Raycaster();
@@ -336,7 +337,7 @@ export class Viewer {
   get memory() { return { ...this.renderer.info.memory, calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles }; }
 
   draw = () => {
-    if (this.waiting) return;
+    if (this.waiting || this.closed) return;
     this.pace.ask(performance.now());
     this.waiting = requestAnimationFrame(this.drawNow);
   };
@@ -476,6 +477,7 @@ export class Viewer {
   }
 
   dispose() {
+    this.closed = true;
     cancelAnimationFrame(this.waiting);
     this.resize.disconnect();
     this.seen.disconnect();

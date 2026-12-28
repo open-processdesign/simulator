@@ -1,0 +1,230 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Methanol in a cooled packed bed",
+  "components": [
+    {
+      "id": "co2",
+      "name": "co2",
+      "cas": "124-38-9"
+    },
+    {
+      "id": "h2",
+      "name": "h2",
+      "cas": "1333-74-0"
+    },
+    {
+      "id": "co",
+      "name": "co",
+      "cas": "630-08-0"
+    },
+    {
+      "id": "h2o",
+      "name": "h2o",
+      "cas": "7732-18-5"
+    },
+    {
+      "id": "methanol",
+      "name": "methanol",
+      "cas": "67-56-1"
+    },
+    {
+      "id": "n2",
+      "name": "n2",
+      "cas": "7727-37-9"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "U",
+      "type": "packed_bed_reactor",
+      "specs": {
+        "bed_length": {
+          "value": 0.15,
+          "unit": "m"
+        },
+        "bed_diameter": {
+          "value": 0.016,
+          "unit": "m"
+        },
+        "particle_diameter": {
+          "value": 0.0005,
+          "unit": "m"
+        },
+        "voidage": {
+          "value": 0.5,
+          "unit": "1"
+        },
+        "catalyst_density": {
+          "value": 885.29937,
+          "unit": "kg/m3"
+        },
+        "coolant_temperature": {
+          "value": 523.0,
+          "unit": "K"
+        },
+        "wall_coefficient": {
+          "value": 59.99999905608781,
+          "unit": "W/m2/K"
+        }
+      },
+      "options": {
+        "reactions": [
+          {
+            "basis": "partial_pressure",
+            "per": "catalyst_mass",
+            "stoichiometry": {
+              "co2": -1,
+              "h2": -3,
+              "methanol": 1,
+              "h2o": 1
+            },
+            "k0": 1.07e-10,
+            "Ea": -36696,
+            "orders": {
+              "co2": 1,
+              "h2": 1
+            },
+            "equilibrium": {
+              "ln_k": {
+                "a": -24.388981,
+                "b": 7059.7259
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 3453.38,
+                  "orders": {
+                    "h2o": 1,
+                    "h2": -1
+                  }
+                },
+                {
+                  "K0": 0.0015779766,
+                  "dH": -17197,
+                  "orders": {
+                    "h2": 0.5
+                  }
+                },
+                {
+                  "K0": 6.62e-16,
+                  "dH": -124119,
+                  "orders": {
+                    "h2o": 1
+                  }
+                }
+              ],
+              "exponent": 3
+            }
+          },
+          {
+            "basis": "partial_pressure",
+            "per": "catalyst_mass",
+            "stoichiometry": {
+              "co2": -1,
+              "h2": -1,
+              "co": 1,
+              "h2o": 1
+            },
+            "k0": 122000,
+            "Ea": 94765,
+            "orders": {
+              "co2": 1
+            },
+            "equilibrium": {
+              "ln_k": {
+                "a": 4.6719452,
+                "b": -4773.2589
+              }
+            },
+            "adsorption": {
+              "terms": [
+                {
+                  "K0": 3453.38,
+                  "orders": {
+                    "h2o": 1,
+                    "h2": -1
+                  }
+                },
+                {
+                  "K0": 0.0015779766,
+                  "dH": -17197,
+                  "orders": {
+                    "h2": 0.5
+                  }
+                },
+                {
+                  "K0": 6.62e-16,
+                  "dH": -124119,
+                  "orders": {
+                    "h2o": 1
+                  }
+                }
+              ],
+              "exponent": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "FEED0",
+      "type": "feed"
+    },
+    {
+      "id": "PROD0",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "IN0",
+      "from": {
+        "unit": "FEED0",
+        "port": "out"
+      },
+      "to": {
+        "unit": "U",
+        "port": "in"
+      },
+      "state": {
+        "pressure": {
+          "value": 8500000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.0033,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "co2": 0.03,
+          "h2": 0.8200000000000001,
+          "co": 0.04,
+          "h2o": 0.005,
+          "methanol": 0.005,
+          "n2": 0.1
+        },
+        "temperature": {
+          "value": 493.2,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "OUT0",
+      "from": {
+        "unit": "U",
+        "port": "out"
+      },
+      "to": {
+        "unit": "PROD0",
+        "port": "in"
+      }
+    }
+  ],
+  "description": "P. Li, L. Chen, S. Xia, L. Zhang, Entropy 21 (2019) 174: reference reactor of Table 1, 26.7 g of catalyst at 85 bar, wall at 523 K. The flowsheet calculates thermal properties. See validation/T1530.md for comparison with the fixed-property case."
+}

@@ -3095,3 +3095,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1529 · ChatGPT
 - Replayed 26 fixed checks for two-stage membranes and CO₂–water equilibria (#438). Seven discrepancies remain visible. The library shows scope and gaps in source language. 35 Python and 6 web tests passed.
 - Next / blockers: T1530. No complete physical solvent train reference. G1 stays closed.
+
+## 2026-12-28 · T1530 · ChatGPT
+- Added ammonia equilibrium and methanol packed-bed templates, checked MTBE activity balance and recorded DME gaps (#439). 37 Python tests passed. D963 was pushed before comparison.
+- Next / blockers: T1531. The MTBE outlet lacks independent evidence. G1 remains closed.

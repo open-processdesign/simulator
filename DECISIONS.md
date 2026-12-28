@@ -2019,3 +2019,7 @@ Report theoretical stages and reboiler duty from the solved shortcut. With a tot
 ## D962 — Energy template checks (T1527)
 
 Keep the original rankine-turbine benchmark limits for turbine power and exit quality and the dwsim-exchanger-ua case limits for heat recovery. Check the turbine separately and at the inlet of an ideal Rankine cycle using the same steam stream, expansion and exit pressure. Close the cycle thermodynamically at the boiler outlet with saturated liquid leaving the condenser, ideal pump and no additional pressure losses. These are explicit teaching assumptions. No source for whole-cycle efficiency is claimed. Require the exit temperature, pressure and flow to match the specified inlet and the heat and shaft balance to close within 1e-5 relative to boiler duty, using the existing plant balance scale. This is an internal check only.
+
+## D963 — Chemical production replay (T1530)
+
+Use the unchanged DME, ammonia-equilibrium and methanol-packed-bed case limits at 0c08d2e. For the methanol flowsheet conversion keep the same relative 2% outlet molar flow criterion as the standalone model. Use the printed case feed, reactions, bed and cooling data. The ideal-gas flowsheet computes heat and transport properties instead of fixing them. Report any difference without refitting. For MTBE check the activity quotient with the existing 1e-6 relative criterion from test_liquid_equilibrium.py. This checks the supplied correlation internally. It cannot establish independent agreement with an experimental outlet.

@@ -1,0 +1,73 @@
+{
+  "version": "1",
+  "example": "methanol-bed.opd.json",
+  "category": "chemical",
+  "source": "examples/templates/methanol-bed.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "bed_length",
+      "unit": "m",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "bed_diameter",
+      "unit": "m",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "particle_diameter",
+      "unit": "m",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "voidage",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "catalyst_density",
+      "unit": "kg/m3",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "coolant_temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "wall_coefficient",
+      "unit": "W/m2/K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": [],
+  "evidence": {
+    "reference": "validation/methanol-packed-bed.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Variable heat capacities and reaction enthalpies differ from the reference calculation."
+    ],
+    "replay": null
+  }
+}

@@ -4638,6 +4638,8 @@
       "methanol-bed": ["Methanol in a cooled packed bed", "Soğutmalı dolgulu yatakta metanol"],
       "ammonia-equilibrium": ["Ammonia synthesis equilibrium", "Amonyak sentez dengesi"],
       "steam-reforming-equilibrium": ["Steam methane reforming at equilibrium", "Dengede buharla metan reformlama"],
+      "netl-case1-reformer": ["NETL Case 1 primary reformer","NETL Vaka 1 birincil reformer"],
+      "netl-case1-knockout": ["NETL Case 1 syngas water knock-out","NETL Vaka 1 sentez gazından su ayırma"],
       "water-gas-shift": ["Shift equilibrium constants", "Su gazı kaydırma denge sabitleri"],
       "dwsim-adiabatic-shift": ["Adiabatic water-gas shift", "Adyabatik su gazı kaydırma"],
       "r134a-purdue": ["R-134a refrigeration (Purdue)", "R-134a soğutma (Purdue)"],
@@ -4671,6 +4673,17 @@
       "water-gas-shift-equilibrium": ["Water-gas shift at equilibrium", "Su gazı kaydırma dengesi"]
     },
     "detailsByTemplate": {
+      "netl-case1-reformer": {
+        "description": ["DOE/NETL-2022/3241, Case 1, Exhibit 3-4, streams 7 and 8. Isolated primary reformer at specified outlet conditions using the reported steam-reforming reaction.","DOE/NETL-2022/3241, Vaka 1, Çizelge 3-4, akım 7 ve 8. Yayımlanan buharla reformlama tepkimesi ile belirtilen çıkış koşullarında birincil reformer hesabı."],
+        "scope": ["Ideal-gas equilibrium for the steam reforming reaction at the published outlet temperature and pressure.","Yayımlanan çıkış sıcaklığı ve basıncında buharla reformlama tepkimesi için ideal gaz dengesi."],
+        "gap0": ["Aspen settings, kinetics and furnace heat transfer remain undocumented.","Aspen ayarları, kinetik veriler ve fırındaki ısı aktarımı bilinmiyor."]
+      },
+      "netl-case1-knockout": {
+        "description": ["DOE/NETL-2022/3241, Case 1, Exhibits 3-4 and 3-12. Peng–Robinson flash of stream 9 after applying the specified shift conversion of 97.2%. The wet feed is evaluated at the separator conditions.","DOE/NETL-2022/3241, Vaka 1, Çizelge 3-4 ve 3-12. Akım 9'a belirtilen %97,2 su gazı kaydırma dönüşümü uygulandıktan sonra ayırıcı koşullarında Peng–Robinson flaşı."],
+        "scope": ["Peng–Robinson flash at stream 10 conditions. The feed assumes the published 97.2% overall shift conversion.","Akım 10 koşullarında Peng–Robinson flaşı. Besleme, yayımlanan %97,2 toplam su gazı kaydırma dönüşümüne dayanır."],
+        "gap0": ["Wet-feed composition is derived from the specified shift conversion. Aspen VLE settings and condensate composition are unavailable.","Islak besleme bileşimi belirtilen su gazı kaydırma dönüşümünden türetilmiştir. Aspen faz dengesi ayarları ve kondensat bileşimi bilinmiyor."],
+        "gap1": ["Gas water molar flow exceeds the D969 limit.", "Gazdaki suyun mol debisi D969 sınırını aşıyor."]
+      },
       "r134a-purdue": {
         "description": ["Purdue ME 200, Spring 2020, Homework 36, Part (i). PRSV replay against CoolProp for the refrigerant circuit at the published point.", "Purdue ME 200, 2020 Bahar, Ödev 36, Bölüm (i). Soğutucu akışkan çevrimi yayımlanan çalışma noktasında PRSV ile hesaplanıp CoolProp ile karşılaştırıldı."],
         "scope": ["PRSV comparison against CoolProp at the published point. Uses refrigerant-side compressor power.", "Yayımlanan çalışma noktasında CoolProp ile PRSV karşılaştırması. Kompresörün soğutucu akışkana aktardığı güç kullanılır."],

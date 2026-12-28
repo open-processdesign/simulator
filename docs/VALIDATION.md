@@ -1852,3 +1852,14 @@ power, condenser duty and enthalpy change, and COP exceed their D967 limits.
 Calculated COP is 2.069 against 2.74 with an absolute limit of 0.23. The
 refrigerant-side comparison remains partial. Full per-quantity limits and
 results are in [T1531](../validation/T1531.md) and the [replay CSV](../validation/templates/refrigeration.csv).
+
+## NETL Case 1 hydrogen unit screens (T1528)
+
+Against the DOE/NETL-2022/3241 Aspen Plus design, the isolated ideal-gas
+reformer passes all nine D969 checks. The conditional Peng–Robinson knock-out
+passes nine of ten, with gas water flow 47.054 versus 39.135 kmol/h
+(20.23% high against 4.003%). The gas water mole fraction passes its separate
+absolute limit. Both screens close numerically. The published shift conversion
+sets the flash feed and the PSA figures specify design performance, contributing
+zero independent NETL checks. The matched replay remains partial. See the
+[source audit and results](../validation/T1528.md) and [replay CSV](../validation/templates/hydrogen.csv).

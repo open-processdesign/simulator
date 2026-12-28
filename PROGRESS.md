@@ -3138,3 +3138,9 @@ A fold at every calculation step shows the range of use with its source, what el
 
 - Audited the published reformer, shift, condensate and PSA boundaries. Recorded source balances, equilibrium diagnostics, missing inputs and prospective criteria in validation/T1528.md and D969.
 - Next / blockers: maintainer commit first. Prepare isolated reforming and conditional knock-out cases after the checkpoint. Stage-wise shift and predictive PSA remain partial pending source settings.
+
+## 2026-12-28 - T1528 NETL Case 1 replay - ChatGPT
+
+- Added the isolated primary reformer and conditional water knock-out templates, localized catalog text and paired cases. Eighteen of 19 NETL checks pass D969. The flash gas water molar-flow gap is recorded. The catalog contains 37 template pairs and Validation Center has 101 cases.
+- Replayed all 25 linked hydrogen rows and passed the targeted checks by direct Python invocation. The managed shell denied pytest creation of its system-temp base directory, blocking the four-worker run.
+- Next / blockers: maintainer commit. Keep the matched replay, stage-wise shift and predictive PSA partial pending the source inputs in QUESTIONS.md.

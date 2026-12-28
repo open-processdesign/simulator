@@ -1,0 +1,261 @@
+{
+  "id": "netl-case1-reformer",
+  "order": 2152,
+  "group": "reaction",
+  "title": {
+    "en": "NETL Case 1 primary reformer",
+    "tr": "NETL Vaka 1 birincil reformer"
+  },
+  "note": {
+    "en": "Ideal-gas equilibrium for the steam reforming reaction at the published outlet temperature and pressure.",
+    "tr": "Yayımlanan çıkış sıcaklığı ve basıncında buharla reformlama tepkimesi için ideal gaz dengesi."
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DOE/NETL-2022/3241, Case 1, Exhibits 3-4 and 3-12, pp. 60–61 and 67 (Aspen Plus design)",
+    "url": "https://www.netl.doe.gov/projects/files/ComparisonofCommercialStateofArtFossilBasedHydrogenProductionTechnologies_041222.pdf#page=78"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "NETL Case 1 primary reformer",
+    "description": "DOE/NETL-2022/3241, Case 1, Exhibit 3-4, streams 7 and 8. Isolated primary reformer at specified outlet conditions using the reported steam-reforming reaction.",
+    "components": [
+      {
+        "id": "ch4",
+        "name": "Methane",
+        "cas": "74-82-8",
+        "formula": "CH4"
+      },
+      {
+        "id": "co",
+        "name": "Carbon monoxide",
+        "cas": "630-08-0",
+        "formula": "CO"
+      },
+      {
+        "id": "co2",
+        "name": "Carbon dioxide",
+        "cas": "124-38-9",
+        "formula": "CO2"
+      },
+      {
+        "id": "h2",
+        "name": "Hydrogen",
+        "cas": "1333-74-0",
+        "formula": "H2"
+      },
+      {
+        "id": "h2o",
+        "name": "Water",
+        "cas": "7732-18-5",
+        "formula": "H2O"
+      },
+      {
+        "id": "n2",
+        "name": "Nitrogen",
+        "cas": "7727-37-9",
+        "formula": "N2"
+      }
+    ],
+    "thermo": {
+      "package": "IDEAL"
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "SMR",
+        "type": "equilibrium_reactor",
+        "specs": {
+          "temperature": {
+            "value": 1144.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2833745.247492048,
+            "unit": "Pa"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "ch4": -1,
+                "h2o": -1,
+                "co": 1,
+                "h2": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "P-S8",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S7",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "SMR",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 668.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2902692.820423728,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 3869.4444444444443,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "ch4": 0.2583258325832583,
+            "co": 0.00010001000100010001,
+            "co2": 0.0174017401740174,
+            "h2": 0.04390439043904391,
+            "h2o": 0.6760676067606761,
+            "n2": 0.0042004200420042
+          }
+        }
+      },
+      {
+        "id": "S8",
+        "from": {
+          "unit": "SMR",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P-S8",
+          "port": "in"
+        }
+      }
+    ],
+    "layout": {
+      "FEED": {
+        "x": 0,
+        "y": 80
+      },
+      "SMR": {
+        "x": 200,
+        "y": 80
+      },
+      "P-S8": {
+        "x": 400,
+        "y": 40
+      }
+    }
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "S8 total molar flow",
+        "tr": "S8 toplam mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 19519,
+      "tolerance": 0.020025616066396846
+    },
+    {
+      "label": {
+        "en": "S8 total mass flow",
+        "tr": "S8 toplam kütle debisi"
+      },
+      "path": "streams.S8.mass_flow",
+      "unit": "kg/h",
+      "reference": 240966,
+      "tolerance": 0.020002074981532666
+    },
+    {
+      "label": {
+        "en": "S8 CH4 molar flow",
+        "tr": "S8 Metan mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 802.2308999999999,
+      "tolerance": 0.021242192241660126,
+      "times": "streams.S8.mole_fractions.ch4"
+    },
+    {
+      "label": {
+        "en": "S8 CO molar flow",
+        "tr": "S8 Karbon monoksit mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 2795.1207999999997,
+      "tolerance": 0.02037478702172731,
+      "times": "streams.S8.mole_fractions.co"
+    },
+    {
+      "label": {
+        "en": "S8 CO2 molar flow",
+        "tr": "S8 Karbon dioksit mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 242.0356,
+      "tolerance": 0.024057977421503215,
+      "times": "streams.S8.mole_fractions.co2"
+    },
+    {
+      "label": {
+        "en": "S8 H2 molar flow",
+        "tr": "S8 Hidrojen mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 8996.3071,
+      "tolerance": 0.020134102247354395,
+      "times": "streams.S8.mole_fractions.h2"
+    },
+    {
+      "label": {
+        "en": "S8 H2O molar flow",
+        "tr": "S8 Su mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 6622.7967,
+      "tolerance": 0.020172982057564914,
+      "times": "streams.S8.mole_fractions.h2o"
+    },
+    {
+      "label": {
+        "en": "S8 N2 molar flow",
+        "tr": "S8 Azot mol debisi"
+      },
+      "path": "streams.S8.molar_flow",
+      "unit": "kmol/h",
+      "reference": 58.557,
+      "tolerance": 0.03669270966750343,
+      "times": "streams.S8.mole_fractions.n2"
+    },
+    {
+      "label": {
+        "en": "Methane conversion on a total feed basis",
+        "tr": "Toplam besleme bazında metan dönüşümü"
+      },
+      "path": "units.SMR.extent_1",
+      "unit": "1",
+      "reference": 0.20072991505898616,
+      "tolerance": 0.001376409787660588,
+      "per": "streams.S7.molar_flow"
+    }
+  ]
+}

@@ -2023,3 +2023,7 @@ Keep the original rankine-turbine benchmark limits for turbine power and exit qu
 ## D963 — Chemical production replay (T1530)
 
 Use the unchanged DME, ammonia-equilibrium and methanol-packed-bed case limits at 0c08d2e. For the methanol flowsheet conversion keep the same relative 2% outlet molar flow criterion as the standalone model. Use the printed case feed, reactions, bed and cooling data. The ideal-gas flowsheet computes heat and transport properties instead of fixing them. Report any difference without refitting. For MTBE check the activity quotient with the existing 1e-6 relative criterion from test_liquid_equilibrium.py. This checks the supplied correlation internally. It cannot establish independent agreement with an experimental outlet.
+
+## D964 - Prospective Selexol replay (T1529)
+
+For a future matched-input replay, require CO2 and H2 mass rates in A7–A8 streams 4–7 within 2% of each printed value plus half its last digit. The relative limit scales with load and the half-digit allowance covers rounding. Require CO2 recovery, (stream 6 + stream 7 CO2 mass rate) / stream 1 CO2 mass rate, within 0.2 percentage points of the mass-derived reference to check overall separation on a common scale. Use kg/h and exclude the disputed kmol/h totals pending confirmation.

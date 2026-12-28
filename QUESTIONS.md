@@ -51,4 +51,6 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 
 **T1529 (ChatGPT).** Is a published physical solvent capture and regeneration flowsheet available with solvent circulation, pressure, contact stages and outlet checks? Existing CO₂–water data cover equilibria only. The membrane model lacks independent oxygen permeance and permeate pressure.
 
+Kenkel et al. (2021) supplies the plant and stream data. Can you obtain the Aspen case or the authors' DEPG definition and PC-SAFT parameters and confirm the A7/A8 molar-flow convention? Default is to keep the case partial pending those inputs.
+
 **T1530 (ChatGPT).** Is there a measured MTBE outlet for the saved isobutene/methanol feed? The supplied equilibrium relation is a model input. Six DME checks remain outside their original limits. See validation/T1530.md.

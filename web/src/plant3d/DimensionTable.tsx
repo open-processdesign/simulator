@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { PlantDimension } from "@/engine/bootstrap";
+import type { PlantDimension, PlantLine } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -56,5 +56,19 @@ export function DimensionTable({ items, doc }: { items: Drawn[]; doc: Flowsheet 
         ))}</tbody>
       </table>
     </div>
+  );
+}
+
+/** Pipes with a diameter that somebody gave; of the others one sentence says that they are only drawn. */
+export function LineTable({ lines, doc }: { lines: PlantLine[]; doc: Flowsheet }) {
+  const { t } = useTranslation();
+  const show = useDimension(), known = lines.filter((l) => l.diameter.source !== "schematic"), one = lines.find((l) => l.diameter.source === "schematic");
+  if (!lines.length) return null;
+  return (
+    <section aria-label={t("plant3d.pipes.title")} className="text-sm">
+      <h2 className="font-semibold">{t("plant3d.pipes.title")}</h2>
+      {known.map((l) => <p key={l.stream}>{doc.streams.find((s) => s.id === l.stream)?.label ?? l.stream}: <span className="num">{show(l.diameter)}</span> <span className="text-xs text-subtle">{t(`plant3d.source.${l.diameter.source}`)}</span></p>)}
+      {one && <p className="max-w-3xl text-muted">{t("plant3d.pipes.schematic", { count: lines.length - known.length, diameter: show(one.diameter) })}</p>}
+    </section>
   );
 }

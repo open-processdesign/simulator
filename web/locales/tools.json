@@ -8,6 +8,20 @@
     "scale": ["Grid {{grid}}, figure {{person}}", "Izgara {{grid}}, insan {{person}}"],
     "dark": ["Dark", "Koyu"],
     "marks": ["Calculated dimensions come from the results or the cost estimate, entered ones from your inputs. Schematic ones are assumed for the drawing and are no design.", "Hesaplanan ölçüler sonuçlardan ya da maliyet tahmininden, girilenler sizin girdilerinizden gelir. Şematik olanlar çizim için varsayılmıştır, tasarım değildir."],
+    "move": {
+      "title": ["Move equipment", "Ekipmanı taşı"],
+      "left": ["Left", "Sola"],
+      "right": ["Right", "Sağa"],
+      "away": ["Away", "Uzağa"],
+      "near": ["Nearer", "Yakına"],
+      "turn": ["Turn", "Döndür"],
+      "back": ["Put all back", "Hepsini geri koy"],
+      "overlap": ["These stand in each other: {{items}}", "Bunlar iç içe duruyor: {{items}}"]
+    },
+    "pipes": {
+      "title": ["Pipes", "Borular"],
+      "schematic": ["Schematic: {{count}} pipes without a given diameter are drawn with {{diameter}}. Routes show connections, not a piping design.", "Şematik: çapı verilmemiş {{count}} boru {{diameter}} çizilir. Güzergâhlar bağlantıyı gösterir, boru tasarımı değildir."]
+    },
     "table": ["Dimensions of the equipment", "Ekipman ölçüleri"],
     "columns": {
       "item": ["Equipment", "Ekipman"],

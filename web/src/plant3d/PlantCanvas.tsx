@@ -4,10 +4,11 @@ import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import type { Placed } from "./model";
 import { paletteAt } from "./palette";
+import type { Pipe } from "./pipes";
 import { PERSON, Viewer } from "./viewer";
 
 /** The drawing itself. It lives as long as the section is open; closing it gives everything back. */
-export function PlantCanvas({ placed, dark }: { placed: Placed[]; dark: boolean }) {
+export function PlantCanvas({ placed, pipes, dark, onMove }: { placed: Placed[]; pipes: Pipe[]; dark: boolean; /** Lets the pointer move equipment. */ onMove?: (unit: string, by: [number, number]) => void }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const host = useRef<HTMLDivElement>(null);
@@ -36,14 +37,16 @@ export function PlantCanvas({ placed, dark }: { placed: Placed[]; dark: boolean 
 
   useEffect(() => { if (host.current) viewer.current?.setPalette(paletteAt(host.current)); }, [dark]);
 
+  useEffect(() => { if (viewer.current) viewer.current.onMove = onMove ?? null; }, [onMove]);
+
   const framed = useRef(false);
   useEffect(() => {
     const view = viewer.current;
     if (!view) return;
-    view.show(placed, !framed.current);
+    view.show(placed, pipes, !framed.current);
     framed.current = placed.length > 0;
     setGrid(view.grid);
-  }, [placed]);
+  }, [placed, pipes]);
 
   if (failed) return <p role="alert" className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn-text">{t("plant3d.no_webgl")}</p>;
   const metres = (v: number, digits: number) => `${formatNumber(units.toDisplay("length", v), i18n.resolvedLanguage, digits)} ${units.unit("length")}`;

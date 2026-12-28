@@ -1776,6 +1776,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - All pipes are one body for the graphics card.
 - The numbers in `docs/PLANT_3D_SPEED.md` come from a machine without a graphics card and from an imitated phone. No limit on the number of units follows from them.
 
+## D1002 — Colours and moving flow (T1548)
+
+- A pipe has the colour of its stream's temperature, pressure or molar flow. A unit is coloured only where its own results have the value; an average over its streams would be a new number. The scale runs linearly from the lowest to the highest value and names quantity and unit.
+- One ramp from blue to orange serves all three. The selected item is then dark instead of orange.
+- Marks show the direction of flow. They move at one speed for all pipes, which says nothing about the flow, and only where something flows. They are off at first, since a moving picture costs power, and stand still where the system asks for less movement.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

@@ -3066,6 +3066,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Not measured: a real phone, a computer with a graphics card.
 - Next / blockers: T1548, colours and flow.
 
+## 2026-12-28 · T1548 · Claude (Duet)
+- Colours for temperature, pressure and flow with a scale, and marks that move along the pipes (D1002).
+- Next / blockers: T1549, looking inside.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

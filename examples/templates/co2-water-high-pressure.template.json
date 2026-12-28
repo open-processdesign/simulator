@@ -1,0 +1,167 @@
+{
+  "version": "1",
+  "example": "co2-water-high-pressure.opd.json",
+  "category": "carbon_capture",
+  "source": "examples/templates/co2-water-high-pressure.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "CELL1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL1",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL2",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL2",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL3",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL3",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL4",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL4",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL5",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL5",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL6",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL6",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL7",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL7",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL8",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL8",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL9",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL9",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL10",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "CELL10",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PSRK",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/co2-water-high-pressure.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/co2-water-high-pressure.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Separate equilibrium flashes only. No absorber sizing or solvent regeneration check.",
+      "PSRK misses five gas-phase water fractions at the original 10% limit."
+    ],
+    "replay": "validation/templates/carbon_capture.csv"
+  }
+}

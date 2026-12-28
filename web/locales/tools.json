@@ -4634,6 +4634,7 @@
     "saved": ["Saved point only", "Yalnız kayıtlı nokta"],
     "open": ["Open template", "Şablonu aç"],
     "names": {
+      "co2-water-high-pressure": ["Physical absorption · CO₂–water equilibrium", "Fiziksel soğurma · CO₂–su dengesi"],
       "methanol-bed": ["Methanol in a cooled packed bed", "Soğutmalı dolgulu yatakta metanol"],
       "ammonia-equilibrium": ["Ammonia synthesis equilibrium", "Amonyak sentez dengesi"],
       "steam-reforming-equilibrium": ["Steam methane reforming at equilibrium", "Dengede buharla metan reformlama"],

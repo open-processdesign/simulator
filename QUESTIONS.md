@@ -49,4 +49,6 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 **T1528 (ChatGPT).** Is there a published hydrogen purification case with named gases, operating conditions, separation parameters and measured or reference outlet values? The existing three-gas membrane benchmark does not identify hydrogen.
 **T1527 (ChatGPT).** Is there a complete published gas turbine reference with compressor and heat source inputs and a matching Rankine cycle table? The turbine transcription checks only expansion. The CMU original could not be retrieved. See validation/T1527.md.
 
+**T1529 (ChatGPT).** Is a published physical solvent capture and regeneration flowsheet available with solvent circulation, pressure, contact stages and outlet checks? Existing CO₂–water data cover equilibria only. The membrane model lacks independent oxygen permeance and permeate pressure.
+
 **T1530 (ChatGPT).** Is there a measured MTBE outlet for the saved isobutene/methanol feed? The supplied equilibrium relation is a model input. Six DME checks remain outside their original limits. See validation/T1530.md.

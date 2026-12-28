@@ -36,9 +36,9 @@ Answer (2026-11-21, Berkay): checked — keep.
 **Q10 · Unit specs: side panel or pop-up at the unit (T104).** The canvas is now the home view. Unit specifications stay in the right-side panel, as DESIGN_SYSTEM.md asks (no pop-up windows); a small pop-up next to the unit is the alternative from the roadmap.
 Default: keep the side panel; a pop-up mock-up can follow if you want to compare.
 
-**T1377 · G1 (ChatGPT).** Can you provide a documented comparison at matched recoveries and product purities? Both Patil benzene products miss the target and Emtir lacks recovery specifications (D851, #400). Default: keep G1 closed and continue independent work.
+**T1377 · G1 (ChatGPT).** Does the conditional Lin EPB 118 result under D970 satisfy the gate for your purposes? EPB 811 clears the gap margin and meets the common specifications, but exceeds investigation thresholds. Can you provide the Aspen NRTL parameters, end-stage and pressure conventions, and intercolumn feed conditioning to resolve that case? See validation/t1377/LIN-2020.md. G1 stays closed pending the maintainer's decision.
 
-**T1509 · G1 (ChatGPT).** Is there an original input table or released simulation file for the indirect winners in CET 76 pp. 801–802 Tables 3–4, including column designs and matched product recoveries? Patil System 2 fails D958 on both first reboilers and two indirect purities. See validation/t1509. G1 remains closed.
+**T1509 · G1 (ChatGPT).** Is there an original input table or released simulation file for the indirect winners in CET 76 pp. 801–802 Tables 3–4, including column designs and matched product recoveries? Patil System 2 fails D958 on both first reboilers and two indirect purities. See validation/t1509. G1 remains closed. Lin EPB 118 now supplies a conditional indirect ranking at shared specifications. Can you obtain matched BPP product rates and the Aspen PR interaction parameters?
 
 **T1510 (ChatGPT).** Can the performance target count identical inlet states instead of only cut labels? The same cut has different duties after upstream non-key distribution. Exact reuse gives 13 and 40 solves on the fixtures. The first ternary ranking also exceeds 5 s. See validation/t1510. Preserve the full calculation until a physically equivalent reduction is demonstrated.
 

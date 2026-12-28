@@ -3150,3 +3150,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Read the original supplementary workbook and cost equations. Recorded EPB 118 and 811 as the matched replay candidates. BPP 118 and 811 remain partial because the published product rates differ and Aspen PR interactions are unconfirmed.
 - Fixed D970 and the Lin validation protocol before any solve.
 - Next / blockers: maintainer commit first. Replay the two EPB pairs under D970. The original thermodynamic parameters and stage-counting convention remain unresolved. G1 stays closed.
+
+## 2026-12-28 - T1377 Lin ranking replay - ChatGPT
+
+- Applied committed D970 to both EPB feeds. EPB 118 reproduces the conditional indirect TAC ranking. EPB 811 keeps the published cost ordering and meets the shared separation specifications, but remains unresolved at the investigation thresholds.
+- Saved the replay, per-quantity CSV and fixed-reflux diagnostic. Ran 45 focused and template tests with four workers. The primary replay took about 190 s across both cases and runs outside the normal tests.
+- Next / blockers: maintainer commit and G1 decision. Resolve the EPB 811 source settings in QUESTIONS.md. BPP remains partial pending matched rates and original PR interaction data.

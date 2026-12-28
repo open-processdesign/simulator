@@ -2545,3 +2545,81 @@ Keep the 5e-6 absolute purity limit, all caller minima, all D977 balance
 limits, three rounds, 15 attempts and the existing time budget. A matched
 published finite-stage reference is still required for validation.
 
+## D980 - Five-component rigorous engineering trials (T1512)
+
+Prospective basis. Use two engineering feeds, with no published five-component
+benchmark implied:
+
+- Hydrocarbons use `engine/tests/test_sequences.py::case(5)`, also used by
+  T1510. Equimolar isobutane, n-butane, isopentane, n-pentane and n-hexane
+  at 100 mol/s and 500000 Pa, saturated liquid, with the bundled PR model.
+  Minimum molar purity is 0.98 and recovery is 0.97 for each product.
+- Alcohols extend the four equimolar normal alcohols in the T1511 source
+  audit (Ghadrdan et al., 2011, Table 1) by adding 1-pentanol and making
+  all five fractions 0.2. Use saturated liquid at 100 mol/s and 101325 Pa,
+  Dortmund UNIFAC (Weidlich and Gmehling, 1987, as implemented in the
+  reference adapter), and 0.95 minimum molar purity and recovery. These
+  five-component inputs and the property method are engineering choices.
+
+Apply the D977 common adjacent-transfer plan including its 0.999 margin
+to all five products and use the same feed, property method and pressure
+in every tree. Set each distillate rate to the sum of its planned product
+rates. Target the singleton distillate's purity when present, otherwise
+the singleton bottoms' purity when present. If both outlets are groups,
+target the light key in the distillate group: divide its own planned
+product component rate plus its planned transfer into its lighter
+neighbour's product by that group's rate. Use the existing stage and
+reflux starts and the D979 terminal rate correction. Check every product
+against both minima and within 5e-6 absolute of planned purity, with D977
+mass, component and energy closure limits. Record actual recoveries and
+deviations from plan. An unmatched fixed purity or an unreachable target
+remains a partial result for this engineering design.
+
+For five components, try reliable kept shortcut scores in increasing
+order, then inconclusive rows in generation order, then cost-eliminated
+rows in increasing score order. Ties keep generation order. Cost alone
+cannot exclude a rigorous candidate. A physical screen halt blocks all
+trials. Try every eligible tree once before corrections, with at most
+three rounds, 15 total flowsheet attempts and 55 s to start a trial.
+An in-flight solve may finish after the deadline. Keep every row in the
+output. Unattempted budget stops have zero attempts and the budget reason,
+with blank rigorous duties and products. Six components stay at screening.
+
+The offline reference attempts all 14 trees, independently with three
+rounds and a 240 s cooperative allowance per tree. Rank only qualifying
+common-purity rows by summed reboiler duty. Retain the minimum and every
+row whose difference from it is within the quadrature of 30% of each
+total (D978). A budget run passes coverage only if it rigorously
+qualifies at least one member of that full-run group. Report group size
+and all missed members. When all are indistinguishable, this tests that
+the budget qualified a representative, with no claim that the raw
+minimum was recovered. Incomplete full-run qualification leaves
+coverage inconclusive. Report time and memory on a computer and a phone
+when measured. All results remain not validated.
+
+## D981 - Exact reuse and timing for five-component column targets (T1512)
+
+Freeze this comparison before measuring. Use the first D980 screening row
+on each feed (hydrocarbon SEQ-8 and alcohol SEQ-6). Run one tree at a time
+with one native numerical thread and the same 240 s allowance and three
+rounds. Exclude imports and screening. Record wall time, fixed-reflux
+column solve calls, flowsheet attempts, and whether the first attempt
+returns before 55 s. Compare before and after on the same machine.
+
+Exact reuse requires identical reported statuses, reasons, attempts,
+product and balance figures, duties, reflux, and solved stream and stage
+profiles. Exclude timestamps and timing counters. Reuse only successful
+column target searches with identical full inlet states, thermodynamic
+method and parameters, and column specifications, options and ports,
+within one evaluation. A rate correction invalidates its changed cut and
+any downstream cut whose actual inlet changes. Preserve the target bracket,
+Brent evaluations and trace, the balance criteria and the D980 schedule.
+
+If a separate warm-start trial is needed, retain the cold fallback and
+require the same qualifying statuses and balance checks, duties and
+reflux within 1e-5 relative, stream and stage mole fractions within 1e-7
+absolute, and every D980 product and balance limit. Compare against the
+cold solver before enabling warm starts. Record timing separately for
+warm and cold trials. Ordinary flowsheets keep the cold path. Time and
+memory in the desktop and phone app remain separate measurements.
+

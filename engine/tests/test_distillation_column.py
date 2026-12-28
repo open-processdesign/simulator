@@ -364,3 +364,53 @@ def test_column_solves_for_product_purity_or_recovery(metric, product, stream, a
     assert result["column_target_achieved"]["value"] == pytest.approx(target, abs=1e-6)
     specs["column_target_fraction"] = q(0.001, "1")
     assert any(issue.code == "column_target_unreachable" for issue in ENGINE.simulate(doc).issues)
+
+
+def test_scoped_column_target_reuse_keeps_results_and_trace(monkeypatch):
+    from opd_engine.adapters import reference
+
+    doc = column_doc(options={"column_target_metric": "purity", "column_target_product": "distillate",
+                              "column_target_component": "benzene"})
+    specs = doc["units"][1]["specs"]
+    specs.pop("reflux_ratio")
+    target = solve(column_doc())["streams"]["S2"]["mole_fractions"]["benzene"]
+    specs.update(column_target_fraction=q(target, "1"),
+                 target_reflux_min=q(1.8, "1"), target_reflux_max=q(3.4, "1"))
+    calculate = reference.solve_column
+    calls = []
+
+    def counted(*args, **kwargs):
+        calls.append(args[7])
+        return calculate(*args, **kwargs)
+
+    def numeric_results():
+        result = solve(doc)
+        result.pop("timestamp", None)
+        return result
+
+    monkeypatch.setattr(reference, "solve_column", counted)
+    baseline = numeric_results()
+    default_calls = calls[:]
+    assert len(default_calls) - len(set(default_calls)) == 3
+    calls.clear()
+    with reference.reuse_column_targets():
+        assert numeric_results() == baseline
+        assert calls == list(dict.fromkeys(default_calls))
+        calls.clear()
+        assert numeric_results() == baseline
+        assert not calls
+        renamed = copy.deepcopy(doc)
+        renamed["units"][1]["id"] = "T-2"
+        for stream in renamed["streams"]:
+            for end in ("from", "to"):
+                if stream[end]["unit"] == "T-1":
+                    stream[end]["unit"] = "T-2"
+        assert solve(renamed)["units"]["T-2"] == baseline["units"]["T-1"]
+        assert not calls
+        specs["column_target_fraction"] = q(target - 0.001, "1")
+        assert numeric_results() != baseline
+        assert calls
+    specs["column_target_fraction"] = q(target, "1")
+    calls.clear()
+    assert numeric_results() == baseline
+    assert calls == default_calls

@@ -3343,3 +3343,44 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - one tree takes 70 to 155 s, more than the 55 s budget
   in the app. A matched finite-stage reference is still needed for
   validation.
+
+## 2026-12-28 - T1512 part 1, five components within a budget - ChatGPT
+
+- Recorded the D980 feeds, acceptance limits, scheduling order and duty-group
+  coverage rule before any five-component rigorous solve. The shortcut screen
+  kept all 14 trees on both engineering feeds.
+- Extended the D979 design, assessment and budget loop to four-column trees.
+  Six-component runs remain at screening. Added the resumable offline CSV
+  replay and documented the duplicate reflux work and exact column reuse
+  opportunities. No change to the column solver.
+- Six focused tests passed with four workers. The solve-free comparison
+  matched the previous plans and design documents exactly on 32 fixture
+  feeds. The replay worker and coverage logic passed a no-solve smoke check.
+- Claude ran both feeds. The full runs qualify 12 and 10 of 14 trees, the
+  others ran out of time before their correction. Within the 55 s budget no
+  tree qualifies on either feed. See validation/t1512/README.md.
+- Next / blockers - shorten the runtime (exact reuse, corrected column only),
+  then repeat. Memory and phone times and an independent matched reference
+  remain open. Results are not validated.
+
+## 2026-12-29 - T1512 part 2, exact column target reuse - ChatGPT
+
+- Recorded D981 before timing the first screening choice on each feed.
+  The five-component path reuses exact target evaluations and completed
+  target profiles with identical inlet state, thermodynamics and column
+  specifications. The reference adapter rebuilds balances and traces.
+- Hydrocarbon SEQ-8 fell from 289.7 s and 124 solves to 139.8 s and 72.
+  Alcohol SEQ-6 fell from 108.5 s and 114 solves to 50.2 s and 55.
+  The complete rigorous results were identical on both trees.
+- Trialled previous-profile starts with cold fallback. Both feeds exceeded
+  the prospective stage mole fraction difference limit, so the trial
+  was removed. See validation/t1512/README.md and measure.py.
+- All 14 focused sequence and column target tests passed with four workers.
+  The column test compares results and trace, confirms reuse across unit
+  IDs, and checks that changing the target or leaving the scope solves again.
+- Reran both feeds. All 28 trees qualify in the full runs, the 22 earlier
+  ones with identical figures. The bounded runs qualify none, so D980
+  coverage fails on both feeds.
+- Next / blockers - a longer allowance or a faster column solver for five
+  components. Desktop and phone measurements and independent validation
+  remain open.

@@ -148,7 +148,7 @@ def test_only_kept_ternary_candidates_and_no_halted_runs(monkeypatch):
     from test_sequences import case as alkane
     halted = screen(comparison("NRTL", 101325, "methanol", "ethanol", "water"))
     assert halted.halted
-    big = screen(generate(*alkane(5)))
+    big = screen(generate(*alkane(6)))
     data = case(1)
     data.candidates = [c for c in data.candidates if c.screening.status == "eliminated"]
     assert data.candidates
@@ -203,6 +203,70 @@ def test_four_component_round_robin_and_budget(monkeypatch, seconds_per_attempt,
                for c in answer.candidates)
     assert all(any(f.quantity == "attempts" and f.value == rounds for f in c.rigorous.figures)
                for c in answer.candidates)
+
+
+def test_five_component_common_design_and_screening_budget(monkeypatch):
+    from opd_engine.synthesis.contract import Reason, Rigorous, Screening
+    from test_sequences import case as alkane
+
+    comparison = generate(*alkane(5))
+    problem = comparison.problem
+    rates, pure, losses = evaluate._allocation(problem)
+    assert len(comparison.candidates) == 14
+    for i, candidate in enumerate(comparison.candidates):
+        assert len(candidate.columns) == 4
+        score = evaluate._figure("screening_measure", 14 - i)
+        if i == 0:
+            candidate.screening = Screening(status="kept", reasons=[Reason(
+                code="screening_not_possible", params={"issue": "diagram_no_equilibrium"})])
+        elif i == 1:
+            candidate.screening = Screening(status="eliminated", figures=[score], reasons=[Reason(
+                code="clearly_worse", params={"best": "SEQ-14"}, figures=[
+                    score, evaluate._figure("best_measure", 1), evaluate._figure("screening_error", 0.3)])])
+        else:
+            candidate.screening = Screening(status="kept", figures=[score], reasons=[Reason(
+                code="best_of_screening", figures=[score])])
+        units = {u["id"]: u for u in evaluate._design(candidate, problem)["units"]}
+        for col in candidate.columns:
+            unit = units[col.unit]
+            top = [problem.components.index(c) for c in col.distillate]
+            distillate_rate = sum(rates[k] for k in top)
+            assert unit["specs"]["distillate_rate"]["value"] == pytest.approx(distillate_rate)
+            if len(top) == 1:
+                k, product = top[0], "distillate"
+                expected = pure[k] / rates[k]
+            elif len(col.bottoms) == 1:
+                k, product = problem.components.index(col.bottoms[0]), "bottoms"
+                expected = pure[k] / rates[k]
+            else:
+                k, product = top[-1], "distillate"
+                expected = (pure[k] + losses[k - 1][1]) / distillate_rate
+            assert unit["options"]["column_target_product"] == product
+            assert unit["options"]["column_target_component"] == problem.components[k]
+            assert unit["specs"]["column_target_fraction"]["value"] == pytest.approx(expected)
+
+    visits = []
+
+    def solve(candidate, problem, doc):
+        visits.append(candidate.id)
+        return Rigorous(status="not_converged", reasons=[Reason(
+            code="not_converged", params={"unit": "T-1", "issue": "column_target_unreachable"})])
+
+    monkeypatch.setattr(evaluate, "_solve", solve)
+    monkeypatch.setattr(evaluate, "monotonic", lambda: 4 * len(visits))
+    evaluate.evaluate(comparison)
+    assert visits == [f"SEQ-{i}" for i in range(14, 2, -1)] + ["SEQ-1", "SEQ-2"]
+    visits.clear()
+    monkeypatch.setattr(evaluate, "monotonic", lambda: 30 * len(visits))
+    answer = evaluate.evaluate(comparison)
+    assert visits == ["SEQ-14", "SEQ-13"]
+    assert [c.id for c in answer.candidates] == [c.id for c in comparison.candidates]
+    for candidate in answer.candidates[:-2]:
+        assert candidate.validation == "not_validated"
+        result = candidate.rigorous
+        assert result.status == "not_solved" and result.reasons[0].code == "budget_used"
+        assert not result.products and result.document is None
+        assert {f.quantity: f.value for f in result.figures}["attempts"] == 0
 
 
 def test_close_boilers_match_middle_purity_even_when_recoveries_differ():

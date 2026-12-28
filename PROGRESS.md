@@ -3083,3 +3083,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1526 · ChatGPT
 - Added two rigorous Patil designs and a two-solvent extractive column to the template library (#435). Verified each OPD against its reference document, with source details in validation/T1526.md.
 - Next / blockers: T1527. Keep the two unmatched teaching examples unverified. G1 remains closed.
+
+## 2026-12-28 · T1528 · ChatGPT
+- Added three hydrogen templates (#437). Six shift checks pass. The reforming quotient agrees with the original NBS table under the existing test limit. 31 Python tests passed.
+- Next / blockers: T1529. No matched hydrogen purification benchmark. G1 remains closed.

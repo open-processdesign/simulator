@@ -1,0 +1,31 @@
+{
+  "version": "1",
+  "example": "steam-reforming-equilibrium.opd.json",
+  "category": "hydrogen",
+  "source": "examples/templates/steam-reforming-equilibrium.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "R-1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": [],
+  "evidence": {
+    "reference": "engine/tests/test_val_reactors.py",
+    "scope": "Saved point only",
+    "gaps": [
+      "Equilibrium only. No catalyst performance or hydrogen purification data."
+    ],
+    "replay": null
+  }
+}

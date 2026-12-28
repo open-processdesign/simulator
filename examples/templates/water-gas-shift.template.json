@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "example": "water-gas-shift.opd.json",
+  "category": "hydrogen",
+  "source": "examples/templates/water-gas-shift.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "R600",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R700",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R800",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/water-gas-shift.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/water-gas-shift.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Only equilibrium constants are checked."
+    ],
+    "replay": "validation/templates/hydrogen.csv"
+  }
+}

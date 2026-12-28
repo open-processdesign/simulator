@@ -3079,3 +3079,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1525 · ChatGPT
 - Recorded scope and known gaps for five petrochemical examples (#434). Replayed 43 pre-existing checks. The HDA R-6 duty remains outside its 1% limit. 24 metadata tests passed.
 - Next / blockers: T1526. Missing primary references tracked in QUESTIONS.md. G1 remains closed.
+
+## 2026-12-28 · T1526 · ChatGPT
+- Added two rigorous Patil designs and a two-solvent extractive column to the template library (#435). Verified each OPD against its reference document, with source details in validation/T1526.md.
+- Next / blockers: T1527. Keep the two unmatched teaching examples unverified. G1 remains closed.

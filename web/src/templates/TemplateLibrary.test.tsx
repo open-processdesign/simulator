@@ -11,7 +11,7 @@ it.each(["en", "tr"])("filters and opens a separate project in %s", async lang =
   const user = userEvent.setup();
   render(<TemplateLibrary open={open} />);
   await user.click(screen.getByText(lang === "en" ? "Process templates" : "Süreç şablonları"));
-  expect(screen.getAllByRole("listitem")).toHaveLength(EXAMPLES.length);
+  expect(await screen.findAllByRole("listitem")).toHaveLength(EXAMPLES.length + Object.keys(import.meta.glob("../../../examples/templates/*.opd.json")).length);
   await user.selectOptions(screen.getByRole("combobox"), "separation");
   const search = screen.getByRole("searchbox");
   await user.type(search, "HDA");

@@ -1,0 +1,84 @@
+{
+  "version": "1",
+  "example": "patil-indirect.opd.json",
+  "category": "separation",
+  "source": "examples/templates/patil-indirect.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "number_of_stages",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "feed_stage",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "reflux_ratio",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "top_rate",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-2",
+      "field": "number_of_stages",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-2",
+      "field": "feed_stage",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-2",
+      "field": "reflux_ratio",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-2",
+      "field": "top_rate",
+      "unit": "mol/s",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [
+    "patil-direct.opd.json"
+  ],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/patil-indirect.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/patil-indirect.case.json#/source",
+    "scope": "Fixed column specifications only. See validation/T1526.md.",
+    "gaps": [
+      "Benzene misses target. No ranking claim."
+    ],
+    "replay": "validation/templates/separation.csv"
+  }
+}

@@ -1,0 +1,24 @@
+case,measurement,path,unit,reference,value,deviation,absolute,tolerance,status
+r134a-biomass-loop,Discharge temperature,streams.S2.temperature,degC,75,92.80839469381539,17.808394693815387,True,3.5,gap
+r134a-biomass-loop,Valve outlet temperature,streams.S4.temperature,degC,-10,-10.329483262944734,-0.3294832629447342,True,1.5,pass
+r134a-biomass-loop,Evaporator duty,units.EVAP.duty,kW,0.542,0.5348158875559738,-0.01325482000742856,False,0.04892250922509225,pass
+r134a-biomass-loop,Condenser duty (heat into fluid),units.COND.duty,kW,-0.74,-0.7933383982907396,-0.07207891660910758,False,0.04067567567567568,gap
+r134a-biomass-loop,Fluid compression power,units.COMP.power,kW,0.198,0.2585225107343016,0.3056692461328363,False,0.04252525252525253,gap
+r134a-biomass-loop,Cooling COP,units.EVAP.duty,1,2.74,2.068740111013523,-0.6712598889864774,True,0.23,gap
+r134a-biomass-loop,Compression enthalpy change,units.COMP.power,kJ/kg,55.5,72.49728438618651,0.3062573763276848,False,0.049909909909909914,gap
+r134a-biomass-loop,Isentropic compression enthalpy change,units.COMP.power,kJ/kg,29,37.91607973397555,0.30745102530950175,False,0.07448275862068965,gap
+r134a-biomass-loop,Condenser enthalpy change,units.COND.duty,kJ/kg,-207.5,-222.47532453557517,-0.07217023872566346,False,0.042650602409638555,gap
+r134a-biomass-loop,Evaporator enthalpy change,units.EVAP.duty,kJ/kg,152,149.97804014925845,-0.013302367439089162,False,0.04657894736842105,pass
+r134a-purdue,Suction temperature,streams.S1.temperature,degC,-5.37,-5.384808112969438,-0.014808112969437737,True,1.005,pass
+r134a-purdue,Discharge temperature,streams.S2.temperature,degC,40.4,40.46512621912581,0.0651262191258084,True,3.005,pass
+r134a-purdue,Isentropic discharge temperature,units.COMP.isentropic_temperature,degC,30.99,29.984516380885736,-1.005483619114262,True,3.005,pass
+r134a-purdue,Condenser outlet temperature,streams.S3.temperature,degC,26.71,26.510835268364588,-0.19916473163541326,True,1.005,pass
+r134a-purdue,Valve outlet temperature,streams.S4.temperature,degC,-5.37,-5.384808112969438,-0.014808112969437737,True,1.005,pass
+r134a-purdue,Valve outlet quality,streams.S4.vapor_fraction,1,0.218,0.21963918418961578,0.0016391841896157833,True,0.0205,pass
+r134a-purdue,Evaporator duty,units.EVAP.duty,W,200,203.186377468639,0.01593188734319497,False,0.0425,pass
+r134a-purdue,Fluid compression power,units.COMP.power,W,39.99,40.45672606502995,0.011671069393096908,False,0.040125031257814456,pass
+r134a-purdue,Cooling COP,units.EVAP.duty,1,5.0,5.0223138951490585,0.02231389514905846,True,0.45,pass
+r134a-purdue,Compression enthalpy change,units.COMP.power,kJ/kg,31.7,32.05797550384987,0.011292602645106252,False,0.043154574132492116,pass
+r134a-purdue,Isentropic compression enthalpy change,units.COMP.power,kJ/kg,22.2,22.44058285269491,0.010837065436707661,False,0.04450450450450451,pass
+r134a-purdue,Condenser enthalpy change,units.COND.duty,kJ/kg,-190.2,-193.06319132718326,-0.015053582161846862,False,0.04052576235541535,pass
+r134a-purdue,Evaporator enthalpy change,units.EVAP.duty,kJ/kg,158.5,161.00521582333334,0.015805778065194603,False,0.04063091482649842,pass

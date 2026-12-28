@@ -4640,6 +4640,8 @@
       "steam-reforming-equilibrium": ["Steam methane reforming at equilibrium", "Dengede buharla metan reformlama"],
       "water-gas-shift": ["Shift equilibrium constants", "Su gazı kaydırma denge sabitleri"],
       "dwsim-adiabatic-shift": ["Adiabatic water-gas shift", "Adyabatik su gazı kaydırma"],
+      "r134a-purdue": ["R-134a refrigeration (Purdue)", "R-134a soğutma (Purdue)"],
+      "r134a-biomass-loop": ["R-134a refrigeration (biomass study)", "R-134a soğutma (biyokütle çalışması)"],
       "ideal-rankine": ["Ideal Rankine cycle", "İdeal Rankine çevrimi"],
       "rankine-turbine": ["Steam expansion", "Buhar türbini"],
       "dwsim-exchanger-ua": ["Heat recovery at specified UA", "Belirli UA ile ısı geri kazanımı"],
@@ -4668,7 +4670,23 @@
       "two-stage-co2-membranes": ["CO2 capture with two membrane stages", "İki kademeli CO₂ membranları"],
       "water-gas-shift-equilibrium": ["Water-gas shift at equilibrium", "Su gazı kaydırma dengesi"]
     },
+    "detailsByTemplate": {
+      "r134a-purdue": {
+        "description": ["Purdue ME 200, Spring 2020, Homework 36, Part (i). PRSV replay against CoolProp for the refrigerant circuit at the published point.", "Purdue ME 200, 2020 Bahar, Ödev 36, Bölüm (i). Soğutucu akışkan çevrimi yayımlanan çalışma noktasında PRSV ile hesaplanıp CoolProp ile karşılaştırıldı."],
+        "scope": ["PRSV comparison against CoolProp at the published point. Uses refrigerant-side compressor power.", "Yayımlanan çalışma noktasında CoolProp ile PRSV karşılaştırması. Kompresörün soğutucu akışkana aktardığı güç kullanılır."],
+        "gap0": ["The reference gives no condenser duty.", "Kaynak kondenser ısı yükünü vermiyor."]
+      },
+      "r134a-biomass-loop": {
+        "description": ["Nakaravarayut and Prasartkaew (2026), Energies 19(17), 4128, Table 5 and sections 2.1, 2.5–2.6. PRSV replay against REFPROP for the refrigerant circuit at the published point.", "Nakaravarayut ve Prasartkaew (2026), Energies 19(17), 4128, Tablo 5 ve bölüm 2.1, 2.5–2.6. Soğutucu akışkan çevrimi yayımlanan çalışma noktasında PRSV ile hesaplanıp REFPROP ile karşılaştırıldı."],
+        "scope": ["PRSV comparison against REFPROP at the published point. Uses refrigerant-side compressor power.", "Yayımlanan çalışma noktasında REFPROP ile PRSV karşılaştırması. Kompresörün soğutucu akışkana aktardığı güç kullanılır."],
+        "gap0": ["Table 5 omits valve quality and isentropic discharge temperature.", "Tablo 5 vana çıkışındaki buhar oranını ve izantropik basma sıcaklığını vermiyor."],
+        "gap1": ["Seven checks exceed D967 limits, covering discharge temperature, compression, condenser heat rejection and COP.", "Basma sıcaklığı, sıkıştırma, kondenserin attığı ısı ve COP ile ilgili yedi karşılaştırma D967 sınırlarını aşıyor."]
+      }
+    },
     "fields": {
+      "vapor_fraction": ["Vapour fraction", "Buhar oranı"],
+      "pressure": ["Pressure", "Basınç"],
+      "efficiency": ["Isentropic efficiency", "İzantropik verim"],
       "temperature": ["Temperature", "Sıcaklık"],
       "molar_flow": ["Molar flow", "Mol debisi"],
       "lk_recovery": ["Light key recovery", "Hafif anahtar geri kazanımı"],

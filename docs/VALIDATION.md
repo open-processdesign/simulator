@@ -1834,3 +1834,15 @@ The alternate SRK reactor passes the six mass-rate checks and misses the
 passes the molar split limit of 0.07 and misses five checks covering outlet
 totals, CO2 rates and liquid methanol purity. The regression is in
 `test_nieminen_replay.py`. The matched Aspen replay remains partial.
+
+## R-134a refrigeration templates (T1531)
+
+The PRSV cut-loop replays pass the D967 return-state, energy and throttle checks.
+Purdue ME 200 Homework 36 passes all 13 comparisons against its CoolProp worked
+solution. Calculated COP is 5.022 against 5.0 with an absolute limit of 0.45.
+The Nakaravarayut and Prasartkaew Table 5 replay passes three of ten comparisons.
+Discharge temperature, both compression enthalpy changes, fluid compression
+power, condenser duty and enthalpy change, and COP exceed their D967 limits.
+Calculated COP is 2.069 against 2.74 with an absolute limit of 0.23. The
+refrigerant-side comparison remains partial. Full per-quantity limits and
+results are in [T1531](../validation/T1531.md) and the [replay CSV](../validation/templates/refrigeration.csv).

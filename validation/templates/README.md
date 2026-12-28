@@ -20,3 +20,11 @@ Inputs, assumptions, known gaps and source pointers stay beside the projects. No
 
 Run `python validation/templates/replay.py nieminen` for the two isolated
 alternate-method cases. [CSV](nieminen.csv) · [Source audit and limits](../T1530.md).
+
+## Refrigeration templates (T1531)
+
+Run `python validation/templates/replay.py refrigeration` for both PRSV cases.
+The replay reports 13 passes for Purdue and three passes with seven gaps for
+the biomass study. Energy changes use the heat-into-fluid convention and the
+compressor denominator in COP is the power delivered to the refrigerant.
+See the [CSV](refrigeration.csv) and [D967 source audit and results](../T1531.md).

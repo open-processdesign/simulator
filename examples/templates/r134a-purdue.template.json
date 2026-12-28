@@ -1,0 +1,82 @@
+{
+  "version": "1",
+  "example": "r134a-purdue.opd.json",
+  "category": "refrigeration",
+  "source": "examples/templates/r134a-purdue.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "vapor_fraction",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COMP",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COMP",
+      "field": "efficiency",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COND",
+      "field": "vapor_fraction",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "VALVE",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "EVAP",
+      "field": "vapor_fraction",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PRSV",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/r134a-purdue.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/T1531.md",
+    "scope": "PRSV comparison against CoolProp at the published point. Uses refrigerant-side compressor power.",
+    "gaps": [
+      "The reference gives no condenser duty."
+    ],
+    "replay": "validation/templates/refrigeration.csv"
+  }
+}

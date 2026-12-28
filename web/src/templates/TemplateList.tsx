@@ -22,6 +22,10 @@ export default function TemplateList({ open }: { open: (doc: Flowsheet) => void 
   const [query, setQuery] = useState("");
   const normalize = (s: string) => s.toLocaleLowerCase(i18n.language).normalize("NFD").replace(/\p{M}/gu, "");
   const name = (row: typeof catalog[number]) => t("templateLibrary.names." + row.key, { defaultValue: row.doc.name });
+  const localDetail = (template: string, field: string, fallback: string | undefined) => {
+    const key = `templateLibrary.detailsByTemplate.${template}.${field}`;
+    return <p lang={i18n.exists(key) ? i18n.resolvedLanguage : "en"}>{t(key, { defaultValue: fallback ?? "" })}</p>;
+  };
   const matches = catalog.filter(row => (!category || row.category === category)
     && normalize([name(row), row.doc.name, row.example, row.doc.thermo.package,
       ...row.doc.components.map(c => c.name)].join(" ")).includes(normalize(query.trim())));
@@ -48,11 +52,11 @@ export default function TemplateList({ open }: { open: (doc: Flowsheet) => void 
         <details>
           <summary className="cursor-pointer text-accent-strong">{t("templateLibrary.details")}</summary>
           <p>{t("templateLibrary.source")} · {row.source}</p>
-          <p lang="en">{row.doc.description}</p>
+          {localDetail(row.key, "description", row.doc.description)}
           {row.cases.map(path => <p key={path}>{path}</p>)}
-          {row.evidence && <div lang="en" className="my-1 border-l-2 border-border pl-2">
-            <p>{row.evidence.scope}</p>
-            {row.evidence.gaps.map(gap => <p key={gap}>{gap}</p>)}
+          {row.evidence && <div className="my-1 border-l-2 border-border pl-2">
+            {localDetail(row.key, "scope", row.evidence.scope)}
+            {row.evidence.gaps.map((gap, index) => <div key={gap}>{localDetail(row.key, `gap${index}`, gap)}</div>)}
           </div>}
           <p>{t("templateLibrary.limits")}</p>
           {row.variables.map(v => <p key={v.id+"."+v.field}>

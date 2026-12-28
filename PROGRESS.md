@@ -3116,3 +3116,14 @@ A fold at every calculation step shows the range of use with its source, what el
 - Ran the isolated S1 packed bed with alternate SRK and S2 FLASH3 with alternate Peng–Robinson. Under D965, 16 of 22 checks pass. RPLUG misses outlet temperature. FLASH3 misses both outlet totals, both CO2 rates and liquid methanol purity. The case, CSV and exclusions are linked from validation/T1530.md.
 - 50 targeted Python tests passed with four workers. The chemical and Nieminen replay outputs match their recorded CSVs.
 - Next / blockers: T1531 after the maintainer's commit checkpoint. The matched Nieminen replay stays partial pending the Aspen input deck or equivalent settings and clarification of the disputed references. G1 stays closed.
+
+## 2026-12-28 - T1531 refrigeration sources and limits - ChatGPT
+
+- Recorded Purdue's worked valve cycle and Nakaravarayut and Prasartkaew's Table 5 refrigerant loop in validation/T1531.md. D967 fixes comparison limits and the alternate property method before replay.
+- Next / blockers: maintainer commit first. Build and replay the two candidate templates. The article's unreported valve quality and isentropic discharge temperature remain gaps. G1 stays closed.
+
+## 2026-12-28 - T1531 refrigeration replay - ChatGPT
+
+- Added two R-134a OPD templates, English and Turkish catalog text, and paired reference cases. Both PRSV loops close. Purdue passes 13 of 13. The biomass loop passes three of ten, with seven recorded gaps under D967.
+- Replayed both cases and ran 87 affected Python tests with four workers. Template metadata paths now compare in POSIX form on Windows. The catalog contains 35 matching project and metadata pairs.
+- Next / blockers: maintainer commit. The biomass comparison remains partial pending the Table 5 REFPROP details and missing state results. T1532 follows the checkpoint. G1 stays closed.

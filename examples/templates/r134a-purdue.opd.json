@@ -1,0 +1,144 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "R-134a refrigeration (Purdue)",
+  "components": [
+    {
+      "id": "r134a",
+      "name": "R-134a",
+      "cas": "811-97-2"
+    }
+  ],
+  "thermo": {
+    "package": "PRSV"
+  },
+  "units": [
+    {
+      "id": "F1",
+      "type": "feed"
+    },
+    {
+      "id": "COMP",
+      "type": "compressor",
+      "specs": {
+        "pressure": {
+          "value": 700000,
+          "unit": "Pa"
+        },
+        "efficiency": {
+          "value": 0.7,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "COND",
+      "type": "heater",
+      "specs": {
+        "vapor_fraction": {
+          "value": 0,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "VALVE",
+      "type": "valve",
+      "specs": {
+        "pressure": {
+          "value": 240000,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "EVAP",
+      "type": "heater",
+      "specs": {
+        "vapor_fraction": {
+          "value": 1,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "F1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "COMP",
+        "port": "in"
+      },
+      "state": {
+        "vapor_fraction": {
+          "value": 1,
+          "unit": "1"
+        },
+        "pressure": {
+          "value": 240000,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.012368668652971619,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "r134a": 1
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "COMP",
+        "port": "out"
+      },
+      "to": {
+        "unit": "COND",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "COND",
+        "port": "out"
+      },
+      "to": {
+        "unit": "VALVE",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "VALVE",
+        "port": "out"
+      },
+      "to": {
+        "unit": "EVAP",
+        "port": "in"
+      }
+    },
+    {
+      "id": "RETURN",
+      "from": {
+        "unit": "EVAP",
+        "port": "out"
+      },
+      "to": {
+        "unit": "P1",
+        "port": "in"
+      }
+    }
+  ],
+  "description": "Purdue ME 200, Spring 2020, Homework 36, Part (i). PRSV replay against CoolProp for the refrigerant circuit at the published point."
+}

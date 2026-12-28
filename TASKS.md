@@ -1592,21 +1592,21 @@ Module 8, further. Limited to the processes of the library: the program says wha
 
 #### Plant in three dimensions
 
-Module 9. Last on this side. A concept drawing, marked as such on the screen and in every export: no layout, piping or safety design.
+Module 9. Passed from ChatGPT to Claude Duet on 28 December 2026 (D944); done in the order T1541–T1547, T1551, T1548–T1550. A concept drawing, marked as such on the screen and in every export: no layout, piping or safety design.
 
 | ID | Task | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|
-| T1541 | **Dimensions of the equipment.** Diameter, height, area and volume of every unit from the existing sizing. | – | Each dimension is marked calculated, entered or schematic. None is invented without the mark. | todo (ChatGPT) |
-| T1542 | **Viewer.** three.js (MIT), loaded only when the view is opened; camera, light, ground, scale. | – | The start of the site stays within its budget. Opening and closing ten times does not raise the memory. Without WebGL there is a message. | todo (ChatGPT) |
-| T1543 | **Vessels, columns, tanks, reactors.** Shapes drawn from the dimensions. | T1541, T1542 | Own geometry, no bought models. Dimensions on the screen agree with the table. | todo (ChatGPT) |
-| T1544 | **Exchangers, pumps, compressors, the rest.** Shapes for all other units; a neutral shape for units without one. | T1541, T1542 | All kinds of units of the format are covered by a test. | todo (ChatGPT) |
-| T1545 | **Placement.** Automatic arrangement along the flow; the user can move equipment. | T1543 | No overlaps on the examples. Same flowsheet, same arrangement. Positions stay with the project without changing the OPD format for older files. | todo (ChatGPT) |
-| T1546 | **Pipes.** Routes between the nozzles, diameter from the pipe sizing where it exists. | T1545 | No pipe through equipment on the examples; pipes without a calculated diameter are marked. | todo (ChatGPT) |
-| T1547 | **Move and inspect.** Orbit, walk, labels, selection with the results of the unit or stream. | T1544, T1545 | The same numbers as in the tables. Keyboard and touch. | todo (ChatGPT) |
-| T1548 | **Colours and flow.** Temperature, pressure or flow as colour with a scale; moving flow. | T1546, T1547 | The scale names unit and limits. Movement can be switched off and follows the setting of the system. | todo (ChatGPT) |
-| T1549 | **Look inside.** Sections, transparency, trays and tubes. | T1543, T1544 | The number of trays and tubes is the calculated one, otherwise marked as schematic. | todo (ChatGPT) |
-| T1550 | **Export and arrangements.** glTF file; two arrangements side by side. | T1546 | The file opens in an independent viewer. The mark "concept, not for construction" is inside it. | todo (ChatGPT) |
-| T1551 | **Large plants and phones.** Measure 50, 100 and 200 units and a phone. | T1546, T1547 | Frame rate and memory are recorded with the device; below a stated limit the detail is reduced. | todo (ChatGPT) |
+| T1541 | **Dimensions of the equipment.** Diameter, height, area and volume of every unit from the existing sizing. | – | Each dimension is marked calculated, entered or schematic. None is invented without the mark. | done (Claude, Duet, D945): `engine/opd_engine/plant_dimensions.py`; the table on the screen comes with T1542 |
+| T1542 | **Viewer.** three.js (MIT), loaded only when the view is opened; camera, light, ground, scale. | – | The start of the site stays within its budget. Opening and closing ten times does not raise the memory. Without WebGL there is a message. | todo (Claude Duet) |
+| T1543 | **Vessels, columns, tanks, reactors.** Shapes drawn from the dimensions. | T1541, T1542 | Own geometry, no bought models. Dimensions on the screen agree with the table. | todo (Claude Duet) |
+| T1544 | **Exchangers, pumps, compressors, the rest.** Shapes for all other units; a neutral shape for units without one. | T1541, T1542 | All kinds of units of the format are covered by a test. | todo (Claude Duet) |
+| T1545 | **Placement.** Automatic arrangement along the flow; the user can move equipment. | T1543 | No overlaps on the examples. Same flowsheet, same arrangement. Positions stay with the project without changing the OPD format for older files. | todo (Claude Duet) |
+| T1546 | **Pipes.** Routes between the nozzles, diameter from the pipe sizing where it exists. | T1545 | No pipe through equipment on the examples; pipes without a calculated diameter are marked. | todo (Claude Duet) |
+| T1547 | **Move and inspect.** Orbit, walk, labels, selection with the results of the unit or stream. | T1544, T1545 | The same numbers as in the tables. Keyboard and touch. | todo (Claude Duet) |
+| T1548 | **Colours and flow.** Temperature, pressure or flow as colour with a scale; moving flow. | T1546, T1547 | The scale names unit and limits. Movement can be switched off and follows the setting of the system. | todo (Claude Duet) |
+| T1549 | **Look inside.** Sections, transparency, trays and tubes. | T1543, T1544 | The number of trays and tubes is the calculated one, otherwise marked as schematic. | todo (Claude Duet) |
+| T1550 | **Export and arrangements.** glTF file; two arrangements side by side. | T1546 | The file opens in an independent viewer. The mark "concept, not for construction" is inside it. | todo (Claude Duet) |
+| T1551 | **Large plants and phones.** Measure 50, 100 and 200 units and a phone. | T1546, T1547 | Frame rate and memory are recorded with the device; below a stated limit the detail is reduced. | todo (Claude Duet) |
 
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)

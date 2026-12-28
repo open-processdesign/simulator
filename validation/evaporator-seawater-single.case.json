@@ -1,0 +1,36 @@
+{
+  "id": "evaporator-seawater-single",
+  "order": 210,
+  "group": "units",
+  "title": {
+    "en": "Single-effect seawater evaporator",
+    "tr": "Tek etkili deniz suyu buharlaştırıcısı"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "H. T. El-Dessouky and H. M. Ettouney, Fundamentals of Salt Water Desalination (2002), Chapter 2, Example 1, pp. 30–32",
+    "url": "https://web.mit.edu/~mcyang/www/Fundamentals%20of%20desalination.pdf#page=36",
+    "rights": "extract"
+  },
+  "note": {
+    "en": "Sizing at the published brine concentration. IAPWS-IF97 sets pressures from 82 and 74.097 °C saturation temperatures. The model includes vapour superheat. The book uses saturated vapour latent heat and rounds steam flow before calculating the printed heat duty.",
+    "tr": "Boyutlandırma, kaynakta verilen salamura derişiminde yapılır. Basınçlar, IAPWS-IF97 ile 82 ve 74,097 °C doyma sıcaklıklarından hesaplanır. Model, buharın kızgınlığını hesaba katar. Kitap doymuş buharın gizli ısısını kullanır ve ısı yükünü hesaplamadan önce buhar debisini yuvarlar."
+  },
+  "kind": "calculation",
+  "calculation": "evaporator",
+  "request": {
+    "feed": {"mass_flow": 2.5, "temperature": 343.15, "solute_fraction": 0.042},
+    "product_fraction": 0.070,
+    "steam_pressure": 51387.45266894933,
+    "last_pressure": 37160.23139949874,
+    "heat_transfer_coefficients": [2498.3],
+    "heat_capacity": [4200.0],
+    "boiling_point_rise": [12.9]
+  },
+  "checks": [
+    {"label": {"en": "Evaporator area", "tr": "Buharlaştırıcı alanı"}, "path": "values.area", "reference": 135.9, "unit": "m2", "tolerance": 0.020367917586460633},
+    {"label": {"en": "Heating steam flow", "tr": "Isıtma buharı debisi"}, "path": "values.steam", "reference": 1.03, "unit": "kg/s", "tolerance": 0.024854368932038837},
+    {"label": {"en": "Evaporator heat input", "tr": "Buharlaştırıcı ısı girdisi"}, "path": "effects.0.duty", "reference": 2372.9, "unit": "kW", "tolerance": 0.020021071263011506},
+    {"label": {"en": "Steam economy", "tr": "Buhar ekonomisi"}, "path": "values.steam_economy", "reference": 0.97, "unit": "1", "tolerance": 0.025}
+  ]
+}

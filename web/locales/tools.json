@@ -1,4 +1,84 @@
 {
+  "plant3d": {
+    "concept": ["Concept drawing, not for construction", "Kavramsal çizim, inşaat için değil"],
+    "waiting": ["The drawing opens when the engine is ready.", "Motor hazır olunca çizim açılır."],
+    "no_webgl": ["This browser cannot show three dimensions: WebGL is missing or was switched off. The table with the dimensions is complete without it.", "Bu tarayıcı üç boyutlu görünümü gösteremiyor: WebGL yok ya da kapatılmış. Ölçü tablosu onsuz da eksiksizdir."],
+    "not_solved": ["The flowsheet is not solved, or has changed since. Only dimensions that you entered are real; run it to get the calculated ones.", "Akış şeması çözülmedi ya da çözümden sonra değişti. Yalnızca girdiğiniz ölçüler gerçektir; hesaplananlar için çalıştırın."],
+    "picture": ["Plant in three dimensions, {{count}} items", "Üç boyutlu tesis, {{count}} parça"],
+    "scale": ["Grid {{grid}}, figure {{person}}", "Izgara {{grid}}, insan {{person}}"],
+    "dark": ["Dark", "Koyu"],
+    "marks": ["Calculated dimensions come from the results or the cost estimate, entered ones from your inputs. Schematic ones are assumed for the drawing and are no design.", "Hesaplanan ölçüler sonuçlardan ya da maliyet tahmininden, girilenler sizin girdilerinizden gelir. Şematik olanlar çizim için varsayılmıştır, tasarım değildir."],
+    "table": ["Dimensions of the equipment", "Ekipman ölçüleri"],
+    "columns": {
+      "item": ["Equipment", "Ekipman"],
+      "diameter": ["Diameter", "Çap"],
+      "width": ["Width", "Genişlik"],
+      "height": ["Height", "Yükseklik"],
+      "length": ["Length", "Uzunluk"],
+      "area": ["Area", "Alan"],
+      "volume": ["Volume", "Hacim"],
+      "inside": ["Inside", "İçi"],
+      "active_height": ["Internals", "İç donanım"],
+      "trays": ["Trays", "Raf"],
+      "stages": ["Theoretical stages", "Teorik kademe"],
+      "tubes": ["Tubes", "Boru"],
+      "tube_diameter": ["Tube diameter", "Boru çapı"]
+    },
+    "source": {
+      "calculated": ["calculated", "hesaplandı"],
+      "entered": ["entered", "girildi"],
+      "schematic": ["schematic", "şematik"]
+    },
+    "basis": {
+      "result": ["From the results of the unit.", "Ünitenin sonuçlarından."],
+      "input": ["Entered at the unit.", "Üniteye girildi."],
+      "cost_estimate": ["Size of the cost estimate, with its utility and its assumed heat transfer coefficient.", "Maliyet tahminindeki boyut; oradaki yardımcı akışkan ve varsayılan ısı geçiş katsayısıyla."],
+      "geometry": ["Follows from the other dimensions.", "Diğer ölçülerden çıkar."],
+      "stages": ["Number of stages is known; 0.6 m for each is assumed.", "Kademe sayısı biliniyor; her biri için 0,6 m varsayıldı."],
+      "ends": ["Height of the internals and 4 m for both ends, as the cost estimate assumes.", "İç donanımın yüksekliği ve iki uç için 4 m; maliyet tahminindeki varsayım."],
+      "proportion": ["Drawn from the known area or volume with assumed proportions.", "Bilinen alan ya da hacimden, varsayılan oranlarla çizildi."],
+      "typical": ["No size is known. This shape is always drawn at the same size.", "Boyut bilinmiyor. Bu şekil hep aynı boyutta çizilir."]
+    },
+    "roles": {
+      "condenser": ["condenser", "yoğuşturucu"],
+      "reboiler": ["reboiler", "kazan"],
+      "intercooler": ["intercooler", "ara soğutucu"]
+    },
+    "shapes": {
+      "terminal": ["Plant boundary", "Tesis sınırı"],
+      "tee": ["Pipe junction", "Boru birleşimi"],
+      "valve": ["Valve", "Vana"],
+      "pipe": ["Pipe", "Boru"],
+      "vertical_vessel": ["Upright vessel", "Dik kap"],
+      "horizontal_vessel": ["Lying vessel", "Yatık kap"],
+      "column": ["Column", "Kolon"],
+      "exchanger": ["Shell and tube", "Gövde boru"],
+      "kettle": ["Kettle", "Kazan tipi"],
+      "plate": ["Plate exchanger", "Plakalı eşanjör"],
+      "air_cooler": ["Air cooler", "Hava soğutucu"],
+      "fired_heater": ["Fired heater", "Fırın"],
+      "pump": ["Pump with motor", "Motorlu pompa"],
+      "compressor": ["Compressor with motor", "Motorlu kompresör"],
+      "turbine": ["Turbine with generator", "Jeneratörlü türbin"],
+      "reactor": ["Reactor vessel", "Reaktör kabı"],
+      "stirred_tank": ["Stirred tank", "Karıştırmalı tank"],
+      "tubular_reactor": ["Tubular reactor", "Borusal reaktör"],
+      "bed": ["Vessel with a bed", "Dolgulu yatak"],
+      "evaporator": ["Evaporator", "Evaporatör"],
+      "crystallizer": ["Crystalliser", "Kristalizör"],
+      "filter": ["Filter", "Filtre"],
+      "cyclone": ["Cyclone", "Siklon"],
+      "dust_filter": ["Dust filter", "Toz filtresi"],
+      "centrifuge": ["Centrifuge", "Santrifüj"],
+      "thickener": ["Thickener", "Koyulaştırıcı"],
+      "membrane": ["Membrane modules", "Membran modülleri"],
+      "crusher": ["Crusher", "Kırıcı"],
+      "drum": ["Rotating drum", "Döner tambur"],
+      "screen": ["Screen", "Elek"],
+      "tunnel": ["Dryer housing", "Kurutucu gövdesi"],
+      "box": ["Neutral shape", "Nötr şekil"]
+    }
+  },
   "numbers": {
     "read_as": ["Read as {{read}}, not as {{other}}.", "{{read}} olarak okunur, {{other}} olarak değil."],
     "row_read_as": ["{{typed}} is read as {{read}}, not as {{other}}.", "{{typed}}, {{read}} olarak okunur, {{other}} olarak değil."],
@@ -4292,6 +4372,10 @@
   },
   "results": {
     "sections": {
+      "plant": {
+        "title": ["3D plant", "3D tesis"],
+        "intro": ["The flowsheet as equipment on a ground, from the dimensions that are known. A concept, not for construction: no layout, piping or safety design.", "Akış şeması, bilinen ölçülerle yer üzerinde ekipman olarak. Kavramsaldır, inşaat için değildir: yerleşim, boru ya da güvenlik tasarımı değildir."]
+      },
       "advice": {
         "title": ["Advice", "Öneriler"],
         "intro": ["What simple design rules find in this solution. What a change really brings is calculated on a copy.", "Basit tasarım kurallarının bu çözümde bulduğu şeyler. Bir değişikliğin gerçekte ne getirdiği bir kopyada hesaplanır."]

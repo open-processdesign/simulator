@@ -1,8 +1,4 @@
-"""Rigorous simple-column sequences (T1373, T1511). Evaluate after screening.
-
-Use one material split for both trees. Set the two outside product purities
-with the ordinary rigorous columns. Check the actual middle cut independently.
-"""
+"""Evaluate simple-column sequences at common product purities after screening."""
 from __future__ import annotations
 
 import copy
@@ -23,6 +19,7 @@ from .sequences import key_losses
 
 PURITY_TOLERANCE = 5e-6  # half the allowed difference between two solved products (D852)
 FOUR_COMPONENTS = 4
+FIVE_COMPONENTS = 5
 FOUR_ROUNDS = 3
 FOUR_ATTEMPTS = 15
 FOUR_SECONDS = 55
@@ -57,7 +54,9 @@ def _plan(problem: Problem):
 def _design(candidate: Candidate, problem: Problem):
     doc = copy.deepcopy(candidate.document)
     rates, purity = _plan(problem)
-    four = len(problem.components) == FOUR_COMPONENTS
+    size = len(problem.components)
+    if size >= FOUR_COMPONENTS:
+        _, pure, losses = _allocation(problem)
     units = {u["id"]: u for u in doc["units"]}
     for column in candidate.columns:
         unit = units[column.unit]
@@ -69,13 +68,13 @@ def _design(candidate: Candidate, problem: Problem):
         top = column.distillate == problem.components[:1]
         component = problem.components[0 if top else -1]
         target = purity[component]
-        if four:
+        if size >= FOUR_COMPONENTS:
             top = len(column.distillate) == 1 or len(column.bottoms) > 1
             component = column.keys[0 if top else 1]
             target = purity[component]
-            if top and len(column.distillate) == 2:
-                _, pure, losses = _allocation(problem)
-                target = (pure[1] + losses[0][1]) / sum(rates[c] for c in column.distillate)
+            if top and len(column.distillate) > 1:
+                key = problem.components.index(component)
+                target = (pure[key] + losses[key - 1][1]) / sum(rates[c] for c in column.distillate)
         unit.update(type="distillation_column", options={
             "column_target_metric": "purity", "column_target_product": "distillate" if top else "bottoms",
             "column_target_component": component,
@@ -89,8 +88,10 @@ def _design(candidate: Candidate, problem: Problem):
             "target_reflux_max": {"value": reflux * 2.5, "unit": "1"},
         })
     doc["description"] = "Rigorous ternary sequence with common product rates and purity specifications."
-    if four:
+    if size == FOUR_COMPONENTS:
         doc["description"] = "Rigorous four-component sequence with a common product basis. Not validated."
+    elif size == FIVE_COMPONENTS:
+        doc["description"] = "Rigorous five-component sequence with a common product basis. Not validated."
     return doc
 
 
@@ -157,8 +158,8 @@ def _assess(candidate, problem, doc):
                 errors.append(Reason(code="balance_not_closed", params={"balance": name}, figures=[
                     figure.model_copy(update={"quantity": "error"}), _figure("tolerance", limit, ref="adapters.balance")]))
     rates, planned = _plan(problem)
-    four = len(problem.components) == FOUR_COMPONENTS
-    if four:
+    multicomponent = len(problem.components) >= FOUR_COMPONENTS
+    if multicomponent:
         for uid, component, residual, limit in _component_balances(candidate, problem, doc):
             figure = _figure("component_balance_error", residual, "mol/s", unit=uid)
             figures.append(figure)
@@ -185,7 +186,7 @@ def _assess(candidate, problem, doc):
                        _figure("design_purity", goal, stream=stream),
                        _figure("design_recovery", planned_recovery, stream=stream),
                        _figure("minimum_purity", t.purity, stream=stream),
-                       _figure("minimum_recovery", t.recovery, stream=stream)] if four else []
+                       _figure("minimum_recovery", t.recovery, stream=stream)] if multicomponent else []
             errors.append(Reason(code="not_converged", params={"unit": uid, "issue": "column_target_unreachable"},
                                  figures=details))
     return Rigorous(status="not_converged" if errors else "solved",
@@ -273,7 +274,18 @@ def _correct(candidate, problem, doc, result):
     return trial if changed else None
 
 
-def _evaluate_four(comparison):
+def _screening_priority(candidate):
+    """D980: reliable kept scores, inconclusive rows, then shortcut exclusions."""
+    reasons = {reason.code for reason in candidate.screening.reasons}
+    score = next((f.value for f in candidate.screening.figures if f.quantity == "screening_measure"), math.inf)
+    if candidate.screening.status == "eliminated":
+        return 2, score
+    if reasons & {"best_of_screening", "within_screening_error"}:
+        return 0, score
+    return 1, 0.0
+
+
+def _evaluate_bounded(comparison):
     deadline = monotonic() + FOUR_SECONDS
     problem = comparison.problem
     candidates = comparison.candidates
@@ -284,8 +296,12 @@ def _evaluate_four(comparison):
     counts, seconds = [0] * len(candidates), [0.0] * len(candidates)
     exhausted = [False] * len(candidates)
     used = 0
+    order = range(len(candidates))
+    if len(problem.components) == FIVE_COMPONENTS:
+        order = sorted(order, key=lambda i: _screening_priority(candidates[i]))
     for round_index in range(FOUR_ROUNDS):
-        for i, candidate in enumerate(candidates):
+        for i in order:
+            candidate = candidates[i]
             if docs[i] is None:
                 continue
             start = monotonic()
@@ -322,8 +338,8 @@ def _evaluate_four(comparison):
 
 def evaluate(comparison: Comparison) -> Comparison:
     """Return a new comparison without dropping failed or screened-out candidates."""
-    if len(comparison.problem.components) == FOUR_COMPONENTS:
-        return _evaluate_four(comparison)
+    if len(comparison.problem.components) in (FOUR_COMPONENTS, FIVE_COMPONENTS):
+        return _evaluate_bounded(comparison)
     if comparison.halted:
         return comparison.model_copy(deep=True)
     problem = comparison.problem

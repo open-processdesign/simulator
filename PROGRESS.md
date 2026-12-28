@@ -3310,3 +3310,19 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - one tree takes 70 to 155 s, more than the 55 s budget
   in the app. A matched finite-stage reference is still needed for
   validation.
+
+## 2026-12-28 - T1512 part 1, five components within a budget - ChatGPT
+
+- Recorded the D980 feeds, acceptance limits, scheduling order and duty-group
+  coverage rule before any five-component rigorous solve. The shortcut screen
+  kept all 14 trees on both engineering feeds.
+- Extended the D979 design, assessment and budget loop to four-column trees.
+  Six-component runs remain at screening. Added the resumable offline CSV
+  replay and documented the duplicate reflux work and exact column reuse
+  opportunities. No change to the column solver.
+- Six focused tests passed with four workers. The solve-free comparison
+  matched the previous plans and design documents exactly on 32 fixture
+  feeds. The replay worker and coverage logic passed a no-solve smoke check.
+- Next / blockers - maintainer commit and run both bounded and full replays
+  in validation/t1512. Coverage, time and memory on desktop and phone, and
+  an independent matched reference remain open. Results are not validated.

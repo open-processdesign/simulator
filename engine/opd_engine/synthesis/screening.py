@@ -156,7 +156,7 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=N
         return [], Reason(code="shortcut_failed", params={"unit": unit, "issue": issue.code})
     results = result.document["results"]
     plan = utilities(result.document, {})
-    if not plan["complete"] and len(comparison.problem.components) != 4:
+    if not plan["complete"] and len(comparison.problem.components) not in (4, 5):
         return [], Reason(code="screening_not_possible", params={"issue": plan["issues"][0].code})
     figures = []
     for column in candidate.columns:

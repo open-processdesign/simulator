@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "Suatu urutan ditolak karena biayanya hanya jika selisihnya lebih besar daripada ketidakpastian selisih itu, yaitu akar jumlah kuadrat kedua ketidakpastian.",
   "Invented test data. None of these numbers is a result.": "Data uji rekaan. Tidak satu pun dari angka ini merupakan hasil.",
   "The comparison stopped before any sequence was judged.": "Perbandingan berhenti sebelum ada urutan yang dinilai.",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "Dengan empat komponen atau lebih, hanya ada estimasi dengan metode pintas. Estimasi itu tidak divalidasi, dan tidak ada urutan yang diterima.",
+  "Results for four components or more are not validated, and no sequence is accepted.": "Hasil untuk empat komponen atau lebih tidak divalidasi, dan tidak ada urutan yang diterima.",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "Biaya tahunan terendah dari urutan yang dapat dibandingkan: {{best}}.",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "{{best}} memiliki biaya tahunan terendah, tetapi tidak dapat dibedakan dari {{others}}.",
   "No sequence could be accepted.": "Tidak ada urutan yang dapat diterima.",

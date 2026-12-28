@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "只有当成本差异大于其不确定度时，才因成本淘汰某一序列；该不确定度为两个不确定度平方和的平方根。",
   "Invented test data. None of these numbers is a result.": "虚构的测试数据。这些数字都不是计算结果。",
   "The comparison stopped before any sequence was judged.": "比较在评判任何序列之前就已停止。",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "组分为四个或更多时，只有简捷法的估算。它未经验证，因此不接受任何序列。",
+  "Results for four components or more are not validated, and no sequence is accepted.": "四个或更多组分的结果未经验证，因此不接受任何序列。",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "可比较序列中的最低年成本：{{best}}。",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "{{best}} 的年成本最低，但与 {{others}} 无法区分。",
   "No sequence could be accepted.": "没有可接受的序列。",

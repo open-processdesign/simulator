@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "비용을 이유로 순서를 제외하는 것은 차이가 그 불확도보다 클 때뿐입니다. 이 불확도는 두 불확도의 제곱합의 제곱근입니다.",
   "Invented test data. None of these numbers is a result.": "임의로 만든 시험 데이터입니다. 이 숫자들은 결과가 아닙니다.",
   "The comparison stopped before any sequence was judged.": "어떤 순서도 판정하기 전에 비교가 멈추었습니다.",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "성분이 네 개 이상이면 간이법에 의한 추정만 있습니다. 검증되지 않았으며 어떤 순서도 채택하지 않습니다.",
+  "Results for four components or more are not validated, and no sequence is accepted.": "성분이 네 개 이상인 결과는 검증되지 않았으며 어떤 순서도 채택하지 않습니다.",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "비교할 수 있었던 순서 중 연간 비용이 가장 낮은 것: {{best}}.",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "{{best}}의 연간 비용이 가장 낮지만 {{others}}과(와) 구별할 수 없습니다.",
   "No sequence could be accepted.": "채택할 수 있는 순서가 없습니다.",

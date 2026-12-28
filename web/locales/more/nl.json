@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "Een volgorde wordt alleen op haar kosten afgewezen als het verschil groter is dan de onzekerheid ervan, de wortel uit de som van de kwadraten van beide onzekerheden.",
   "Invented test data. None of these numbers is a result.": "Verzonnen testgegevens. Geen van deze getallen is een resultaat.",
   "The comparison stopped before any sequence was judged.": "De vergelijking stopte voordat er een volgorde was beoordeeld.",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "Bij vier of meer componenten is er alleen een schatting met de shortcutmethode. Die is niet gevalideerd en er wordt geen volgorde geaccepteerd.",
+  "Results for four components or more are not validated, and no sequence is accepted.": "Resultaten voor vier of meer componenten zijn niet gevalideerd en er wordt geen volgorde geaccepteerd.",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "Laagste jaarkosten van de volgordes die konden worden vergeleken: {{best}}.",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "{{best}} heeft de laagste jaarkosten, maar is niet te onderscheiden van {{others}}.",
   "No sequence could be accepted.": "Geen volgorde kon worden geaccepteerd.",

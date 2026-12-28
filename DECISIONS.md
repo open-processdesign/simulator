@@ -1993,6 +1993,10 @@ Patil and Jadhav (2016), Table 1 p. 1626 and Table 4 pp. 1629–1630. Freeze bef
 
 Require both designs to meet every printed purity minimum without rounding. Report component recoveries. An ordering counts only if all checks pass, the published and calculated gaps exceed the sum of the half-digits of the printed totals and their signs agree, and common product recoveries are documented and met. Fixed rates alone do not establish equivalent separation. Missing recovery specifications bar a G1 claim. CET 76 Tables 3–4 supply rankings only and cannot fill missing inputs here.
 
+## D956 — Freeze and compare Study projects (T1507)
+
+An opt-in preview keeps up to three distinct feasible input tuples ordered by the selected objective. Exact tuples avoid arbitrary similarity thresholds. Adjacent trials may represent the same local minimum. Reuse the best point's final verification and spend additional budget on fresh solves of the other candidates. Drop any candidate failing exact observation replay. Project copies preserve formulas, Set and Adjust and omit optimisation, sensitivity and saved results. This holds the selected inputs fixed when the project is opened again.
+
 ## D959 — Reuse identical shortcut inputs only (T1510)
 
 Within one screening call, reuse the shortcut result for the same generated column options, specifications and complete inlet state, including composition, enthalpy and vapour fraction. Use exact equality. Limit this path to unmodified generated four- and five-component trees. Retain ordinary simulation for edited cases and diagnostics. No reuse across property packages or requests.

@@ -1,3 +1,4 @@
+import { StudyDesigns, type Design } from "./StudyDesigns";
 import { SampledResults, type SampleGrid } from "./SampledResults";
 import { StudyCheck, StudyConflicts, type Conflict, type CheckedPoint } from "./StudyCheck";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +8,7 @@ import { useEngine } from "@/engine/EngineProvider";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import type { Quantity } from "@/opd/types";
 
-type Step = AnalysisResult & { sample_grid?: SampleGrid; reason?: string; conflicts?: Conflict[]; optimum?: CheckedPoint; solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
+type Step = AnalysisResult & { designs?: Design[]; sample_grid?: SampleGrid; reason?: string; conflicts?: Conflict[]; optimum?: CheckedPoint; solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
 type Props = { mode: "sample_grid" | "optimize" | "uncertainty" | "pareto"; doc: unknown; request: unknown };
 
 const values = (list: Quantity[]) => list.map(q => `${q.value.toPrecision(6)} ${q.unit}`).join(", ");
@@ -15,11 +16,12 @@ const values = (list: Quantity[]) => list.map(q => `${q.value.toPrecision(6)} ${
 export function StudyBudget(props: Props) {
   const { t } = useTranslation();
   const [starts, setStarts] = useState("1");
+  const [compare, setCompare] = useState(false);
   const [seed, setSeed] = useState("0");
   if (props.mode !== "optimize") return <Preview key={JSON.stringify(props)} {...props} />;
   const valid = Number.isInteger(Number(starts)) && Number(starts) >= 1 && Number(starts) <= 32
     && seed !== "" && Number.isSafeInteger(Number(seed));
-  const request = props.request && valid ? { ...props.request, starts: Number(starts), seed: Number(seed) } : undefined;
+  const request = props.request && valid ? { ...props.request, compare_designs: compare, starts: Number(starts), seed: Number(seed) } : undefined;
   return <>
     <div className="space-y-1 text-xs text-muted">
       <p>{t("studyStarts.help")}</p>
@@ -31,8 +33,12 @@ export function StudyBudget(props: Props) {
         <input className="num w-28 border border-border-strong bg-surface text-right" type="number"
           value={seed} onChange={e => setSeed(e.target.value)} />
       </label>
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={compare} onChange={e => setCompare(e.target.checked)} />
+        {t("studyDesigns.compare")}
+      </label>
     </div>
-    <Preview key={JSON.stringify([props, starts, seed])} {...props} request={request} />
+    <Preview key={JSON.stringify([props, starts, seed, compare])} {...props} request={request} />
   </>;
 }
 
@@ -87,6 +93,7 @@ function Preview({ mode, doc, request }: Props) {
     {step?.optimum && <StudyCheck point={step.optimum} />}
     {step?.sample_grid && <SampledResults grid={step.sample_grid} paused={step.paused} />}
     {!failed && step?.best && <p>{t("studyStarts.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
+    {step?.designs && <StudyDesigns rows={step.designs} />}
     {!!step?.points?.length && <details><summary>{t("studyBudget.front")} ({step.points.length})</summary>
       {step.points.map((p, i) => <p key={i}>{values(p.variables)} → {values(p.objectives)}</p>)}</details>}
     {step?.last && <p>{t("studyBudget.last")}<br />{step.accepted} · {values(step.last)}</p>}

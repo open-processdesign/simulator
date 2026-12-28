@@ -5,6 +5,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { merge, paint, UP, type Palette } from "./build";
 import type { Placed, Solid } from "./model";
+import { pipeSolids, type Pipe } from "./pipes";
 
 /** Steps of the grid on the ground, in metres. */
 const GRID = [1, 2, 5, 10, 20, 50];
@@ -33,6 +34,7 @@ export class Viewer {
   private plant = new Group();
   private stage = new Group();
   private entries: Entry[] = [];
+  private pipes: { pipe: Pipe; mesh: Mesh; tones: Uint8Array }[] = [];
   private faces = new MeshLambertMaterial({ vertexColors: true });
   private lines = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private waiting = 0;
@@ -137,12 +139,13 @@ export class Viewer {
     this.scene.background = new Color(palette.background);
     this.lines.color.set(palette.line);
     this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette));
+    this.pipes.forEach((p) => paint(p.mesh.geometry, p.tones, palette, palette.pipe));
     if (this.entries.length) this.setStage();
     this.draw();
   }
 
   /** Replaces everything that is drawn. The camera stays unless `frame` asks for a new view. */
-  show(placed: Placed[], frame: boolean) {
+  show(placed: Placed[], pipes: Pipe[], frame: boolean) {
     this.clear(this.plant);
     this.entries = placed.map((p) => {
       const { faces, edges, tones } = merge(p.shape.solids);
@@ -155,6 +158,16 @@ export class Viewer {
       mesh.rotation.y = p.turn;
       this.plant.add(mesh);
       return { placed: p, mesh, lines, tones };
+    });
+    this.pipes = pipes.map((pipe) => {
+      const { faces, edges, tones } = merge(pipeSolids(pipe), 12);
+      edges.dispose();
+      paint(faces, tones, this.palette, this.palette.pipe);
+      const mesh = new Mesh(faces, this.faces);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.name = pipe.id;
+      this.plant.add(mesh);
+      return { pipe, mesh, tones };
     });
     this.box.setFromObject(this.plant);
     if (this.box.isEmpty()) this.box.set(new Vector3(-2, 0, -2), new Vector3(2, 2, 2));
@@ -228,6 +241,7 @@ export class Viewer {
     this.clear(this.plant);
     this.clear(this.stage);
     this.entries = [];
+    this.pipes = [];
     this.faces.dispose();
     this.lines.dispose();
     this.sun.dispose();

@@ -37,7 +37,8 @@ it("draws the outline at the dimensions of the table", () => {
 it("mixes colours", () => expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080"));
 
 it("shows each dimension with its mark, and a message where WebGL is missing (T1541, T1542)", async () => {
-  const calculate = vi.fn(async () => ({ ok: true, issues: [], plant_items: items }));
+  const plant_lines = doc.streams.map((x, k) => ({ stream: x.id, diameter: k ? dim(0.15) : dim(0.08, "m", "entered", "input") }));
+  const calculate = vi.fn(async () => ({ ok: true, issues: [], plant_items: items, plant_lines }));
   renderWithApp(<PlantSection doc={doc} results={null} />, doc, () => ({ ...fakeEngine(), calculate }) as unknown as EngineClient);
   const table = within(await screen.findByRole("table", { name: "Dimensions of the equipment" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("WebGL is missing");
@@ -49,6 +50,9 @@ it("shows each dimension with its mark, and a message where WebGL is missing (T1
   expect(row(/^FEED-1/).getByText("0.30 m").parentElement).toHaveTextContent("schematic");
   expect(row(/condenser\s*× 3/).getByText("97.0 m²")).toBeInTheDocument();
   expect(row(/^T-1\s*Column/).getByText("18")).toBeInTheDocument();
+  const pipes = screen.getByRole("region", { name: "Pipes" });
+  expect(pipes).toHaveTextContent("0.08 m entered");
+  expect(pipes).toHaveTextContent(`Schematic: ${doc.streams.length - 1} pipes without a given diameter are drawn with 0.15 m.`);
   expect(screen.getByText(/not solved, or has changed/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Dark" }));
   expect(screen.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");

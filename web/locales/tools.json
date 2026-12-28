@@ -18,6 +18,10 @@
       "back": ["Put all back", "Hepsini geri koy"],
       "overlap": ["These stand in each other: {{items}}", "Bunlar iç içe duruyor: {{items}}"]
     },
+    "pipes": {
+      "title": ["Pipes", "Borular"],
+      "schematic": ["Schematic: {{count}} pipes without a given diameter are drawn with {{diameter}}. Routes show connections, not a piping design.", "Şematik: çapı verilmemiş {{count}} boru {{diameter}} çizilir. Güzergâhlar bağlantıyı gösterir, boru tasarımı değildir."]
+    },
     "table": ["Dimensions of the equipment", "Ekipman ölçüleri"],
     "columns": {
       "item": ["Equipment", "Ekipman"],

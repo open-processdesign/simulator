@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,16 +29,15 @@ export function useMove(placed: Placed[]) {
 }
 
 /** Moves equipment without a pointer: choose it, then step by step. */
-export function MoveBar({ doc, placed }: { doc: Flowsheet; placed: Placed[] }) {
+export function MoveBar({ doc, placed, chosen, onChoose }: { doc: Flowsheet; placed: Placed[]; chosen: string; onChoose: (unit: string) => void }) {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState("");
   const move = useMove(placed);
   const unit = doc.units.some((u) => u.id === chosen) ? chosen : (doc.units[0]?.id ?? "");
   const moved = doc.units.some((u) => doc.layout?.[u.id]?.plant);
   const steps = [["left", ArrowLeft, [-STEP, 0]], ["right", ArrowRight, [STEP, 0]], ["away", ArrowUp, [0, -STEP]], ["near", ArrowDown, [0, STEP]]] as const;
   return (
     <div role="group" aria-label={t("plant3d.move.title")} className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1.5 text-sm">
-      <select aria-label={t("plant3d.columns.item")} value={unit} onChange={(e) => setChosen(e.target.value)} className="h-7 rounded-sm border border-border-strong bg-surface px-1.5">
+      <select aria-label={t("plant3d.columns.item")} value={unit} onChange={(e) => onChoose(e.target.value)} className="h-7 rounded-sm border border-border-strong bg-surface px-1.5">
         {doc.units.map((u) => <option key={u.id} value={u.id}>{u.id}</option>)}
       </select>
       {steps.map(([key, Icon, by]) => (

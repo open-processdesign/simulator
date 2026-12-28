@@ -17,7 +17,7 @@ Rules that the models enforce, so that no part can forget them:
 - What was left out, failed or was rejected carries a reason, and an elimination also its numbers.
 - `not_converged` (the numbers failed) and `infeasible` (the specification cannot be met) are two results.
   A candidate that did not converge can be `undecided`, but never `rejected`.
-- Four components and more are outside the range that is validated and solved rigorously.
+- Four-component rigorous results still need validation. Larger problems use screening.
 - `origin` is `fixture` for invented test data; the app must not show such a comparison as a result.
 """
 
@@ -252,8 +252,6 @@ class Candidate(_Part):
         if self.verdict.status == "rejected" and self.screening.status != "eliminated" and self.rigorous.status in (
                 "not_run", "not_converged", "not_solved"):
             raise ValueError("a candidate that was not solved is not rejected for it")
-        if self.validation == "not_validated" and self.rigorous.status not in ("not_run", "not_solved"):
-            raise ValueError("the rigorous solution of the prototype is limited to ternary mixtures")
         if self.cost.status == "costed" and self.rigorous.status != "solved":
             raise ValueError("only a rigorously solved candidate has a cost")
         return self
@@ -291,8 +289,14 @@ class Comparison(_Part):
     def _consistent(self) -> "Comparison":
         if len({c.id for c in self.candidates}) != len(self.candidates):
             raise ValueError("a candidate id is used twice")
-        if self.halted and any(c.rigorous.status != "not_run" or c.screening.status == "eliminated" for c in self.candidates):
+        if self.halted and any(c.screening.status == "eliminated" or (
+                c.rigorous.status != "not_run"
+                and (c.rigorous.status != "not_solved" or c.rigorous.reasons != self.halted))
+                for c in self.candidates):
             raise ValueError("a halted comparison judges no candidate")
+        if len(self.problem.components) > 4 and any(
+                c.rigorous.status not in ("not_run", "not_solved") for c in self.candidates):
+            raise ValueError("rigorous evaluation supports at most four components")
         costed = [c.cost.annual_cost for c in self.candidates if c.cost.annual_cost is not None]
         if costed and self.basis is None:
             raise ValueError("costs need their basis")

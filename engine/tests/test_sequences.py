@@ -192,7 +192,6 @@ def test_a_complete_candidate_is_accepted():
     (3, {"verdict": {"status": "undecided"}}),
     (3, {"cost": {"status": "costed", "annual_cost": _figure("annual_cost")}}),
     (3, {"cost": {"status": "costed", "annual_cost": _figure("annual_cost"), "uncertainty": _figure("uncertainty")}}),
-    (4, {"rigorous": {"status": "infeasible", "reasons": [_reason("purity_not_reached")]}}),
 ])
 def test_contradictions_are_refused(n, change):
     with pytest.raises(ValidationError):
@@ -223,3 +222,16 @@ def test_comparison_as_a_whole():
     with pytest.raises(ValidationError, match="basis"):
         Comparison.model_validate(data)
     assert isinstance(Flowsheet.model_validate(first["document"]), Flowsheet)
+
+
+@pytest.mark.parametrize("size", [4, 5])
+def test_rigorous_scope_is_independent_of_validation(size):
+    data = _comparison(size)
+    data["candidates"][0]["rigorous"] = {"status": "infeasible", "reasons": [_reason("purity_not_reached")]}
+    if size == 5:
+        with pytest.raises(ValidationError, match="at most four"):
+            Comparison.model_validate(data)
+    else:
+        candidate = Comparison.model_validate(data).candidates[0]
+        assert candidate.rigorous.status == "infeasible"
+        assert candidate.validation == "not_validated"

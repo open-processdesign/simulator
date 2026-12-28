@@ -3263,3 +3263,74 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - maintainer commit. A costed comparison of library routes
   needs matched product rates and equipment sizing data. T1535 and T1536
   still depend on G1.
+
+## 2026-12-28 - G1 and T1511 part 1 - ChatGPT
+
+- Recorded the maintainer's opening of G1 on D970 EPB 118 in D976.
+  EPB 811 remains unresolved pending the authors' parameters.
+- Audited three open originals in validation/t1511/SOURCES.md.
+  None gives a complete finite-stage comparison of the five simple trains.
+  D977 fixes the common purity and recovery basis, the two specifications
+  per column, candidate reasons, closure tolerances and the solve budget.
+- Extended the common product plan to four components and tested closure
+  with unequal feed component rates. The two ternary fixtures had identical
+  product plans, statuses, product results and figures before and after the
+  change. Passed 82 focused tests with four workers in 129.89 s. The template
+  replay solved 37 saved points in 26.89 s, with 126 measurements within
+  limits and 24 recorded gaps.
+- Next / blockers - maintainer commit. Wire the bounded four-component
+  rigorous matching in part 2. A matched published example is still needed
+  for validation.
+
+## 2026-12-28 - T1511 part 2, bounded rigorous runs - ChatGPT
+
+- Wired the five four-component trees through the existing rigorous column
+  design and assessment. Added D977 component closure and common recovery
+  checks, round-robin attempts, and time and reason reporting. Four-component
+  results carry the not-validated label.
+- Claude replaced the first replay, whose line tracing and 10 s slices
+  stopped every tree early. With 240 s per tree all ten trees solve and
+  balance. None matches the common planned purity within 5e-6, so there is
+  no ranking. All alcohol trees and two of five hydrocarbon trees meet the
+  caller's minima. See validation/t1511/RIGOROUS.md.
+- Recorded the prospective Ghadrdan Table 1 shortcut criteria in D978.
+  All 129 affected tests passed in 133.76 s. After adding the explicit
+  overall cap check, all three short four-component tests passed in 2.09 s.
+  Both ternary fixtures matched their frozen numerical outputs exactly.
+  The template replay passed in 20.90 s with 37 saved points solved,
+  126 measurements within limits, 24 recorded gaps and eight documented
+  open boundaries.
+- Next / blockers - maintainer commit before running the Ghadrdan shortcut
+  comparison. Finite-stage ranking remains pending completed D977 solves
+  and an independent matched reference.
+
+## 2026-12-28 - T1511 part 3, Ghadrdan Table 1 - ChatGPT
+
+- Transcribed Table 1 on p. 1383 and replayed the five simple trains using
+  the frozen D978 basis and the engine's adjacent-key Underwood calculation.
+  All final recoveries and component balances close on the common plan.
+- Nine of 20 boilup values pass. The raw order and winner group differ.
+  Three of six source-distinguishable pairs become unresolved. Recorded
+  an unscored volatility sensitivity and the effect of fixing the terminal
+  B/C feeds in validation/t1511/GHADRDAN.md. One focused test passed.
+- Next / blockers - maintainer commit. The source shortcut volatility and
+  pressure settings and full impurity allocation remain open. The
+  finite-stage runs still need common-purity solutions and an independent
+  matched reference and remain not validated.
+
+## 2026-12-28 - T1511 part 4, floating purity - ChatGPT
+
+- Recorded D979 after the D977 runs and before testing the rate correction.
+  Four-component trials now use the ternary material-balance formula to
+  correct floating terminal-product purity. Independent missed cuts can
+  be adjusted in one retry. Kept the common purity tolerance, recovery
+  minima, balance limits and attempt budget.
+- All 10 sequence evaluation tests passed with four workers in 52.87 s,
+  including a solve-free check of both correction signs and two misses.
+  The offline replay reports recovery deviations by row and per-component
+  recovery spread across measured rows.
+- Claude ran both feeds. All ten trees match the common purity after one
+  correction and meet the minima. The duties cannot be distinguished.
+- Next / blockers - one tree takes 70 to 155 s, more than the 55 s budget
+  in the app. A matched finite-stage reference is still needed for
+  validation.

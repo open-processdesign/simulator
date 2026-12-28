@@ -49,8 +49,9 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 The maintainer supplied the original WVU Unit 800 PDF and approved the audit.
 Can the original simulation settings or a corrected source be obtained for
 Stream 3 and the Stream 8 stoichiometric residual? For R-801, the axial gas
-and coolant temperatures, U area basis and original thermodynamic settings
-would help match the cooled bed. The flash property model and binary
+and coolant temperatures, U area basis and original thermodynamic and
+kinetic model settings would help explain the remaining D972 gaps in
+conversion, p-DIPB and outlet temperature. The flash property model and binary
 parameters and both column feed stages and active specifications remain open.
 Default is to preserve the printed entries and keep the matched cumene
 replay partial. See validation/T1525.md.

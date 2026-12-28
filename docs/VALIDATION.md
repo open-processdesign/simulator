@@ -311,6 +311,13 @@ equipment summary), <https://richardturton.faculty.wvu.edu/files/d/3bcf319c-2670
 Example `cumene-unit-800-validation`: Stream 6 → E-801 → H-801 → R-801 (conversions from the
 Stream 7 → 8 extents) → E-802 → V-802. Test: `test_literature_cases.py`.
 
+The isolated cooled R-801 comparison under D972 gives 86.87% conversion
+with variable gas properties and 87.80% at the packed-bed entry point, against
+91.79% published. Both calculations miss the conversion, p-DIPB and outlet
+temperature limits and meet the cumene and heat-removal limits. The IF97
+condenser cooling-water checks differ by 2.00% and 0.15% at a 7% limit.
+See the [source audit, comparisons and replay](../validation/T1525.md#d972-comparison).
+
 | Quantity | Published | Engine (SRK) | Deviation | ε |
 |---|---|---|---|---|
 | E-801 duty | 12,800 MJ/h | 12,929 MJ/h | +1.0 % | 4 % |

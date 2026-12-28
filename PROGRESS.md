@@ -3177,3 +3177,8 @@ A fold at every calculation step shows the range of use with its source, what el
 
 - Checked the reported steam conditions, U, area and duty against the WVU PDF. With constant 254 °C coolant they imply a mean gas temperature near 377 °C. Retained the isothermal diagnostic and the printed rate laws. Amended D972 with a conditional nonisothermal model, comparison limits and unscored hot-spot sensitivities.
 - Next / blockers: maintainer commit first. Run the conditional cooled-bed and condenser duty comparisons. The original property and shell-side settings are still needed for a matched reactor replay. No engine solve was run at this checkpoint.
+
+## 2026-12-28 - T1525 Cooled R-801 comparison - ChatGPT
+
+- Applied frozen D972 from e0837d8. Both cooled reactor runs miss conversion, p-DIPB and outlet temperature. Their cumene and heat-removal deviations are within limits. Both IF97 condenser utility checks pass. Recorded the tighter integration checks and all unscored perturbations in validation/T1525.md.
+- Next / blockers: maintainer commit. The matched loop remains partial pending the source settings and corrected stream data listed in QUESTIONS.md.

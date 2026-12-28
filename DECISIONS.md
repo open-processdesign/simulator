@@ -2092,3 +2092,44 @@ For ranking eligibility, check stage and feed indices exactly, pressures within 
 Report quantity agreement separately for each reflux ratio at 10%, each signed duty and same-service total at 4%, each end temperature at 1 K, and each column capital and operating cost and sequence TAC at 4%, all plus rounding. A duty sign reversal, invalid utility approach or nonfinite or nonpositive cost blocks a ranking verdict. Investigate before making a ranking claim if any reflux differs by more than 50%, any duty or cost by more than 15%, or any end temperature by more than 5 K, each plus rounding. These wider thresholds flag operation or cost discrepancies large enough to compromise the fixed design or utility basis. Rounding allowances are half the last meaningful source digit and add for sums.
 
 A case reproduces the ordering when both sequences converge, meet the shared inputs, balances and product specifications above, and clear the investigation thresholds. The predicted and published direct-minus-indirect TAC gaps must have the same sign and both magnitudes must strictly exceed 4% of the sum of the two published TACs plus their combined rounding allowance. That margin protects the ordering against opposite cost errors at the quantity agreement limit. Require EPB 118 and 811 to pass separately for the two-direction claim. Record all quantity gaps. Keep the exact Aspen replay partial. Stop at the maintainer's commit checkpoint before any solve. G1 remains closed pending the maintainer's decision.
+
+<a id="D971"></a>
+## D971 - Prospective Rossetti ammonia unit checks (T1530)
+
+Keep the six-bed Aspen Plus loop partial. Use Rossetti et al. Table 4 for local
+boundaries and Table 5 for the 402-to-0 °C separation duty, with the block-name
+discrepancy documented in [the source audit](validation/T1530.md#rossetti-et-al-2023-ammonia-loop-source-audit).
+Use the reference adapter's SRK with its default interaction data, no parameter
+fitting or method selection based on agreement. Preserve the printed SPURGO
+methane mass fraction of 0.01193 alongside the documented correction of 0.1193.
+Report the irreconcilable printed mass totals separately.
+
+Use the following absolute error bounds for the conditional TP flash. Apply
+source allowances as half the last meaningful printed digit, propagated through
+products, sums and quotients. Report all deviations at the saved point.
+
+| Output | Limit | Reason |
+|---|---|---|
+| Liquid and combined vapour mass rates | 2% of reference plus rounding | Uses the prior T1530 flow limit and scales with each phase flow. |
+| Liquid NH3 mass fraction | 0.005 absolute plus rounding | Carries forward the 0.5 percentage-point product-purity limit. |
+| Liquid H2, N2, CH4 and H2O mass rates | 5% of each reference plus propagated rate and fraction rounding | Screens dissolved gases and trace water at 199.91 bar, where cubic mixing and phase partition can matter. These are engineering comparison limits for an alternate property method. |
+| Overall molar vapour fraction | 0.02 absolute plus rounding | Uses the existing phase-split limit and the Table 4 phase molar rates. |
+| Signed separation duty | 4% of absolute reference plus 0.0005 Gcal/h equivalent | Uses the prior limit for property-sensitive duties, with heat removal negative and the full 402-to-0 °C boundary. |
+
+Report vapour and liquid phase-rate complements, the phase-split ratio and
+the composition and component-rate values together. Count only independent
+outputs. One basis is liquid total, liquid NH3 purity and three liquid impurity
+rates (H2, N2, CH4). The water rate, combined vapour total and vapour fraction
+are derived from that basis and the fixed feed, and get descriptive error
+checks. Duty uses a separate energy-property check. Imposed temperature,
+pressure and feed are excluded. A difference outside a limit is a gap.
+
+Audit the printed source balances using only propagated print precision.
+For a later engine balance check at a fixed boundary use residuals of at most
+1e-6 of each conserved inlet total for mass, N and H atoms, CH4 and H2O,
+with an absolute floor of 1e-9 kg/h or kmol/h on the respective basis. This
+tests numerical conservation and does not enlarge the source rounding
+allowance. Use bed equilibrium at each published outlet T and P only as an
+unscored thermodynamic diagnostic. A fixed-conversion replay or a purge
+derived from the same outlet rates adds no independent material checks.
+Stop after the source audit and this decision until the maintainer commits.

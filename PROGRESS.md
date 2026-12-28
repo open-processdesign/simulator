@@ -3078,6 +3078,7 @@ A fold at every calculation step shows the range of use with its source, what el
 
 ## 2026-12-28 · T1550 · Claude (Duet)
 - glTF export and the automatic arrangement beside the user's own (D1004). The file of the CHEMCAD-validated HDA plant (1.9 MB) has no error or warning in the validator of Khronos and opens in trimesh, another program, with all 61 parts at the right size.
+- State: T1541–T1551 are all done. Open: speed on a real phone and with a graphics card, and a look at the drawing by a person; the pictures of the job `plant pictures` could not be downloaded in this session.
 - Next / blockers: none in Module 9.
 
 ## 2026-12-27 · T1504 · ChatGPT

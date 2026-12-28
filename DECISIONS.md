@@ -2544,6 +2544,4 @@ rows. The resulting basis is matched purity with recovery minima.
 Keep the 5e-6 absolute purity limit, all caller minima, all D977 balance
 limits, three rounds, 15 attempts and the existing time budget. A matched
 published finite-stage reference is still required for validation.
-- Shells can be transparent or cut open. Columns show trays or packing, exchangers and tube reactors their tubes, stirred tanks the agitator, beds the bed. Other equipment stays closed, because nothing about its inside is known.
-- The number of trays is the calculated one, and that of tubes the entered or calculated one. Where only theoretical stages are known, as many trays are drawn and marked schematic, like tubes that follow from an area with assumed proportions.
-- One exchanger shows 600 tubes at most, fewer in large plants. The panel says how many are drawn; the table has the full number.
+

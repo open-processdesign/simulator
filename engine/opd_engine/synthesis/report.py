@@ -182,7 +182,8 @@ def _problem(comparison: Comparison, sources: _Sources) -> list[dict[str, Any]]:
     figures += [given("mole_fraction", (feed.mole_fractions or {}).get(c, 0.0), "1", "feed", c) for c in problem.components]
     for target in problem.targets:
         figures += [given("purity", target.purity, "1", "targets", target.component), given("recovery", target.recovery, "1", "targets", target.component)]
-    return [*figures, given("column_pressure", problem.pressure, "Pa", "pressure"),
+    pressure = "column_pressure" if problem.pressure_selection is None else "trial_pressure"
+    return [*figures, given(pressure, problem.pressure, "Pa", "pressure"),
             given("reflux_ratio_factor", problem.reflux_ratio_factor, "1", "reflux_ratio_factor")]
 
 
@@ -217,6 +218,8 @@ def report(comparison: Comparison) -> dict[str, Any]:
         "notes": _notes(judged, order), "halted": sources.lines(judged.halted),
         "components": [{"id": c, "name": names.get(c, c), "letter": "ABCDEF"[k]} for k, c in enumerate(ids)],
         "problem": _problem(judged, sources),
+        **({"pressure_selection": judged.problem.pressure_selection.model_dump()}
+           if judged.problem.pressure_selection is not None else {}),
         "basis": [sources.figure(f) for f in (basis.cost_index, basis.operating_hours, basis.capital_charge, *basis.utility_prices)] if basis else [],
         **({"currency": basis.currency, "cost_year": str(basis.cost_year)} if basis else {}),
         "candidates": [{"id": c.id, "structure": c.structure,

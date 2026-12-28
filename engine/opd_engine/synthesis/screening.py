@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from functools import cache
 from typing import Any
 
 from pydantic import ValidationError
@@ -37,7 +38,7 @@ from ..liquid_stability import _CAN_SPLIT, splits
 from ..models import Flowsheet, load
 from ..runtime import _load_engine
 from ..utilities import utilities
-from .contract import Candidate, Comparison, Figure, Reason, Screening, Source
+from .contract import Candidate, Comparison, Cost, Figure, Reason, Rigorous, Screening, Source, Verdict
 
 SCREENING_ERROR = 0.30  # of the lowest measure (D770, D771)
 VOLATILITY_RANGE = 1.5  # highest over lowest volatility of the keys in one column
@@ -168,9 +169,11 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=N
     figures.insert(0, _figure("screening_measure", plan["totals"]["annual_cost"]["value"], "USD/year", "utilities.utilities"))
 
     ports = {(s["from"]["unit"], s["from"]["port"]): s["id"] for s in candidate.document["streams"]}
-    P = comparison.problem.pressure
+    specs = {u["id"]: u["specs"] for u in candidate.document["units"]
+             if u["type"] == "shortcut_column"} if comparison.problem.pressure_selection is not None else None
     doubt: Reason | None = None
     for column in candidate.columns:
+        P = comparison.problem.pressure if specs is None else specs[column.unit]["pressure"]["value"]
         light, heavy = (th.ids.index(c) for c in column.keys)
         ends = []
         for port in ("distillate", "bottoms"):
@@ -197,10 +200,43 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=N
     return figures, doubt
 
 
+def _screen_pressures(comparison: Comparison, fs: Flowsheet) -> Comparison:
+    from .evaluate import _allocation
+    from .pressure import _catalogue, select
+
+    problem = comparison.problem
+    th = _Thermo(fs)
+    catalogue, allocation = _catalogue(), _allocation(problem)
+
+    @cache
+    def check(pressure):
+        return obstacles(fs, problem.components, pressure)
+
+    selected = []
+    for original in comparison.candidates:
+        candidate, failure = select(original, problem, th, allocation, catalogue, check)
+        if failure is not None:
+            screening = Screening(status="kept", reasons=[failure])
+        else:
+            figures, doubt = _estimate(candidate, comparison, th)
+            figures.extend(_figure("pressure", u["specs"]["pressure"]["value"], "Pa",
+                                   "synthesis.pressure:select", unit=u["id"])
+                           for u in candidate.document["units"] if u["type"] == "shortcut_column")
+            # The common-pressure elimination calibration does not apply here.
+            reason = doubt or Reason(code="screening_not_possible", params={"issue": "not_validated"})
+            screening = Screening(status="kept", reasons=[reason], figures=figures)
+        selected.append(candidate.model_copy(update={"screening": screening, "rigorous": Rigorous(),
+                                                     "cost": Cost(), "verdict": Verdict(),
+                                                     "validation": "not_validated"}))
+    return comparison.model_copy(update={"candidates": selected, "halted": [], "basis": None, "search": None})
+
+
 def screen(comparison: Comparison) -> Comparison:
     """The same comparison with `screening` filled in for every candidate, or halted. Raises DiagramError for a wrong order."""
     problem = comparison.problem
     fs = load(comparison.candidates[0].document)
+    if problem.pressure_selection is not None:
+        return _screen_pressures(comparison, fs)
     found, failed = obstacles(fs, problem.components, problem.pressure)
     if found:
         return comparison.model_copy(update={"halted": found})

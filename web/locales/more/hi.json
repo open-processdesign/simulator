@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "किसी अनुक्रम को लागत के कारण तभी अस्वीकार किया जाता है जब अंतर उसकी अनिश्चितता से बड़ा हो, जो दोनों अनिश्चितताओं के वर्गों के योग का वर्गमूल है।",
   "Invented test data. None of these numbers is a result.": "काल्पनिक परीक्षण डेटा। इनमें से कोई संख्या परिणाम नहीं है।",
   "The comparison stopped before any sequence was judged.": "किसी अनुक्रम के मूल्यांकन से पहले तुलना रुक गई।",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "चार या अधिक घटकों के लिए केवल शॉर्टकट विधि का आकलन है। वह सत्यापित नहीं है, और कोई अनुक्रम स्वीकार नहीं किया जाता।",
+  "Results for four components or more are not validated, and no sequence is accepted.": "चार या अधिक घटकों के परिणाम सत्यापित नहीं हैं, और कोई भी अनुक्रम स्वीकार नहीं किया जाता।",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "तुलना किए जा सके अनुक्रमों में न्यूनतम वार्षिक लागत: {{best}}।",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "{{best}} की वार्षिक लागत सबसे कम है, पर उसे {{others}} से अलग नहीं पहचाना जा सकता।",
   "No sequence could be accepted.": "कोई अनुक्रम स्वीकार नहीं किया जा सका।",

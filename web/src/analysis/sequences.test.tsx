@@ -185,7 +185,7 @@ it("says why the screening left a sequence out", () => {
 
 it("marks four components as not validated", () => {
   show(calculated(four));
-  expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent("It is not validated, and no sequence is accepted.");
+  expect(screen.getByRole("region", { name: "Result" })).toHaveTextContent("are not validated, and no sequence is accepted.");
   expect(screen.getAllByRole("article")).toHaveLength(5);
 });
 

@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "Una secuencia se rechaza por su costo solo si la diferencia es mayor que su incertidumbre, que es la raíz de la suma de los cuadrados de ambas incertidumbres.",
   "Invented test data. None of these numbers is a result.": "Datos de prueba inventados. Ninguno de estos números es un resultado.",
   "The comparison stopped before any sequence was judged.": "La comparación se detuvo antes de juzgar ninguna secuencia.",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "Con cuatro componentes o más hay solo una estimación con el método abreviado. No está validada, y no se acepta ninguna secuencia.",
+  "Results for four components or more are not validated, and no sequence is accepted.": "Los resultados para cuatro componentes o más no están validados, y no se acepta ninguna secuencia.",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "Costo anual más bajo de las secuencias que se pudieron comparar: {{best}}.",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "{{best}} tiene el costo anual más bajo, pero no se puede distinguir de {{others}}.",
   "No sequence could be accepted.": "No se pudo aceptar ninguna secuencia.",

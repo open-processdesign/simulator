@@ -67,7 +67,8 @@ export function pasteUnits(doc: Flowsheet, clip: Clip, offset: number, sheet?: s
       streams: [...doc.streams, ...copies],
       layout: { ...doc.layout, ...Object.fromEntries(units.map((u) => {
         const at = layout[u.id];
-        return [names.get(u.id)!, { ...at, x: at.x + offset, y: at.y + offset }];
+        const { plant: _own, ...drawn } = at; // a copy finds its own place in the plant
+        return [names.get(u.id)!, { ...drawn, x: at.x + offset, y: at.y + offset }];
       })) },
     },
   };

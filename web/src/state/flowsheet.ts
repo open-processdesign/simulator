@@ -49,6 +49,7 @@ export type FlowsheetAction =
   | { type: "paste"; clip: Clip; offset: number; sheet?: string | null }
   | { type: "move_unit"; id: string; x: number; y: number }
   /** Drawing only: equipment subtype and colour of a unit; null returns to the default. */
+  | { type: "set_place"; /** One unit, or all of them to put everything back. */ id: string | null; place: UnitLayout["plant"] | null }
   | { type: "set_look"; id: string; symbol?: string | null; color?: string | null }
   | { type: "set_label"; id: string; label: string }
   | { type: "set_name"; name: string }
@@ -286,6 +287,13 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     }
     case "move_unit":
       return { ...doc, layout: { ...doc.layout, [action.id]: { ...doc.layout?.[action.id], x: action.x, y: action.y } } };
+    case "set_place": {
+      if (action.id === null) return { ...doc, layout: Object.fromEntries(Object.entries(doc.layout ?? {}).map(([id, { plant: _gone, ...rest }]) => [id, rest])) };
+      const index = doc.units.findIndex((u) => u.id === action.id);
+      if (index < 0) return doc;
+      const { plant: _old, ...rest }: UnitLayout = doc.layout?.[action.id] ?? defaultPosition(index);
+      return { ...doc, layout: { ...doc.layout, [action.id]: action.place ? { ...rest, plant: action.place } : rest } };
+    }
     case "set_look": {
       const index = doc.units.findIndex((u) => u.id === action.id);
       if (index < 0) return doc;

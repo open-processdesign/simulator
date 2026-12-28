@@ -7,7 +7,7 @@ import { paletteAt } from "./palette";
 import { PERSON, Viewer } from "./viewer";
 
 /** The drawing itself. It lives as long as the section is open; closing it gives everything back. */
-export function PlantCanvas({ placed, dark }: { placed: Placed[]; dark: boolean }) {
+export function PlantCanvas({ placed, dark, onMove }: { placed: Placed[]; dark: boolean; /** Lets the pointer move equipment. */ onMove?: (unit: string, by: [number, number]) => void }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const host = useRef<HTMLDivElement>(null);
@@ -35,6 +35,8 @@ export function PlantCanvas({ placed, dark }: { placed: Placed[]; dark: boolean 
   }, []);
 
   useEffect(() => { if (host.current) viewer.current?.setPalette(paletteAt(host.current)); }, [dark]);
+
+  useEffect(() => { if (viewer.current) viewer.current.onMove = onMove ?? null; }, [onMove]);
 
   const framed = useRef(false);
   useEffect(() => {

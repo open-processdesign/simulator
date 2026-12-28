@@ -1,9 +1,9 @@
 import {
   Box3, BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial,
-  PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Sphere, Vector3, WebGLRenderer,
+  PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Sphere, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { merge, paint, type Palette } from "./build";
+import { merge, paint, UP, type Palette } from "./build";
 import type { Placed, Solid } from "./model";
 
 /** Steps of the grid on the ground, in metres. */
@@ -16,6 +16,9 @@ const FIGURE: Solid[] = [
   { kind: "dome", at: [0, 1.6, 0], size: [0.13, 0.15], tone: "body" },
   { kind: "dome", at: [0, 1.6, 0], size: [0.13, 0.13], flip: true, tone: "body" },
 ];
+
+/** The step in which equipment moves, in metres. */
+export const STEP = 0.5;
 
 interface Entry { placed: Placed; mesh: Mesh; lines: LineSegments; tones: Uint8Array }
 
@@ -35,8 +38,11 @@ export class Viewer {
   private waiting = 0;
   private resize: ResizeObserver;
   private box = new Box3();
+  private ray = new Raycaster();
   /** Distance of the lines on the ground. */
   grid = 1;
+  /** With it, a pointer that goes down on an item moves its unit; called once, when it is let go. */
+  onMove: ((unit: string, by: [number, number]) => void) | null = null;
 
   /** Throws when the browser offers no WebGL. */
   constructor(private host: HTMLElement, private palette: Palette) {
@@ -56,9 +62,52 @@ export class Viewer {
     this.controls.addEventListener("change", this.draw);
     this.resize = new ResizeObserver(() => this.fitWindow());
     this.resize.observe(host);
+    canvas.addEventListener("pointerdown", this.grab, { capture: true });
     this.setPalette(palette);
     this.fitWindow();
   }
+
+  private aim(e: PointerEvent) {
+    const r = this.canvas.getBoundingClientRect();
+    this.ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera);
+  }
+
+  /** The unit under the pointer. */
+  unitAt(e: PointerEvent): string | null {
+    this.aim(e);
+    const hit = this.ray.intersectObjects(this.entries.map((x) => x.mesh), false)[0];
+    return this.entries.find((x) => x.mesh === hit?.object)?.placed.item.unit ?? null;
+  }
+
+  private grab = (e: PointerEvent) => {
+    if (!this.onMove || e.button !== 0) return;
+    const unit = this.unitAt(e);
+    if (!unit) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const own = this.entries.filter((x) => x.placed.item.unit === unit), ground = new Plane(UP, 0), from = new Vector3(), to = new Vector3();
+    // The point on a plane at the height that was grasped stays under the pointer.
+    ground.constant = -(this.ray.intersectObjects(own.map((x) => x.mesh), false)[0]?.point.y ?? 0);
+    this.ray.ray.intersectPlane(ground, from);
+    let by: [number, number] = [0, 0];
+    const move = (m: PointerEvent) => {
+      this.aim(m);
+      if (!this.ray.ray.intersectPlane(ground, to)) return;
+      by = [Math.round((to.x - from.x) / STEP) * STEP, Math.round((to.z - from.z) / STEP) * STEP];
+      own.forEach((x) => x.mesh.position.set(x.placed.at[0] + by[0], 0, x.placed.at[1] + by[1]));
+      this.renderer.shadowMap.needsUpdate = true;
+      this.draw();
+    };
+    const drop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", drop);
+      if (by[0] || by[1]) this.onMove?.(unit, by);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+  };
 
   get canvas() { return this.renderer.domElement; }
   /** What three.js holds at the moment, for the tests of the memory. */

@@ -184,6 +184,8 @@ export interface UnitLayout {
   symbol?: string;
   /** Colour picked for this unit, #rrggbb. */
   color?: string;
+  /** Where the user put it in the plant in three dimensions: metres on the ground and a turn in radians (T1545). Without it the plant places it. */
+  plant?: { x: number; z: number; turn?: number };
 }
 
 export interface Flowsheet {

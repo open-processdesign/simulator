@@ -1750,6 +1750,13 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - Diameter and height of the table are those of the straight shell. Heads, skirts, legs, platforms and flanges are added in proportion; they are no dimensions and stand in no table.
 - Of several equal items three are drawn at most. The table has the full number.
 
+## D948 — Arrangement along the flow (T1545)
+
+- Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
+- What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
+- Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
+- Distances are for the drawing: no safety distances, access or maintenance space.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

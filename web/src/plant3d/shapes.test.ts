@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { PlantDimension } from "@/engine/bootstrap";
+import engine from "../../../engine/opd_engine/plant_dimensions.py?raw";
 import { merge } from "./build";
+import { EQUIPMENT } from "./equipment";
 import type { Drawn } from "./model";
-import { shapeOf, SIDE_BY_SIDE } from "./shapes";
+import { DRAWINGS, shapeOf, SIDE_BY_SIDE } from "./shapes";
 import { VESSELS } from "./vessels";
 
 const dim = (value: number): PlantDimension => ({ value, unit: "m", source: "calculated", basis: "result" });
@@ -11,9 +13,29 @@ export const itemOf = (shape: string, dimensions: Record<string, number>, count 
 
 const STANDING = ["vertical_vessel", "column", "reactor", "tubular_reactor", "bed", "stirred_tank"];
 const SIZES: Record<string, number>[] = [{}, { diameter: 0.016, height: 0.15 }, { diameter: 5, height: 4 }, { diameter: 2, height: 45 }, { diameter: 0.4, length: 5 }];
-const CASES = Object.keys(VESSELS).flatMap((shape) => SIZES.map((dims) => ({ shape, dims })));
+/** The usual proportions of the other equipment, from a laboratory to a large plant. */
+const SCALED = [0.03, 1, 5].map((k): Record<string, number> => ({ diameter: 0.8 * k, length: 3 * k, width: 1.2 * k, height: 1.5 * k }));
+const CASES = [...Object.keys(VESSELS).flatMap((shape) => SIZES.map((dims) => ({ shape, dims }))), ...Object.keys(EQUIPMENT).flatMap((shape) => [{}, ...SCALED].map((dims) => ({ shape, dims })))];
+
+/** The table of the engine, read from its source: kind of unit and shape. */
+const SHAPES = [...engine.slice(engine.indexOf("SHAPES: dict"), engine.indexOf("NEUTRAL =")).matchAll(/\("([a-z_]+)", \{"/g)].map((m) => m[1]);
 
 describe("shapes (T1543, T1544)", () => {
+  it("has a drawing for every shape that the engine names; only the multi-stream exchanger is a neutral box", () => {
+    expect(SHAPES.length).toBeGreaterThan(25);
+    expect([...new Set(SHAPES)].filter((s) => !(s in DRAWINGS))).toEqual(["box"]);
+  });
+
+  it.each(["exchanger", "kettle", "drum", "filter", "centrifuge"])("%s: the main body has the dimensions of the table", (shape) => {
+    expect(shapeOf(itemOf(shape, { diameter: 0.9, length: 4.4 })).solids.some((s) => s.tone === "body" && s.axis === "x" && s.size[0] === 0.45 && s.size[2] === 4.4)).toBe(true);
+  });
+
+  it("shortens a long pipe and leaves a gap", () => {
+    const { solids, footprint } = shapeOf(itemOf("pipe", { diameter: 0.2, length: 900 }));
+    expect(footprint[0]).toBeLessThan(13);
+    expect(solids.filter((s) => s.tone === "body").length).toBe(2);
+  });
+
   it.each(STANDING)("%s: the straight shell has the dimensions of the table", (shape) => {
     const shell = shapeOf(itemOf(shape, { diameter: 1.7, height: 6.3 })).solids.find((s) => s.kind === "cylinder" && s.tone === "body" && s.size[2] === 6.3)!;
     expect(shell.size).toEqual([0.85, 0.85, 6.3]);

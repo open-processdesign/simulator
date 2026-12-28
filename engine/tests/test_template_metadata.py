@@ -21,26 +21,26 @@ def read(path):
 def test_coverage_and_schema():
     Draft202012Validator.check_schema(SCHEMA)
     assert SCHEMA == Template.model_json_schema()
-    assert {p.name.replace(".opd.", ".template.") for p in EXAMPLES.glob("*.opd.json")} == {
-        p.name for p in EXAMPLES.glob("*.template.json")}
+    assert {p.name.replace(".opd.", ".template.") for p in EXAMPLES.rglob("*.opd.json")} == {
+        p.name for p in EXAMPLES.rglob("*.template.json")}
 
 
-@pytest.mark.parametrize("path", sorted(EXAMPLES.glob("*.template.json")), ids=lambda p: p.name)
+@pytest.mark.parametrize("path", sorted(EXAMPLES.rglob("*.template.json")), ids=lambda p: p.name)
 def test_sidecar(path):
     data = read(path)
     VALIDATOR.validate(data)
     template = Template.model_validate(data)
     assert path.name == template.example.replace(".opd.", ".template.")
-    doc = read(EXAMPLES / template.example)
+    doc = read(path.parent / template.example)
     load(doc)
-    assert template.source == f"examples/{template.example}#/description"
+    assert template.source == f"{path.parent.relative_to(ROOT)}/{template.example}#/description"
     assert doc["description"].strip()
     assert "thermo.package="+doc["thermo"]["package"] in template.assumptions
     for v in template.variables:
         v.value(doc)
     for alternative in template.alternatives:
-        assert (EXAMPLES / alternative).is_file()
-        assert template.example in read(EXAMPLES / alternative.replace(".opd.", ".template."))["alternatives"]
+        assert (path.parent / alternative).is_file()
+        assert template.example in read(path.parent / alternative.replace(".opd.", ".template."))["alternatives"]
     for case in template.cases:
         linked = read(ROOT / case)
         if "document" in linked:

@@ -9,9 +9,10 @@ type Variable = { id: string; field: string; unit: string;
 type Metadata = { example: string; source: string; category: string; variables: Variable[];
   validation: "unverified" | "reference_cases"; cases: string[] };
 
-const files = import.meta.glob("../../../examples/*.template.json", { eager: true, import: "default" }) as Record<string, Metadata>;
+const extra = import.meta.glob("../../../examples/templates/*.opd.json", { eager: true, import: "default" }) as Record<string, Flowsheet>;
+const files = import.meta.glob("../../../examples/**/*.template.json", { eager: true, import: "default" }) as Record<string, Metadata>;
 const catalog = Object.values(files).map(meta => ({
-  ...meta, doc: EXAMPLES.find(e => e.file === meta.example)!.doc, key: meta.example.replace(".opd.json", ""),
+  ...meta, doc: extra[`../../../examples/templates/${meta.example}`] ?? EXAMPLES.find(e => e.file === meta.example)!.doc, key: meta.example.replace(".opd.json", ""),
 }));
 const categories = [...new Set(catalog.map(row => row.category))].sort();
 

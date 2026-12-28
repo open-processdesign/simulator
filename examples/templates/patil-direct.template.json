@@ -1,8 +1,8 @@
 {
   "version": "1",
-  "example": "patil-indirect.opd.json",
+  "example": "patil-direct.opd.json",
   "category": "separation",
-  "source": "examples/patil-indirect.opd.json#/description",
+  "source": "examples/templates/patil-direct.opd.json#/description",
   "variables": [
     {
       "kind": "unit",
@@ -67,10 +67,10 @@
     "fixed_topology"
   ],
   "alternatives": [
-    "patil-direct.opd.json"
+    "patil-indirect.opd.json"
   ],
   "validation": "reference_cases",
   "cases": [
-    "validation/patil-indirect.case.json"
+    "validation/patil-direct.case.json"
   ]
 }

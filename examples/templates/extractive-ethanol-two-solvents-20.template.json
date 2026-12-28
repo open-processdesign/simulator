@@ -2,7 +2,7 @@
   "version": "1",
   "example": "extractive-ethanol-two-solvents-20.opd.json",
   "category": "separation",
-  "source": "examples/extractive-ethanol-two-solvents-20.opd.json#/description",
+  "source": "examples/templates/extractive-ethanol-two-solvents-20.opd.json#/description",
   "variables": [
     {
       "kind": "unit",

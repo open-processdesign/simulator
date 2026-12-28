@@ -1,0 +1,44 @@
+{
+  "version": "1",
+  "example": "glauber-salt-neutralisation.opd.json",
+  "category": "chemical",
+  "source": "examples/glauber-salt-neutralisation.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S2",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "BC-1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "SP-1",
+      "field": "split_out1",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PITZER",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": []
+}

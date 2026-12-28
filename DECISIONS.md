@@ -1996,3 +1996,9 @@ Require both designs to meet every printed purity minimum without rounding. Repo
 ## D956 — Freeze and compare Study projects (T1507)
 
 An opt-in preview keeps up to three distinct feasible input tuples ordered by the selected objective. Exact tuples avoid arbitrary similarity thresholds. Adjacent trials may represent the same local minimum. Reuse the best point's final verification and spend additional budget on fresh solves of the other candidates. Drop any candidate failing exact observation replay. Project copies preserve formulas, Set and Adjust and omit optimisation, sensitivity and saved results. This holds the selected inputs fixed when the project is opened again.
+
+## D960 — Template sidecars (T1522)
+
+Pair each examples/*.opd.json with a versioned *.template.json by basename. The OPD reader and format stay unchanged. Store input references and units, never a second copy of their values. A null limits field permits only the saved point. An interval must include its source and the saved input. No range is inferred from one successful solve.
+
+The source points to the description in the original document. The assumptions fix composition, topology and property package. Alternatives are related examples with their own assumptions. The reference_cases state means that named repository validation cases use that exact example. It makes no claim about other conditions, whole-plant validity or agreement. Without a linked case the state is unverified.

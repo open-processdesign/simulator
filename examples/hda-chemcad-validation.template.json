@@ -1,0 +1,119 @@
+{
+  "version": "1",
+  "example": "hda-chemcad-validation.opd.json",
+  "category": "petrochemical",
+  "source": "examples/hda-chemcad-validation.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S3",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "E-5",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R-6",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "E-8",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "F-9",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "F-13",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-15",
+      "field": "lk_recovery",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-15",
+      "field": "hk_recovery",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-15",
+      "field": "reflux_ratio_factor",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "D-15",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-16",
+      "field": "lk_recovery",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-16",
+      "field": "hk_recovery",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-16",
+      "field": "reflux_ratio_factor",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=SRK",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [
+    "hda-benzene-plant-template.opd.json",
+    "hda-recycle-loop.opd.json"
+  ],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/hda-chemcad.case.json"
+  ]
+}

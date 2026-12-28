@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "example": "mtbe-liquid-equilibrium.opd.json",
+  "category": "chemical",
+  "source": "examples/mtbe-liquid-equilibrium.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R-101",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=NRTL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": []
+}

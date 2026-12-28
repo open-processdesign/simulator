@@ -1,0 +1,32 @@
+{
+  "version": "1",
+  "example": "benzene-toluene-rigorous-column.opd.json",
+  "category": "separation",
+  "source": "examples/benzene-toluene-rigorous-column.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "reflux_ratio",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [
+    "benzene-toluene-column.opd.json"
+  ],
+  "validation": "unverified",
+  "cases": []
+}

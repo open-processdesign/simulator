@@ -3058,3 +3058,7 @@ A fold at every calculation step shows the range of use with its source, what el
 - Compare up to three verified designs with objective, inputs and constraint values. Open or download a separate editable OPD file for each (#423).
 - Round-tripped heater projects through JSON and engine validation. Solving again reproduced objectives and constraints. Tested ranking in both directions and fewer feasible points. Inspected English and Turkish result tables at phone width.
 - Next / blockers: T1508 requires prospective comparison limits. G1 stays closed.
+
+## 2026-12-28 · T1522 · ChatGPT
+- Added metadata beside all 21 OPD examples, with source pointers, categories, input references, limits, assumptions, alternatives and linked checks (#431, D960). The saved documents and OPD schema are unchanged.
+- All 23 template tests pass. Next / blockers: T1523 requires explicit supported ranges. G1 stays closed.

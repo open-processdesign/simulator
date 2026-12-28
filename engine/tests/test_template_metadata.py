@@ -1,0 +1,59 @@
+"""Check every saved OPD example and its sidecar without changing the document."""
+import json
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from opd_engine.models import load
+from opd_engine.templates.metadata import Template
+
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLES = ROOT / "examples"
+SCHEMA = json.loads((ROOT / "schema/template.schema.json").read_text())
+VALIDATOR = Draft202012Validator(SCHEMA)
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def test_coverage_and_schema():
+    Draft202012Validator.check_schema(SCHEMA)
+    assert SCHEMA == Template.model_json_schema()
+    assert {p.name.replace(".opd.", ".template.") for p in EXAMPLES.glob("*.opd.json")} == {
+        p.name for p in EXAMPLES.glob("*.template.json")}
+
+
+@pytest.mark.parametrize("path", sorted(EXAMPLES.glob("*.template.json")), ids=lambda p: p.name)
+def test_sidecar(path):
+    data = read(path)
+    VALIDATOR.validate(data)
+    template = Template.model_validate(data)
+    assert path.name == template.example.replace(".opd.", ".template.")
+    doc = read(EXAMPLES / template.example)
+    load(doc)
+    assert template.source == f"examples/{template.example}#/description"
+    assert doc["description"].strip()
+    assert "thermo.package="+doc["thermo"]["package"] in template.assumptions
+    for v in template.variables:
+        v.value(doc)
+    for alternative in template.alternatives:
+        assert (EXAMPLES / alternative).is_file()
+        assert template.example in read(EXAMPLES / alternative.replace(".opd.", ".template."))["alternatives"]
+    for case in template.cases:
+        assert read(ROOT / case)["example"] == template.example
+
+
+def test_bad_references_and_limits():
+    data = read(EXAMPLES / "flash-drum.template.json")
+    doc = read(EXAMPLES / data["example"])
+    first = data["variables"][0]
+    for change in ({"validation": "reference_cases"}, {"alternatives": [data["example"]]},
+                   {"variables": [first, first]}, {"unknown": True}):
+        with pytest.raises(ValueError):
+            Template.model_validate({**data, **change})
+    for change in ({"id": "missing"}, {"unit": "K"}, {"limits": {"lower": 2, "upper": 1, "source": "test"}},
+                   {"limits": {"lower": 0, "upper": 1, "source": "test"}}):
+        with pytest.raises(ValueError):
+            Template.model_validate({**data, "variables": [{**first, **change}]}).variables[0].value(doc)

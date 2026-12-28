@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "example": "steam-vaporizer-zones.opd.json",
+  "category": "energy",
+  "source": "examples/steam-vaporizer-zones.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S2",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": []
+}

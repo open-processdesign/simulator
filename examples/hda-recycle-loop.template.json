@@ -1,0 +1,54 @@
+{
+  "version": "1",
+  "example": "hda-recycle-loop.opd.json",
+  "category": "petrochemical",
+  "source": "examples/hda-recycle-loop.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S2",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "H-1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "H-2",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "SP-1",
+      "field": "split_out1",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [
+    "hda-benzene-plant-template.opd.json",
+    "hda-chemcad-validation.opd.json"
+  ],
+  "validation": "unverified",
+  "cases": []
+}

@@ -15,22 +15,24 @@ Without measurements nobody can say which of the remaining methods is right, so 
 - `azeotrope_elsewhere`: its azeotrope lies more than `FAR_X` or `FAR_T` outside the range of those that are known.
 
 `cautions` are the limits that are only `approximate`, estimated or completed parameters, and pairs of an equation of state
-without k_ij. They leave nothing out.
+without k_ij, and `second_liquid_likely` (below). They leave nothing out.
 
-A `nonpolar_only` limit is a general rule. Where an activity model agrees with what is known of every pair of the polar components,
+A `nonpolar_only` limit is a general rule. Where a method of any kind agrees with what is known of every pair of the polar components,
 second liquid and azeotrope both, that counts more, and the limit becomes a caution.
 
 A **fact** is what is known of a pair at its boiling point. It comes from the methods whose parameters for this pair were fitted to
 measurements, and only if they agree:
 
-1. `split`, a second liquid: asked are NRTL and UNIQUAC with such parameters, and always modified UNIFAC (Dortmund) with published
-   interactions, which was fitted to liquid–liquid equilibria too. Parameters fitted to boiling data alone can give a false second
-   liquid or miss a real one, so one voice against leaves the question open. A pair for which only equations of state have
-   such parameters is asked of PC-SAFT and CPA. For water and a component without any, the measured Henry's constant at 25 °C
-   gives the solubility; below `SPARING` it speaks for two liquids.
+1. `split`, a second liquid. That a pair splits is a fact only by measured solubility: in water at 25 °C, from the measured Henry's
+   constant and the vapour pressure, below `SPARING`, and if the methods asked say so too. That it does not split is a fact if they
+   all say so. Asked are NRTL and UNIQUAC with such parameters, and always modified UNIFAC (Dortmund) with published interactions;
+   for a pair for which only equations of state have such parameters, PC-SAFT and CPA. If all of them see two liquids and no
+   solubility is known, the second liquid is only likely (`likely_split`): parameters fitted to boiling data give a false one for
+   tetrahydrofuran or tert-butanol and water. It leaves nothing out; a method with one liquid gets the caution `second_liquid_likely`.
 2. `azeotrope`: asked are NRTL, UNIQUAC and Wilson with such parameters; for hydrocarbons and gases the equations of state too. An
    azeotrope is too close to call, and is neither, if it lies within `EDGE` of a pure component, or if the two boil within
-   `ALIKE` of each other and the azeotrope within `SMALL` of one of them: there a small error makes or removes it.
+   `ALIKE` of each other and the azeotrope within `SMALL` of one of them: there a small error makes or removes it. Where a second
+   liquid is likely, an azeotrope of Wilson counts, but not that it has none.
 
 Parameters fitted more than `vle_data.FAR` away from the boiling point do not count, nor do those of an activity model without a
 stated range above the pressure up to which its vapour may be taken as an ideal gas. `open` lists the pairs without a fact and why.
@@ -165,8 +167,15 @@ def _fact(key: tuple[str, str, float], rows: dict[str, dict[str, Any]], pairs: d
     if not splitting and not voices:
         return {**fact, "why_open": "no_measurements"}
     answers = {words[m] == "two_liquids" for m in splitting}
-    if len(answers) == 1:
-        fact["split"] = answers.pop()
+    if answers == {False}:
+        fact["split"] = False
+    elif answers == {True}:
+        if dissolved and dissolved["x"] < SPARING:
+            fact |= {"split": True, "solubility": dissolved}
+        else:
+            fact["likely_split"] = splitting
+            if words.get("WILSON") == "none":  # it cannot give what the others found, so its silence is no answer
+                voices = [m for m in voices if m != "WILSON"]
     if fact["split"] is True:
         fact["methods"] = splitting
     else:
@@ -178,7 +187,8 @@ def _fact(key: tuple[str, str, float], rows: dict[str, dict[str, Any]], pairs: d
             fact["azeotrope"] = False
         fact["methods"] = list(dict.fromkeys([*voices, *(splitting if fact["split"] is not None else [])]))
     if fact["split"] is None and fact["azeotrope"] is None:
-        return {**fact, "methods": list(dict.fromkeys([*splitting, *voices])), "why_open": "measurements_disagree"}
+        fact["methods"] = list(dict.fromkeys([*splitting, *voices]))
+        return {**fact, "why_open": "likely_split"} if "likely_split" in fact else {**fact, "why_open": "measurements_disagree"}
     seen = [a for m in fact["methods"] if m in voices or fact["split"] for a in rows[m]["azeotropes"] if EDGE < a["x"] < 1 - EDGE]
     if seen:
         fact |= {name: [min(a[name] for a in seen), max(a[name] for a in seen)] for name in ("x", "temperature")}
@@ -327,22 +337,27 @@ def _judge(method: str, doc: dict[str, Any], data: _Data, of: dict[str, set[str]
     unable = {limit["code"]: limit["source"] for limit in row["limits"] if limit["effect"] == "cannot"}
     agreed, silent = set(), []
     for fact in facts:
-        if needs or fact["why_open"] is not None:
+        if needs:
             continue
         if "no_azeotrope" in unable:  # Raoult's law needs no calculation
             seen: dict[str, Any] | None = {"status": "searched", "boiling": [0.0, 0.0], "liquids": [], "azeotropes": []}
         else:
             seen = by_pair[fact["i"], fact["j"], fact["pressure"]].get(method)
+        if "likely_split" in fact and seen is not None and _word(seen) not in (None, "two_liquids"):
+            cautions.append({"code": "second_liquid_likely", "source": "opd_engine", "i": fact["i"], "j": fact["j"], "pressure": fact["pressure"], "methods": fact["likely_split"]})
+        if fact["why_open"] is not None:
+            continue
         if seen is None or _word(seen) is None:
             silent.append([fact["i"], fact["j"]])
             continue
         against = _against(seen, fact, unable)
         reasons += against
-        if not against and (fact["split"] or None not in (fact["split"], fact["azeotrope"])):
+        whole = fact["split"] or (fact["azeotrope"] is not None and (fact["split"] is False or ("likely_split" in fact and _word(seen) == "two_liquids")))
+        if whole and not against:
             agreed.add((frozenset((fact["i"], fact["j"])), fact["pressure"]))
     if silent and not reasons:
         cautions.append({"code": "not_compared", "source": "opd_engine", "pairs": silent})
-    for reason in [r for r in reasons if r["code"] == "nonpolar_only" and row["kind"] == "activity"]:
+    for reason in [r for r in reasons if r["code"] == "nonpolar_only"]:
         ids = [c.id for c in data.fs.components]
         if len(ids) > 1 and all((frozenset((c, other)), P) in agreed for c in reason["components"] for other in ids if other != c for P in at["pressures"]):
             reasons.remove(reason)

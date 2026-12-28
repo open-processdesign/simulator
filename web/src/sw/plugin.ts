@@ -1,20 +1,36 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import type { Plugin } from "vite";
+import { isFurther, LANGUAGES } from "../i18n/languages.ts";
 import type { EngineSource } from "../engine/source.ts";
 
 /** Files in `public` that the app needs without a network. */
 const PUBLIC = ["favicon.svg", "manifest.webmanifest", "icons/icon-192.png"];
+
+/**
+ * A file of a font that only some languages need: the font, the sheet that names it, or the empty script that Vite leaves out at the
+ * end. One file that does not exist would stop the whole service worker.
+ */
+const isScriptFont = (file: { fileName: string; type: string; source?: unknown }) => /noto-sans-[^/]*\.(woff2?|js)$/.test(file.fileName)
+  || (file.type === "asset" && file.fileName.endsWith(".css") && String(file.source).includes("Noto Sans"));
 
 /** Writes `sw.js` with the list of built files (T173). */
 export function serviceWorker(source: EngineSource): Plugin {
   return {
     name: "opd-service-worker",
     apply: "build",
+    // A file in the list that was not written would leave the site without its service worker, and nobody would see why.
+    writeBundle({ dir }) {
+      const listed = JSON.parse(readFileSync(`${dir}/sw.js`, "utf8").match(/const FILES = (\[.*?\]);/s)![1]) as string[];
+      const absent = listed.filter((file) => file !== "./" && !existsSync(`${dir}/${file}`));
+      if (absent.length) this.error(`sw.js lists files that the build has not written: ${absent.join(", ")}`);
+    },
     generateBundle(_, bundle) {
       const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html" && !file.startsWith("engine/")).sort();
-      const files = ["./", ...built, ...PUBLIC];
+      // The further languages are kept when they are used, so that nobody downloads all of them (T1434); nor their fonts (T1444).
+      const further = new Set(LANGUAGES.filter(isFurther).map((l) => Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(`virtual:texts/${l}`))?.fileName));
+      const files = ["./", ...built.filter((file) => !further.has(file) && !isScriptFont(bundle[file])), ...PUBLIC];
       const code = readFileSync(fileURLToPath(new URL("./worker.js", import.meta.url)), "utf8");
       const hash = createHash("sha256").update(code).update(JSON.stringify(files));
       for (const file of Object.values(bundle)) hash.update(file.type === "chunk" ? file.code : file.source);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import type { AnalysisResult } from "@/engine/bootstrap";
-import { formatNumber } from "@/lib/format";
+import { formatExponent, formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import { List } from "./StudyTools";
 import { NrtlComparison } from "./TransferTools";
@@ -68,7 +68,7 @@ const FIGURES = [["ph", "number", 2], ["mean_activity_coefficient", "number", 3]
 function State({ result, kind, rows }: { result: AnalysisResult; kind: string; rows: Row[] }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
-  const show = (v: number | null | undefined, digits: number) => (v == null ? "–" : v !== 0 && Math.abs(v) < 1e-3 ? v.toExponential(2) : formatNumber(v, i18n.resolvedLanguage, digits));
+  const show = (v: number | null | undefined, digits: number) => (v == null ? "–" : v !== 0 && Math.abs(v) < 1e-3 ? formatExponent(v, i18n.resolvedLanguage, 2) : formatNumber(v, i18n.resolvedLanguage, digits));
   const head = "px-2 py-1.5 text-right font-medium first:text-left";
   const cell = "num px-2 py-1 text-right";
   const energy = units.unit("molar_energy");

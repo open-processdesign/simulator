@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
 
 /** Collects what must never happen: uncaught errors in the page. */
@@ -28,4 +29,17 @@ export async function streamRow(page: Page, quantity: string): Promise<number[]>
   await expect(row).toHaveCount(1);
   const cells = await row.getByRole("cell").allInnerTexts();
   return cells.slice(1).map((text) => Number(text.replaceAll(",", ""))); // the first cell is the unit
+}
+
+/** Changes the language in the list on the desktop page; the list is found by its values, since its label is translated. */
+export async function chooseLanguage(page: Page, language: string) {
+  await page.locator('select:has(option[value="tr"]):visible').first().selectOption(language);
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
+}
+
+/** The flowsheet as *Save as file* writes it, in the English app. */
+export async function savedFile(page: Page): Promise<unknown> {
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as file" }).click();
+  return JSON.parse(await readFile(await (await download).path(), "utf8"));
 }

@@ -1712,6 +1712,16 @@ That the methods agree is never shown as accuracy. The list of steady results is
 - **An order appears only** for one quantity of one named case, and only among at least two methods for which the measurements are independent and every point was found. The errors of the others stand in the table without a place in the order. There is no order over quantities, cases or the flowsheet.
 - **Report.** `report/methods.ts` prints every card in the words of the screen (`thermo/methodTexts.ts`), as PDF or Word.
 
+## D943 — A second liquid that nobody measured leaves nothing out (Claude, Duet; T1417)
+
+The maintainer asked for the cause of the three methods that were left out though right (`docs/VALIDATION.md`), without a rule for those mixtures and without a wider tolerance. This changes point 1 of the facts in D935 and one point of D936.
+
+- **Second liquid.** NRTL, UNIQUAC and modified UNIFAC (Dortmund) agreed on a second liquid of tetrahydrofuran and water that is not there. A stricter agreement between them was tried first (also about the azeotrope between the two liquids): it repaired this pair and failed on tert-butanol with water and methanol with heptane, which had not been looked at before. So agreement of fitted parameters is no proof here. The elimination by it (`one_liquid`, `misses_second_liquid`) is now the caution `second_liquid_likely`. It still leaves a method out where the solubility in water is measured (Henry's constant, below 0.01).
+- **The azeotrope of such a pair** stays a fact. An azeotrope of Wilson counts for it; that Wilson has none does not, because it cannot give the second liquid.
+- **`nonpolar_only`** yields to what is known of the pair for every method, not only for activity models. Grayson–Streed was left out for two mixtures that it describes.
+- **Numbers.** 44 pairs: right methods left out 3 → 0, wrong ones that remain 94 → 97. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
+- **The screen says it.** Above the methods that remain stands that none of them is proven right.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
@@ -1868,6 +1878,63 @@ Not covered: the search for the temperature of a flash, the integration of a rea
 
 The K-values of the user and of Grayson and Streed were described as those of an equation of state in the steps of a flash drum. They now have steps of their own.
 
+## D921 — Numbers that can be read two ways (Claude, Duet; T1432)
+
+A comma and a point are both read as the decimal sign, as before. 1,234 typed in English can also mean 1234 with a thousands separator, so the field now says "Read as 1.234, not as 1234." The hint appears when one to three digits, the first not zero, stand before the sign, exactly three behind it, and the sign is not the decimal sign of the language of the app. It stays after the field is left, because the field then shows the number in its own way and the difference is easy to miss. Boxes for rows of data name the first such number and count the others.
+
+Refusing such numbers or asking about each was left out: most people who type 1,234 mean the decimal, and what was read does not change.
+
+## D922 — What the tests ask of every language (Claude, Duet; T1433)
+
+`web/src/i18n/languages.ts` lists the languages; the tests go through that list, so a new language is tested without new test code. `checkTexts` compares each text with the English one: nothing missing or unexpected, the same placeholders, every number, every sign of a formula (indices, exponents, Greek letters) and every unit in square brackets. The plural forms are those that the language has (`Intl.PluralRules`), not those of English. A language may write a few units in its own way ("sa" for h in Turkish); these stand in one list.
+
+What a program cannot see is whether a sentence is right. That stays with a reader.
+
+The decimal sign, the separator of tables for a spreadsheet and small numbers such as 1.2e-5 now follow the language everywhere from one function; before, Turkish was named in seven places, and the salt solution tool showed a point in Turkish.
+
+## D923 — One file for each further language, by the English sentence (Claude, Duet; T1434)
+
+English and Turkish stay as they are. Every other language has one file, `web/locales/more/<language>.json`, that maps the English sentence to its translation.
+
+- **By sentence, not by key.** 8400 texts are 6850 different sentences, so each is translated once and a term keeps its translation. If somebody changes an English text, the old translation no longer fits and is not used: the app shows the new English text instead of a wrong sentence. The few places where the same English word means two things ("Unit" as equipment or as unit of measurement) go by their key.
+- **Who adds a text writes English and Turkish only.** The site is built with English wherever a translation is missing, and the build says how many there are; no test fails for it.
+- **Nobody downloads a language that is not chosen.** The service worker leaves the further languages out of its list and keeps one once it is used, so it also works without a network.
+- The menu names each language in that language and carries a note until a person has read the texts.
+
+## D924 — Glossary (Claude, Duet; T1435)
+
+`web/locales/glossary.json` holds 65 terms in the thirteen planned languages and the words that every language keeps: names of methods, people and standards, and short names such as NPSH. Formulas, numbers and units are kept by the test of the texts (D922).
+
+**What has a source and what has not.** Each term names the book that defines it. The translations come from a language model and have no source of their own: the open term banks that were tried cannot be read from here or hold only some of the languages, and a source that nobody has opened is not written down. They are as unreviewed as the texts, and the menu says so for each language.
+
+A term that stands alone in the app must have the translation of the glossary, and a kept word must stay; the test fails otherwise. Inside a sentence a term can be inflected or left out, so `looseTerms` gives a list to read and no error.
+
+## D925 — How the further languages were translated (Claude, Duet; T1436–T1443, T1445–T1448, T1450)
+
+Thirteen languages: Spanish, Brazilian Portuguese, German, French, Italian, Polish, Dutch, Indonesian, Hindi, Simplified Chinese, Japanese, Korean and Arabic. A language model translated the 7400 different sentences of each, by the glossary (D924), with the Turkish text as a hint where a short word is ambiguous. **Nobody who speaks these languages and knows the subject has read them.** The menu, the file and the guide say so in the language itself, until somebody has.
+
+What a program can check is checked for every sentence: placeholders, numbers, formulas, units, kept words, glossary terms and the forms of the plural. What it cannot check is whether a sentence reads well or picks the term that engineers use; `npm run languages -- <language>` lists the sentences where a term of the glossary is missing, as a start for a reader.
+
+Titles of examples, lessons and published cases are data, not texts of the app, and stay in English there.
+
+## D926 — Fonts of other scripts (Claude, Duet; T1444)
+
+Noto Sans for Devanagari, Simplified Chinese, Japanese, Korean and Arabic, under the SIL Open Font License like the other fonts, from the same source of packages. The site holds about 27 MB more, but a visitor loads only the font of the chosen language, and of the large ones only the parts with the characters on the page. The service worker keeps what was used and lists none of it beforehand. Without a network and without that part, the device uses a font of its own.
+
+**Print.** The page that is printed gets the same font, and the print dialog waits for it. **Word.** The file names a font that Word brings along for the script (Microsoft YaHei, Yu Gothic, Malgun Gothic, Nirmala UI, Arial) and does not contain it: embedding a Chinese font would make every report several megabytes larger, and Word replaces a missing font by one that has the script.
+
+## D927 — Right to left (Claude, Duet; T1449)
+
+The page, its tables, windows and reports go from right to left in Arabic. The canvas of the flowsheet, drawings, charts, formulas, code and numbers keep their direction.
+
+- **No other class names.** The code has several hundred places that say left or right. The build turns them into start and end, which is the same in every language from left to right. So nobody has to learn new names, and a new screen is right in Arabic without a thought. The style sheet of the canvas package is left alone.
+- **Values inside a sentence** are held together by two invisible signs, because "−5 °C" would otherwise be turned around between Arabic words. They are taken out of every file that is saved.
+- **Word** gets paragraphs and tables from right to left; columns with numbers stay as they are.
+
+## D928 — User guide in the further languages (Claude, Duet; T1451)
+
+One file for each language beside the English guide, line for line, with the words of the app for buttons and tools, and a note at the top that nobody has reviewed it and that the English guide counts. The English and Turkish guides go on changing with every feature; the others do not have to, so no test compares them. The note covers the time in between.
+
 ## D919 — From a result to its calculation (Claude, Duet; T1410)
 
 An information button opens a window with the one step that gave the number; all steps of the same unit, stream or cost are behind a fold. The stream table has one button for each row, not for each cell, and the stream is chosen in the window: a button in every cell of a plant with 100 streams would hide the numbers and add thousands of stops for the keyboard. Utilities and equipment work the same way, one button for each row.
@@ -1905,6 +1972,12 @@ The Study NPV is a before-tax comparison with fixed annual revenue. Use USD, who
 Solve two independent editable documents without an active Study. For pressure equipment, use the original outlet pressure and a separate trim heater or cooler to match temperature. Report shaft power, intercooling and trim duties separately. For exchangers use the original duty and pressure drops. Flow arrangements compare required UA, not installed area. Plate geometry must supply sufficient area with the entered plate count and angle and model defaults elsewhere.
 
 Compare inlet, outlet and process boundary temperature, pressure, molar flow, vapour fraction and mole fractions and exchanger duty. Relative 1e-7 and absolute 1e-9 in engine units are numerical identity checks for two solves with the same model, not validation tolerances. Reject a mismatch. A missing equipment correlation cannot contribute a zero capital cost.
+
+## D955 — Sampled Study comparison (T1506)
+
+Enumerate one design input on an evenly spaced grid for a small flowsheet. Use the same seeded T159I Latin hypercube at each point. Report the best nominal point and the best arithmetic mean among designs satisfying every sampled constraint. Neither is a guarantee beyond the grid or draws. A failed simulation ends the comparison. Never average a reduced sample.
+
+Limit the interactive grid to 256 simulations including one nominal run per design, consistent with the existing exhaustive Study grid size. Exclude Adjust because it would make the count unpredictable. Each worker step runs one simulation and retains completed rows. The current design is eligible only after its last sample.
 
 ## D956 — Freeze and compare Study projects (T1507)
 

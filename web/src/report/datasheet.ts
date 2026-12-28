@@ -6,6 +6,7 @@
  */
 import type { TFunction } from "i18next";
 import type { EngineIssue } from "@/engine/bootstrap";
+import { isRtl } from "@/i18n/scripts";
 import { issueText } from "@/flowsheet/SidePanel";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
@@ -113,13 +114,13 @@ ${d.sections.map((s) => `<h2>${esc(s.title)}</h2>${table(s.table, s.table.head.l
 <h2>${esc(d.labels.assumptions)}</h2><ul>${d.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
 <h2>${esc(d.labels.revision)}</h2>${table(d.revision, false)}
 <p class="note">${esc(disclaimer)}</p></section>`;
-  return `<!DOCTYPE html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+  return `<!DOCTYPE html><html lang="${esc(lang)}" dir="${isRtl(lang) ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
 @page { size: A4; margin: 14mm; }
 body { font: 9.5pt/1.35 Helvetica, Arial, sans-serif; color: #1F1D1A; }
 .sheet { break-after: page; } .sheet:last-child { break-after: auto; }
 h1 { font-size: 15pt; margin: 0 0 4pt; } h2 { font-size: 10.5pt; margin: 10pt 0 3pt; border-bottom: 1px solid #D9733B; padding-bottom: 2pt; }
-table { border-collapse: collapse; margin: 2pt 0 4pt; width: 100%; } th, td { border: 1px solid #E6E1D8; padding: 2pt 4pt; text-align: left; }
-th { background: #F6F3EE; font-weight: 600; } .n { text-align: right; font-variant-numeric: tabular-nums; } td:empty { height: 12pt; }
+table { border-collapse: collapse; margin: 2pt 0 4pt; width: 100%; } th, td { border: 1px solid #E6E1D8; padding: 2pt 4pt; text-align: start; }
+th { background: #F6F3EE; font-weight: 600; } .n { text-align: right; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; } td:empty { height: 12pt; }
 dl { display: grid; grid-template-columns: max-content auto; gap: 1pt 10pt; margin: 4pt 0; } dt { color: #6B655C; } dd { margin: 0; }
 .note { color: #6B655C; font-size: 8pt; }
 </style></head><body>

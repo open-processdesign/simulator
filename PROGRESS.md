@@ -2960,6 +2960,39 @@ The whole live site tried in Chromium beside a build of 65f3a4d, the version bef
 - not done: no button beside the figures of the other analysis tools, which have no steps.
 - next / blockers: T1411 needs T1401.
 
+## 2026-12-27 · T1432 · Claude (Duet)
+- done: a hint at every number field, table cell and box for rows of data when a typed number has two readings (D921).
+- checked: tests in both languages, for what gives a hint and what does not; the reading itself has the same test as before.
+- results that change: none.
+- not done: fields of type "number" (a few counts and tolerances), where the browser reads the number.
+- next / blockers: T1433.
+
+## 2026-12-27 · T1433 · Claude (Duet)
+- done: tests for each language of the list: texts, placeholders, numbers, formulas and units; print, Word and table with the same numbers as in English; every view without an error and within the width of a phone; the flash drum solved in each language gives the same file (D922).
+- checked: the test of the texts finds each kind of mistake that is put into it; Turkish passes with 8423 texts.
+- results that change: none. In Turkish small numbers of the salt solution tool have a decimal comma.
+- next / blockers: T1434.
+
+## 2026-12-27 · T1434 · Claude (Duet)
+- done: a further language is one file and one line in the list of languages; missing texts appear in English and are counted by the build (D923).
+- checked: a site built with a nearly empty test language (8444 texts missing) passes the language tests; the start stays at 406 of 420 kB; the service worker lists only English and Turkish.
+- results that change: none.
+- next / blockers: T1435.
+
+## 2026-12-27 · T1435 · Claude (Duet)
+- done: a glossary with 65 terms in thirteen languages, the words that stay as they are, and the checks that use them (D924).
+- checked: a kept word that was translated and a term translated in another way are reported in a test.
+- results that change: none.
+- known limits: the terms have a source for their meaning; the translations have none and wait for a person who knows the subject.
+- next / blockers: T1436.
+
+## 2026-12-27 · T1436–T1451 · Claude (Duet)
+- done: thirteen further languages with the texts of the app (D925), fonts for their scripts on the site, in print and in Word (D926), Arabic from right to left (D927), and the user guide in each (D928).
+- checked: no text missing and no mistake found by the tests of the texts; the fonts and the direction in the browser test, on the page and in the page that is printed; the Word file from right to left in a test. The start of the site stays within its limit, and a language that is not chosen loads nothing.
+- results that change: none; the flash drum gives the same file in all fifteen languages.
+- known limits: machine translations that nobody has reviewed. Titles of examples, lessons and published cases are English in the further languages.
+- next / blockers: a reader for each language.
+
 ## 27 December 2026 — T1411: limits, other ways and evidence at the step (Claude, Duet)
 
 A fold at every calculation step shows the range of use with its source, what else the app offers, and the published cases of the unit (D920). Costs send the range of their correlation with the step, so the app prints it beside the size that was used. The limits of the property methods come from the data file of T1412 and the cases from T1401; nothing is copied. The tests cover the choice of limits, a unit with a method of its own, a size outside its range, and the published cases.
@@ -2979,6 +3012,25 @@ A fold at every calculation step shows the range of use with its source, what el
 - Tested changed objective, changed constraint, failure on the repeat, failed trials, exhaustive conflicts and a heater above reported ranges. Nine Study UI tests passed. Checked the result panel in English and Turkish with calculated heater data.
 - Next / blockers: T1504. G1 stays closed.
 
+## 2026-12-28 · T1409–T1411, T1432–T1451 · Claude (Duet)
+- done: the texts that came with T1505 in the thirteen further languages; the trial of the live site opens the calculation of results (part `steps`) and every further language (part `further`), with pictures.
+- results that change: none.
+
+## 2026-12-28 · T1450–T1451 · Claude (Duet)
+- done: three small faults seen on the live site after the languages went out: the closed language list took about a fifth of the header, an English process name was cut at its start in Arabic, and the count of units and streams in the status bar read in the wrong order in Arabic.
+- results that change: none.
+
+## 2026-12-28 · T1417 · Claude (Duet)
+
+- done: the three methods that were left out though right remain now. A second liquid that only fitted parameters give is a caution, and any method may show that it describes a polar pair (D943). The method screen says that a method in the list is not proven right, in all languages.
+- results that change: Wilson is no longer left out for pairs such as 1-butanol and water. 44 known mixtures: 3 → 0 right methods left out, 94 → 97 wrong ones remain. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
+- next / blockers: none.
+## 2026-12-28 · T1453 · Claude (Duet)
+- done: a part `advice` in the trial of the live site. It presses *Calculate* for every advice of every example, reads the table on the screen, and opens and runs each changed copy.
+- checked on the live site (b4ac20c, run 52190040972): 24 pieces of advice in 8 examples, from 9 rules, and the three of cumene again in Turkish on a phone. No error. Outcome, yearly cost, running cost and payback are those of the engine outside the browser; one running cost of 2.6 million differs by 0.03 USD. Every changed copy that is offered solved again to the same streams.
+- known limits: the other 13 examples have no advice. The further languages were not tried here.
+- results that change: none.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.
@@ -2988,6 +3040,11 @@ A fold at every calculation step shows the range of use with its source, what el
 - Matched valve/expander, single/intercooled compressor and exchanger alternatives under Optimisation (#421). Results open as editable copies. D954 describes matching and limits.
 - Eight engine tests passed, including rejected mismatches and reopening both variants. Eleven interface tests and TypeScript passed. Checked the plate form in English and Turkish.
 - Next / blockers: T1506 is independent of this comparison. G1 stays closed.
+
+## 2026-12-27 · T1506 · ChatGPT
+- Sampled Study preview with an announced solve count and resumable steps (#422). See validation/T1506.md and D955.
+- The independent 33-solve heater scan agreed at every point. The nominal and sampled settings differ, and a constraint moves the sampled choice. Tested failed scenarios, invalid budgets, input overlap and the count before starting. Checked English and Turkish forms.
+- Next / blockers: T1507 after the two open Study tasks. G1 stays closed.
 
 ## 2026-12-27 · T1507 · ChatGPT
 - Compare up to three verified designs with objective, inputs and constraint values. Open or download a separate editable OPD file for each (#423).

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NumberReadings } from "@/components/NumberReading";
 import { Button } from "@/components/ui/button";
 import { NumberCell } from "@/components/NumberCell";
 import { QuantityField } from "@/components/QuantityField";
@@ -48,6 +49,7 @@ export function PriceRecords() {
       <label className="flex flex-col gap-1 text-sm text-muted">{label}
         <textarea value={f[key]} onChange={(e) => set({ [key]: e.target.value })} rows={rows} spellCheck={false} className="num rounded-sm border border-border-strong bg-surface p-2 text-sm text-text" />
       </label>
+      <NumberReadings text={f[key]} />
       <p className="text-xs text-subtle">{text(`${key}_help`)}</p>
     </>
   );

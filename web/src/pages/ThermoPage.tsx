@@ -4,6 +4,7 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDraftText } from "@/components/useDraftText";
 import { cn } from "@/lib/utils";
+import { NumberReading, useNumberReading } from "@/components/NumberReading";
 import { parseNumber } from "@/lib/format";
 import { NUMBER_KEYPAD } from "@/lib/inputMode";
 import { useEngine } from "@/engine/EngineProvider";
@@ -300,6 +301,7 @@ export function ParamInput({ label, value, digits, lang, onSet }: {
   const show = (v: number) => v.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
   const shown = show(value);
   const [text, setText] = useDraftText(shown);
+  const { typed, setTyped } = useNumberReading(text);
   const invalid = parseNumber(text) === null;
 
   const commit = () => {
@@ -309,18 +311,21 @@ export function ParamInput({ label, value, digits, lang, onSet }: {
   };
 
   return (
-    <input
-      aria-label={label}
-      aria-invalid={invalid}
-      inputMode={NUMBER_KEYPAD}
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-      className={cn(
-        "num h-7 w-24 rounded-sm border bg-surface px-2 text-right text-sm",
-        invalid ? "border-error" : "border-border-strong",
-      )}
-    />
+    <span className="relative inline-block">
+      <input
+        aria-label={label}
+        aria-invalid={invalid}
+        inputMode={NUMBER_KEYPAD}
+        value={text}
+        onChange={(e) => { setText(e.target.value); setTyped(e.target.value); }}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+        className={cn(
+          "num h-7 w-24 rounded-sm border bg-surface px-2 text-right text-sm",
+          invalid ? "border-error" : "border-border-strong",
+        )}
+      />
+      <NumberReading typed={typed} />
+    </span>
   );
 }

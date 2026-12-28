@@ -22,9 +22,11 @@ test("the methods for a mixture stand side by side, and the choice can be undone
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   const remains = page.getByRole("table", { name: "Methods that remain" });
   await expect(remains).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByText(/two liquids when it boils/).first()).toBeVisible();
+  await expect(page.getByText(/^A method in this list is not proven right/)).toBeVisible();
+  await expect(page.getByText(/azeotrope; whether a second liquid forms is open/).first()).toBeVisible();
+  await expect(remains.getByRole("row", { name: /Wilson/ })).toContainText("May miss a second liquid");
   await page.getByText(/^Left out \(/).click();
-  await expect(page.getByRole("table", { name: /^Left out/ }).getByRole("row", { name: /Wilson/ })).toContainText("Cannot give a second liquid");
+  await expect(page.getByRole("table", { name: /^Left out/ }).getByRole("row", { name: /Raoult/ })).toContainText("Cannot give the azeotrope");
   expect(await page.locator("main").innerText()).not.toMatch(/\bmethod_search\./);
   await expect(page.getByRole("radio", { name: /^Peng–Robinson/ })).toBeChecked();
   await remains.getByRole("button", { name: "Use NRTL" }).click();

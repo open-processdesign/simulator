@@ -1,4 +1,5 @@
 import { StudyDesigns, type Design } from "./StudyDesigns";
+import { SampledResults, type SampleGrid } from "./SampledResults";
 import { StudyCheck, StudyConflicts, type Conflict, type CheckedPoint } from "./StudyCheck";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,8 +8,8 @@ import { useEngine } from "@/engine/EngineProvider";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import type { Quantity } from "@/opd/types";
 
-type Step = AnalysisResult & { designs?: Design[]; reason?: string; conflicts?: Conflict[]; optimum?: CheckedPoint; solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
-type Props = { mode: "optimize" | "uncertainty" | "pareto"; doc: unknown; request: unknown };
+type Step = AnalysisResult & { designs?: Design[]; sample_grid?: SampleGrid; reason?: string; conflicts?: Conflict[]; optimum?: CheckedPoint; solves: number; paused: boolean; best?: Quantity[]; accepted?: number; last?: Quantity[] };
+type Props = { mode: "sample_grid" | "optimize" | "uncertainty" | "pareto"; doc: unknown; request: unknown };
 
 const values = (list: Quantity[]) => list.map(q => `${q.value.toPrecision(6)} ${q.unit}`).join(", ");
 
@@ -90,6 +91,7 @@ function Preview({ mode, doc, request }: Props) {
     </p>}
     {!!step?.conflicts?.length && <StudyConflicts conflicts={step.conflicts} />}
     {step?.optimum && <StudyCheck point={step.optimum} />}
+    {step?.sample_grid && <SampledResults grid={step.sample_grid} paused={step.paused} />}
     {!failed && step?.best && <p>{t("studyStarts.best")}<br />{values(step.best.slice(0, -1))} → {values(step.best.slice(-1))}</p>}
     {step?.designs && <StudyDesigns rows={step.designs} />}
     {!!step?.points?.length && <details><summary>{t("studyBudget.front")} ({step.points.length})</summary>

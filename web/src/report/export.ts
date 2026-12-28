@@ -1,5 +1,6 @@
 import { getWorkspace } from "@/state/workspace";
 import type { TFunction } from "i18next";
+import { plain } from "@/i18n/scripts";
 import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
@@ -42,7 +43,7 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
   }
   const chosen = inOrder(parts, wanted);
   if (kind === "pdf") render.printHtml(render.reportHtml(model, chosen, lang ?? "en"));
-  else save(await render.reportDocx(model, chosen), fileName(doc).replace(/\.opd\.json$/, design ? "-design-report.docx" : "-report.docx"));
+  else save(await render.reportDocx(model, chosen, lang), fileName(doc).replace(/\.opd\.json$/, design ? "-design-report.docx" : "-report.docx"));
 }
 
 /** The report of a comparison of distillation sequences (T1375), printed or as a Word file. */
@@ -50,7 +51,7 @@ export async function exportSequenceReport(kind: "pdf" | "docx", texts: Sequence
   const [{ sequenceReport }, render] = await Promise.all([import("./sequences"), import("./render")]);
   const { model, parts } = sequenceReport(texts);
   if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, texts.lang ?? "en"));
-  else save(await render.reportDocx(model, parts), `${name}-report.docx`);
+  else save(await render.reportDocx(model, parts, texts.lang), `${name}-report.docx`);
 }
 
 /** The report of a comparison of property methods (T1422), printed or as a Word file. */
@@ -58,14 +59,14 @@ export async function exportMethodReport(kind: "pdf" | "docx", report: MethodRep
   const [{ methodReport }, render] = await Promise.all([import("./methods"), import("./render")]);
   const { model, parts } = methodReport(report, t, units, lang);
   if (kind === "pdf") render.printHtml(render.reportHtml(model, parts, lang ?? "en"));
-  else save(await render.reportDocx(model, parts), fileName(report.doc).replace(/\.opd\.json$/, "-methods.docx"));
+  else save(await render.reportDocx(model, parts, lang), fileName(report.doc).replace(/\.opd\.json$/, "-methods.docx"));
 }
 
 function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = name;
+  a.download = plain(name);
   document.body.appendChild(a);
   a.click();
   a.remove();

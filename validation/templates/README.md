@@ -16,6 +16,10 @@ Limits predate the run in commit 8050574. [CSV](petrochemical.csv).
 
 Inputs, assumptions, known gaps and source pointers stay beside the projects. No comparison validates operation away from its saved point.
 
+The maintainer subsequently supplied the original WVU Unit 800 PDF. See the
+[T1525 source audit and D972 validation plan](../T1525.md) for the source,
+the discrepancies and the scope of the next comparisons.
+
 ## Nieminen methanol unit checks (T1530)
 
 Run `python validation/templates/replay.py nieminen` for the two isolated

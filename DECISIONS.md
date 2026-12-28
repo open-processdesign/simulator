@@ -2160,6 +2160,91 @@ allowance. Use bed equilibrium at each published outlet T and P only as an
 unscored thermodynamic diagnostic. A fixed-conversion replay or a purge
 derived from the same outlet rates adds no independent material checks.
 Stop after the source audit and this decision until the maintainer commits.
+
+## D972 - Prospective WVU Unit 800 checks (T1525)
+
+Use the base point in Richard Turton's WVU *Cumene Production - Change in
+Reactor Conditions*, Appendices 1 and 2. Preserve the printed stream values.
+For source balances allow half the last printed place per term (0.005 kmol/h
+or 5 kg/h). Propagate those intervals through molecular weights, formulas and
+stoichiometry. Read dashes as zero for bookkeeping and leave their detection
+limits unspecified. For future numerical conservation tests use 1e-6 of each
+conserved inlet total, with a floor of 1e-9 in kg/h or kmol/h on its own basis.
+
+| Candidate comparison at the published point | Limit | Reason |
+| --- | --- | --- |
+| E-803 and E-805 heat removed, from the cooling-water side | 7% relative to the magnitude of the printed duty | Two temperatures rounded to whole degrees can give up to 1 K error on a 15 K rise. The remaining allowance covers the flow, pressure and duty rounding. Use IAPWS-IF97 for liquid water at the Table 2 inlet and outlet T and P. |
+| V-802 liquid propylene and propane rates, once the source property settings are available | 4% of each printed rate plus 0.005 kmol/h | Both are minor liquid constituents sensitive to partitioning. Use the upper end of the repository's standard simulator-flow tolerance and one half-digit for rounding. |
+
+The two cooling-water checks are isolated utility balances. They establish
+agreement between the utility table and the reported condenser duties. Use
+Stream 8 composition and component rates with 90 °C and 175 kPa imposed for
+any future isolated flash comparison. Keep the flash partial pending the
+property method and binary settings. Report complementary vapour rates and
+phase totals as dependent quantities. Carry out mixer material balances with
+the printed inlet component rates. Defer mixer temperatures until the
+enthalpy and inlet pressure-conditioning inputs are known. Keep the
+Stream 3 discrepancy, matched reactor model, columns and closed recycle partial.
+The existing open-loop replay adds no new comparisons in this task. No
+operating range follows from a single point under D960.
+
+### R-801 cooled packed-bed comparison
+
+Use Stream 7 and the printed kinetics as inputs. Table 1 gives 350 °C at
+both ends. Table 2 and Appendix 2 describe steam generation, and the printed
+duty implies a wall-area-weighted mean gas temperature of about 377 °C for
+constant 254 °C coolant and uniform U. The isothermal conversion is a
+diagnostic. The shell temperature profile and original thermodynamic model
+are unavailable, so the cooled calculation is conditional.
+
+Use the reported 6.50 m³ for catalyst inventory, distributed uniformly over
+the 6 m length of the 234 parallel tubes. Use the printed U and 342 m² as a
+pair and distribute their product uniformly. The U area basis is unspecified.
+Use the published bulk density once to convert per-catalyst-mass rates to
+bed-volume rates, with no voidage multiplier or additional effectiveness
+factor. Use identical flow per tube, ideal-gas concentrations, constant
+254 °C boiling coolant and a linear pressure profile between 3,075 and
+3,025 kPa. Use existing gas-phase formation enthalpies and temperature-dependent
+ideal-gas heat capacities for all five species. Compute each reaction
+enthalpy at local T from stoichiometry and sensible increments from 298.15 K.
+Keep outlet temperature and heat removed free. The current packed-bed API
+supports cooling but cannot impose a linear pressure profile or use this
+variable-property balance. A standalone validation calculation can reuse
+the existing rate laws and property data without changing the packed-bed API
+or inventing Ergun inputs. No calibration to Stream 8 or the reported duty.
+
+| R-801 quantity | Published reference | Limit | Reason |
+| --- | --- | --- | --- |
+| Propylene conversion | (107.89 − 8.86) / 107.89 | 2 percentage points absolute | Allows a modest difference for the ideal-gas and shell-side approximations while checking overall reaction progress. |
+| Cumene outlet | 94.39 kmol/h | 4% relative plus 0.005 kmol/h | Uses the upper standard flow limit and the print allowance for the main product. |
+| p-DIPB outlet | 2.79 kmol/h | 10% relative plus 0.005 kmol/h | The lower-flow side product is especially sensitive to the hot spot through its higher activation energy. |
+| Outlet temperature | 350 °C | 5 K absolute | Covers a modest thermal-model difference with uniform U and the constant boiling-temperature approximation. |
+| Heat removed | 9,840 MJ/h | 7% relative | Screens the integrated wall heat against the published duty with the same relative limit as the other utility duties, allowing for the simplified shell-side boundary. |
+
+The standalone calculation tests the source data and the property data. It is
+no evidence for the simulator's own bed model. Run the same bed once more with
+the existing packed-bed entry point and judge it by the same limits in its own
+column. Its fixed inputs are constant pressure at the 3,050 kPa midpoint, the
+same UA per length and constant 254 °C coolant, and constant heat capacity
+and reaction enthalpies taken from the same property data at 377 °C and the
+Stream 7 composition. That temperature comes from the reported duty, U and
+area. Report both runs, also when only one meets a limit.
+
+Use conversion and p-DIPB rate as the two independent material coordinates.
+Cumene follows from those extents and the feed by stoichiometry. Outlet
+temperature is the independent thermal coordinate. Compare the integrated
+wall duty to the separately reported duty as an energy consistency check.
+For fixed inlet and outlet states and extents the first law determines the
+duty, so count three independent comparisons and show all five deviations.
+
+Report the unscored peak temperature and axial location, area-weighted mean
+temperature, and changes in the five results for one-at-a-time perturbations:
+the 6.4028 m³ tube volume, inlet temperature ±1 K, coolant temperature ±1 K,
+and UA ±5%. Use tighter integration to verify the peak and heat integral
+and retain any failed or sharply sensitive run in the record. Stop before
+any solve until the maintainer commits this amendment. See
+[the audit and validation plan](validation/T1525.md).
+
 - Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
 - What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
 - Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.

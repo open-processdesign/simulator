@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "لا يُرفض تسلسل بسبب تكلفته إلا إذا كان الفرق أكبر من عدم يقينه، وهو جذر مجموع مربعي عدمي اليقين.",
   "Invented test data. None of these numbers is a result.": "بيانات اختبار مخترعة. لا رقم من هذه الأرقام نتيجة.",
   "The comparison stopped before any sequence was judged.": "توقفت المقارنة قبل الحكم على أي تسلسل.",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "مع أربعة مكوّنات أو أكثر لا يوجد سوى تقدير بالطريقة المختصرة. وهو غير متحقق منه، ولا يُقبل أي تسلسل.",
+  "Results for four components or more are not validated, and no sequence is accepted.": "النتائج لأربعة مكوّنات أو أكثر غير متحقق منها، ولا يُقبل أي تسلسل.",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "أدنى تكلفة سنوية بين التسلسلات التي أمكنت مقارنتها: {{best}}.",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "لـ {{best}} أدنى تكلفة سنوية، لكن لا يمكن تمييزه عن {{others}}.",
   "No sequence could be accepted.": "تعذّر قبول أي تسلسل.",

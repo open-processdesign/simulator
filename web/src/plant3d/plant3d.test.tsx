@@ -10,6 +10,7 @@ import { merge, paint, TONES } from "./build";
 import { drawn } from "./model";
 import { mix, paletteAt } from "./palette";
 import { PlantSection } from "./PlantSection";
+import { outline } from "./shapes";
 
 const doc = flash as unknown as Flowsheet;
 export const dim = (value: number, unit = "m", source: PlantDimension["source"] = "schematic", basis: PlantDimension["basis"] = "typical"): PlantDimension => ({ value, unit, source, basis });
@@ -29,8 +30,7 @@ it("places every item once, without an overlap", () => {
 });
 
 it("draws the outline at the dimensions of the table", () => {
-  const vessel = arrange(drawn(items))[1];
-  const { faces, tones, edges } = merge(vessel.shape.solids, 64);
+  const { faces, tones, edges } = merge(outline(drawn(items)[1]).solids, 64);
   faces.computeBoundingBox();
   const { min, max } = faces.boundingBox!;
   expect(max.y - min.y).toBeCloseTo(4.2, 6);

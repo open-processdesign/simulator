@@ -1744,6 +1744,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - Its colours are the tokens of the design system: warm greys, one orange. A button shows it on the dark tokens; the app itself has no dark mode yet.
 - "Concept drawing, not for construction" stands on the picture itself. A grid and a figure of 1.75 m give the scale.
 
+## D947 — Shapes are drawn from simple solids (T1543, T1544)
+
+- Every shape is a list of cylinders, domes, boxes and rings computed from the dimensions. No model from outside is used, and a shape can be tested without a graphics card.
+- Diameter and height of the table are those of the straight shell. Heads, skirts, legs, platforms and flanges are added in proportion; they are no dimensions and stand in no table.
+- Of several equal items three are drawn at most. The table has the full number.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

@@ -19,12 +19,11 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     ...DEVICES[browser],
-    baseURL: "http://localhost:4173/",
+    baseURL: "https://open-processdesign.github.io/simulator/",
     viewport: { width: 1440, height: 900 },
     locale: "en-US",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     launchOptions: executablePath ? { executablePath, args: ["--no-proxy-server"] } : {},
   },
-  webServer: { command: "npx vite preview --port 4173 --strictPort", url: "http://localhost:4173/", reuseExistingServer: !process.env.CI },
 });

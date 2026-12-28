@@ -24,6 +24,7 @@ test("the methods for a mixture stand side by side, and the choice can be undone
   await expect(remains).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/^A method in this list is not proven right/)).toBeVisible();
   await expect(page.getByText(/azeotrope; whether a second liquid forms is open/).first()).toBeVisible();
+  console.log("LIVE", page.url(), await page.getByText(/not proven right/).innerText(), "|", await remains.getByRole("row", { name: /Wilson/ }).innerText());
   await expect(remains.getByRole("row", { name: /Wilson/ })).toContainText("May miss a second liquid");
   await page.getByText(/^Left out \(/).click();
   await expect(page.getByRole("table", { name: /^Left out/ }).getByRole("row", { name: /Raoult/ })).toContainText("Cannot give the azeotrope");

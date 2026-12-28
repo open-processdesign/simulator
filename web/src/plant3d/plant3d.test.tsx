@@ -3,6 +3,10 @@ import { expect, it, vi } from "vitest";
 import type { EngineClient } from "@/engine/client";
 import type { PlantDimension, PlantItem } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
+import { StreamTable } from "@/results/StreamTable";
+import { UnitResultCards } from "@/results/UnitResults";
+import type { RunResults } from "@/state/RunProvider";
+import { useSelection } from "@/state/SelectionProvider";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import flash from "../../../examples/flash-drum.opd.json";
@@ -75,4 +79,25 @@ it("moves equipment by buttons, keeps it with the project and puts it back (T154
   fireEvent.click(screen.getByRole("button", { name: "Put all back" }));
   expect(place()).toBeNull();
   expect(calculate).toHaveBeenCalledTimes(1); // moving needs no engine
+});
+
+it("shows the results of what is selected, with the numbers of the tables (T1547)", async () => {
+  const calculate = vi.fn(async () => ({ ok: true, issues: [], plant_items: items.slice(0, 2), plant_lines: [{ stream: doc.streams[0].id, diameter: dim(0.15) }] }));
+  const id = doc.streams[0].id, results = { engine: "reference", engine_version: "1", converged: true, units: { "F-101": { duty: { value: 123456, unit: "W" } } },
+    streams: { [id]: { temperature: { value: 365.4, unit: "K" }, pressure: { value: 101325, unit: "Pa" }, molar_flow: { value: 27.8, unit: "mol/s" } } } } as unknown as RunResults;
+  const Both = () => { const { setSelection } = useSelection(); return <><button type="button" onClick={() => setSelection({ kind: "stream", id })}>pick</button>
+    <PlantSection doc={doc} results={results} /><div data-testid="cards"><UnitResultCards results={results} doc={doc} /></div><div data-testid="streams"><StreamTable results={results} doc={doc} /></div></>; };
+  renderWithApp(<Both />, doc, () => ({ ...fakeEngine(), calculate }) as unknown as EngineClient);
+  const table = within(await screen.findByRole("table", { name: "Dimensions of the equipment" }));
+  fireEvent.click(table.getByRole("button", { name: /^F-101/ }));
+  const panel = () => within(screen.getByRole("region", { name: "Selected in the plant" }));
+  const value = [...within(screen.getByTestId("cards")).getByText("Duty").parentElement!.children].map((x) => x.textContent);
+  expect([...panel().getByText("Duty").parentElement!.children].map((x) => x.textContent)).toEqual(value);
+  expect(panel().getByText("From the results of the unit.", { exact: false })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "pick" }));
+  const cells = (within_: ReturnType<typeof within>) => within_.getByRole("rowheader", { name: /^Temperature/ }).closest("tr")!.textContent;
+  expect(cells(panel())).toBe(cells(within(screen.getByTestId("streams"))));
+  expect(panel().getByText("0.15 m")).toBeInTheDocument();
+  fireEvent.click(panel().getByRole("button", { name: "Clear the selection" }));
+  expect(screen.queryByRole("region", { name: "Selected in the plant" })).toBeNull();
 });

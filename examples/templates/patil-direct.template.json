@@ -72,5 +72,13 @@
   "validation": "reference_cases",
   "cases": [
     "validation/patil-direct.case.json"
-  ]
+  ],
+  "evidence": {
+    "reference": "validation/patil-direct.case.json#/source",
+    "scope": "Fixed column specifications only. See validation/T1526.md.",
+    "gaps": [
+      "Benzene misses target. No ranking claim."
+    ],
+    "replay": "validation/templates/separation.csv"
+  }
 }

@@ -56,5 +56,13 @@
   "validation": "reference_cases",
   "cases": [
     "validation/extractive-ethanol-two-solvents-20.case.json"
-  ]
+  ],
+  "evidence": {
+    "reference": "validation/extractive-ethanol-two-solvents-20.case.json#/source",
+    "scope": "Fixed column specifications only. See validation/T1526.md.",
+    "gaps": [
+      "Table 5 uses preheated feed. Duty comparison uses total distillate mass."
+    ],
+    "replay": "validation/templates/separation.csv"
+  }
 }

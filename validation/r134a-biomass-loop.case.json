@@ -1,0 +1,299 @@
+{
+  "id": "r134a-biomass-loop",
+  "order": 2151,
+  "group": "units",
+  "title": {
+    "en": "R-134a refrigeration (biomass study)",
+    "tr": "R-134a soğutma (biyokütle çalışması)"
+  },
+  "note": {
+    "en": "PRSV comparison against REFPROP at the published point. Uses refrigerant-side compressor power.",
+    "tr": "Yayımlanan çalışma noktasında REFPROP ile PRSV karşılaştırması. Kompresörün soğutucu akışkana aktardığı güç kullanılır."
+  },
+  "source": {
+    "kind": "experiment",
+    "text": "Nakaravarayut and Prasartkaew (2026), Energies 19(17), 4128, Table 5 and sections 2.1, 2.5–2.6",
+    "url": "https://doi.org/10.3390/en19174128"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "R-134a refrigeration (biomass study)",
+    "components": [
+      {
+        "id": "r134a",
+        "name": "R-134a",
+        "cas": "811-97-2"
+      }
+    ],
+    "thermo": {
+      "package": "PRSV"
+    },
+    "units": [
+      {
+        "id": "F1",
+        "type": "feed"
+      },
+      {
+        "id": "COMP",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 1101000,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.523,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "COND",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 310.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "VALVE",
+        "type": "valve",
+        "specs": {
+          "pressure": {
+            "value": 198000,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "EVAP",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 273.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "F1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "COMP",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 273.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 198000,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 0.034949819664419006,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "r134a": 1
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "COMP",
+          "port": "out"
+        },
+        "to": {
+          "unit": "COND",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S3",
+        "from": {
+          "unit": "COND",
+          "port": "out"
+        },
+        "to": {
+          "unit": "VALVE",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S4",
+        "from": {
+          "unit": "VALVE",
+          "port": "out"
+        },
+        "to": {
+          "unit": "EVAP",
+          "port": "in"
+        }
+      },
+      {
+        "id": "RETURN",
+        "from": {
+          "unit": "EVAP",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P1",
+          "port": "in"
+        }
+      }
+    ],
+    "description": "Nakaravarayut and Prasartkaew (2026), Energies 19(17), 4128, Table 5 and sections 2.1, 2.5–2.6. PRSV replay against REFPROP for the refrigerant circuit at the published point."
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Discharge temperature",
+        "tr": "Basma sıcaklığı"
+      },
+      "path": "streams.S2.temperature",
+      "reference": 75,
+      "unit": "degC",
+      "tolerance": 3.5,
+      "gap": {
+        "en": "The PRSV replay gives a larger compression enthalpy rise than Table 5.",
+        "tr": "PRSV hesabında sıkıştırma entalpi artışı Tablo 5 değerinden daha büyük."
+      }
+    },
+    {
+      "label": {
+        "en": "Valve outlet temperature",
+        "tr": "Vana çıkış sıcaklığı"
+      },
+      "path": "streams.S4.temperature",
+      "reference": -10,
+      "unit": "degC",
+      "tolerance": 1.5
+    },
+    {
+      "label": {
+        "en": "Evaporator duty",
+        "tr": "Evaporatör ısı yükü"
+      },
+      "path": "units.EVAP.duty",
+      "reference": 0.542,
+      "unit": "kW",
+      "tolerance": 0.04892250922509225
+    },
+    {
+      "label": {
+        "en": "Condenser duty (heat into fluid)",
+        "tr": "Kondenser ısı yükü (akışkana giren ısı)"
+      },
+      "path": "units.COND.duty",
+      "reference": -0.74,
+      "unit": "kW",
+      "tolerance": 0.04067567567567568,
+      "gap": {
+        "en": "The PRSV replay gives greater condenser heat rejection than Table 5.",
+        "tr": "PRSV hesabında kondenserin attığı ısı Tablo 5 değerinden daha yüksek."
+      }
+    },
+    {
+      "label": {
+        "en": "Fluid compression power",
+        "tr": "Akışkana aktarılan sıkıştırma gücü"
+      },
+      "path": "units.COMP.power",
+      "reference": 0.198,
+      "unit": "kW",
+      "tolerance": 0.04252525252525253,
+      "gap": {
+        "en": "The PRSV replay gives a larger compression enthalpy rise than Table 5.",
+        "tr": "PRSV hesabında sıkıştırma entalpi artışı Tablo 5 değerinden daha büyük."
+      }
+    },
+    {
+      "label": {
+        "en": "Cooling COP",
+        "tr": "Soğutma COP değeri"
+      },
+      "path": "units.EVAP.duty",
+      "reference": 2.74,
+      "unit": "1",
+      "tolerance": 0.23,
+      "per": "units.COMP.power",
+      "gap": {
+        "en": "The replay gives lower refrigerant-side COP with higher compressor power.",
+        "tr": "Kompresör gücü daha yüksek olduğu için soğutucu akışkan çevriminin COP değeri daha düşük."
+      }
+    },
+    {
+      "label": {
+        "en": "Compression enthalpy change",
+        "tr": "Sıkıştırma entalpi değişimi"
+      },
+      "path": "units.COMP.power",
+      "reference": 55.5,
+      "unit": "kJ/kg",
+      "tolerance": 0.049909909909909914,
+      "per": "streams.S1.mass_flow",
+      "gap": {
+        "en": "The PRSV replay gives a larger compression enthalpy rise than Table 5.",
+        "tr": "PRSV hesabında sıkıştırma entalpi artışı Tablo 5 değerinden daha büyük."
+      }
+    },
+    {
+      "label": {
+        "en": "Isentropic compression enthalpy change",
+        "tr": "İzantropik sıkıştırma entalpi değişimi"
+      },
+      "path": "units.COMP.power",
+      "reference": 29,
+      "unit": "kJ/kg",
+      "tolerance": 0.07448275862068965,
+      "per": "streams.S1.mass_flow",
+      "times": "units.COMP.efficiency",
+      "gap": {
+        "en": "The PRSV replay gives a larger compression enthalpy rise than Table 5.",
+        "tr": "PRSV hesabında sıkıştırma entalpi artışı Tablo 5 değerinden daha büyük."
+      }
+    },
+    {
+      "label": {
+        "en": "Condenser enthalpy change",
+        "tr": "Kondenser entalpi değişimi"
+      },
+      "path": "units.COND.duty",
+      "reference": -207.5,
+      "unit": "kJ/kg",
+      "tolerance": 0.042650602409638555,
+      "per": "streams.S1.mass_flow",
+      "gap": {
+        "en": "The PRSV replay gives greater condenser heat rejection than Table 5.",
+        "tr": "PRSV hesabında kondenserin attığı ısı Tablo 5 değerinden daha yüksek."
+      }
+    },
+    {
+      "label": {
+        "en": "Evaporator enthalpy change",
+        "tr": "Evaporatör entalpi değişimi"
+      },
+      "path": "units.EVAP.duty",
+      "reference": 152,
+      "unit": "kJ/kg",
+      "tolerance": 0.04657894736842105,
+      "per": "streams.S1.mass_flow"
+    }
+  ]
+}

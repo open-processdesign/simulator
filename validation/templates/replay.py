@@ -16,12 +16,12 @@ def rows(category):
         yield from nieminen_rows()
         return
     for path in sorted((ROOT / "examples").rglob("*.template.json")):
-        meta = json.loads(path.read_text())
+        meta = json.loads(path.read_text(encoding="utf-8"))
         if meta["category"] != category:
             continue
         for source in meta["cases"]:
-            case = json.loads((ROOT / source).read_text())
-            doc = json.loads((path.parent / meta["example"]).read_text())
+            case = json.loads((ROOT / source).read_text(encoding="utf-8"))
+            doc = json.loads((path.parent / meta["example"]).read_text(encoding="utf-8"))
             if "document" in case:
                 assert {**case["document"], "description": None} == {**doc, "description": None}
             else:

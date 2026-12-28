@@ -3121,3 +3121,9 @@ A fold at every calculation step shows the range of use with its source, what el
 
 - Recorded Purdue's worked valve cycle and Nakaravarayut and Prasartkaew's Table 5 refrigerant loop in validation/T1531.md. D967 fixes comparison limits and the alternate property method before replay.
 - Next / blockers: maintainer commit first. Build and replay the two candidate templates. The article's unreported valve quality and isentropic discharge temperature remain gaps. G1 stays closed.
+
+## 2026-12-28 - T1531 refrigeration replay - ChatGPT
+
+- Added two R-134a OPD templates, English and Turkish catalog text, and paired reference cases. Both PRSV loops close. Purdue passes 13 of 13. The biomass loop passes three of ten, with seven recorded gaps under D967.
+- Replayed both cases and ran 87 affected Python tests with four workers. Template metadata paths now compare in POSIX form on Windows. The catalog contains 35 matching project and metadata pairs.
+- Next / blockers: maintainer commit. The biomass comparison remains partial pending the Table 5 REFPROP details and missing state results. T1532 follows the checkpoint. G1 stays closed.

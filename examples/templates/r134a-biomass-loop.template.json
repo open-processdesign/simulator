@@ -1,0 +1,83 @@
+{
+  "version": "1",
+  "example": "r134a-biomass-loop.opd.json",
+  "category": "refrigeration",
+  "source": "examples/templates/r134a-biomass-loop.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COMP",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COMP",
+      "field": "efficiency",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COND",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "VALVE",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "EVAP",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PRSV",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/r134a-biomass-loop.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/T1531.md",
+    "scope": "PRSV comparison against REFPROP at the published point. Uses refrigerant-side compressor power.",
+    "gaps": [
+      "Table 5 omits valve quality and isentropic discharge temperature.",
+      "Seven checks exceed D967 limits, covering discharge temperature, compression, condenser heat rejection and COP."
+    ],
+    "replay": "validation/templates/refrigeration.csv"
+  }
+}

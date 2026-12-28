@@ -33,7 +33,7 @@ def test_sidecar(path):
     assert path.name == template.example.replace(".opd.", ".template.")
     doc = read(path.parent / template.example)
     load(doc)
-    assert template.source == f"{path.parent.relative_to(ROOT)}/{template.example}#/description"
+    assert template.source == f"{path.parent.relative_to(ROOT).as_posix()}/{template.example}#/description"
     assert doc["description"].strip()
     assert "thermo.package="+doc["thermo"]["package"] in template.assumptions
     for v in template.variables:
@@ -66,7 +66,7 @@ def test_bad_references_and_limits():
 def test_evidence_matches_case_limits():
     import csv
 
-    for path in EXAMPLES.glob("*.template.json"):
+    for path in EXAMPLES.rglob("*.template.json"):
         template = Template.model_validate(read(path))
         evidence = template.evidence
         if not evidence:

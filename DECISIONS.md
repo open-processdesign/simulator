@@ -1763,6 +1763,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - The diameter is the one entered at a pipe unit or a manifold branch. No calculation in the project keeps a pipe size for a stream, so all others are drawn with 0.15 m, and the screen says that this is schematic. Lengths of the routes are not used for pressure drop or cost.
 - Equipment that was moved by hand to less than 0.8 m from its neighbour can stand in the way of that neighbour's nozzle.
 
+## D1000 — Looking around the plant and selecting (T1547)
+
+- The selection is that of the whole app: what is chosen in the plant is chosen on the flowsheet, and the other way round. The panel beside the picture uses the lists of the unit results and of the stream table, so its numbers cannot differ from theirs.
+- Orbit is the start; walking has the eyes at 1.65 m and stops at equipment. Everything a pointer does also works with keys: arrows, + and −, Home, Esc, the names in the table for selecting, the buttons for moving.
+- Names are drawn by the page over the picture. Where two would cover each other, the nearer unit keeps its name.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

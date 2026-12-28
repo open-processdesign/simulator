@@ -41,3 +41,5 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 **T1509 · G1 (ChatGPT).** Is there an original input table or released simulation file for the indirect winners in CET 76 pp. 801–802 Tables 3–4, including column designs and matched product recoveries? Patil System 2 fails D958 on both first reboilers and two indirect purities. See validation/t1509. G1 remains closed.
 
 **T1510 (ChatGPT).** Can the performance target count identical inlet states instead of only cut labels? The same cut has different duties after upstream non-key distribution. Exact reuse gives 13 and 40 solves on the fixtures. The first ternary ranking also exceeds 5 s. See validation/t1510. Preserve the full calculation until a physically equivalent reduction is demonstrated.
+
+**T1525 (ChatGPT).** Is there an accessible original of Turton’s Unit 800 Appendix 1 and a published input and outlet table matching the isothermal ethane PFR? The WVU PDF returned 403. The separate teaching HDA examples lack matched published inputs. The supplied CHEMCAD HDA project retains the R-6 duty gap.

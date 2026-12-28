@@ -49,5 +49,14 @@
   "validation": "reference_cases",
   "cases": [
     "validation/cumene-unit-800.case.json"
-  ]
+  ],
+  "evidence": {
+    "reference": "validation/cumene-unit-800.case.json#/source",
+    "scope": "Unit 800 reactor section and flash at Stream 6 conditions",
+    "gaps": [
+      "Reaction extents derived from the stream table.",
+      "Original WVU PDF unavailable for independent inspection during this replay."
+    ],
+    "replay": "validation/templates/petrochemical.csv"
+  }
 }

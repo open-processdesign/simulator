@@ -101,5 +101,14 @@
     "hda-recycle-loop.opd.json"
   ],
   "validation": "unverified",
-  "cases": []
+  "cases": [],
+  "evidence": {
+    "reference": "docs/VALIDATION.md",
+    "scope": "Illustrative Turton chapter 1 adaptation",
+    "gaps": [
+      "Column and purge settings are illustrative.",
+      "No matching published full plant comparison."
+    ],
+    "replay": null
+  }
 }

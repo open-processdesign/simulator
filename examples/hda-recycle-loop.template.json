@@ -50,5 +50,13 @@
     "hda-chemcad-validation.opd.json"
   ],
   "validation": "unverified",
-  "cases": []
+  "cases": [],
+  "evidence": {
+    "reference": "examples/hda-recycle-loop.opd.json#/description",
+    "scope": "Teaching example",
+    "gaps": [
+      "No matching published reference case."
+    ],
+    "replay": null
+  }
 }

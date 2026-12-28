@@ -3071,3 +3071,7 @@ A fold at every calculation step shows the range of use with its source, what el
 - Added capacity, purity requirement, recovery, reflux factor and top velocity to two design goals (#432). Only a converged design meeting the requested purity opens. See D961 for scope.
 - 25 engine and 6 web checks passed, including half-load and saved-point solutions for the HDA and benzene/toluene shortcuts. Checked English and Turkish at phone width.
 - Next / blockers: T1524 template library. G1 remains closed.
+
+## 2026-12-28 · T1525 · ChatGPT
+- Recorded scope and known gaps for five petrochemical examples (#434). Replayed 43 pre-existing checks. The HDA R-6 duty remains outside its 1% limit. 24 metadata tests passed.
+- Next / blockers: T1526. Missing primary references tracked in QUESTIONS.md. G1 remains closed.

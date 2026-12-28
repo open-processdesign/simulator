@@ -26,5 +26,14 @@
   ],
   "alternatives": [],
   "validation": "unverified",
-  "cases": []
+  "cases": [],
+  "evidence": {
+    "reference": "examples/ethane-cracking-pfr.opd.json#/description",
+    "scope": "Isothermal first-order teaching model",
+    "gaps": [
+      "Fogler kinetics alone cannot validate the reactor or furnace.",
+      "No matching published outlet table verified."
+    ],
+    "replay": null
+  }
 }

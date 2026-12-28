@@ -3403,3 +3403,21 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - maintainer commit. T1513 is partial pending a ranking
   reversal at matched product specifications and an independent reference.
   The site has no controls for the engine option. See validation/t1513.
+
+## 2026-12-29 - T1514, condenser-to-reboiler heat recovery - ChatGPT
+
+- Recorded D983 before calculation. Opt-in ternary evaluation preserves the
+  baseline and adds the single coupled alternative. The report includes
+  donor pressure, exchanger endpoints, trim utilities, closure and cost.
+- The direct D982 pentane / hexane / heptane sequence recovers 2.687 MW at
+  11.000 K after raising T-2 from 101.325 to 299.944 kPa. The annual bill
+  falls by USD 366,528 with a USD 152,036 scenario band. The estimated
+  incremental total-module capital is USD 983,754.
+- All 130 affected tests passed with four workers. The template replay
+  passed with 126 measurements within tolerance, 24 recorded gaps and
+  eight open boundaries. The engineering replay took under 27 seconds.
+- Next / blockers - maintainer commit. T1514 stays partial and not
+  validated. All four Mtogo et al. table arithmetic checks pass at the
+  D983 limits. Matched Aspen inputs and individual exchange duties remain
+  open. The Sequences interface has no link controls or linked-cost
+  display. See validation/t1514.

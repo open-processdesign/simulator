@@ -122,6 +122,12 @@ class PressureSelection(_Part):
     decomposition_temperature: FiniteFloat | None = Field(default=None, gt=0, strict=True)
 
 
+class HeatIntegration(_Part):
+    """One condenser supplies the other column's reboiler (D983)."""
+
+    donor: Literal["first", "second"] = "second"
+
+
 class Problem(_Part):
     """The separation. Every candidate gets the same feed and the same targets."""
 
@@ -131,6 +137,7 @@ class Problem(_Part):
     pressure: FiniteFloat = Field(gt=0)  # Pa, of every column as generated
     reflux_ratio_factor: FiniteFloat = Field(gt=1)  # R/Rmin of the shortcut columns as generated
     pressure_selection: PressureSelection | None = None
+    heat_integration: HeatIntegration | None = None
 
     @model_validator(mode="after")
     def _one_target_each(self) -> "Problem":
@@ -138,6 +145,8 @@ class Problem(_Part):
             raise ValueError("a component is listed twice")
         if [t.component for t in self.targets] != self.components:
             raise ValueError("targets must follow the components")
+        if self.heat_integration is not None and len(self.components) != RIGOROUS_COMPONENTS:
+            raise ValueError("heat integration requires a three-component sequence")
         return self
 
 
@@ -201,6 +210,17 @@ class Rigorous(_Part):
         return self
 
 
+class HeatIntegrationResult(_Part):
+    """The link study beside the stand-alone rigorous sequence."""
+
+    status: Literal["unresolved", "coupled", "cost_incomplete"]
+    donor: Id
+    receiver: Id
+    issues: list[str] = Field(default_factory=list)
+    rigorous: Rigorous | None = None
+    figures: list[Figure] = Field(default_factory=list)
+
+
 class Cost(_Part):
     """Size and cost on the common `Basis`. `uncertainty` is that of `annual_cost`, in the same unit."""
 
@@ -248,6 +268,7 @@ class Candidate(_Part):
     validation: Literal["ternary", "not_validated"]
     screening: Screening = Field(default_factory=Screening)
     rigorous: Rigorous = Field(default_factory=Rigorous)
+    heat_integration: HeatIntegrationResult | None = None
     cost: Cost = Field(default_factory=Cost)
     verdict: Verdict = Field(default_factory=Verdict)
 

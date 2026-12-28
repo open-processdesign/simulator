@@ -326,3 +326,27 @@ and checks utilities and any supplied temperature limit at the rigorous
 solution. `sequence_report_json` shows the trial input and selected
 pressures. The option is available through the engine request. See the
 [engineering replay](../validation/t1513/README.md) for its scope and cost basis.
+
+### Condenser-to-reboiler heat recovery (T1514)
+
+Add `"heat_integration": {"donor": "second"}` to a ternary
+`distillation_sequences_json` request. An empty object defaults to the
+second column's condenser. Choose `"first"` for the other direction.
+The receiving reboiler is on the other column. The option works with
+either common or utility-selected baseline pressures.
+
+Pass the comparison through `screen_sequences_json` and
+`evaluate_sequences_json`. For a single topology use
+`{"candidate": "SEQ-1"}` in the evaluation request. The candidate's
+`rigorous` field holds the stand-alone base case. The
+`heat_integration` field holds the linked study, its status, figures and
+any trial issues. It enforces a 10 K minimum approach under the isothermal
+column-duty model, with up to two donor pressure trials. The linked
+rigorous document records gross duties. The link and the trim duties are
+study results. `sequence_report_json` exposes these figures, including the
+annual utility saving, scenario uncertainty and incremental estimated
+capital. This paired study has its own fixed 8000 h/year cost basis.
+
+The Sequences interface lacks the heat recovery controls, cost comparison,
+and a flowsheet representation of the thermal link. See the engine
+[replay and partial published comparison](../validation/t1514/README.md).

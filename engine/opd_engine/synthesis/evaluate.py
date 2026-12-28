@@ -220,8 +220,9 @@ def _rate_delta(rate, excess, slope):
     return rate * excess / slope
 
 
-def _match(candidate, problem):
-    doc = _design(candidate, problem)
+def _match(candidate, problem, doc=None):
+    if doc is None:
+        doc = _design(candidate, problem)
     result = _solve(candidate, problem, doc)
     if result.status != "not_converged" or not result.products or any(
             r.code == "balance_not_closed" for r in result.reasons):
@@ -363,19 +364,25 @@ def evaluate(comparison: Comparison) -> Comparison:
     if comparison.halted:
         return comparison.model_copy(deep=True)
     problem = comparison.problem
+    integrate = problem.heat_integration is not None
     evaluated = []
     for c in comparison.candidates:
         if len(problem.components) != RIGOROUS_COMPONENTS:
             result = Rigorous(status="not_solved", reasons=[Reason(code="outside_rigorous_scope")])
-        elif c.screening.status == "eliminated":
+        elif c.screening.status == "eliminated" and not integrate:
             result = Rigorous(status="not_solved", reasons=c.screening.reasons)
-        elif c.screening.status != "kept":
+        elif c.screening.status == "not_run":
             result = Rigorous()
         elif problem.pressure_selection is not None and not has_selection(c):
             result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         else:
             result = _match(c, problem)
-        evaluated.append(c.model_copy(update={"rigorous": result, "cost": Cost(), "verdict": Verdict()}))
+        update = {"rigorous": result, "cost": Cost(), "verdict": Verdict()}
+        if integrate and c.screening.status != "not_run":
+            from .heat_integration import study
+
+            update["heat_integration"] = study(c, problem, result)
+        evaluated.append(c.model_copy(update=update))
     return comparison.model_copy(update={"candidates": evaluated, "basis": None, "search": None})
 
 
@@ -477,7 +484,8 @@ def cost_and_search(comparison: Comparison, *, operating_hours: float, capital_c
     best = [c.model_copy(update={"cost": _price(c, basis, relative_uncertainty), "verdict": Verdict()})
             for c in comparison.candidates]
     trials = [(i, _neighbours(c)) for i, c in enumerate(best)
-              if c.cost.status == "costed" and len(comparison.problem.components) == RIGOROUS_COMPONENTS]
+              if c.cost.status == "costed" and len(comparison.problem.components) == RIGOROUS_COMPONENTS
+              and comparison.problem.heat_integration is None]
     used = 0
     failed = [0] * len(best)
 

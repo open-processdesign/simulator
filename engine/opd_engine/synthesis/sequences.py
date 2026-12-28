@@ -3,7 +3,8 @@
 Request, SI: {"components"?: [ids from light to heavy], "feed": stream state (temperature and/or
 vapor_fraction, pressure, molar_flow, mole_fractions), "targets": [{"component", "purity", "recovery"}],
 "pressure"?: Pa of all columns (default: that of the feed), "reflux_ratio_factor"?: R/Rmin (default 1.2),
-"pressure_selection"?: {"decomposition_temperature"?: K} to select pressures during screening}.
+"pressure_selection"?: {"decomposition_temperature"?: K} to select pressures during screening,
+"heat_integration"?: {"donor"?: "first" | "second"} for a rigorous ternary column pair}.
 `components` defaults to the order of the document. The order is taken as given; whether the volatilities
 follow it is checked by the screening (T1372).
 
@@ -28,7 +29,7 @@ from ..adapter import Severity
 from ..diagrams import DiagramError, _issue, _number, _subset
 from ..models import FRACTION_TOLERANCE, Flowsheet, StreamState, load
 from .contract import (MAX_COMPONENTS, MIN_COMPONENTS, RIGOROUS_COMPONENTS, Candidate, Column,
-                       Comparison, PressureSelection, Problem, Target)
+                       Comparison, HeatIntegration, PressureSelection, Problem, Target)
 
 Tree = Union[int, tuple["Tree", "Tree"]]  # a component, or (distillate, bottoms) of a column
 _LETTERS = "ABCDEF"
@@ -177,8 +178,10 @@ def _problem(doc: dict[str, Any], request: dict[str, Any]) -> tuple[Flowsheet, P
     pressure = _number(request, "pressure") if request.get("pressure") is not None else given["pressure"]["value"]
     factor = _number(request, "reflux_ratio_factor", 1.0) if request.get("reflux_ratio_factor") is not None else REFLUX_RATIO_FACTOR
     selection = request.get("pressure_selection")
+    heat = request.get("heat_integration")
     return fs, Problem(components=ids, feed=feed, targets=targets, pressure=pressure, reflux_ratio_factor=factor,
-                       pressure_selection=None if selection is None else PressureSelection.model_validate(selection))
+                       pressure_selection=None if selection is None else PressureSelection.model_validate(selection),
+                       heat_integration=None if heat is None else HeatIntegration.model_validate(heat))
 
 
 def generate(doc: dict[str, Any], request: dict[str, Any]) -> Comparison:
@@ -190,7 +193,8 @@ def generate(doc: dict[str, Any], request: dict[str, Any]) -> Comparison:
         document, structure, columns, products = _document(fs, problem, tree)
         candidates.append(Candidate(id=f"SEQ-{k}", structure=structure, columns=columns, products=products, document=document,
                                     validation="ternary" if n <= RIGOROUS_COMPONENTS
-                                    and problem.pressure_selection is None else "not_validated"))
+                                    and problem.pressure_selection is None and problem.heat_integration is None
+                                    else "not_validated"))
     return Comparison(problem=problem, candidates=candidates)
 
 

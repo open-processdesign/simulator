@@ -2683,3 +2683,68 @@ at 101325 Pa (warmer reboilers). Both use the same saturated-liquid basis,
 throughput, PR and targets. These are engineering inputs. No sourced
 decomposition temperature is specified for these feeds. All results
 remain not validated under D976.
+
+## D983 - Condenser-to-reboiler heat recovery (T1514)
+
+Prospective limits, fixed before calculations. Opt in with
+`heat_integration` on a rigorous ternary sequence. Either total condenser
+may supply the other column's reboiler, one direction per run. Default to
+the second condenser supplying the first reboiler. Solve the same sequence
+without the link as the baseline, preserving the feed, stages, feed stages,
+property method and common purity and recovery targets. Use the requested
+pressures or D982 utility-selected baseline. Assess each ternary topology
+independently of the original shortcut cost elimination.
+
+First check the solved baseline temperatures. If the approach is too small,
+hold the receiving pressure fixed and try raising the donor pressure. Use the
+solved donor distillate composition and bubble pressures at the receiving
+bottoms temperature plus the 10 K minimum and trial margins of 1 and 5 K,
+in that order. Reuse D982's atmospheric floor, strict lowest pure critical
+pressure ceiling, phase and binary equilibrium checks, decomposition limit
+(when supplied) and eligible steam and cooling utilities. Require a valid
+rigorous re-solve at the new pressure, with the D982 and existing ternary
+product and balance checks. Use the first qualified point. This is a bounded
+screen, with no pressure optimum or proof of infeasibility.
+
+Use the utility model's isothermal column duties. Require at least 10 K at
+both ends and throughout this constant-temperature exchanger. Use the solved
+distillate and bottoms temperatures and the smaller of available condenser
+heat and required reboiler heat. A utility cooler rejects the unused heat
+or a steam heater supplies the deficit. Verify both duty splits and the
+equal and opposite transfer to 1e-9 relative or 1e-6 W absolute. Recheck
+the two-column boundary with external heat and the existing 1e-3 relative
+energy and 1e-4 mass limits. Apply the D977 component limit of max(1e-9 mol/s,
+1e-4 times inlet component molar flow). Keep the existing 5e-6 common purity
+match and the requested recovery minima.
+
+Price remaining external duties with the WVU catalogue. Use existing
+`hydraulics` and `costing._Costing` column shell, tray and utility exchanger
+correlations on each solved design, using the actual column pressures and
+trim loads. Size the linked exchanger by Q/(U times the temperature
+difference) with the costing default U of 500 W/(m² K). Use the existing
+fixed-tube-sheet bare-module and pressure correlations at the higher side
+pressure and the standard total-module factor. Report the exchanger and
+the column shell cost changes separately from the net capital increment.
+Use the same USD basis (CEPCI 397) and 8000 hours/year on both sides.
+Use D772 combined uncertainty with the D777 10% scenario on each utility
+bill, and optionally annualize capital at the caller's charge. Scope is a
+steady-state duty allocation with constant pressures and isenthalpic
+inlet adjustments. Pressure-transfer equipment, work and capital, piping,
+control, exchanger rating and hydraulics, pressure drop, fouling,
+temperature glide and dynamic operability are outside the estimate.
+
+Demonstrate the direct D982 equimolar n-pentane / n-hexane / n-heptane case
+at 100 mol/s, saturated liquid, 101325 Pa fresh feed, PR, 0.98 minimum molar
+purity and recovery, with the D982 utility-selected baseline. Decomposition
+temperature is unknown. Use the second condenser to heat the first kettle.
+
+For Mtogo et al. (online 2022, DOI 10.1021/acsomega.2c05959), use only
+Tables 1–4. Check the Table 3 differences within 0.015 K (three separately
+rounded temperatures at 0.01 K precision) and apply the 10 K endpoint
+screen. For Table 4 calculate the percentage reduction from the two
+published external-heating totals and allow 0.15 percentage points for
+rounding at the printed precision. Their difference is a net change in
+external heating. It does not establish the intercolumn duty when the
+design changes. Check duty or area independently only if all required
+values are present in the tables. Missing inputs remain partial. All
+results are not validated under D976.

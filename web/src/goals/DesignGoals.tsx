@@ -1,3 +1,4 @@
+import { TemplateLibrary } from "@/templates/TemplateLibrary";
 import { useTranslation } from "react-i18next";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,12 @@ export function GoalGallery() {
     <section aria-label={t("goals.title")} className="pointer-events-auto flex w-full flex-col gap-2 text-left">
       <h2 className="text-center text-sm font-semibold text-text">{t("goals.title")}</h2>
       <p className="text-center text-xs">{t("goals.intro")}</p>
+      <TemplateLibrary open={project => {
+        if (doc.components.length && documents) return documents.open([project]);
+        if (!doc.components.length || window.confirm(t("file.confirm_replace", { name: doc.name }))) {
+          dispatch({ type: "replace", doc: project });
+        }
+      }} />
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {GOALS.map((g) => (
           <li key={g.id} className="flex flex-col gap-1 rounded-md border border-border bg-surface p-3">

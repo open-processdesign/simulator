@@ -3066,3 +3066,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1522 · ChatGPT
 - Added metadata beside all 21 OPD examples, with source pointers, categories, input references, limits, assumptions, alternatives and linked checks (#431, D960). The saved documents and OPD schema are unchanged.
 - All 23 template tests pass. Next / blockers: T1523 requires explicit supported ranges. G1 stays closed.
+
+## 2026-12-28 · T1524 · ChatGPT
+- Search and filter templates from Design Goals (#433). The library displays source descriptions, case references and input limits alongside localised process names. Opening a template copies the document.
+- Checked English and Turkish filtering, empty results, source display, opening and phone layouts. Next / blockers: T1525. G1 stays closed.

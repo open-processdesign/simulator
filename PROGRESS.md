@@ -3219,3 +3219,19 @@ A fold at every calculation step shows the range of use with its source, what el
   replay passed in 34.10 s with 37 saved points solved, 126 measurement passes,
   24 recorded gaps and eight documented open boundaries.
 - Next / blockers — maintainer commit. T1535 and T1536 still depend on G1.
+
+## 2026-12-28 - T1537 Product route comparison - ChatGPT
+
+- Recorded D975 before comparing routes. The inventory has three benzene
+  routes, two each for toluene and p-xylene, and six single-route products.
+  HDA uses the D961 template. The two saved Patil designs yield different
+  component rates and lack complete equipment estimates.
+- Added a sourced common-basis engine table with refusal codes. The
+  synthetic pair exercises successful costing at matched load and year.
+  The filter-cake check covers crystals and entrained mother liquor.
+- Passed 98 affected Python tests with four workers. The template replay
+  solved 37 saved points, with 126 measurements within limits, 24 recorded
+  gaps and eight documented open-boundary rejections.
+- Next / blockers - maintainer commit. A costed comparison of library routes
+  needs matched product rates and equipment sizing data. T1535 and T1536
+  still depend on G1.

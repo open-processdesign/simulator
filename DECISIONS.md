@@ -2312,3 +2312,57 @@ Keep up to 32 distinct changed structures per batch in proposal order.
 Callers can lower the cap. Report rejected and duplicate proposals, including
 proposals structurally equal to the parent. Once the cap is reached, report
 the count of any remaining proposals as unprocessed.
+<a id="D975"></a>
+## D975 - Product route comparison basis (T1537)
+
+Inventory the complete raw-feed-to-product flowsheets. Count the Patil
+direct and indirect fractionation sequences as distinct routes from a mixed
+aromatics feed to benzene, toluene and p-xylene. Benzene also has toluene
+hydrodealkylation (HDA). The Turton teaching design is the HDA representative
+because it carries the D961 operating range. The CHEMCAD reconstruction is
+another model of the same route. Acetone, 1-butanol, carbon dioxide, sodium
+bicarbonate, sodium chloride and sodium sulfate decahydrate each have one
+complete route. Standalone unit examples, unfinished synthesis trains and
+extractive columns without solvent recovery are outside the route boundary.
+Only designated products count. Side streams, utilities and waste streams
+do not count as separate product routes.
+
+Match a caller-specified rate of the target component at the product outlet
+in mol/s and a minimum outlet mole fraction, with the same operating hours
+per year for all routes. Accept a positive rate within 1e-6 relative of the
+target, a numerical matching limit. Apply the purity minimum directly.
+For Pitzer filter cakes, include crystals and entrained liquor in the
+outlet mole balance. Convert crystal kg/s to mol/s with the same component
+molar masses used by the brine adapter. Apply a raw feed's kg price to its
+whole mass flow, including any separately reported solids.
+Use the D960 saved point unless the sidecar supports the change. Apply D961
+to HDA by scaling fresh feeds and tear estimates together. Convert product
+capacity to the fresh-feed scale with the solved base yield, keep all other
+specifications fixed, and verify the actual scaled product rate by solving
+again. Require every fresh-feed rate to stay within its documented range.
+
+The boundary covers fresh feeds, on-site process equipment and purchased
+utilities up to the designated product outlet, including closed recycles.
+Use one caller-sourced USD price per kg of each named raw feed grade and one
+USD/J tariff per used purchased utility, already on the common cost year.
+Use the utility selection and temperature assumptions of the existing
+module costing catalogue, and apply the supplied tariffs to those assigned
+loads. Use the caller-sourced cost index for that year in the existing
+module estimator. Report total module capital and annual feed and purchased
+utility costs. No sales, by-product or export credits, disposal charges,
+labour, maintenance, financing, or annualized capital are included.
+Material prices share a feed grade only when the route inventory identifies
+the same feed basis. A missing price is never set to zero. An explicit
+sourced zero is a stated price.
+
+Rows are comparable when both reach the common throughput and purity on a
+closed, supported flowsheet and have a complete price and equipment basis.
+Keep refused rows with reason codes and omit cost totals for them. Refuse
+unsupported points, missed throughput or purity, unclosed loops or unsolved
+flowsheets, missing prices, infeasible utility assignments and missing
+equipment costs. Feed, product, ideal mixing and splitting nodes carry no
+equipment estimate. Other process units require a cost, including valves.
+Capital is a conceptual Class 5 screening estimate. Feed and utility sums
+are screening estimates on simulated flows and caller prices. Preserve
+costing warnings, including size extrapolation. No estimate accuracy band
+or plant economics validation is implied.

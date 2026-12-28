@@ -1891,3 +1891,11 @@ The engine report checks every saved template point and every distinct sidecar
 endpoint using D973. Linked benchmarks retain their own source tolerances.
 Recorded out-of-limit measurements remain visible and block CI if they
 worsen. See the [replay instructions and boundary findings](../validation/templates/README.md#template-regression-check-t1533).
+
+## Product route comparison (T1537)
+
+The D975 tests use two synthetic water pressurization routes to check shared
+capacity, a hand-calculated feed charge, cost index propagation and refusal
+codes. Library checks cover route counts and unsupported loads at fixed
+Patil points. No plant cost benchmark is claimed. See the
+[route inventory and basis](PRODUCT_ROUTES.md).

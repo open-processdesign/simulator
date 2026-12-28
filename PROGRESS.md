@@ -3279,3 +3279,17 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - maintainer commit before running the Ghadrdan shortcut
   comparison. Finite-stage ranking remains pending completed D977 solves
   and an independent matched reference.
+
+## 2026-12-28 - T1511 part 3, Ghadrdan Table 1 - ChatGPT
+
+- Transcribed Table 1 on p. 1383 and replayed the five simple trains using
+  the frozen D978 basis and the engine's adjacent-key Underwood calculation.
+  All final recoveries and component balances close on the common plan.
+- Nine of 20 boilup values pass. The raw order and winner group differ.
+  Three of six source-distinguishable pairs become unresolved. Recorded
+  an unscored volatility sensitivity and the effect of fixing the terminal
+  B/C feeds in validation/t1511/GHADRDAN.md. One focused test passed.
+- Next / blockers - maintainer commit. The source shortcut volatility and
+  pressure settings and full impurity allocation remain open. The
+  finite-stage runs still need common-purity solutions and an independent
+  matched reference and remain not validated.

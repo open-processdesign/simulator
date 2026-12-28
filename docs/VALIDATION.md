@@ -1819,6 +1819,13 @@ neither feed yields a duty ranking. Results are
 not validated. The [source audit](../validation/t1511/SOURCES.md) records
 reference gaps. D978 fixes limits for a separate minimum-boilup comparison.
 
+The [Ghadrdan Table 1 shortcut replay](../validation/t1511/GHADRDAN.md)
+passes 9 of 20 values using the D978 allowance of 5% of the printed value
+plus 0.00005. The raw order and winner group differ, and three of six
+source-distinguishable pairs are unresolved. The comparison uses the D978
+NRTL fallback at 101325 Pa and assumes the documented adjacent transfers.
+The finite-stage results remain not validated.
+
 ## Leaving out property methods on known mixtures (T1417; `engine/tests/test_known_mixtures.py`)
 
 44 pairs at 1 atm (`engine/tests/data/known_mixtures.json`): 30 azeotropes of one liquid from Lange's Handbook (10th ed.) and the CRC Handbook (44th ed.) as listed in Wikipedia's azeotrope tables, 11 with two liquids from the Azeotrope Databank of the University of Edinburgh, 3 pairs without an azeotrope from our own validation cases. The handbooks themselves were not opened. All 24 methods were run on 27 December 2026 with `python scripts/check_method_elimination.py` (about 7 minutes); CI repeats seven quick ones.

@@ -26,26 +26,32 @@ function solidGeometry({ kind, size, axis = "y", flip, at }: Solid, segments: nu
 }
 
 /** One geometry for all solids of a shape, so that an item is one draw call; `tones` keeps what each corner is made of. */
-export function merge(solids: Solid[], segments = 32): { faces: BufferGeometry; edges: BufferGeometry; tones: Uint8Array } {
+export function merge(solids: Solid[], segments = 32): { faces: BufferGeometry; edges: BufferGeometry; tones: Uint8Array; /** Where each solid ends, in corners and in triangles. */ ends: { corners: number; triangles: number }[] } {
   const parts = solids.map((s) => solidGeometry(s, segments));
   const faces = parts.length > 1 ? mergeGeometries(parts) : parts[0].clone();
   const tones = new Uint8Array(faces.getAttribute("position").count);
-  let k = 0;
-  parts.forEach((g, i) => { const n = g.getAttribute("position").count; tones.fill(TONES.indexOf(solids[i].tone), k, k + n); k += n; });
+  let k = 0, triangles = 0;
+  const ends = parts.map((g, i) => {
+    const n = g.getAttribute("position").count;
+    tones.fill(TONES.indexOf(solids[i].tone), k, k + n);
+    k += n;
+    triangles += g.index!.count / 3;
+    return { corners: k, triangles };
+  });
   // Lines only at sharp corners; the rounding of a cylinder has none.
   const sharp = parts.filter((_, i) => solids[i].kind !== "ring" && solids[i].kind !== "dome").map((g) => new EdgesGeometry(g, 50));
   const edges = sharp.length > 1 ? mergeGeometries(sharp) : (sharp[0] ?? new EdgesGeometry(faces, 50)).clone();
   [...parts, ...sharp].forEach((g) => g.dispose());
   faces.deleteAttribute("uv");
-  return { faces, edges, tones };
+  return { faces, edges, tones, ends };
 }
 
-/** Writes the colours of the palette, or one colour for the body, into the geometry. */
-export function paint(faces: BufferGeometry, tones: Uint8Array, palette: Palette, body?: string) {
+/** Writes the colours of the palette, or one colour for the body, into the geometry, or into the corners `from` to `to` of it. */
+export function paint(faces: BufferGeometry, tones: Uint8Array, palette: Palette, body?: string, from = 0, to = tones.length) {
   const colours = TONES.map((tone) => new Color(tone === "body" && body ? body : palette[tone]));
   const old = faces.getAttribute("color") as BufferAttribute | undefined;
   const target = old ?? new BufferAttribute(new Float32Array(tones.length * 3), 3);
-  tones.forEach((tone, k) => target.setXYZ(k, colours[tone].r, colours[tone].g, colours[tone].b));
+  for (let k = from; k < to; k++) target.setXYZ(k, colours[tones[k]].r, colours[tones[k]].g, colours[tones[k]].b);
   target.needsUpdate = true;
   if (!old) faces.setAttribute("color", target);
 }

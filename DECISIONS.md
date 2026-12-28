@@ -2298,6 +2298,53 @@ one additional minute for template coverage and report its elapsed time
 on each run. The scheduled campaign's disturbed points serve a separate
 purpose and are not substituted for these exact points.
 
+<a id="D974"></a>
+## D974 - Controlled flowsheet changes (T1534)
+
+- Insert a heater, valve or expander with caller-supplied SI specs on a
+  stream between two units. The original stream becomes the inlet and keeps its state.
+  A new stream connects the new outlet to the old destination.
+- Remove one of those inline units if it has one distinct inlet and outlet
+  and the outlet has no saved state. Keep the inlet and connect it to the old
+  outlet's destination. Refuse a bypass that would create a self-loop.
+- Replace a valve/expander or a single-/multistage compressor using the T1505
+  pairs and caller-supplied SI specs. Both equipment types use the same
+  inlet and outlet roles, so the connections stay in place.
+- Reconnect two distinct outlets of the same unit by exchanging their
+  destinations. Both ports remain occupied and the unit-to-unit links stay
+  the same. Stream identities and states stay with the source ports.
+
+Validate every candidate with the reference adapter's input checks. Keep
+provenance beside the ordinary OPD document, with the caller's parent ID,
+rule, target and arguments. Discard stale results. Refuse populated
+sections that may carry references to the edited equipment or streams
+(studies, assignments, safety, P&ID, drawing, subflowsheets and economics).
+
+Structure is the directed graph of unit types and port roles at both ends
+of each stream, including port occupancy. Mixer inlets share one role,
+including unnumbered and nonconsecutively numbered ports. Simple splitter
+outlets share one role because all carry the inlet state, with flow split
+determined by specs. Line manifold inlets feed one header and its outlets
+are parallel lines distinguished by their specs. Multistream exchanger
+passages of the same hot or cold family can move as inlet/outlet pairs.
+The hot and cold families, component splitter top and bottom, and column
+products and staged feeds keep distinct roles. IDs, names, layout, order,
+specs, options, stream states and thermodynamics do not count.
+
+Use joint color refinement to prune exact backtracking over graph vertices.
+Check directed, port-labeled adjacency and edge multiplicities under the
+mapping. The search has factorial worst-case growth in the number of
+vertices, including exchanger passages. Cap each comparison at 50,000
+attempted vertex assignments. A comparison that exhausts the budget raises
+`StructureComparisonLimit`. Batch generation reports
+`structure_comparison_limit` for the undecided proposal and leaves it out.
+Existing reference validation rejects two streams on a single physical port.
+
+Keep up to 32 distinct changed structures per batch in proposal order.
+Callers can lower the cap. Report rejected and duplicate proposals, including
+proposals structurally equal to the parent. Once the cap is reached, report
+the count of any remaining proposals as unprocessed.
+
 - Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
 - What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
 - Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.

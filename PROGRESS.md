@@ -3063,6 +3063,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1551 · Claude (Duet)
 - Measured plants of 48, 98 and 198 units and an imitated phone; the detail goes down below 30 pictures per second (D1001). Numbers: `docs/PLANT_3D_SPEED.md`.
 - The first measurement found that a very slow machine never got the simpler picture, since every gap over a second counted as a pause. Corrected.
+- Checked again after two rows showed the simpler drawing slower: the count was wrong, not the drawing. Drawn picture by picture on the same turn, every step is faster (2.1 to 3.9 times from full to simplest); `web/scripts/plant-speed.mjs` holds that.
 - Not measured: a real phone, a computer with a graphics card.
 - Next / blockers: T1548, colours and flow.
 
@@ -3235,3 +3236,14 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers: maintainer commit. Existing source work remains partial.
   Finite endpoint references and explicit bound openness in sidecars remain
   open. See validation/templates/README.md and QUESTIONS.md.
+
+## 2026-12-28 - T1534 Controlled flowsheet changes - ChatGPT
+
+- Added four validated OPD edits with parent and rule provenance. D974 records
+  the rule preconditions, exact port-aware structure comparison and reported
+  cap of 32 distinct candidates. The rules support existing recycle flowsheets.
+- Passed 160 focused tests with four workers in 22.18 s, including a solved
+  chained edit and symmetric graphs with different connections. The template
+  replay passed in 34.10 s with 37 saved points solved, 126 measurement passes,
+  24 recorded gaps and eight documented open boundaries.
+- Next / blockers — maintainer commit. T1535 and T1536 still depend on G1.

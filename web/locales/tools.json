@@ -1,6 +1,7 @@
 {
   "plant3d": {
     "concept": ["Concept drawing, not for construction", "Kavramsal çizim, inşaat için değil"],
+    "missing": ["The 3D plant could not be loaded. It needs a connection the first time it is opened, and again after the site was updated.", "3D tesis yüklenemedi. İlk açılışta ve site güncellendikten sonra bağlantı ister."],
     "waiting": ["The drawing opens when the engine is ready.", "Motor hazır olunca çizim açılır."],
     "no_webgl": ["This browser cannot show three dimensions: WebGL is missing or was switched off. The table with the dimensions is complete without it.", "Bu tarayıcı üç boyutlu görünümü gösteremiyor: WebGL yok ya da kapatılmış. Ölçü tablosu onsuz da eksiksizdir."],
     "not_solved": ["The flowsheet is not solved, or has changed since. Only dimensions that you entered are real; run it to get the calculated ones.", "Akış şeması çözülmedi ya da çözümden sonra değişti. Yalnızca girdiğiniz ölçüler gerçektir; hesaplananlar için çalıştırın."],
@@ -8,6 +9,9 @@
     "scale": ["Grid {{grid}}, figure {{person}}", "Izgara {{grid}}, insan {{person}}"],
     "dark": ["Dark", "Koyu"],
     "simpler": ["Drawn more simply: this device was below {{limit}} pictures per second.", "Daha sade çiziliyor: bu cihaz saniyede {{limit}} görüntünün altında kaldı."],
+    "flow": ["Flow", "Akış"],
+    "colour": ["Colour", "Renk"],
+    "scale_of": ["Scale of the colours, {{what}}", "Renk ölçeği, {{what}}"],
     "labels": ["Names", "Adlar"],
     "walk": ["Walk", "Yürü"],
     "full": ["Full screen", "Tam ekran"],

@@ -21,6 +21,7 @@ import { TraceSection } from "./TraceView";
 import { UnitResultCards } from "./UnitResults";
 
 const AdviceSection = lazy(() => import("@/advice/AdviceSection").then((m) => ({ default: m.AdviceSection })));
+const PlantSection = lazy(() => import("@/plant3d/PlantSection").then((m) => ({ default: m.PlantSection })));
 const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m) => ({ default: m.EvidenceSection })));
 
 /** Sections in the order of the list; a section without content is left out. */
@@ -28,7 +29,7 @@ const GROUPS = [
   { key: "results", sections: ["summary", "streams", "units", "profiles"] },
   { key: "check", sections: ["balance", "evidence", "steps"] },
   { key: "evaluation", sections: ["advice", "studies", "heat", "economics"] },
-  { key: "documents", sections: ["report", "equipment", "lines", "instruments"] },
+  { key: "documents", sections: ["plant", "report", "equipment", "lines", "instruments"] },
   { key: "course", sections: ["assignment"] },
 ] as const;
 type Section = (typeof GROUPS)[number]["sections"][number];
@@ -76,6 +77,7 @@ export function ResultsPage() {
   }
   if (!results && some(done?.traces)) views.steps = <TraceSection traces={done!.traces!} doc={doc} />;
   if (current && some(current.streams)) views.evidence = <Suspense fallback={null}><EvidenceSection doc={doc} results={current} go={go} /></Suspense>;
+  if (doc.units.length) views.plant = <Suspense fallback={<p role="status" className="text-sm text-muted">{t("run.opening")}</p>}><PlantSection doc={doc} results={current} /></Suspense>;
   if (current) views.report = <DesignReport doc={doc} results={current} />;
   if (doc.pid && doc.pid.instruments.length + doc.pid.valves.length > 0) views.instruments = <InstrumentList doc={doc} results={current} />;
   if (!doc.assignment) {

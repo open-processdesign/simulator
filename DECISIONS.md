@@ -1736,6 +1736,20 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - Pumps, compressors and turbines have a calculated power but no dimensions; no size is guessed from the power.
 - Theoretical stages are called stages. Trays are counted only where a tray efficiency gave their number.
 
+## D946 — The view in three dimensions (T1542)
+
+- The plant is a section of the results. It also opens without a solution; then only entered dimensions are real, and the screen says so.
+- three.js 0.188 (MIT) and the view are one file that loads when the section opens. The service worker does not fetch it ahead; after the first use it is kept for work without a network.
+- The view draws when something changes and otherwise rests, so an open plant costs no battery. On closing it returns all geometry and its WebGL context.
+- Its colours are the tokens of the design system: warm greys, one orange. A button shows it on the dark tokens; the app itself has no dark mode yet.
+- "Concept drawing, not for construction" stands on the picture itself. A grid and a figure of 1.75 m give the scale.
+
+## D947 — Shapes are drawn from simple solids (T1543, T1544)
+
+- Every shape is a list of cylinders, domes, boxes and rings computed from the dimensions. No model from outside is used, and a shape can be tested without a graphics card.
+- Diameter and height of the table are those of the straight shell. Heads, skirts, legs, platforms and flanges are added in proportion; they are no dimensions and stand in no table.
+- Of several equal items three are drawn at most. The table has the full number.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

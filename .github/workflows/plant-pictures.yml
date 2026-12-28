@@ -1,0 +1,44 @@
+# Pictures of the plant in three dimensions, of this build and of the site, for people to look at (T1544).
+name: plant pictures
+on:
+  pull_request:
+    paths: ["web/src/plant3d/**", "web/scripts/plant-pictures.mjs", ".github/workflows/plant-pictures.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plant-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [dist, "https://open-processdesign.github.io/simulator/"]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+      - if: ${{ matrix.site == 'dist' }}
+        run: npm run build
+      - run: node scripts/plant-pictures.mjs "$SITE" shots
+        env:
+          SITE: ${{ matrix.site }}
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.site == 'dist' && 'this build' || 'the site' }}
+          path: web/shots
+          retention-days: 14

@@ -15,3 +15,8 @@ Limits predate the run in commit 8050574. [CSV](petrochemical.csv).
 - The ethane example gives Fogler kinetics. A matching published operating point with independent outlet values remains unverified. The teaching cases remain outside the reference set.
 
 Inputs, assumptions, known gaps and source pointers stay beside the projects. No comparison validates operation away from its saved point.
+
+## Nieminen methanol unit checks (T1530)
+
+Run `python validation/templates/replay.py nieminen` for the two isolated
+alternate-method cases. [CSV](nieminen.csv) · [Source audit and limits](../T1530.md).

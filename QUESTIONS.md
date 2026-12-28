@@ -54,3 +54,5 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 Kenkel et al. (2021) supplies the plant and stream data. Can you obtain the Aspen case or the authors' DEPG definition and PC-SAFT parameters and confirm the A7/A8 molar-flow convention? Default is to keep the case partial pending those inputs.
 
 **T1530 (ChatGPT).** Is there a measured MTBE outlet for the saved isobutene/methanol feed? The supplied equilibrium relation is a model input. Six DME checks remain outside their original limits. See validation/T1530.md.
+
+For the Nieminen replay, is the Aspen Plus V9 input deck or an equivalent set of block specifications available? Confirm the gas reactor inlet and outlet pressures, the purge split, the basis for the reported 20.3% per-pass conversion, and the Aspen kinetic coefficient and rate basis settings. Provide the RADFRAC feed stages and configurations, RKSMHV2/NRTL-RK parameters, and 2-butanol reactive-phase settings. Please confirm the S2 stream 33 methanol rate against S6. The SRK and Peng–Robinson unit screens are recorded in validation/T1530.md. The matched replay remains partial.

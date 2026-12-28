@@ -226,6 +226,7 @@ def _screen_pressures(comparison: Comparison, fs: Flowsheet) -> Comparison:
             reason = doubt or Reason(code="screening_not_possible", params={"issue": "not_validated"})
             screening = Screening(status="kept", reasons=[reason], figures=figures)
         selected.append(candidate.model_copy(update={"screening": screening, "rigorous": Rigorous(),
+                                                     "heat_integration": None,
                                                      "cost": Cost(), "verdict": Verdict(),
                                                      "validation": "not_validated"}))
     return comparison.model_copy(update={"candidates": selected, "halted": [], "basis": None, "search": None})
@@ -264,7 +265,8 @@ def screen(comparison: Comparison) -> Comparison:
                 reason = Reason(code="clearly_worse" if worse else "within_screening_error", params={"best": best_id}, figures=numbers)
             screened.append(Screening(status="eliminated" if reason.code == "clearly_worse" else "kept", reasons=[reason], figures=figures))
     return comparison.model_copy(update={"candidates": [
-        c.model_copy(update={"screening": s}) for c, s in zip(comparison.candidates, screened)]})
+        c.model_copy(update={"screening": s, "heat_integration": None})
+        for c, s in zip(comparison.candidates, screened)]})
 
 
 def screening(data: dict[str, Any]) -> dict[str, Any]:

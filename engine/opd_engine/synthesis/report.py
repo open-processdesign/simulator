@@ -200,6 +200,18 @@ def _evidence(candidate: Candidate, sources: _Sources) -> list[dict[str, Any]]:
             for name, part, figures in parts if part.status != "not_run"]
 
 
+def _heat_evidence(candidate: Candidate, sources: _Sources) -> dict[str, Any]:
+    link = candidate.heat_integration
+    if link is None:
+        return {}
+    return {"heat_integration": {
+        "status": link.status, "donor": link.donor, "receiver": link.receiver, "issues": link.issues,
+        "figures": [sources.figure(f) for f in link.figures],
+        "products": [sources.figure(f, p.component) for p in (link.rigorous.products if link.rigorous else [])
+                     for f in (p.purity, p.recovery)],
+    }}
+
+
 def report(comparison: Comparison) -> dict[str, Any]:
     """The report of a comparison (shape above). It judges the comparison first."""
     judged = judge(comparison)
@@ -220,11 +232,14 @@ def report(comparison: Comparison) -> dict[str, Any]:
         "problem": _problem(judged, sources),
         **({"pressure_selection": judged.problem.pressure_selection.model_dump()}
            if judged.problem.pressure_selection is not None else {}),
+        **({"heat_integration": judged.problem.heat_integration.model_dump()}
+           if judged.problem.heat_integration is not None else {}),
         "basis": [sources.figure(f) for f in (basis.cost_index, basis.operating_hours, basis.capital_charge, *basis.utility_prices)] if basis else [],
         **({"currency": basis.currency, "cost_year": str(basis.cost_year)} if basis else {}),
         "candidates": [{"id": c.id, "structure": c.structure,
                         "columns": [{"unit": s.unit, "light_key": s.keys[0], "heavy_key": s.keys[1]} for s in c.columns],
-                        "status": c.verdict.status, "reasons": sources.lines(c.verdict.reasons), "evidence": _evidence(c, sources)} for c in order],
+                        "status": c.verdict.status, "reasons": sources.lines(c.verdict.reasons),
+                        "evidence": _evidence(c, sources), **_heat_evidence(c, sources)} for c in order],
     }
     return {**result, "sources": [s.model_dump(exclude_none=True) for s in sources.found]}
 

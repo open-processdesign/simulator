@@ -1928,3 +1928,12 @@ indistinguishable group. Neither train qualifies on the propane feed.
 The aromatic comparison retains the original pressures and bills.
 Results are not validated and the ranking reversal criterion remains open.
 See [the replay and limits](../validation/t1513/README.md).
+
+### Condenser-to-reboiler heat recovery (T1514)
+
+D983 checks the balance and both exchanger endpoints in a rigorous
+pentane / hexane / heptane train under the isothermal duty convention.
+The Mtogo et al. table replay covers four published temperature
+differences and external heating reductions. Matched duty, area and
+Aspen input checks remain partial. The results are not validated.
+See [the numerical comparison and replay](../validation/t1514/README.md).

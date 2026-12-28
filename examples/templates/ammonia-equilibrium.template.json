@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "example": "ammonia-equilibrium.opd.json",
+  "category": "chemical",
+  "source": "examples/templates/ammonia-equilibrium.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "R450",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R475",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R500",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=SRK",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/ammonia-equilibrium.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/ammonia-equilibrium.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Three equilibrium compositions only. No synthesis loop or rates."
+    ],
+    "replay": "validation/templates/chemical.csv"
+  }
+}

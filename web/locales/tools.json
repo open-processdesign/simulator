@@ -4634,6 +4634,8 @@
     "saved": ["Saved point only", "Yalnız kayıtlı nokta"],
     "open": ["Open template", "Şablonu aç"],
     "names": {
+      "methanol-bed": ["Methanol in a cooled packed bed", "Soğutmalı dolgulu yatakta metanol"],
+      "ammonia-equilibrium": ["Ammonia synthesis equilibrium", "Amonyak sentez dengesi"],
       "steam-reforming-equilibrium": ["Steam methane reforming at equilibrium", "Dengede buharla metan reformlama"],
       "water-gas-shift": ["Shift equilibrium constants", "Su gazı kaydırma denge sabitleri"],
       "dwsim-adiabatic-shift": ["Adiabatic water-gas shift", "Adyabatik su gazı kaydırma"],

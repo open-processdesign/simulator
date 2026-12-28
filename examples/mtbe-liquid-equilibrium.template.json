@@ -26,5 +26,13 @@
   ],
   "alternatives": [],
   "validation": "unverified",
-  "cases": []
+  "cases": [],
+  "evidence": {
+    "reference": "engine/tests/test_liquid_equilibrium.py",
+    "scope": "Activity balance at 343.15 K",
+    "gaps": [
+      "The supplied equilibrium correlation is an input. No independent outlet validation."
+    ],
+    "replay": null
+  }
 }

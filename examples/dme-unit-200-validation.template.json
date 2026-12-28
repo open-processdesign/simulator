@@ -43,5 +43,13 @@
   "cases": [
     "validation/dme-reactor.case.json",
     "validation/dme-unit-200.case.json"
-  ]
+  ],
+  "evidence": {
+    "reference": "validation/dme-unit-200.case.json#/source",
+    "scope": "Turton Unit 200, saved streams only",
+    "gaps": [
+      "Property method sensitivity. See recorded gaps for each package."
+    ],
+    "replay": "validation/templates/chemical.csv"
+  }
 }

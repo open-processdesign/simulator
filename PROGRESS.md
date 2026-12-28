@@ -3091,3 +3091,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1528 · ChatGPT
 - Added three hydrogen templates (#437). Six shift checks pass. The reforming quotient agrees with the original NBS table under the existing test limit. 31 Python tests passed.
 - Next / blockers: T1529. No matched hydrogen purification benchmark. G1 remains closed.
+
+## 2026-12-28 · T1530 · ChatGPT
+- Added ammonia equilibrium and methanol packed-bed templates, checked MTBE activity balance and recorded DME gaps (#439). 37 Python tests passed. D963 was pushed before comparison.
+- Next / blockers: T1531. The MTBE outlet lacks independent evidence. G1 remains closed.

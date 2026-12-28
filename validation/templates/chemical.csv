@@ -1,0 +1,12 @@
+case,path,unit,reference,value,deviation,absolute,tolerance,status
+dme-reactor,streams.S6.temperature,degC,365.65,368.6948085753676,3.044808575367597,True,3.0,gap
+dme-unit-200,streams.S7.vapor_fraction,1,0.5,0.5501179881614138,0.05011798816141377,True,0.03,gap
+dme-unit-200,streams.S8.temperature,degC,125.56,123.7932546962121,-1.7667453037879,True,1.0,gap
+dme-unit-200,streams.S8.vapor_fraction,1,0.53,0.581475036601401,0.05147503660140096,True,0.03,gap
+dme-unit-200,streams.S11.temperature,degC,138.82,140.1889055164761,1.3689055164761044,True,0.5,gap
+dme-unit-200,streams.S11.vapor_fraction,1,0.0459,0.0430090031822466,-0.0028909968177534065,True,0.03,pass
+dme-unit-200,streams.S14.temperature,degC,80.93,81.76385837290388,0.833858372903876,True,0.5,gap
+dme-unit-200,streams.S14.vapor_fraction,1,0.14,0.1526311378282468,0.012631137828246791,True,0.05,pass
+ammonia-equilibrium,streams.B450.mole_fractions.nh3,1,0.355,0.3432727839893481,-0.03303441129761101,False,0.075,pass
+ammonia-equilibrium,streams.B475.mole_fractions.nh3,1,0.31,0.2900389403499271,-0.06439051500023513,False,0.075,pass
+ammonia-equilibrium,streams.B500.mole_fractions.nh3,1,0.262,0.2438759451118633,-0.06917578201578894,False,0.075,pass

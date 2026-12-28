@@ -3066,3 +3066,8 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1522 · ChatGPT
 - Added metadata beside all 21 OPD examples, with source pointers, categories, input references, limits, assumptions, alternatives and linked checks (#431, D960). The saved documents and OPD schema are unchanged.
 - All 23 template tests pass. Next / blockers: T1523 requires explicit supported ranges. G1 stays closed.
+
+## 2026-12-28 · T1523 · ChatGPT
+- Added capacity, purity requirement, recovery, reflux factor and top velocity to two design goals (#432). Only a converged design meeting the requested purity opens. See D961 for scope.
+- 25 engine and 6 web checks passed, including half-load and saved-point solutions for the HDA and benzene/toluene shortcuts. Checked English and Turkish at phone width.
+- Next / blockers: T1524 template library. G1 remains closed.

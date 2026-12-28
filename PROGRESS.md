@@ -3144,3 +3144,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Added the isolated primary reformer and conditional water knock-out templates, localized catalog text and paired cases. Eighteen of 19 NETL checks pass D969. The flash gas water molar-flow gap is recorded. The catalog contains 37 template pairs and Validation Center has 101 cases.
 - Replayed all 25 linked hydrogen rows and passed the targeted checks by direct Python invocation. The managed shell denied pytest creation of its system-temp base directory, blocking the four-worker run.
 - Next / blockers: maintainer commit. Keep the matched replay, stage-wise shift and predictive PSA partial pending the source inputs in QUESTIONS.md.
+
+## 2026-12-28 - T1377 Lin sources and limits - ChatGPT
+
+- Read the original supplementary workbook and cost equations. Recorded EPB 118 and 811 as the matched replay candidates. BPP 118 and 811 remain partial because the published product rates differ and Aspen PR interactions are unconfirmed.
+- Fixed D970 and the Lin validation protocol before any solve.
+- Next / blockers: maintainer commit first. Replay the two EPB pairs under D970. The original thermodynamic parameters and stage-counting convention remain unresolved. G1 stays closed.

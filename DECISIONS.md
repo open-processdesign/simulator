@@ -1750,6 +1750,32 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - Diameter and height of the table are those of the straight shell. Heads, skirts, legs, platforms and flanges are added in proportion; they are no dimensions and stand in no table.
 - Of several equal items three are drawn at most. The table has the full number.
 
+## D948 — Arrangement along the flow (T1545)
+
+- Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
+- What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
+- Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
+- Distances are for the drawing: no safety distances, access or maintenance space.
+
+## D949 — Pipes show connections (T1546)
+
+- A pipe goes straight to a neighbour where the way is free. Otherwise it rises to 4.6 m, follows the free strips and rows around everything higher, and comes down again. Where pipes meet up there, each has its own height. Lines between a column and its condenser and reboiler belong to no stream and are drawn all the same.
+- The diameter is the one entered at a pipe unit or a manifold branch. No calculation in the project keeps a pipe size for a stream, so all others are drawn with 0.15 m, and the screen says that this is schematic. Lengths of the routes are not used for pressure drop or cost.
+- Equipment that was moved by hand to less than 0.8 m from its neighbour can stand in the way of that neighbour's nozzle.
+
+## D1000 — Looking around the plant and selecting (T1547)
+
+- The selection is that of the whole app: what is chosen in the plant is chosen on the flowsheet, and the other way round. The panel beside the picture uses the lists of the unit results and of the stream table, so its numbers cannot differ from theirs.
+- Orbit is the start; walking has the eyes at 1.65 m and stops at equipment. Everything a pointer does also works with keys: arrows, + and −, Home, Esc, the names in the table for selecting, the buttons for moving.
+- Names are drawn by the page over the picture. Where two would cover each other, the nearer unit keeps its name.
+
+## D1001 — Less detail where the picture comes too slowly (T1551)
+
+- The limit is 30 pictures per second. The measure is the time from asking for a picture to drawing it, so a pause while nobody moves anything does not count, and a machine that needs a second for a picture is found after four of them.
+- First go the shadows and the sharpness, which cost most and say least, then the outlines and some sides of round bodies. Sizes, places, names and colours never change. A line under the picture says that it is simpler. The detail does not come back by itself, since it would then go up and down.
+- All pipes are one body for the graphics card.
+- The numbers in `docs/PLANT_3D_SPEED.md` come from a machine without a graphics card and from an imitated phone. No limit on the number of units follows from them.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

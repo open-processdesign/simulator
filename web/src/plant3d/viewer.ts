@@ -1,10 +1,13 @@
 import {
   Box3, BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial,
-  PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Sphere, Vector3, WebGLRenderer,
+  PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Sphere, Spherical, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { merge, paint, type Palette } from "./build";
+import { halves } from "./arrange";
+import { Pace } from "./pace";
+import { merge, paint, UP, type Palette } from "./build";
 import type { Placed, Solid } from "./model";
+import { pipeSolids, type Pipe } from "./pipes";
 
 /** Steps of the grid on the ground, in metres. */
 const GRID = [1, 2, 5, 10, 20, 50];
@@ -16,6 +19,17 @@ const FIGURE: Solid[] = [
   { kind: "dome", at: [0, 1.6, 0], size: [0.13, 0.15], tone: "body" },
   { kind: "dome", at: [0, 1.6, 0], size: [0.13, 0.13], flip: true, tone: "body" },
 ];
+
+/** The step in which equipment moves, in metres. */
+export const STEP = 0.5;
+
+export type Pick = { kind: "unit" | "stream"; id: string } | null;
+export type Way = "left" | "right" | "up" | "down" | "near" | "far";
+/** Height of the eyes when walking, and steps in metres per second. */
+const EYES = 1.65, PACE = 5;
+const KEYS: Record<string, Way> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", "+": "near", "=": "near", "-": "far", a: "left", d: "right", w: "up", s: "down" };
+
+const PIPE_SIDES = [10, 8, 6], SHARPNESS = [2, 1.25, 1];
 
 interface Entry { placed: Placed; mesh: Mesh; lines: LineSegments; tones: Uint8Array }
 
@@ -30,13 +44,31 @@ export class Viewer {
   private plant = new Group();
   private stage = new Group();
   private entries: Entry[] = [];
+  /** All pipes are one geometry, so that a large plant stays one draw call; `spans` says which corners and triangles belong to which. */
+  private lineup: { mesh: Mesh; tones: Uint8Array; spans: { pipe: Pipe; corners: number; triangles: number }[] } | null = null;
+  private shown: { placed: Placed[]; pipes: Pipe[] } = { placed: [], pipes: [] };
+  /** 0 full, 1 without shadows and with fewer points, 2 also without outlines and with coarser rounding. */
+  detail = 0;
+  onDetail: ((detail: number) => void) | null = null;
+  private pace = new Pace();
   private faces = new MeshLambertMaterial({ vertexColors: true });
   private lines = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private waiting = 0;
   private resize: ResizeObserver;
   private box = new Box3();
+  private ray = new Raycaster();
   /** Distance of the lines on the ground. */
   grid = 1;
+  /** With it, a pointer that goes down on an item moves its unit; called once, when it is let go. */
+  onMove: ((unit: string, by: [number, number]) => void) | null = null;
+  /** A click or tap on equipment, on a pipe or beside them. */
+  onPick: ((pick: Pick) => void) | null = null;
+  private picked: Pick = null;
+  private labels = document.createElement("div");
+  private walking = false;
+  private look = { yaw: 0, pitch: 0 };
+  private held = new Set<Way>();
+  private last = 0;
 
   /** Throws when the browser offers no WebGL. */
   constructor(private host: HTMLElement, private palette: Palette) {
@@ -56,23 +88,224 @@ export class Viewer {
     this.controls.addEventListener("change", this.draw);
     this.resize = new ResizeObserver(() => this.fitWindow());
     this.resize.observe(host);
+    canvas.addEventListener("pointerdown", this.grab, { capture: true });
+    canvas.addEventListener("pointerdown", this.down);
+    this.labels.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none";
+    this.labels.setAttribute("aria-hidden", "true");
+    host.append(this.labels);
     this.setPalette(palette);
     this.fitWindow();
   }
+
+  /** A click selects; a drag turns the plant, or the head of who walks. */
+  private down = (e: PointerEvent) => {
+    let [x, y] = [e.clientX, e.clientY], far = 0;
+    const move = (m: PointerEvent) => {
+      const [dx, dy] = [m.clientX - x, m.clientY - y];
+      far += Math.abs(dx) + Math.abs(dy);
+      [x, y] = [m.clientX, m.clientY];
+      if (!this.walking) return;
+      this.look.yaw += dx * 0.004;
+      this.look.pitch = Math.max(-1.2, Math.min(1.4, this.look.pitch + dy * 0.004));
+      this.head();
+    };
+    const up = (u: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (u.type === "pointerup" && far < 6 && e.button === 0) this.onPick?.(this.under(u));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+
+  private under(e: PointerEvent): Pick {
+    this.aim(e);
+    const hit = this.ray.intersectObjects([...this.entries.map((x) => x.mesh), ...(this.lineup ? [this.lineup.mesh] : [])], false)[0];
+    const entry = this.entries.find((x) => x.mesh === hit?.object), pipe = hit && hit.object === this.lineup?.mesh ? this.lineup.spans.find((s) => hit.faceIndex! < s.triangles)?.pipe : undefined;
+    return entry ? { kind: "unit", id: entry.placed.item.unit } : pipe ? (pipe.stream ? { kind: "stream", id: pipe.stream } : { kind: "unit", id: pipe.id.split("/")[0] }) : null;
+  }
+
+  select(pick: Pick) {
+    this.picked = pick;
+    this.colour();
+    this.draw();
+  }
+
+  /** Paints everything: what is selected in the accent colour. */
+  private colour() {
+    const { palette, picked } = this, chosen = (kind: string, id?: string) => picked?.kind === kind && picked.id === id;
+    this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette, chosen("unit", e.placed.item.unit) ? palette.accent : undefined));
+    if (!this.lineup) return;
+    const { mesh, tones, spans } = this.lineup;
+    spans.forEach(({ pipe, corners }, k) => paint(mesh.geometry, tones, palette, chosen("stream", pipe.stream) ? palette.accent : palette.pipe, k ? spans[k - 1].corners : 0, corners));
+  }
+
+  /** Names over the units; where two would cover each other, the nearer one stays. */
+  setLabels(on: boolean) {
+    this.labels.replaceChildren();
+    if (on) for (const e of this.entries) if (!e.placed.item.role) {
+      const tag = document.createElement("span");
+      tag.textContent = e.placed.item.unit;
+      tag.dataset.unit = e.placed.item.unit;
+      tag.className = "plant-label";
+      this.labels.append(tag);
+    }
+    this.draw();
+  }
+
+  private placeLabels() {
+    if (!this.labels.childElementCount) return;
+    const w = this.host.clientWidth, h = this.host.clientHeight, taken: [number, number, number, number][] = [], v = new Vector3();
+    const tags = [...this.labels.children].map((tag, k) => {
+      const { at, shape } = this.mains[k].placed;
+      v.set(at[0], shape.height + 0.4, at[1]);
+      const distance = v.distanceTo(this.camera.position);
+      v.project(this.camera);
+      return { tag: tag as HTMLElement, distance, x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h, shown: v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 };
+    }).sort((a, b) => a.distance - b.distance);
+    for (const { tag, x, y, shown } of tags) {
+      const half = (tag.textContent!.length * 7 + 12) / 2, box: [number, number, number, number] = [x - half, x + half, y - 20, y], chosen = this.picked?.kind === "unit" && this.picked.id === tag.dataset.unit;
+      const free = shown && (chosen || !taken.some((b) => box[0] < b[1] && box[1] > b[0] && box[2] < b[3] && box[3] > b[2]));
+      tag.style.display = free ? "" : "none";
+      tag.toggleAttribute("data-chosen", chosen);
+      if (!free) continue;
+      taken.push(box);
+      tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+  }
+
+  private get mains() { return this.entries.filter((e) => !e.placed.item.role); }
+
+  /** Down on the ground, at the edge of the plant, looking at its middle; or back above it. */
+  walk(on: boolean) {
+    this.walking = on;
+    this.controls.enabled = !on;
+    this.held.clear();
+    if (!on) return this.frame();
+    const middle = this.box.getCenter(new Vector3());
+    this.camera.position.set(this.box.min.x - 1, EYES, this.box.max.z + 3);
+    this.look = { yaw: Math.atan2(this.camera.position.x - middle.x, this.camera.position.z - middle.z), pitch: 0.12 };
+    this.head();
+  }
+
+  private head() {
+    this.camera.rotation.set(this.look.pitch, this.look.yaw, 0, "YXZ");
+    this.draw();
+  }
+
+  /** Holds a direction, by key or by a button on the screen, until it is let go. */
+  hold(way: Way, on: boolean) {
+    if (!on) { this.held.delete(way); return; }
+    if (this.held.has(way)) return;
+    this.held.add(way);
+    this.last = 0;
+    this.draw();
+  }
+
+  /** Answers whether the key means something here. */
+  key(key: string, on: boolean): boolean {
+    const way = KEYS[key.length === 1 ? key.toLowerCase() : key];
+    if (way) this.hold(way, on);
+    else if (key === "Home" && on && !this.walking) this.frame();
+    else return key === "Home";
+    return true;
+  }
+
+  private step(now: number) {
+    if (!this.held.size) return;
+    const time = this.last ? Math.min(0.1, (now - this.last) / 1000) : 1 / 60, has = (w: Way) => (this.held.has(w) ? 1 : 0);
+    this.last = now;
+    const side = has("right") - has("left"), ahead = has("up") - has("down"), zoom = has("near") - has("far");
+    if (this.walking) {
+      const go = (ahead || zoom) * PACE * time;
+      this.look.yaw -= side * 1.4 * time;
+      const to = this.camera.position.clone().add(new Vector3(-Math.sin(this.look.yaw) * go, 0, -Math.cos(this.look.yaw) * go));
+      const wall = this.entries.some(({ placed }) => { const [x, z] = halves(placed); return Math.abs(to.x - placed.at[0]) < x + 0.3 && Math.abs(to.z - placed.at[1]) < z + 0.3 && placed.shape.height > 1; });
+      if (!wall) this.camera.position.copy(to);
+      this.head();
+    } else {
+      const way = new Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
+      way.theta += side * 1.3 * time;
+      way.phi = Math.max(0.05, Math.min(this.controls.maxPolarAngle, way.phi - ahead * 1.1 * time));
+      way.radius = Math.max(1, Math.min(this.controls.maxDistance, way.radius * (1 - zoom * 1.2 * time)));
+      this.camera.position.setFromSpherical(way).add(this.controls.target);
+      this.controls.update();
+      this.draw();
+    }
+  }
+
+  private aim(e: PointerEvent) {
+    const r = this.canvas.getBoundingClientRect();
+    this.ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera);
+  }
+
+  /** The unit under the pointer. */
+  unitAt(e: PointerEvent): string | null {
+    this.aim(e);
+    const hit = this.ray.intersectObjects(this.entries.map((x) => x.mesh), false)[0];
+    return this.entries.find((x) => x.mesh === hit?.object)?.placed.item.unit ?? null;
+  }
+
+  private grab = (e: PointerEvent) => {
+    if (!this.onMove || e.button !== 0) return;
+    const unit = this.unitAt(e);
+    if (!unit) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const own = this.entries.filter((x) => x.placed.item.unit === unit), ground = new Plane(UP, 0), from = new Vector3(), to = new Vector3();
+    // The point on a plane at the height that was grasped stays under the pointer.
+    ground.constant = -(this.ray.intersectObjects(own.map((x) => x.mesh), false)[0]?.point.y ?? 0);
+    this.ray.ray.intersectPlane(ground, from);
+    let by: [number, number] = [0, 0];
+    const move = (m: PointerEvent) => {
+      this.aim(m);
+      if (!this.ray.ray.intersectPlane(ground, to)) return;
+      by = [Math.round((to.x - from.x) / STEP) * STEP, Math.round((to.z - from.z) / STEP) * STEP];
+      own.forEach((x) => x.mesh.position.set(x.placed.at[0] + by[0], 0, x.placed.at[1] + by[1]));
+      this.renderer.shadowMap.needsUpdate = true;
+      this.draw();
+    };
+    const drop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", drop);
+      if (by[0] || by[1]) this.onMove?.(unit, by);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+  };
 
   get canvas() { return this.renderer.domElement; }
   /** What three.js holds at the moment, for the tests of the memory. */
   get memory() { return { ...this.renderer.info.memory, calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles }; }
 
   draw = () => {
-    if (!this.waiting) this.waiting = requestAnimationFrame(this.drawNow);
+    if (this.waiting) return;
+    this.pace.ask(performance.now());
+    this.waiting = requestAnimationFrame(this.drawNow);
   };
 
-  drawNow = () => {
+  drawNow = (now = performance.now()) => {
     cancelAnimationFrame(this.waiting);
     this.waiting = 0;
+    if (document.hidden) this.pace.forget();
+    else if (this.pace.drawn(performance.now()) && this.detail < 2) this.setDetail(this.detail + 1);
+    this.step(now);
     this.renderer.render(this.scene, this.camera);
+    this.placeLabels();
   };
+
+  setDetail(detail: number) {
+    this.detail = detail;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SHARPNESS[detail]));
+    this.sun.castShadow = detail === 0;
+    if (detail === 2) this.show(this.shown.placed, this.shown.pipes, false);
+    this.fitWindow();
+    this.onDetail?.(detail);
+  }
 
   private fitWindow() {
     const { clientWidth: w, clientHeight: h } = this.host;
@@ -80,33 +313,47 @@ export class Viewer {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.drawNow();
+    this.draw();
   }
 
   setPalette(palette: Palette) {
     this.palette = palette;
     this.scene.background = new Color(palette.background);
     this.lines.color.set(palette.line);
-    this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette));
+    this.colour();
     if (this.entries.length) this.setStage();
     this.draw();
   }
 
   /** Replaces everything that is drawn. The camera stays unless `frame` asks for a new view. */
-  show(placed: Placed[], frame: boolean) {
+  show(placed: Placed[], pipes: Pipe[], frame: boolean) {
+    this.shown = { placed, pipes };
     this.clear(this.plant);
+    const sides = this.detail === 2 ? 10 : placed.length > 150 ? 16 : placed.length > 60 ? 22 : 32;
     this.entries = placed.map((p) => {
-      const { faces, edges, tones } = merge(p.shape.solids);
-      paint(faces, tones, this.palette);
+      const { faces, edges, tones } = merge(p.shape.solids, sides);
       const mesh = new Mesh(faces, this.faces), lines = new LineSegments(edges, this.lines);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.name = p.item.id;
+      lines.visible = this.detail < 2;
       mesh.add(lines);
       mesh.position.set(p.at[0], 0, p.at[1]);
       mesh.rotation.y = p.turn;
       this.plant.add(mesh);
       return { placed: p, mesh, lines, tones };
     });
+    this.lineup = null;
+    if (pipes.length) {
+      const solids = pipes.map(pipeSolids), { faces, edges, tones, ends } = merge(solids.flat(), PIPE_SIDES[this.detail]);
+      edges.dispose();
+      let last = -1;
+      const spans = pipes.map((pipe, k) => ({ pipe, ...ends[(last += solids[k].length)] }));
+      const mesh = new Mesh(faces, this.faces);
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.plant.add(mesh);
+      this.lineup = { mesh, tones, spans };
+    }
+    this.colour();
     this.box.setFromObject(this.plant);
     if (this.box.isEmpty()) this.box.set(new Vector3(-2, 0, -2), new Vector3(2, 2, 2));
     this.setStage();
@@ -156,6 +403,7 @@ export class Viewer {
     const ball = this.box.getBoundingSphere(new Sphere());
     const angle = (this.camera.fov * Math.PI) / 360, narrow = Math.min(1, this.camera.aspect);
     const distance = (Math.max(ball.radius, 1.5) / Math.sin(Math.atan(Math.tan(angle) * narrow))) * 0.92;
+    if (this.walking) return;
     this.controls.target.copy(ball.center);
     this.camera.position.copy(ball.center).add(new Vector3(-0.5, 0.55, 1).normalize().multiplyScalar(distance));
     this.controls.update();
@@ -179,12 +427,14 @@ export class Viewer {
     this.clear(this.plant);
     this.clear(this.stage);
     this.entries = [];
+    this.lineup = null;
     this.faces.dispose();
     this.lines.dispose();
     this.sun.dispose();
     this.renderer.dispose();
     // The browser keeps only a few WebGL contexts; without this a closed view holds its own until the garbage is collected.
     this.renderer.forceContextLoss();
+    this.labels.remove();
     this.canvas.remove();
   }
 }

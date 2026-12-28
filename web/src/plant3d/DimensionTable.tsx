@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { PlantDimension } from "@/engine/bootstrap";
+import type { PlantDimension, PlantLine } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
@@ -30,7 +30,7 @@ const COLUMNS = ["diameter", "width", "height", "length", "area", "volume"] as c
 const REST = ["active_height", "trays", "stages", "tubes", "tube_diameter"] as const;
 
 /** Every dimension of the drawing with where it comes from; the drawing uses no others (T1541). */
-export function DimensionTable({ items, doc }: { items: Drawn[]; doc: Flowsheet }) {
+export function DimensionTable({ items, doc, onSelect }: { items: Drawn[]; doc: Flowsheet; onSelect: (unit: string) => void }) {
   const { t } = useTranslation();
   const show = useDimension(), name = useItemName(doc);
   const columns = COLUMNS.filter((c) => items.some((x) => x.dimensions[c]));
@@ -48,7 +48,7 @@ export function DimensionTable({ items, doc }: { items: Drawn[]; doc: Flowsheet 
         </tr></thead>
         <tbody>{items.map((x) => (
           <tr key={x.id} className="border-b border-border align-top last:border-b-0">
-            <th scope="row" className="px-3 py-1.5 text-left font-normal">{name(x)}{x.count > 1 && <span className="num text-muted">{` × ${x.count}`}</span>}
+            <th scope="row" className="px-3 py-1.5 text-left font-normal"><button type="button" className="text-left hover:text-accent-strong" onClick={() => onSelect(x.unit)}>{name(x)}</button>{x.count > 1 && <span className="num text-muted">{` × ${x.count}`}</span>}
               <span className="block text-xs text-subtle">{t(`plant3d.shapes.${x.shape}`)}</span></th>
             {columns.map((c) => <td key={c} className="num px-3 py-1.5 text-right">{cell(x.dimensions[c]) ?? "–"}</td>)}
             <td className="num px-3 py-1.5">{REST.map((r) => x.dimensions[r] && cell(x.dimensions[r], t(`plant3d.columns.${r}`)))}</td>
@@ -56,5 +56,19 @@ export function DimensionTable({ items, doc }: { items: Drawn[]; doc: Flowsheet 
         ))}</tbody>
       </table>
     </div>
+  );
+}
+
+/** Pipes with a diameter that somebody gave; of the others one sentence says that they are only drawn. */
+export function LineTable({ lines, doc }: { lines: PlantLine[]; doc: Flowsheet }) {
+  const { t } = useTranslation();
+  const show = useDimension(), known = lines.filter((l) => l.diameter.source !== "schematic"), one = lines.find((l) => l.diameter.source === "schematic");
+  if (!lines.length) return null;
+  return (
+    <section aria-label={t("plant3d.pipes.title")} className="text-sm">
+      <h2 className="font-semibold">{t("plant3d.pipes.title")}</h2>
+      {known.map((l) => <p key={l.stream}>{doc.streams.find((s) => s.id === l.stream)?.label ?? l.stream}: <span className="num">{show(l.diameter)}</span> <span className="text-xs text-subtle">{t(`plant3d.source.${l.diameter.source}`)}</span></p>)}
+      {one && <p className="max-w-3xl text-muted">{t("plant3d.pipes.schematic", { count: lines.length - known.length, diameter: show(one.diameter) })}</p>}
+    </section>
   );
 }

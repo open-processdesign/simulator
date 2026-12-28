@@ -37,3 +37,5 @@ Answer (2026-11-21, Berkay): checked — keep.
 Default: keep the side panel; a pop-up mock-up can follow if you want to compare.
 
 **T1377 · G1 (ChatGPT).** Can you provide a documented comparison at matched recoveries and product purities? Both Patil benzene products miss the target and Emtir lacks recovery specifications (D851, #400). Default: keep G1 closed and continue independent work.
+
+**T1509 · G1 (ChatGPT).** Is there an original input table or released simulation file for the indirect winners in CET 76 pp. 801–802 Tables 3–4, including column designs and matched product recoveries? Patil System 2 fails D958 on both first reboilers and two indirect purities. See validation/t1509. G1 remains closed.

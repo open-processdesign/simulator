@@ -1,11 +1,15 @@
 """Single- and multiple-effect evaporators (T157A)."""
 
 import json
+from pathlib import Path
 
 import pytest
 
 pytest.importorskip("chemicals")
 
+from chemicals.iapws import Psat_IAPWS
+
+from opd_engine.adapters.steam import _at_tp, _MW, _saturation
 from opd_engine.runtime import evaporator, evaporator_json
 
 SUGAR = {"feed": {"mass_flow": 22680 / 3600, "temperature": 299.85, "solute_fraction": 0.1}, "product_fraction": 0.5,
@@ -43,6 +47,37 @@ def test_triple_effect_textbook():
     assert value(r, "area") == pytest.approx(105.0, rel=0.01)
     assert 3600 * value(r, "steam") == pytest.approx(8936, rel=0.005)
     assert value(r, "steam_economy") == pytest.approx(2.03, rel=0.005)
+
+
+def test_seawater_single_effect_balances():
+    """D968 mass and energy closure at the published sizing point."""
+    path = Path(__file__).resolve().parents[2] / "validation" / "evaporator-seawater-single.case.json"
+    request = json.loads(path.read_text(encoding="utf-8"))["request"]
+    assert request["steam_pressure"] == pytest.approx(Psat_IAPWS(355.15))
+    assert request["last_pressure"] == pytest.approx(Psat_IAPWS(347.247))
+    result = evaporator(request)
+    assert result["ok"], result["issues"]
+    effect, = result["effects"]
+    feed = request["feed"]
+    concentrate = value(result, "product_flow")
+    vapour = value(result, "evaporation")
+    assert concentrate + vapour == pytest.approx(feed["mass_flow"], rel=1e-7)
+    assert concentrate * value(result, "product_fraction") == pytest.approx(
+        feed["mass_flow"] * feed["solute_fraction"], rel=1e-7)
+
+    boiling = effect["temperature"]["value"]
+    saturation = effect["saturation"]["value"]
+    pressure = effect["pressure"]["value"]
+    assert boiling - saturation == pytest.approx(0.903)
+    vapour_enthalpy = _at_tp(boiling, pressure).H() / _MW
+    assert vapour_enthalpy > _saturation(pressure)[2].H() / _MW
+    cp, = request["heat_capacity"]
+    heat_into_solution = (concentrate * cp * (boiling - 273.15) + vapour * vapour_enthalpy
+                          - feed["mass_flow"] * cp * (feed["temperature"] - 273.15))
+    _, steam_liquid, steam_vapour = _saturation(request["steam_pressure"])
+    steam_duty = value(result, "steam") * (steam_vapour.H() - steam_liquid.H()) / _MW
+    assert heat_into_solution == pytest.approx(steam_duty, rel=1e-5)
+    assert effect["duty"]["value"] == pytest.approx(steam_duty, rel=1e-5)
 
 
 @pytest.mark.parametrize("arrangement", ["forward", "backward"])

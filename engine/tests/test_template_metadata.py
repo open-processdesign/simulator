@@ -57,3 +57,27 @@ def test_bad_references_and_limits():
                    {"limits": {"lower": 0, "upper": 1, "source": "test"}}):
         with pytest.raises(ValueError):
             Template.model_validate({**data, "variables": [{**first, **change}]}).variables[0].value(doc)
+
+
+def test_evidence_matches_case_limits():
+    import csv
+
+    for path in EXAMPLES.glob("*.template.json"):
+        template = Template.model_validate(read(path))
+        evidence = template.evidence
+        if not evidence:
+            continue
+        assert (ROOT / evidence.reference.split("#")[0]).is_file()
+        if not evidence.replay:
+            assert not template.cases
+            continue
+        with (ROOT / evidence.replay).open() as f:
+            rows = list(csv.DictReader(f))
+        for source in template.cases:
+            case = read(ROOT / source)
+            checks = case["checks"]
+            records = [r for r in rows if r["case"] == case["id"]]
+            for row, check in zip(records, checks, strict=True):
+                assert row["path"] == check["path"]
+                assert float(row["reference"]) == check["reference"]
+                assert float(row["tolerance"]) == check["tolerance"]

@@ -35,6 +35,13 @@ class Variable(Strict):
         return value
 
 
+class Evidence(Strict):
+    reference: str
+    scope: str
+    gaps: list[str] = Field(min_length=1)
+    replay: str | None
+
+
 class Template(Strict):
     version: Literal["1"]
     example: str = Field(pattern=r"^[a-z0-9-]+\.opd\.json$")
@@ -46,6 +53,7 @@ class Template(Strict):
     alternatives: list[str]
     validation: Literal["unverified", "reference_cases"]
     cases: list[str]
+    evidence: Evidence | None = None
 
     @model_validator(mode="after")
     def consistent(self):

@@ -1,0 +1,6 @@
+case,path,unit,reference,value,deviation,absolute,tolerance,status
+dwsim-exchanger-ua,units.HX.duty,kW,10.713,10.705912678141138,-0.0006615627610250751,False,0.01,pass
+dwsim-exchanger-ua,streams.H2.temperature,K,333.56,333.5516678656153,-0.008332134384716028,True,1.5,pass
+dwsim-exchanger-ua,streams.C2.temperature,K,292.88,292.89320076200016,0.013200762000167288,True,1.5,pass
+rankine-turbine,units.U1.power,W,1346400.0,1348705.4903612537,0.0017123368696180415,False,0.003,pass
+rankine-turbine,streams.B1.vapor_fraction,1,0.6924,0.6931261362326684,0.0007261362326683729,True,0.001,pass

@@ -1,0 +1,66 @@
+{
+  "version": "1",
+  "example": "ideal-rankine.opd.json",
+  "category": "energy",
+  "source": "examples/templates/ideal-rankine.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "U1",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U1",
+      "field": "efficiency",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "COND",
+      "field": "vapor_fraction",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "PUMP",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "PUMP",
+      "field": "efficiency",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "BOILER",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IAPWS97",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": [],
+  "evidence": {
+    "reference": "validation/rankine-turbine.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "The reference covers the turbine only."
+    ],
+    "replay": null
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "example": "dwsim-exchanger-ua.opd.json",
+  "category": "energy",
+  "source": "examples/templates/dwsim-exchanger-ua.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "HX",
+      "field": "hot_pressure_drop",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "HX",
+      "field": "cold_pressure_drop",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "HX",
+      "field": "ua",
+      "unit": "W/K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/dwsim-exchanger-ua.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/dwsim-exchanger-ua.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Checks limited to the specified UA and fixed pressure drops."
+    ],
+    "replay": "validation/templates/energy.csv"
+  }
+}

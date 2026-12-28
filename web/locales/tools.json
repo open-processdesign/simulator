@@ -12,6 +12,17 @@
     "flow": ["Flow", "Akış"],
     "colour": ["Colour", "Renk"],
     "scale_of": ["Scale of the colours, {{what}}", "Renk ölçeği, {{what}}"],
+    "view": {
+      "title": ["Shells", "Gövdeler"],
+      "closed": ["Closed", "Kapalı"],
+      "glass": ["Transparent", "Saydam"],
+      "cut": ["Cut open", "Kesit"],
+      "inside": ["Drawn inside: {{drawn}} × {{what}}", "İçinde çizilen: {{drawn}} × {{what}}"]
+    },
+    "export": ["Export glTF", "glTF dışa aktar"],
+    "compare": ["Compare arrangements", "Yerleşimleri karşılaştır"],
+    "yours": ["Yours, ground {{area}}", "Sizinki, zemin {{area}}"],
+    "automatic": ["Automatic, ground {{area}}", "Otomatik, zemin {{area}}"],
     "labels": ["Names", "Adlar"],
     "walk": ["Walk", "Yürü"],
     "full": ["Full screen", "Tam ekran"],

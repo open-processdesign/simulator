@@ -45,7 +45,7 @@ rerun in this part.
 All 14 trees were kept by shortcut screening on each feed. SEQ-8 was first
 for the hydrocarbons and SEQ-6 for the alcohols.
 
-## Results of 2026-12-28, not validated
+## Results of 2026-12-28 before exact reuse, not validated
 
 | Feed | Run | Qualified | Lowest and highest duty of qualified trees, MW | Wall time |
 | --- | --- | ---: | --- | ---: |
@@ -70,7 +70,8 @@ run took 35 and 60 s for one attempt, and one attempt in the full run took
 215 to 330 s.
 
 The qualified trees of each feed lie inside the 30% screening band around
-the lowest duty, so none is preferred. Raw results are in the four CSV files.
+the lowest duty, so none is preferred. The CSV files of these runs were
+replaced by those of part 2 and remain in the repository history.
 Runtime must come down before the budget can be tested again. The two exact
 reuse options above and a retry that solves only the corrected column are
 the first candidates.
@@ -159,3 +160,31 @@ per tree, then compares the bounded CSV to its qualifying
 minimum-duty group. See D980 for the pass, fail and inconclusive conditions.
 Full and bounded qualification, desktop and phone time and memory, and an
 independent matched reference remain open.
+
+### Both feeds with exact reuse, 2026-12-29
+
+| Feed | Run | Qualified | Lowest and highest duty of qualified trees, MW | Wall time |
+| --- | --- | ---: | --- | ---: |
+| hydrocarbons | bounded | 0 of 14 | none | 85 s |
+| hydrocarbons | full | 14 of 14 | 12.63 to 14.29 | 500 s |
+| alcohols | bounded | 0 of 14 | none | 65 s |
+| alcohols | full | 14 of 14 | 11.70 to 15.25 | 246 s |
+
+All 28 trees now qualify in the full runs. The 22 trees that qualified
+before have the same stage counts, duties, purities and recoveries, digit
+for digit. The six trees that had run out of time qualify after one
+correction. Five processes ran at once, six before.
+
+**D980 coverage fails on both feeds.** The full runs are complete, so it is
+no longer inconclusive. All 14 trees of each feed lie inside the 30%
+screening band around the lowest duty, and the bounded runs qualify none.
+
+- Hydrocarbons: the first attempt of one tree alone takes longer than 55 s
+  (82 s here), and every tree needs a correction.
+- Alcohols: the two trees that start, SEQ-6 and SEQ-1, both need a
+  correction, which D980 leaves until every tree had its first attempt.
+  Correcting a tree before starting the next one would fit SEQ-6 (50 s
+  alone). It was not tried, because it would change D980 after its result.
+
+The app therefore still gives no five-component comparison within 55 s.
+That needs a longer allowance or a faster column solver.

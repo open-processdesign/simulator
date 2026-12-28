@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { openExample, run, watchErrors } from "./app";
 
@@ -137,5 +138,28 @@ test("colours show a result with its scale, and the flow follows the setting of 
   await page.getByRole("button", { name: "Flow", exact: true }).click();
   const moving = await picture(page).screenshot();
   await expect.poll(async () => (await picture(page).screenshot()).equals(moving)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("the plant is exported with its mark, and two arrangements stand side by side (T1549, T1550)", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "HDA benzene plant — CHEMCAD-validated case");
+  await page.goto("./#/results/plant");
+  await expect(picture(page)).toBeVisible({ timeout: 120_000 });
+  const closed = await picture(page).screenshot();
+  await page.getByRole("combobox", { name: "Shells" }).selectOption({ label: "Cut open" });
+  await expect.poll(async () => (await picture(page).screenshot()).equals(closed)).toBe(false);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export glTF" }).click();
+  const file = await readFile(await (await download).path());
+  expect((await download).suggestedFilename()).toMatch(/-concept\.glb$/);
+  expect(file.subarray(0, 4).toString()).toBe("glTF");
+  const json = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString());
+  expect(json.scenes[0].extras.mark).toBe("Concept, not for construction");
+  expect(json.images).toHaveLength(1); // the sign on the ground
+  await page.getByRole("button", { name: "Compare arrangements" }).click();
+  await expect(picture(page)).toHaveCount(2);
+  await expect(page.getByText(/^Automatic, ground \d+ × \d+ m$/)).toBeVisible();
   expect(errors).toEqual([]);
 });

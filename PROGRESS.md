@@ -3072,6 +3072,15 @@ A fold at every calculation step shows the range of use with its source, what el
 - Found by the pictures of the site during an update: an open page asked for a file of the old version and showed the crash page. The 3D plant now says what is missing and offers to reload.
 - Next / blockers: T1549, looking inside.
 
+## 2026-12-28 · T1549 · Claude (Duet)
+- Transparent and cut shells with trays, packing, tubes, beds and agitators (D1003).
+- Next / blockers: T1550, export and two arrangements.
+
+## 2026-12-28 · T1550 · Claude (Duet)
+- glTF export and the automatic arrangement beside the user's own (D1004). The file of the CHEMCAD-validated HDA plant (1.9 MB) has no error or warning in the validator of Khronos and opens in trimesh, another program, with all 61 parts at the right size.
+- State: T1541–T1551 are all done. Open: speed on a real phone and with a graphics card, and a look at the drawing by a person; the pictures of the job `plant pictures` could not be downloaded in this session.
+- Next / blockers: none in Module 9.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.
@@ -3369,7 +3378,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - All 14 focused sequence and column target tests passed with four workers.
   The column test compares results and trace, confirms reuse across unit
   IDs, and checks that changing the target or leaving the scope solves again.
-- Next / blockers - rerun both bounded and full feeds after the maintainer
-  commits. The 55 s limit and D980 first-pass ordering still constrain
-  coverage. Desktop and phone measurements and independent validation
+- Reran both feeds. All 28 trees qualify in the full runs, the 22 earlier
+  ones with identical figures. The bounded runs qualify none, so D980
+  coverage fails on both feeds.
+- Next / blockers - a longer allowance or a faster column solver for five
+  components. Desktop and phone measurements and independent validation
   remain open.

@@ -1997,6 +1997,12 @@ Require both designs to meet every printed purity minimum without rounding. Repo
 
 An opt-in preview keeps up to three distinct feasible input tuples ordered by the selected objective. Exact tuples avoid arbitrary similarity thresholds. Adjacent trials may represent the same local minimum. Reuse the best point's final verification and spend additional budget on fresh solves of the other candidates. Drop any candidate failing exact observation replay. Project copies preserve formulas, Set and Adjust and omit optimisation, sensitivity and saved results. This holds the selected inputs fixed when the project is opened again.
 
+## D959 — Reuse identical shortcut inputs only (T1510)
+
+Within one screening call, reuse the shortcut result for the same generated column options, specifications and complete inlet state, including composition, enthalpy and vapour fraction. Use exact equality. Limit this path to unmodified generated four- and five-component trees. Retain ordinary simulation for edited cases and diagnostics. No reuse across property packages or requests.
+
+An interval and a split alone identify 10 or 20 cuts, but upstream non-key distribution changes the stream that reaches them. Reusing a result on that basis would change reported duties. Keep the existing separation model and describe the count shortfall in validation/t1510.
+
 ## D960 — Template sidecars (T1522)
 
 Pair each examples/*.opd.json with a versioned *.template.json by basename. The OPD reader and format stay unchanged. Store input references and units, never a second copy of their values. A null limits field permits only the saved point. An interval must include its source and the saved input. No range is inferred from one successful solve.

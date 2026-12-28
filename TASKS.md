@@ -1582,7 +1582,7 @@ Module 8, further. Limited to the processes of the library: the program says wha
 
 | ID | Task | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|
-| T1534 | **Controlled changes of a flowsheet.** Insert, remove, replace or reconnect units by written rules; recognise the same structure twice. | T1505 | Every result is a valid flowsheet with closed connections; the rule that made it is stored. A limit on the number of candidates. | todo (ChatGPT) |
+| T1534 | **Controlled changes of a flowsheet.** Insert, remove, replace or reconnect units by written rules; recognise the same structure twice. | T1505 | Every result is a valid flowsheet with closed connections; the rule that made it is stored. A limit on the number of candidates. | done (ChatGPT, D974). Validated OPD edits with provenance, exact port-aware structure comparison, and a reported cap of 32 distinct candidates. See `docs/FLOWSHEET_CHANGES.md`. |
 | T1535 | **Recycle structure of a reaction.** For a given reaction and conversion: recycle, purge and the separation behind the reactor. | gate G1, T1534, T1511 | Follows a published procedure (Douglas). On HDA the known structure is among the candidates. | todo (ChatGPT) |
 | T1536 | **Heat recovery for a candidate.** Heat exchanger network for a generated process, with the existing synthesis (T253). | gate G1, T1535 | The network is solved inside the flowsheet, not only on paper; cost with and without it. | todo (ChatGPT) |
 | T1537 | **Compare routes to a product.** Processes of the library that make the same product, on one basis. | T1523, T1524 | Same capacity, purity, prices and year. Where the library has one route only, it says so. | todo (ChatGPT) |

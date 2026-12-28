@@ -2476,3 +2476,27 @@ conservative 30% screening band per total (D770). This is a reporting
 assumption for the engineering run. It does not validate a duty or
 provide a calibrated uncertainty. Fewer than two qualifying rows give
 no pairwise ranking.
+
+## D979 - Correct floating four-component purity by product rate (T1511)
+
+Written after the D977 runs and before any D979 run. Replace stage changes
+with the D852 first-order material-balance correction shared with the
+ternary evaluator. Change the distillate rate of the column that produces
+the floating product, while holding its companion purity specification.
+For a purity miss of either sign, the floating rate changes by its current
+rate times its signed purity error divided by the planned floating purity
+plus the observed companion purity minus one. Reverse the delta when the
+floating product is bottoms. If two independent terminal cuts miss, apply
+both corrections in the same retry. An off-target fixed product remains
+an assessment failure. Skip unphysical rate changes and corrections
+without a complete, balanced solve. Recheck all outlets after each retry.
+
+Use D852's comparison basis of matched purity and recovery at or above
+the requested minimum. Holding the common planned recovery within 5e-6
+would effectively fix the product rate that this correction needs to move.
+Report actual recovery and deviation from the common plan for every
+product on each measured row, and the per-component range across measured
+rows. The resulting basis is matched purity with recovery minima.
+Keep the 5e-6 absolute purity limit, all caller minima, all D977 balance
+limits, three rounds, 15 attempts and the existing time budget. A matched
+published finite-stage reference is still required for validation.

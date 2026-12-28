@@ -77,6 +77,8 @@ Only A/BCD, B/CD, C/D and AB/CD, A/B, C/D meet all minima. The other three
 miss the 98% purity of one middle product. The duties span 11.23 to
 12.28 MW, again inside the screening band.
 
-D978 records the prospective shortcut comparison to Ghadrdan Table 1. That
-comparison has yet to run. A later task may target the floating purity
-directly; the 5e-6 limit must not be relaxed to fit these runs.
+The separate [D978 shortcut comparison](GHADRDAN.md) is complete.
+
+The D979 run is pending. Its replay will test the shared rate correction at
+the same 5e-6 purity limit, report each recovery against the plan and give
+the recovery range across measured rows. The tables above record D977.

@@ -3293,3 +3293,18 @@ A fold at every calculation step shows the range of use with its source, what el
   pressure settings and full impurity allocation remain open. The
   finite-stage runs still need common-purity solutions and an independent
   matched reference and remain not validated.
+
+## 2026-12-28 - T1511 part 4, floating purity - ChatGPT
+
+- Recorded D979 after the D977 runs and before testing the rate correction.
+  Four-component trials now use the ternary material-balance formula to
+  correct floating terminal-product purity. Independent missed cuts can
+  be adjusted in one retry. Kept the common purity tolerance, recovery
+  minima, balance limits and attempt budget.
+- All 10 sequence evaluation tests passed with four workers in 52.87 s,
+  including a solve-free check of both correction signs and two misses.
+  The offline replay reports recovery deviations by row and per-component
+  recovery spread across measured rows.
+- Next / blockers - maintainer commit and 240 s per tree replay on both
+  feeds. D979 results are pending. A matched finite-stage reference is
+  still needed for validation.

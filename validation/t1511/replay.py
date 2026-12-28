@@ -1,6 +1,6 @@
-"""Print unvalidated D977 engineering results for one feed.
+"""Print unvalidated D979 engineering results for one feed.
 
-Each tree runs in its own process with the D977 rounds and acceptance limits.
+Each tree runs in its own process with the D977 rounds and D979 acceptance limits.
 Only the 55 s interactive budget is replaced, by --seconds per tree (D977, offline runs).
 """
 
@@ -59,6 +59,13 @@ def tree(feed, index, seconds):
     figures = {}
     for f in c.rigorous.figures:
         figures.setdefault(f.quantity, []).append(f.value)
+    problem = screened.problem
+    rates, purity = evaluate._plan(problem)
+    planned_recovery = {
+        component: purity[component] * rates[component] /
+        (problem.feed.molar_flow.value * problem.feed.mole_fractions[component])
+        for component in problem.components
+    }
     print(json.dumps({
         "tree": c.id, "structure": c.structure, "validation": c.validation, "status": c.rigorous.status,
         "column_solves": len(calls), "seconds": round(monotonic() - started, 1),
@@ -69,8 +76,9 @@ def tree(feed, index, seconds):
         "reboiler_duty_W": sum(figures["reboiler_duty"]) if "reboiler_duty" in figures else None,
         "condenser_duty_W": sum(figures["condenser_duty"]) if "condenser_duty" in figures else None,
         "products": [{"component": p.component, "purity": p.purity.value, "recovery": p.recovery.value,
-                      "planned_purity": goal} for p, goal in zip(
-                          c.rigorous.products, evaluate._plan(screened.problem)[1].values())],
+                      "planned_purity": purity[p.component],
+                      "recovery_minus_plan": p.recovery.value - planned_recovery[p.component]}
+                     for p in c.rigorous.products],
         "reasons": [{"code": r.code, "params": r.params} for r in c.rigorous.reasons],
     }, default=str))
 
@@ -89,8 +97,15 @@ def run(feed, seconds):
     with ThreadPoolExecutor(TREES) as pool:
         rows = list(pool.map(work, range(TREES)))
     duties = {r["tree"]: r["reboiler_duty_W"] for r in rows if r["status"] == "solved"}
+    recoveries = {}
+    for row in rows:
+        for product in row.get("products", []):
+            recoveries.setdefault(product["component"], []).append(product["recovery"])
+    spread = {component: {"rows": len(values), "min": min(values), "max": max(values),
+                          "spread": max(values) - min(values) if len(values) > 1 else None}
+              for component, values in recoveries.items()}
     print(json.dumps({"validation": "not_validated", "feed": feed, "seconds_per_tree": seconds,
-                      "ranking": rank(duties), "rows": rows}, indent=2))
+                      "ranking": rank(duties), "recovery_across_measured_rows": spread, "rows": rows}, indent=2))
 
 
 if __name__ == "__main__":

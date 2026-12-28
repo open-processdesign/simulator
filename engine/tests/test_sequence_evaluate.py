@@ -39,6 +39,45 @@ def test_four_component_plan_closes_with_unequal_feeds():
         assert own / fed >= t.recovery
 
 
+def test_four_component_rate_correction_handles_both_signs_and_two_misses():
+    from opd_engine.synthesis.contract import Product, Reason, Rigorous
+    from test_sequences import case as alkane
+
+    comparison = generate(*alkane(4))
+    problem = comparison.problem
+    a, b, c, d = problem.components
+    candidate = next(row for row in comparison.candidates if row.columns[0].distillate == [a, b])
+    doc = evaluate._design(candidate, problem)
+    rates, planned = evaluate._plan(problem)
+    offsets = {a: 0, b: 1e-3, c: 0, d: -1e-3}
+    products = [
+        Product(component=component, stream=stream,
+                purity=evaluate._figure("purity", planned[component] + offsets[component]),
+                recovery=evaluate._figure("recovery", 0.98))
+        for component, stream in candidate.products.items()
+    ]
+    states = {product.stream: {"molar_flow": {"value": rates[product.component]}} for product in products}
+    result = Rigorous(status="not_converged", products=products, document={"results": {"streams": states}},
+                      reasons=[Reason(code="not_converged",
+                                      params={"unit": candidate.columns[1].unit,
+                                              "issue": "column_target_unreachable"})])
+    corrected = evaluate._correct(candidate, problem, doc, result)
+    original_units = {u["id"]: u for u in doc["units"]}
+    corrected_units = {u["id"]: u for u in corrected["units"]}
+    root = candidate.columns[0].unit
+    assert corrected_units[root] == original_units[root]
+    for column in candidate.columns[1:]:
+        light, heavy = column.distillate[0], column.bottoms[0]
+        old = original_units[column.unit]["specs"]["distillate_rate"]["value"]
+        new = corrected_units[column.unit]["specs"]["distillate_rate"]["value"]
+        # The rate shift must bring the floating purity to plan in the
+        # first-order balance used for the trial, keeping the sibling purity fixed.
+        gained = old - new
+        own = rates[heavy] * (planned[heavy] + offsets[heavy]) + gained * (1 - planned[light])
+        assert own / (rates[heavy] + gained) == pytest.approx(planned[heavy], abs=1e-12)
+        assert gained * offsets[heavy] > 0
+
+
 def test_equal_separation_and_editable_columns():
     before = case()
     after = evaluate.evaluate(before)
@@ -154,6 +193,8 @@ def test_four_component_round_robin_and_budget(monkeypatch, seconds_per_attempt,
             code="not_converged", params={"unit": "T-1", "issue": "column_target_unreachable"})])
 
     monkeypatch.setattr(evaluate, "_solve", solve)
+    # Isolate the scheduler from the rate correction and supply three trials.
+    monkeypatch.setattr(evaluate, "_correct", lambda candidate, problem, doc, result: doc)
     monkeypatch.setattr(evaluate, "monotonic", lambda: seconds_per_attempt * len(visits))
     answer = evaluate.evaluate(comparison)
     Comparison.model_validate(answer.to_dict())

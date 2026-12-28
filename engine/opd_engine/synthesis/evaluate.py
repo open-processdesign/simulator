@@ -179,8 +179,7 @@ def _assess(candidate, problem, doc):
         # Non-neighbour leakage may change the middle cut. Never rank a
         # point off the common separation, even if all minima are met.
         planned_recovery = goal * rates[t.component] / fed
-        misses_recovery = four and abs(product.recovery.value - planned_recovery) > PURITY_TOLERANCE
-        if x < t.purity or product.recovery.value < t.recovery or abs(x - goal) > PURITY_TOLERANCE or misses_recovery:
+        if x < t.purity or product.recovery.value < t.recovery or abs(x - goal) > PURITY_TOLERANCE:
             uid = next(s["from"]["unit"] for s in doc["streams"] if s["id"] == stream)
             details = [product.purity, product.recovery,
                        _figure("design_purity", goal, stream=stream),
@@ -205,6 +204,11 @@ def _solve(candidate, problem, doc):
     return _assess(candidate, problem, result.document)
 
 
+def _rate_delta(rate, excess, slope):
+    """First-order component balance with the companion purity held fixed."""
+    return rate * excess / slope
+
+
 def _match(candidate, problem):
     doc = _design(candidate, problem)
     result = _solve(candidate, problem, doc)
@@ -225,7 +229,7 @@ def _match(candidate, problem):
     if slope <= 0 or excess <= PURITY_TOLERANCE:
         return result
     streams = result.document["results"]["streams"]
-    delta = streams[middle.stream]["molar_flow"]["value"] * excess / slope
+    delta = _rate_delta(streams[middle.stream]["molar_flow"]["value"], excess, slope)
     target = problem.targets[2 if direct else 0]
     if delta >= streams[end.stream]["molar_flow"]["value"] * (1 - target.recovery / end.recovery.value):
         return result
@@ -234,22 +238,39 @@ def _match(candidate, problem):
     return _solve(candidate, problem, doc)
 
 
-def _correct(doc, result, round_index):
-    """Vary the failing column's stage allocation while holding both specs."""
-    if result.status != "not_converged" or any(r.code == "balance_not_closed" for r in result.reasons):
+def _correct(candidate, problem, doc, result):
+    """Adjust the rates at terminal cuts with a floating purity miss (D979)."""
+    if result.status != "not_converged" or not result.products or any(
+            r.code == "balance_not_closed" for r in result.reasons):
         return None
+    products = {p.component: p for p in result.products}
+    streams = result.document["results"]["streams"]
+    _, planned = _plan(problem)
+    minima = {target.component: target.purity for target in problem.targets}
     trial = copy.deepcopy(doc)
-    uid = result.reasons[0].params["unit"]
-    unit = next((u for u in trial["units"] if u["id"] == uid and u["type"] == "distillation_column"), None)
-    if unit is None:
-        return None
-    stages, feed = (unit["specs"][key] for key in ("number_of_stages", "feed_stage"))
-    if round_index == 1:
-        stages["value"] += 2
-        feed["value"] += 1
-    else:
-        feed["value"] = max(2, feed["value"] - 2)
-    return trial
+    units = {u["id"]: u for u in trial["units"]}
+    changed = False
+    for column in candidate.columns:
+        if len(column.distillate) != 1 or len(column.bottoms) != 1:
+            continue
+        unit = units[column.unit]
+        floating_top = unit["options"]["column_target_product"] == "bottoms"
+        top, bottom = products[column.distillate[0]], products[column.bottoms[0]]
+        floating, fixed = (top, bottom) if floating_top else (bottom, top)
+        goal = planned[floating.component]
+        excess = floating.purity.value - goal
+        slope = goal + fixed.purity.value - 1
+        within_target = abs(excess) <= PURITY_TOLERANCE and floating.purity.value >= minima[floating.component]
+        if within_target or slope <= 0:
+            continue
+        rate = streams[floating.stream]["molar_flow"]["value"]
+        fixed_rate = streams[fixed.stream]["molar_flow"]["value"]
+        delta = _rate_delta(rate, excess, slope)
+        if not -rate < delta < fixed_rate:
+            continue
+        unit["specs"]["distillate_rate"]["value"] += delta if floating_top else -delta
+        changed = True
+    return trial if changed else None
 
 
 def _evaluate_four(comparison):
@@ -288,7 +309,7 @@ def _evaluate_four(comparison):
             elif any(reason.code == "budget_used" for reason in result.reasons):
                 exhausted[i] = True
             if round_index + 1 < FOUR_ROUNDS:
-                docs[i] = _correct(docs[i], result, round_index + 1)
+                docs[i] = _correct(candidate, problem, docs[i], result)
     evaluated = []
     for c, result, attempts, elapsed, stopped in zip(candidates, results, counts, seconds, exhausted):
         result.figures.extend([_figure("attempts", attempts), _figure("elapsed_time", elapsed, "s")])

@@ -46,15 +46,16 @@ describe("Methods for the mixture side by side", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Compare methods" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Compare methods" }));
     const remains = await screen.findByRole("table", { name: "Methods that remain" });
-    expect(screen.getByText(/two liquids when it boils; x\(1-butanol\) = 0\.236/)).toBeInTheDocument();
+    expect(screen.getByText(/^A method in this list is not proven right\./)).toBeInTheDocument();
+    expect(screen.getByText(/azeotrope; whether a second liquid forms is open; x\(1-butanol\) = 0\.236/)).toBeInTheDocument();
     expect(within(remains).getAllByRole("row").slice(1).map((r) => within(r).getByRole("rowheader").textContent)).toEqual([
-      "Peng–RobinsonIn use", "NRTLUse", "Dortmund UNIFACUse"]);
+      "Peng–RobinsonIn use", "NRTLUse", "WilsonUse", "Dortmund UNIFACUse"]);
     expect(within(remains).getByRole("row", { name: /Peng/ })).toHaveTextContent("No parameters for 1-butanol – water");
     expect(within(remains).getByRole("row", { name: /^NRTL/ })).toHaveTextContent("Butanol and water at 1 atm · A paper");
     expect(within(remains).getByRole("row", { name: /^Dortmund/ })).toHaveTextContent("None compared with this method");
-    const out = screen.getByRole("table", { name: "Left out (2)", hidden: true });
-    expect(out).toHaveTextContent("WilsonUse");
-    expect(out).toHaveTextContent("Cannot give a second liquid, which 1-butanol – water forms (NRTL, Dortmund UNIFAC)");
+    expect(within(remains).getByRole("row", { name: /^Wilson/ })).toHaveTextContent("May miss a second liquid of 1-butanol – water: parameters fitted to measurements point to one (NRTL, Dortmund UNIFAC), but it was not measured");
+    const out = screen.getByRole("table", { name: "Left out (1)", hidden: true });
+    expect(out).toHaveTextContent("Cannot give the azeotrope of 1-butanol – water");
     expect(out).toHaveTextContent("Smith, Van Ness & Abbott");
     // One question per method, and the methods that say what is known come first.
     const behaviour = asked.filter((a) => a.call === "method_behaviour").map((a) => a.request.methods![0]);
@@ -91,7 +92,7 @@ describe("Methods for the mixture side by side", () => {
     setup();
     await waitFor(() => expect(screen.getByRole("button", { name: "Yöntemleri karşılaştır" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Yöntemleri karşılaştır" }));
-    expect(await screen.findByText(/^Kalan yöntem: 3\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^Kalan yöntem: 4\./)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "NRTL kullan" })).toBeInTheDocument();
   });
 });

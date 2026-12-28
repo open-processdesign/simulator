@@ -3020,6 +3020,11 @@ A fold at every calculation step shows the range of use with its source, what el
 - done: three small faults seen on the live site after the languages went out: the closed language list took about a fifth of the header, an English process name was cut at its start in Arabic, and the count of units and streams in the status bar read in the wrong order in Arabic.
 - results that change: none.
 
+## 2026-12-28 · T1417 · Claude (Duet)
+
+- done: the three methods that were left out though right remain now. A second liquid that only fitted parameters give is a caution, and any method may show that it describes a polar pair (D943). The method screen says that a method in the list is not proven right, in all languages.
+- results that change: Wilson is no longer left out for pairs such as 1-butanol and water. 44 known mixtures: 3 → 0 right methods left out, 94 → 97 wrong ones remain. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
+- next / blockers: none.
 ## 2026-12-28 · T1453 · Claude (Duet)
 - done: a part `advice` in the trial of the live site. It presses *Calculate* for every advice of every example, reads the table on the screen, and opens and runs each changed copy.
 - checked on the live site (b4ac20c, run 52190040972): 24 pieces of advice in 8 examples, from 9 rules, and the three of cumene again in Turkish on a phone. No error. Outcome, yearly cost, running cost and payback are those of the engine outside the browser; one running cost of 2.6 million differs by 0.03 USD. Every changed copy that is offered solved again to the same streams.

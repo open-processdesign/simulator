@@ -1794,28 +1794,33 @@ The Validation Center checks the individual duties and bottoms. `engine/tests/te
 
 ## Leaving out property methods on known mixtures (T1417; `engine/tests/test_known_mixtures.py`)
 
-44 pairs at 1 atm (`engine/tests/data/known_mixtures.json`): 30 azeotropes of one liquid from Lange's Handbook (10th ed.) and the CRC Handbook (44th ed.) as listed in Wikipedia's azeotrope tables, 11 with two liquids from the Azeotrope Databank of the University of Edinburgh, 3 pairs without an azeotrope from our own validation cases. The handbooks themselves were not opened. All 24 methods were run on 27 December 2026 with `python scripts/check_method_elimination.py` (about 7 minutes); CI repeats six quick ones.
+44 pairs at 1 atm (`engine/tests/data/known_mixtures.json`): 30 azeotropes of one liquid from Lange's Handbook (10th ed.) and the CRC Handbook (44th ed.) as listed in Wikipedia's azeotrope tables, 11 with two liquids from the Azeotrope Databank of the University of Edinburgh, 3 pairs without an azeotrope from our own validation cases. The handbooks themselves were not opened. All 24 methods were run on 27 December 2026 with `python scripts/check_method_elimination.py` (about 7 minutes); CI repeats seven quick ones.
 
 A method **describes** the publication if it gives the same kind of behaviour, the composition within 0.05 mole fraction and the temperature within 1.5 K. It is **wrong** if the kind differs, or if it misses by more than 0.1 or 3 K. Between the two either verdict is accepted.
 
-| Outcome | Answers of methods |
-|---|---|
-| describes the pair and remains | 394 |
-| does not describe it and is left out | 185 |
-| describes the pair and is left out | 3 |
-| wrong and remains | 94 |
+| Outcome | Before D943 | Now |
+|---|---|---|
+| describes the pair and is left out | 3 | 0 |
+| wrong and remains | 94 | 97 |
+| describes the pair and remains | 394 | 397 |
+| does not describe it and is left out | 185 | 180 |
+| between the two, remains | 86 | 88 |
 
-**Left out though right:**
+**Left out though right:** none any more. Before (28 December 2026, commit b4ac20c):
 
-- Wilson for tetrahydrofuran and water. NRTL, UNIQUAC and modified UNIFAC all split this pair at its boiling point, so the app takes two liquids as known, and Wilson cannot give them. The publication has one liquid. This is the only pair whose fact is wrong.
-- Grayson–Streed for ethanol with toluene and with chloroform: outside what the method is for, its agreement is not taken into account.
+- Wilson for tetrahydrofuran and water. NRTL, UNIQUAC and modified UNIFAC all split this pair at its boiling point, so the app took two liquids as known, and Wilson cannot give them. The publication has one liquid. The parameters give a second liquid that is not there, and more methods of the same kind cannot show that. Without a measured solubility a second liquid is now only a caution.
+- Grayson–Streed for ethanol with toluene and with chloroform. It is made for nonpolar mixtures, and only activity models could show that this general limit does not hold for a mixture. Now every method can, by agreeing with what is known of the pair; the limit then stands as a caution.
+
+**The price:** six more wrong answers remain and three fewer. Wilson, which has no second liquid, now remains with a caution for 1-butanol, isobutanol and ethyl acetate with water and for methanol and hexane, which do form one. Grayson–Streed remains for 2-propanol and toluene and for ethanol and 2-butanone. Flory–Huggins for 1-butanol and water, and Flory–Huggins and regular solution for tetrahydrofuran and water, are now left out.
+
+**Thirteen further pairs** from the same tables (`later` in the data file, `--later` in the script) were chosen before D943 was decided and helped to decide it, so they are no independent proof of it. Twelve methods were run on them, without the slow and the rare ones: right methods left out 2 → 0 (Wilson for tert-butanol and water and for methanol and heptane), wrong ones that remain 25 → 21.
 
 **Wrong, but remaining:**
 
-- Tetrahydrofuran and water (15 methods), for the reason above.
-- 2-Propanol and toluene (13 methods). All fitted methods agree on 0.84 mole fraction and 354.6 K; the table gives 58 % by mass (0.68) and 353.75 K. It was not settled which is right; the original source was not opened.
+- Tetrahydrofuran and water (13 methods): a second liquid that is not there. It is not known to be false.
+- 2-Propanol and toluene (14 methods). All fitted methods agree on 0.84 mole fraction and 354.6 K; the table gives 58 % by mass (0.68) and 353.75 K. It was not settled which is right; the original source was not opened.
 - Ethanol with hexane, heptane and cyclohexane (7 to 8 methods each) and 1-propanol with water (4): these give a false second liquid, but the witnesses disagree about it, so the question stays open and leaves nothing out.
 - Acetone and hexane, ethyl acetate and cyclohexane, 2-propanol and hexane, acetic acid with toluene and with heptane: no parameters were fitted to measurements near the boiling point. Even Raoult's law remains there, though each has an azeotrope.
-- Modified UNIFAC (Dortmund) for pyridine, Flory–Huggins for 1-butanol, SRK for chloroform and for methyl isobutyl ketone, each with water: the azeotrope boils 3.1 to 3.4 K away from the published one, just inside the rule because the known ones differ among themselves. NRTL for ethyl acetate and water, NRTL and modified UNIFAC (Dortmund) for methanol and hexane: they give two boiling liquids, as published, but no azeotrope was found with them.
+- Modified UNIFAC (Dortmund) for pyridine, SRK for chloroform and for methyl isobutyl ketone, each with water: the azeotrope boils 3.1 to 3.4 K away from the published one, just inside the rule because the known ones differ among themselves. NRTL for ethyl acetate and water, NRTL and modified UNIFAC (Dortmund) for methanol and hexane: they give two boiling liquids, as published, but no azeotrope was found with them.
 
 Not checked: pressures other than 1 atm, mixtures of three or more components, gases and salts against measurements. That a method remains does not mean that it is right.

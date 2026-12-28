@@ -132,17 +132,19 @@
     },
     "why_open": {
       "no_measurements": ["not known: no parameters fitted to measurements", "bilinmiyor: ölçümlere uydurulmuş parametre yok"],
+      "likely_split": ["not known: the fitted parameters point to a second liquid, which was not measured", "bilinmiyor: uydurulmuş parametreler ikinci bir sıvıya işaret ediyor, ama ölçülmedi"],
       "measurements_disagree": ["not known: the methods fitted to measurements disagree", "bilinmiyor: ölçümlere uydurulan yöntemler anlaşmıyor"],
       "gas": ["not searched: one of them is a gas here", "aranmadı: biri bu koşulda gaz"],
       "unfinished": ["not known: the time was over before the search was done", "bilinmiyor: arama bitmeden süre doldu"],
       "failed": ["not known: no method found the boiling points", "bilinmiyor: hiçbir yöntem kaynama noktalarını bulamadı"]
     },
     "conclusions": {
-      "remaining": ["Methods that remain: {{count}}. That a method remains does not mean that it is right.", "Kalan yöntem: {{count}}. Bir yöntemin kalması doğru olduğu anlamına gelmez."],
+      "remaining": ["Methods that remain: {{count}}.", "Kalan yöntem: {{count}}."],
       "none_remains": ["No method remains. Look at the reasons below: missing parameters can be entered or fitted.", "Hiçbir yöntem kalmadı. Aşağıdaki nedenlere bakın: eksik parametreler girilebilir ya da uydurulabilir."],
       "nothing_known": ["Methods that remain: {{count}}. Nothing measured is known of the pairs, though: the mixture may have an azeotrope or a second liquid that these methods do not show.", "Kalan yöntem: {{count}}. Ama çiftler hakkında ölçüme dayanan bir bilgi yok: karışımda bu yöntemlerin göstermediği bir azeotrop ya da ikinci sıvı olabilir."]
     },
     "unclassed": ["Not classified: {{names}}. Limits by kind of component could not be checked for them.", "Sınıflandırılamadı: {{names}}. Bileşen türüne bağlı sınırlar bunlar için denetlenemedi."],
+    "unproven": ["A method in this list is not proven right. It stays because nothing known here speaks against it. In our trial on 44 published mixtures, wrong methods stayed in the list too. Compare the results with measurements before you rely on them.", "Bu listedeki bir yöntemin doğru olduğu kanıtlanmadı. Listede kalıyor, çünkü burada ona karşı bilinen bir şey yok. Yayımlanmış 44 karışımla yaptığımız denemede yanlış yöntemler de listede kaldı. Sonuçlara güvenmeden önce onları ölçümlerle karşılaştırın."],
     "remains": ["Methods that remain", "Kalan yöntemler"],
     "left_out": ["Left out ({{count}})", "Elenenler ({{count}})"],
     "method": ["Method", "Yöntem"],
@@ -216,6 +218,7 @@
       "completed_pair": ["Interactions completed from UNIFAC 2.0 for {{pairs}}", "{{pairs}} için etkileşimler UNIFAC 2.0 ile tamamlandı"],
       "one_liquid": ["Cannot give a second liquid, which {{pair}} forms ({{methods}})", "İkinci sıvı veremez; {{pair}} ikinci sıvı oluşturuyor ({{methods}})"],
       "no_azeotrope": ["Cannot give the azeotrope of {{pair}} ({{methods}})", "{{pair}} azeotropunu veremez ({{methods}})"],
+      "second_liquid_likely": ["May miss a second liquid of {{pair}}: parameters fitted to measurements point to one ({{methods}}), but it was not measured", "{{pair}} için ikinci bir sıvıyı kaçırıyor olabilir: ölçümlere uydurulmuş parametreler buna işaret ediyor ({{methods}}), ama ölçülmedi"],
       "misses_second_liquid": ["Misses the second liquid of {{pair}} ({{methods}})", "{{pair}} ikinci sıvısını kaçırıyor ({{methods}})"],
       "false_second_liquid": ["Gives two liquids for {{pair}}, which mix when they boil ({{methods}})", "{{pair}} için iki sıvı veriyor, oysa kaynarken karışıyorlar ({{methods}})"],
       "misses_azeotrope": ["Misses the azeotrope of {{pair}} ({{methods}})", "{{pair}} azeotropunu kaçırıyor ({{methods}})"],

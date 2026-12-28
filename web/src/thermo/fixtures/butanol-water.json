@@ -340,20 +340,24 @@
     "i": "butanol",
     "j": "water",
     "pressure": 101325.0,
-    "split": true,
-    "azeotrope": null,
+    "split": null,
+    "azeotrope": true,
     "methods": [
+     "NRTL",
+     "WILSON"
+    ],
+    "why_open": null,
+    "likely_split": [
      "NRTL",
      "UNIFAC_DORTMUND"
     ],
-    "why_open": null,
     "x": [
      0.23572503999018998,
-     0.24862082095895088
+     0.23604247862874617
     ],
     "temperature": [
-     365.87237924640635,
-     366.10818825394045
+     366.10818825394045,
+     366.5286949054667
     ]
    }
   ],
@@ -365,22 +369,22 @@
     "verdict": "left_out",
     "reasons": [
      {
-      "code": "one_liquid",
+      "code": "no_azeotrope",
       "source": "svna",
       "i": "butanol",
       "j": "water",
       "pressure": 101325.0,
       "methods": [
        "NRTL",
-       "UNIFAC_DORTMUND"
+       "WILSON"
       ],
       "x": [
        0.23572503999018998,
-       0.24862082095895088
+       0.23604247862874617
       ],
       "temperature": [
-       365.87237924640635,
-       366.10818825394045
+       366.10818825394045,
+       366.5286949054667
       ]
      }
     ],
@@ -391,6 +395,17 @@
       "components": [
        "butanol",
        "water"
+      ]
+     },
+     {
+      "code": "second_liquid_likely",
+      "source": "opd_engine",
+      "i": "butanol",
+      "j": "water",
+      "pressure": 101325.0,
+      "methods": [
+       "NRTL",
+       "UNIFAC_DORTMUND"
       ]
      }
     ]
@@ -436,29 +451,21 @@
    },
    {
     "method": "WILSON",
-    "verdict": "left_out",
-    "reasons": [
+    "verdict": "remains",
+    "reasons": [],
+    "cautions": [
      {
-      "code": "one_liquid",
-      "source": "wilson",
+      "code": "second_liquid_likely",
+      "source": "opd_engine",
       "i": "butanol",
       "j": "water",
       "pressure": 101325.0,
       "methods": [
        "NRTL",
        "UNIFAC_DORTMUND"
-      ],
-      "x": [
-       0.23572503999018998,
-       0.24862082095895088
-      ],
-      "temperature": [
-       365.87237924640635,
-       366.10818825394045
       ]
      }
-    ],
-    "cautions": []
+    ]
    },
    {
     "method": "UNIFAC_DORTMUND",

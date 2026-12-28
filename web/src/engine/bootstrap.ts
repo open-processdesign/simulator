@@ -205,6 +205,8 @@ export interface PlantDimension {
   value: number; unit: string; source: "calculated" | "entered" | "schematic";
   basis: "result" | "input" | "cost_estimate" | "geometry" | "stages" | "ends" | "proportion" | "typical";
 }
+/** The pipe of one stream (T1546). */
+export interface PlantLine { stream: string; diameter: PlantDimension }
 export interface PlantPart { role: "condenser" | "reboiler" | "intercooler"; shape: string; count: number; dimensions: Record<string, PlantDimension> }
 export interface PlantItem { unit: string; type: string; shape: string; count: number; packed?: boolean; dimensions: Record<string, PlantDimension>; parts: PlantPart[] }
 
@@ -295,6 +297,7 @@ export interface AnalysisResult {
   traces?: Record<string, Trace>;
   /** `plant_dimensions`: every unit in the order of the flowsheet. */
   plant_items?: PlantItem[];
+  plant_lines?: PlantLine[];
   /** Safety records (T264–T270): checked rows, findings and the status of the report. */
   rows?: CheckedAlarm[];
   findings?: SafetyFinding[];

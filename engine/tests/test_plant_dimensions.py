@@ -94,6 +94,19 @@ def test_many_tubes_are_not_one_wide_bed():
     assert dims["volume"]["value"] == pytest.approx(1000 * math.pi / 4 * 0.04**2 * 6) and dims["volume"]["source"] == "calculated"
 
 
+def test_pipes_have_the_entered_diameter_or_a_marked_one():
+    def end(unit, port):
+        return {"unit": unit, "port": port}
+
+    bore = {"value": 0.2, "unit": "m"}
+    doc = {"units": [{"id": "A", "type": "feed"}, {"id": "L", "type": "pipe", "specs": {"pipe_diameter": bore}},
+                     {"id": "M", "type": "line_manifold", "specs": {"line_diameter_out1": {"value": 0.05, "unit": "m"}}}, {"id": "B", "type": "product"}, {"id": "C", "type": "product"}],
+           "streams": [{"id": "S1", "from": end("A", "out"), "to": end("L", "in")}, {"id": "S2", "from": end("L", "out"), "to": end("M", "in1")},
+                       {"id": "S3", "from": end("M", "out1"), "to": end("B", "in")}, {"id": "S4", "from": end("M", "out2"), "to": end("C", "in")}]}
+    lines = {x["stream"]: x["diameter"] for x in plant_dimensions(doc, {})["plant_lines"]}
+    assert {k: (d["value"], d["source"]) for k, d in lines.items()} == {"S1": (0.2, "entered"), "S2": (0.2, "entered"), "S3": (0.05, "entered"), "S4": (0.15, "schematic")}
+
+
 @pytest.mark.parametrize("name", ["hda-chemcad-validation", "toluene-cooler-shell-and-tube", "two-stage-co2-membranes"])
 def test_examples(name):
     pytest.importorskip("thermo")

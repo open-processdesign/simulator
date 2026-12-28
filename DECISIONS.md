@@ -1757,6 +1757,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
 - Distances are for the drawing: no safety distances, access or maintenance space.
 
+## D949 — Pipes show connections (T1546)
+
+- A pipe goes straight to a neighbour where the way is free. Otherwise it rises to 4.6 m, follows the free strips and rows around everything higher, and comes down again. Where pipes meet up there, each has its own height. Lines between a column and its condenser and reboiler belong to no stream and are drawn all the same.
+- The diameter is the one entered at a pipe unit or a manifold branch. No calculation in the project keeps a pipe size for a stream, so all others are drawn with 0.15 m, and the screen says that this is schematic. Lengths of the routes are not used for pressure drop or cost.
+- Equipment that was moved by hand to less than 0.8 m from its neighbour can stand in the way of that neighbour's nozzle.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
@@ -2154,3 +2160,7 @@ allowance. Use bed equilibrium at each published outlet T and P only as an
 unscored thermodynamic diagnostic. A fixed-conversion replay or a purge
 derived from the same outlet rates adds no independent material checks.
 Stop after the source audit and this decision until the maintainer commits.
+- Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
+- What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
+- Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
+- Distances are for the drawing: no safety distances, access or maintenance space.

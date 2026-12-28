@@ -3052,6 +3052,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Automatic arrangement along the flow (D948), and moving and turning equipment by pointer or buttons, with undo. No overlaps on all 35 examples and templates and on made-up plants of 50 and 200 units (`examples.fixture.json` holds their dimensions from the engine).
 - Next / blockers: T1546, pipes through the free strips.
 
+## 2026-12-28 · T1546 · Claude (Duet)
+- Every stream has a pipe between nozzles (D949). A test follows each pipe of the 35 examples and templates and of plants with 50 and 200 units: none goes through equipment.
+- Next / blockers: T1547, walking and selecting.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

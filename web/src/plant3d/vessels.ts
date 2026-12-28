@@ -109,5 +109,5 @@ export function repeated({ solids, footprint: [x, z], height }: Shape, count: nu
   if (count < 2) return { solids, footprint: [x, z], height };
   const step = z + clamp(z * 0.35, 0.02, 1);
   const moved = (at: Vec3, k: number): Vec3 => [at[0], at[1], at[2] + (k - (count - 1) / 2) * step];
-  return { solids: Array.from({ length: count }, (_, k) => solids.map((s) => ({ ...s, at: moved(s.at, k) }))).flat(), footprint: [x, z + (count - 1) * step], height };
+  return { solids: Array.from({ length: count }, (_, k) => solids.map((s) => ({ ...s, at: moved(s.at, k) }))).flat(), footprint: [x, z + (count - 1) * step], height, lane: (Math.floor((count - 1) / 2) - (count - 1) / 2) * step };
 }

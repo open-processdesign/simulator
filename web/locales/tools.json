@@ -7,7 +7,36 @@
     "picture": ["Plant in three dimensions, {{count}} items", "Üç boyutlu tesis, {{count}} parça"],
     "scale": ["Grid {{grid}}, figure {{person}}", "Izgara {{grid}}, insan {{person}}"],
     "dark": ["Dark", "Koyu"],
+    "simpler": ["Drawn more simply: this device was below {{limit}} pictures per second.", "Daha sade çiziliyor: bu cihaz saniyede {{limit}} görüntünün altında kaldı."],
+    "labels": ["Names", "Adlar"],
+    "walk": ["Walk", "Yürü"],
+    "full": ["Full screen", "Tam ekran"],
+    "selected": ["Selected in the plant", "Tesiste seçili"],
+    "close": ["Clear the selection", "Seçimi kaldır"],
+    "on_flowsheet": ["Show on the flowsheet", "Akış şemasında göster"],
+    "keys": ["Drag to turn, wheel or two fingers to zoom, click for results. Keys: arrows, + and −, Home, Esc.", "Döndürmek için sürükleyin, yakınlaşmak için tekerlek ya da iki parmak, sonuçlar için tıklayın. Tuşlar: oklar, + ve −, Home, Esc."],
+    "keys_walk": ["Arrows or the buttons walk and turn, dragging looks around.", "Oklar ya da düğmeler yürütür ve döndürür, sürüklemek çevreye baktırır."],
+    "ways": {
+      "left": ["Turn left", "Sola dön"],
+      "right": ["Turn right", "Sağa dön"],
+      "up": ["Ahead", "İleri"],
+      "down": ["Back", "Geri"]
+    },
     "marks": ["Calculated dimensions come from the results or the cost estimate, entered ones from your inputs. Schematic ones are assumed for the drawing and are no design.", "Hesaplanan ölçüler sonuçlardan ya da maliyet tahmininden, girilenler sizin girdilerinizden gelir. Şematik olanlar çizim için varsayılmıştır, tasarım değildir."],
+    "move": {
+      "title": ["Move equipment", "Ekipmanı taşı"],
+      "left": ["Left", "Sola"],
+      "right": ["Right", "Sağa"],
+      "away": ["Away", "Uzağa"],
+      "near": ["Nearer", "Yakına"],
+      "turn": ["Turn", "Döndür"],
+      "back": ["Put all back", "Hepsini geri koy"],
+      "overlap": ["These stand in each other: {{items}}", "Bunlar iç içe duruyor: {{items}}"]
+    },
+    "pipes": {
+      "title": ["Pipes", "Borular"],
+      "schematic": ["Schematic: {{count}} pipes without a given diameter are drawn with {{diameter}}. Routes show connections, not a piping design.", "Şematik: çapı verilmemiş {{count}} boru {{diameter}} çizilir. Güzergâhlar bağlantıyı gösterir, boru tasarımı değildir."]
+    },
     "table": ["Dimensions of the equipment", "Ekipman ölçüleri"],
     "columns": {
       "item": ["Equipment", "Ekipman"],

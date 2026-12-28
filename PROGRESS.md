@@ -3046,6 +3046,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - The independent 33-solve heater scan agreed at every point. The nominal and sampled settings differ, and a constraint moves the sampled choice. Tested failed scenarios, invalid budgets, input overlap and the count before starting. Checked English and Turkish forms.
 - Next / blockers: T1507 after the two open Study tasks. G1 stays closed.
 
+## 2026-12-28 · T1508 · ChatGPT
+- Compared Study with three published optima after freezing D957 (#428). All finite scans and cold replays agreed. Continuous Beale missed the coordinate and objective limits. See validation/T1508.md.
+- Next / blockers: T1509. G1 remains closed. These analytic functions give no evidence for distillation rankings.
+
 ## 2026-12-27 · T1507 · ChatGPT
 - Compare up to three verified designs with objective, inputs and constraint values. Open or download a separate editable OPD file for each (#423).
 - Round-tripped heater projects through JSON and engine validation. Solving again reproduced objectives and constraints. Tested ranking in both directions and fewer feasible points. Inspected English and Turkish result tables at phone width.

@@ -1535,7 +1535,7 @@ Module 6. Extends the Study optimiser (T155, T294, T1370); no second optimiser.
 | T1505 | **Equipment alternatives.** Replace a unit by another that does the same task (valve or expander, one or several stages, kinds of exchanger) and compare. | T1503, T1504 | Same duty and products in every alternative. Each opens as an editable flowsheet. Alternatives without a cost correlation say so. | done (ChatGPT, #421) |
 | T1506 | **Optimisation under uncertainty.** For small flowsheets: the best design over the samples of T159I instead of at one point. | T1500, T1502 | Number of solves announced before the start. Shown on a case where the robust and the nominal design differ, checked by a full scan. | done (ChatGPT, #422) |
 | T1507 | **Compare several good designs.** The good results side by side, with their constraints; save each as a project. | T1503, T1504 | English, Turkish, phone. A saved design opens and solves to the same numbers. | done (ChatGPT, #423) |
-| T1508 | **Check against published optima.** At least three problems with complete published inputs, and full scans of small ones. | T1502, T1503 | Tolerances are justified in `DECISIONS.md` before the comparison. What is not reproduced is written down. | todo (ChatGPT) |
+| T1508 | **Check against published optima.** At least three problems with complete published inputs, and full scans of small ones. | T1502, T1503 | Tolerances are justified in `DECISIONS.md` before the comparison. What is not reproduced is written down. | done (ChatGPT, #428). Beale missed D957. See validation/T1508.md |
 
 #### Distillation sequences beyond three components
 

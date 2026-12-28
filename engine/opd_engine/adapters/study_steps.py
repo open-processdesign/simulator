@@ -63,13 +63,18 @@ class Steps:
                 request = dict(request)
                 starts = request.pop("starts", 1)
                 seed = request.pop("seed", 0)
+                compare = request.pop("compare_designs", False)
                 study = Study.model_validate({**(doc.get("study") or {}), "optimize": request, "sensitivity": None})
                 runner = StudyRunner(doc, study, starts=starts, seed=seed)
                 runner.progress = self.preview
+                runner.compare_designs = compare is True and not doc.get("assignment")
                 solved, details = runner.run(self.simulate)
                 result = {"ok": solved.converged, "issues": [_issue_dict(i) for i in solved.issues], **details}
                 if solved.converged:
                     result.update(self.preview)
+                    if runner.compare_designs:
+                        from .study_designs import verified_designs
+                        result["designs"] = verified_designs(runner, solved, self.simulate)
                 else:
                     result["reason"] = "no_solved_trial"
             else:

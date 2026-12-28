@@ -3128,6 +3128,12 @@ A fold at every calculation step shows the range of use with its source, what el
 - Replayed both cases and ran 87 affected Python tests with four workers. Template metadata paths now compare in POSIX form on Windows. The catalog contains 35 matching project and metadata pairs.
 - Next / blockers: maintainer commit. The biomass comparison remains partial pending the Table 5 REFPROP details and missing state results. T1532 follows the checkpoint. G1 stays closed.
 
+## 2026-12-28 - T1532 water treatment replay - ChatGPT
+
+- Added the standalone El-Dessouky and Ettouney single-effect sizing case. All four literature checks pass the precommitted D968 limits. Recorded the IF97 superheat treatment and the source's steam-flow rounding in validation/T1532.md.
+- Ran 50 affected Python tests with four workers, including the case schema and replay, the benchmark inventory checks, and the focused mass, salt and first-law closure test.
+- Next / blockers: maintainer commit. The evaporator template needs a documented seawater composition and liquid-feed pressure. Reverse osmosis needs reconciled first-pass stream readings and matching transport data listed in QUESTIONS.md. G1 stays closed.
+
 ## 2026-12-28 · T1541 · Claude (Duet)
 - T1541–T1551 passed to Claude Duet (D944). New engine calculation `plant_dimensions`: shape and dimensions of all 64 kinds of units, each marked calculated, entered or schematic (D945). 75 tests.
 - Next / blockers: T1542, the viewer. The dimensions are not on a screen before that.

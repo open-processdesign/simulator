@@ -1318,6 +1318,12 @@ Limits and what is not checked:
 - The minor component of a mixture is predicted worse than the total: nitrogen beside methane is up to 12 % off, CO₂ beside much methane up to 32 %. The extended Langmuir equation is worse for methane beside CO₂ (20 % on average against 6 %).
 - **Adsorption beds are the best case:** the bed is at the feed temperature while it adsorbs, and regeneration reaches equilibrium. No published cycle with every input was found, so the unit is checked by balances, by hand calculations of the heat and by its limits only.
 
+## Water treatment sources (T1532)
+
+The [single-effect seawater sizing case](../validation/evaporator-seawater-single.case.json) uses El-Dessouky and Ettouney, Chapter 2, Example 1, with IF97 steam and the book's bulk seawater specifications. Area, steam flow and heat input agree within 0.180% against limits of 2% plus rounding. Steam economy differs by 0.000760 kg/kg against a limit of 0.025 kg/kg. The focused evaporator test checks total mass, salt and first-law closure. The species-resolved flowsheet needs a documented feed composition and pressure.
+
+The matched Al-Obaidi first-pass RO replay remains partial. Table 4's flows and recovery do not reconcile, the paired outlet salinities are absent, and Table 3 labels the solute permeability NDMA. See the [source audit and fixed limits](../validation/T1532.md) for the remaining transport and stream data.
+
 ## Equipment against measurements (T529 to T533, T536; `engine/tests/test_measured_equipment.py`)
 
 The predictions use only the inputs that the source states. Misses are part of the tests with their size.

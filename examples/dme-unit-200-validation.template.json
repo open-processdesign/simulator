@@ -1,0 +1,47 @@
+{
+  "version": "1",
+  "example": "dme-unit-200-validation.opd.json",
+  "category": "chemical",
+  "source": "examples/dme-unit-200-validation.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S5",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "E-102",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S10",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S13",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=NRTL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/dme-reactor.case.json",
+    "validation/dme-unit-200.case.json"
+  ]
+}

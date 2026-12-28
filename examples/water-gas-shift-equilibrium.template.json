@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "example": "water-gas-shift-equilibrium.opd.json",
+  "category": "hydrogen",
+  "source": "examples/water-gas-shift-equilibrium.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "H-1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": []
+}

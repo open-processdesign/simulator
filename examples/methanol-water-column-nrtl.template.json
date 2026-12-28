@@ -1,0 +1,44 @@
+{
+  "version": "1",
+  "example": "methanol-water-column-nrtl.opd.json",
+  "category": "separation",
+  "source": "examples/methanol-water-column-nrtl.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "lk_recovery",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "hk_recovery",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "reflux_ratio_factor",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=NRTL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": []
+}

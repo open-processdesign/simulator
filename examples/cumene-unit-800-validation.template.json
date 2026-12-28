@@ -1,0 +1,53 @@
+{
+  "version": "1",
+  "example": "cumene-unit-800-validation.opd.json",
+  "category": "petrochemical",
+  "source": "examples/cumene-unit-800-validation.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S6",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "E-801",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "H-801",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R-801",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "E-802",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=SRK",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/cumene-unit-800.case.json"
+  ]
+}

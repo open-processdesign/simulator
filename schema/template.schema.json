@@ -1,0 +1,163 @@
+{
+  "$defs": {
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "title": "Lower",
+          "type": "number"
+        },
+        "upper": {
+          "title": "Upper",
+          "type": "number"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "source"
+      ],
+      "title": "Limits",
+      "type": "object"
+    },
+    "Variable": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "stream",
+            "unit"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Limits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "field",
+        "unit",
+        "limits"
+      ],
+      "title": "Variable",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1",
+      "title": "Version",
+      "type": "string"
+    },
+    "example": {
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+\\.opd\\.json$",
+      "title": "Example",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "petrochemical",
+        "separation",
+        "energy",
+        "hydrogen",
+        "carbon_capture",
+        "chemical",
+        "refrigeration",
+        "water"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "source": {
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "variables": {
+      "items": {
+        "$ref": "#/$defs/Variable"
+      },
+      "minItems": 1,
+      "title": "Variables",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "alternatives": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Alternatives",
+      "type": "array"
+    },
+    "validation": {
+      "enum": [
+        "unverified",
+        "reference_cases"
+      ],
+      "title": "Validation",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "example",
+    "category",
+    "source",
+    "variables",
+    "assumptions",
+    "alternatives",
+    "validation",
+    "cases"
+  ],
+  "title": "Template",
+  "type": "object"
+}

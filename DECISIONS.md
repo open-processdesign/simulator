@@ -2002,3 +2002,9 @@ An opt-in preview keeps up to three distinct feasible input tuples ordered by th
 Within one screening call, reuse the shortcut result for the same generated column options, specifications and complete inlet state, including composition, enthalpy and vapour fraction. Use exact equality. Limit this path to unmodified generated four- and five-component trees. Retain ordinary simulation for edited cases and diagnostics. No reuse across property packages or requests.
 
 An interval and a split alone identify 10 or 20 cuts, but upstream non-key distribution changes the stream that reaches them. Reusing a result on that basis would change reported duties. Keep the existing separation model and describe the count shortfall in validation/t1510.
+
+## D960 — Template sidecars (T1522)
+
+Pair each examples/*.opd.json with a versioned *.template.json by basename. The OPD reader and format stay unchanged. Store input references and units, never a second copy of their values. A null limits field permits only the saved point. An interval must include its source and the saved input. No range is inferred from one successful solve.
+
+The source points to the description in the original document. The assumptions fix composition, topology and property package. Alternatives are related examples with their own assumptions. The reference_cases state means that named repository validation cases use that exact example. It makes no claim about other conditions, whole-plant validity or agreement. Without a linked case the state is unverified.

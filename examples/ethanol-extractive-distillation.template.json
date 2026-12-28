@@ -1,0 +1,37 @@
+{
+  "version": "1",
+  "example": "ethanol-extractive-distillation.opd.json",
+  "category": "separation",
+  "source": "examples/ethanol-extractive-distillation.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S2",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "T-1",
+      "field": "reflux_ratio",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=UNIFAC_DORTMUND",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "unverified",
+  "cases": []
+}

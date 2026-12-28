@@ -1,0 +1,180 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Patil and Jadhav, System 1, direct",
+  "description": "A. P. Patil and S. M. Jadhav (2016), Int. J. Chem. Sci. 14(3), System 1, Table 1 p. 1626 and Table 3 p. 1629 (Aspen Plus). Fixed specifications, D851. The benzene target is missed. No ranking or experimental validation. Table 1 p. 1626 and Table 3 p. 1629. See validation/t1377/FORMAL.md.",
+  "components": [
+    {
+      "id": "benzene",
+      "name": "benzene",
+      "cas": "71-43-2"
+    },
+    {
+      "id": "toluene",
+      "name": "toluene",
+      "cas": "108-88-3"
+    },
+    {
+      "id": "p-xylene",
+      "name": "p-xylene",
+      "cas": "106-42-3"
+    }
+  ],
+  "thermo": {
+    "package": "PR",
+    "binary_parameters": [],
+    "henry_components": []
+  },
+  "units": [
+    {
+      "id": "FEED-1",
+      "type": "feed",
+      "label": "Feed"
+    },
+    {
+      "id": "T-1",
+      "type": "stage_column",
+      "label": "B1",
+      "specs": {
+        "number_of_stages": {
+          "value": 31,
+          "unit": "1"
+        },
+        "feed_stage": {
+          "value": 15,
+          "unit": "1"
+        },
+        "reflux_ratio": {
+          "value": 5.1,
+          "unit": "1"
+        },
+        "top_rate": {
+          "value": 8.994444444444445,
+          "unit": "mol/s"
+        }
+      },
+      "options": {
+        "condenser": "total",
+        "reboiler": "kettle"
+      }
+    },
+    {
+      "id": "PROD-1",
+      "type": "product",
+      "label": "benzene"
+    },
+    {
+      "id": "T-2",
+      "type": "stage_column",
+      "label": "B2",
+      "specs": {
+        "number_of_stages": {
+          "value": 40,
+          "unit": "1"
+        },
+        "feed_stage": {
+          "value": 20,
+          "unit": "1"
+        },
+        "reflux_ratio": {
+          "value": 3.929,
+          "unit": "1"
+        },
+        "top_rate": {
+          "value": 9.16388888888889,
+          "unit": "mol/s"
+        }
+      },
+      "options": {
+        "condenser": "total",
+        "reboiler": "kettle"
+      }
+    },
+    {
+      "id": "PROD-2",
+      "type": "product",
+      "label": "toluene"
+    },
+    {
+      "id": "PROD-3",
+      "type": "product",
+      "label": "p-xylene"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "FEED-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "T-1",
+        "port": "in"
+      },
+      "state": {
+        "pressure": {
+          "value": 1013250.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 27.77777777777778,
+          "unit": "mol/s"
+        },
+        "vapor_fraction": {
+          "value": 0.0,
+          "unit": "1"
+        },
+        "mole_fractions": {
+          "benzene": 0.33,
+          "toluene": 0.33,
+          "p-xylene": 0.34
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "T-1",
+        "port": "top"
+      },
+      "to": {
+        "unit": "PROD-1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "T-1",
+        "port": "bottom"
+      },
+      "to": {
+        "unit": "T-2",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "T-2",
+        "port": "top"
+      },
+      "to": {
+        "unit": "PROD-2",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S5",
+      "from": {
+        "unit": "T-2",
+        "port": "bottom"
+      },
+      "to": {
+        "unit": "PROD-3",
+        "port": "in"
+      }
+    }
+  ]
+}

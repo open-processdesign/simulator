@@ -3207,3 +3207,20 @@ A fold at every calculation step shows the range of use with its source, what el
 
 - Applied frozen D972 from e0837d8. Both cooled reactor runs miss conversion, p-DIPB and outlet temperature. Their cumene and heat-removal deviations are within limits. Both IF97 condenser utility checks pass. Recorded the tighter integration checks and all unscored perturbations in validation/T1525.md.
 - Next / blockers: maintainer commit. The matched loop remains partial pending the source settings and corrected stream data listed in QUESTIONS.md.
+
+## 2026-12-28 - T1533 Template regression check - ChatGPT
+
+- Recorded D973 before the range run. The existing engine report reuses the
+  Validation Center benchmark answers and checks uncovered saved points and
+  distinct endpoints with the reference adapter. New or worsening misses block
+  CI, and recorded misses contribute no passes.
+- All 37 saved points solved. Both D961 cases rejected the same four open
+  boundaries. Thirty-five templates have no range. The 18 linked cases
+  produced 126 passes and 24 recorded gaps. The standalone replay passed
+  in 27.56 s, and the full report passed with 18.67 s (0.31 min) added for
+  the template check locally.
+- The affected template tests passed with four workers (56 tests), including
+  a deliberately broken flash and a growing-gap check.
+- Next / blockers: maintainer commit. Existing source work remains partial.
+  Finite endpoint references and explicit bound openness in sidecars remain
+  open. See validation/templates/README.md and QUESTIONS.md.

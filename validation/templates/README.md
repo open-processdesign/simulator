@@ -6,6 +6,60 @@ From the repository root with the reference engine installed, run
 
 Use the category stored in each template file. Only linked cases run. The reader passes the saved OPD example and its existing case file to the same benchmark function as the Validation Center. The CSV records each input limit from the case, the reference, computed result and signed deviation. An absolute limit uses the displayed unit. Otherwise the limit is fractional. A gap remains a miss. A missing comparison never counts as a pass.
 
+## Template regression check (T1533)
+
+Run `python validation/templates/replay.py --check` from the repository root.
+The engine workflow runs `--report` on each pull request and main push. It
+uses the existing Validation Center benchmark solves and adds the uncovered
+saved points and distinct sidecar endpoints. The benchmark still compares each
+linked reference at its own stated inputs and tolerance. Outside the saved
+point, the current endpoints have convergence checks only. The report prints
+its runtime and keeps recorded misses out of the pass count. A missing result,
+new miss, or larger deviation blocks the check. See [D973](../../DECISIONS.md#D973).
+
+| Points on 28 December 2026 | Solved | Failed | Templates without a range |
+|---|---:|---:|---:|
+| Saved points | 37 | 0 | 35 |
+| Distinct endpoint probes beyond the saved points | 0 | 8 | |
+
+Seventeen templates link 18 cases. The cases give 126 measurements within
+their limits and 24 recorded gaps across seven templates. Those gaps cover DME
+heat of reaction and estimated VLE parameters (6), CHEMCAD HDA heat of reaction
+(1), PSRK dense-gas water (5), reconstructed NETL knock-out feed and VLE (1),
+rounded Patil outlet rates (2), PRSV biomass compressor enthalpy rise (7), and
+undocumented second-stage membrane pressures (2). The report lists the
+individual measurement, deviation, limit and cause for each gap. Twenty
+templates have no linked reference.
+
+On the maintainer's Windows clone with native numerical threads limited to
+one, the standalone template replay passed in 27.56 s while the full
+Validation Center report was running. The full report passed and measured
+18.67 s (0.31 min) for its incremental template check. The added work runs in
+the existing report job alongside
+the four engine shards. The target is at most one extra minute. The Actions
+runner prints its own measurement.
+
+### D961 open boundaries
+
+The supported upper capacity and reflux-factor limits already coincide with
+the saved points. HDA capacity scales both fresh feeds and all saved tear
+estimates together. Both columns reject all four distinct open-boundary
+inputs below. CI records each rejection as a failed solve and accepts only the
+same error at the same documented open boundary.
+
+| Input applied to both templates | Benzene–toluene column | HDA template | Cause |
+|---|---|---|---|
+| S1 = 0 mol/s, all saved flow rates set to 0 | `column_empty_feed`, T-1 | `column_empty_feed`, T-101 | No column feed |
+| Heavy-key recovery = 0 | `out_of_range`, T-1 | `out_of_range`, T-101 | Recovery must be strictly positive |
+| Heavy-key recovery = 1 | `out_of_range`, T-1 | `out_of_range`, T-101 | Recovery must be strictly below one |
+| Reflux factor = 1 | `out_of_range`, T-1 | `out_of_range`, T-101 | FUG requires reflux above minimum |
+
+The [boundary record](open-boundaries.json) contains the exact engine messages.
+Extend the sidecar format to express open and closed bounds explicitly for
+consumers. Add independently sourced finite operating limits and endpoint
+reference values as they become available. Existing template source and
+whole-process replay tasks retain their partial status.
+
 ## Petrochemical templates (T1525)
 
 Limits predate the run in commit 8050574. [CSV](petrochemical.csv).

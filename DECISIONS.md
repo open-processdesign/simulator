@@ -2251,6 +2251,40 @@ and retain any failed or sharply sensitive run in the record. Stop before
 any solve until the maintainer commits this amendment. See
 [the audit and validation plan](validation/T1525.md).
 
+<a id="D973"></a>
+## D973 - Template regression replay (T1533)
+
+Use the saved OPD point and each distinct lower and upper endpoint listed
+in its D960 sidecar. Move one input at a time, leaving the others at the
+saved point. For D961 capacity, S1 and S3 describe the same load change in
+HDA. Scale every saved stream flow, including recycle initial estimates,
+together, as the sizing tool does. Deduplicate identical input points.
+Probe the exact open D961 boundaries and report their actual outcomes.
+A documented open boundary that rejects the input remains an open-boundary
+finding. Only a recorded rejection at that exact input with the same error
+is accepted by CI. A supported point that fails to solve blocks CI.
+Null limits give only the saved point and count as no published range.
+
+A solve requires convergence, returned stream and unit results, and no
+engine errors. Use the existing flowsheet benchmark and its absolute or
+relative limits, units and references at the saved point, including any
+explicit alternate package in a linked case. Apply reference limits only
+at their documented inputs. Endpoints without matching references carry
+convergence checks only. Unverified points remain unverified.
+
+An out-of-limit result remains a gap only when the existing case marks that
+specific measurement and the corresponding checked-in replay records its
+deviation for the same reference, unit and tolerance. Its absolute
+deviation may not grow, apart from floating-point noise at relative
+1e-9 (absolute floor 1e-12). Missing values, new misses and larger misses
+fail CI. A recorded gap contributes zero passes. The benchmark's existing
+closed-gap rule still requires removal of a resolved case note.
+
+Reuse the Validation Center report job's benchmark answers. Budget up to
+one additional minute for template coverage and report its elapsed time
+on each run. The scheduled campaign's disturbed points serve a separate
+purpose and are not substituted for these exact points.
+
 - Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
 - What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
 - Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.

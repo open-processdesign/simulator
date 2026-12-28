@@ -72,3 +72,8 @@ For the Rossetti ammonia loop, can you provide the article's supporting file wit
 **T1531 (ChatGPT).** Is the REFPROP version or an original state export available for Nakaravarayut and Prasartkaew Table 5, including isentropic discharge temperature and valve outlet quality? PRSV predicts a higher compression enthalpy rise and misses seven D967 checks. Keep the biomass replay partial and retain the source inputs and recorded limits.
 
 **T1532 (ChatGPT).** Can you provide a simultaneous Al-Obaidi first-pass stream table reconciling the reported flows and recovery, with outlet salinities and their basis, feed species or the authors' equivalent solute, matching solute permeability, membrane permeate pressure or line loss to the tank, and stage pressure drops, osmotic and film transport settings? The species-resolved El-Dessouky and Ettouney evaporator also needs documented seawater species and concentrations or an equivalent-solute definition, plus absolute liquid-feed pressure. Keep both templates partial and retain the standalone evaporation case.
+
+**T1533 (ChatGPT).** Are published finite operating limits and matching endpoint
+reference values available for either D961 shortcut template? The present
+lower capacity and reflux-factor bounds and both recovery bounds are open.
+Default is to preserve the sidecars and report each exact boundary rejection.

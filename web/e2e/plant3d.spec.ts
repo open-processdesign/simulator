@@ -4,7 +4,7 @@ import { openExample, run, watchErrors } from "./app";
 // The machine of the tests has no graphics card; Chrome draws WebGL in software only when asked.
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] } });
 
-const picture = (page: Page) => page.getByRole("img", { name: /^Plant in three dimensions/ });
+const picture = (page: Page) => page.getByRole("application", { name: /^Plant in three dimensions/ });
 
 /** Kinds of colour in the picture: an empty canvas has one. */
 export const colours = (page: Page) => picture(page).screenshot().then(async (png) => page.evaluate(async (data) => {
@@ -30,7 +30,7 @@ test("the plant opens in three dimensions, and three.js comes only then (T1542)"
   await expect(picture(page)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("Concept drawing, not for construction")).toBeVisible();
   await expect(page.getByRole("table", { name: "Dimensions of the equipment" }).getByRole("rowheader", { name: /^T-15 · condenser/ })).toBeVisible();
-  expect(files.length).toBe(1);
+  expect(files.filter((f) => f.endsWith(".js")).length).toBe(1); // its style sheet comes with it
   expect(await colours(page)).toBeGreaterThan(12);
   expect(errors).toEqual([]);
 });
@@ -60,5 +60,54 @@ test("opening and closing the plant ten times keeps the memory (T1542)", async (
   console.log(`heap after 2 visits ${before.toFixed(1)} MB, after 12 ${after.toFixed(1)} MB`);
   expect(after - before).toBeLessThan(3);
   expect(warnings).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("the plant is explored by pointer, keys and touch (T1545, T1547)", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Benzene-toluene flash drum");
+  await run(page);
+  await page.goto("./#/results/plant");
+  await expect(picture(page)).toBeVisible({ timeout: 60_000 });
+  const panel = page.getByRole("region", { name: "Selected in the plant" }), tag = page.locator(".plant-label", { hasText: "F-101" });
+  // A click on the drum, below its name.
+  await picture(page).scrollIntoViewIfNeeded();
+  const name = (await tag.boundingBox())!, area = (await picture(page).boundingBox())!;
+  await page.mouse.click(name.x + name.width / 2, name.y + name.height + area.height * 0.12);
+  await expect(panel.getByRole("heading", { level: 2 })).toContainText("F-101");
+  const duty = await panel.getByText("Duty", { exact: true }).locator("xpath=following-sibling::dd[1]").innerText();
+  expect(duty).toMatch(/\d/);
+  await expect(tag).toHaveAttribute("data-chosen", "");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+
+  // The arrows turn the plant: the name moves on the screen. Home brings everything back.
+  await picture(page).focus();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(async () => Math.abs((await tag.boundingBox())!.x - name.x)).toBeGreaterThan(8);
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.press("Home");
+  await expect.poll(async () => Math.abs((await tag.boundingBox())!.x - name.x)).toBeLessThan(2);
+
+  // Moving the drum by the pointer keeps it with the project; undo takes it back.
+  await page.getByRole("button", { name: "Move equipment" }).click();
+  const start = (await tag.boundingBox())!, from: [number, number] = [start.x + start.width / 2, start.y + start.height + area.height * 0.12];
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(from[0] + 60, from[1] + 10, { steps: 4 });
+  await page.mouse.move(from[0] + 140, from[1] + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Put all back" })).toBeEnabled();
+  await page.getByRole("button", { name: "Put all back" }).click();
+  await expect(page.getByRole("button", { name: "Put all back" })).toBeDisabled();
+
+  await page.getByRole("button", { name: "Walk", exact: true }).click();
+  const ahead = page.getByRole("button", { name: "Ahead" }), before = await picture(page).screenshot();
+  await ahead.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  expect((await picture(page).screenshot()).equals(before)).toBe(false);
   expect(errors).toEqual([]);
 });

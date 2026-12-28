@@ -3072,6 +3072,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - 25 engine and 6 web checks passed, including half-load and saved-point solutions for the HDA and benzene/toluene shortcuts. Checked English and Turkish at phone width.
 - Next / blockers: T1524 template library. G1 remains closed.
 
+## 2026-12-28 · T1524 · ChatGPT
+- Search and filter templates from Design Goals (#433). The library displays source descriptions, case references and input limits alongside localised process names. Opening a template copies the document.
+- Checked English and Turkish filtering, empty results, source display, opening and phone layouts. Next / blockers: T1525. G1 stays closed.
+
 ## 2026-12-28 · T1525 · ChatGPT
 - Recorded scope and known gaps for five petrochemical examples (#434). Replayed 43 pre-existing checks. The HDA R-6 duty remains outside its 1% limit. 24 metadata tests passed.
 - Next / blockers: T1526. Missing primary references tracked in QUESTIONS.md. G1 remains closed.

@@ -3040,3 +3040,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Matched valve/expander, single/intercooled compressor and exchanger alternatives under Optimisation (#421). Results open as editable copies. D954 describes matching and limits.
 - Eight engine tests passed, including rejected mismatches and reopening both variants. Eleven interface tests and TypeScript passed. Checked the plate form in English and Turkish.
 - Next / blockers: T1506 is independent of this comparison. G1 stays closed.
+
+## 2026-12-27 · T1506 · ChatGPT
+- Sampled Study preview with an announced solve count and resumable steps (#422). See validation/T1506.md and D955.
+- The independent 33-solve heater scan agreed at every point. The nominal and sampled settings differ, and a constraint moves the sampled choice. Tested failed scenarios, invalid budgets, input overlap and the count before starting. Checked English and Turkish forms.
+- Next / blockers: T1507 after the two open Study tasks. G1 stays closed.

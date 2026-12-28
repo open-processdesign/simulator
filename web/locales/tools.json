@@ -4566,5 +4566,20 @@
     "missing": ["No cost correlation result", "Maliyet bağıntısından sonuç alınamadı"],
     "extrapolated": ["Cost correlation outside its range", "Maliyet bağıntısının aralığı aşıldı"],
     "open": ["Open editable copy", "Düzenlenebilir kopyayı aç"]
+  },
+  "sampledStudy": {
+    "title": ["Optimise under uncertainty", "Belirsizlik altında eniyile"],
+    "help": ["Use one design input above. Each grid point is solved at the original inputs and on the same Latin hypercube samples. The best sample mean must meet constraints in every sample. Any failed solve stops the comparison.", "Yukarıdan bir tasarım girdisi seçin. Her nokta önce özgün girdilerle, sonra aynı Latin hiperküp örnekleriyle çözülür. En iyi örnek ortalamasını veren tasarım her örnekte kısıtları sağlamalıdır. Çözülemeyen örnek karşılaştırmayı durdurur."],
+    "points": ["Design points", "Tasarım noktaları"],
+    "samples": ["Samples per point", "Nokta başına örnek"],
+    "seed": ["Sample seed", "Örnekleme tohumu"],
+    "invalid": ["Select distinct inputs and ordered bounds. Use at least 2 points and 10 samples, at most 256 solves and no Adjust.", "Farklı girdiler ve sıralı sınırlar seçin. En az 2 nokta ve 10 örnek, en fazla 256 çözüm kullanın. Ayarlama etkin olmamalıdır."],
+    "total": ["Planned solves including nominal cases · {{count}}", "Nominal durumlarla birlikte planlanan çözüm sayısı · {{count}}"],
+    "partial": ["Completed design points so far", "Şimdiye kadar tamamlanan tasarım noktaları"],
+    "nominal": ["Best nominal setting", "En iyi nominal ayar"],
+    "robust": ["Best setting by sample mean", "Örnek ortalamasına göre en iyi ayar"],
+    "base": ["Nominal", "Nominal"],
+    "mean": ["Mean", "Ortalama"],
+    "dash": ["A dash indicates a constraint violation.", "Çizgi, bir kısıtın sağlanmadığını gösterir."]
   }
 }

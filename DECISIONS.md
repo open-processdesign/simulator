@@ -1972,3 +1972,9 @@ The Study NPV is a before-tax comparison with fixed annual revenue. Use USD, who
 Solve two independent editable documents without an active Study. For pressure equipment, use the original outlet pressure and a separate trim heater or cooler to match temperature. Report shaft power, intercooling and trim duties separately. For exchangers use the original duty and pressure drops. Flow arrangements compare required UA, not installed area. Plate geometry must supply sufficient area with the entered plate count and angle and model defaults elsewhere.
 
 Compare inlet, outlet and process boundary temperature, pressure, molar flow, vapour fraction and mole fractions and exchanger duty. Relative 1e-7 and absolute 1e-9 in engine units are numerical identity checks for two solves with the same model, not validation tolerances. Reject a mismatch. A missing equipment correlation cannot contribute a zero capital cost.
+
+## D955 — Sampled Study comparison (T1506)
+
+Enumerate one design input on an evenly spaced grid for a small flowsheet. Use the same seeded T159I Latin hypercube at each point. Report the best nominal point and the best arithmetic mean among designs satisfying every sampled constraint. Neither is a guarantee beyond the grid or draws. A failed simulation ends the comparison. Never average a reduced sample.
+
+Limit the interactive grid to 256 simulations including one nominal run per design, consistent with the existing exhaustive Study grid size. Exclude Adjust because it would make the count unpredictable. Each worker step runs one simulation and retains completed rows. The current design is eligible only after its last sample.

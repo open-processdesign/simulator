@@ -1937,3 +1937,13 @@ The Mtogo et al. table replay covers four published temperature
 differences and external heating reductions. Matched duty, area and
 Aspen input checks remain partial. The results are not validated.
 See [the numerical comparison and replay](../validation/t1514/README.md).
+
+### Several feeds and mixed products (T1515)
+
+The D984 engineering replay checks the two ternary topologies after
+adiabatic inlet mixing and one finite-stage cut yielding a binary blend.
+All meet the planned purities, recovery minima and requested composition
+ranges. The largest overall component residual is 1.42e-14 mol/s and the
+largest overall energy residual is 6.98e-9 W. These runs exercise numerical
+closure. Independent validation remains partial and results are not
+validated. See [the inputs, results and replay](../validation/t1515/README.md).

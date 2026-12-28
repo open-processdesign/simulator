@@ -2748,3 +2748,57 @@ external heating. It does not establish the intercolumn duty when the
 design changes. Check duty or area independently only if all required
 values are present in the tables. Missing inputs remain partial. All
 results are not validated under D976.
+## D984 - Several feeds and mixed products (T1515)
+
+Prospective basis and limits. Accept `feeds` in place of `feed`. One entry
+uses the existing single-feed path. For several feeds, place each original
+stream on an ordinary OPD mixer inlet. Use the reference mixer's adiabatic
+enthalpy balance and pressure-enthalpy flash at the lowest inlet pressure.
+Use external inlet component molar flows to plan the splits. A component may
+be absent from an individual feed and must be present in the total. Each
+feed must supply pressure, molar flow, composition and either temperature
+or vapour fraction. Default column pressure is the lowest inlet pressure.
+Column-specific feed placement and pressure-transfer equipment are outside
+this baseline.
+
+Accept `product_groups` in place of `targets`. Groups partition the ordered
+components into at least two nonempty contiguous groups, lightest first.
+Total molar purity is the sum of member mole fractions in the product.
+Recovery is the sum of their product molar flows divided by their total
+external inlet molar flows. Optional inclusive per-member composition ranges
+refer to mole fractions of the entire product stream. Ranges are checks on
+the solved streams. The synthesis does not adjust the blend to reach a
+range. All singleton groups without ranges use the legacy representation.
+
+Enumerate the existing simple binary trees over whole groups. Only the
+neighbouring components across each boundary are keys. Use the existing
+adjacent-transfer plan on group totals, capped at the boundary for mixed
+groups by the key's own feed flow times the group's allocated recovery
+loss fraction. Rigorous planned transfers retain the D977 factor 0.999.
+Keep every eligible new-option candidate through screening because the
+original cost exclusion band was calibrated on the legacy basis. Keep the
+existing equal-purity procedure for pure products. For two groups with at
+least one singleton, use the existing finite-stage target solver with the
+singleton purity and the planned total distillate rate. Check both group
+purities against the plan within 5e-6 absolute, both recovery and purity
+minima as submitted, and all requested range endpoints. Other grouped
+designs are screened and left outside rigorous scope. Use fixed column
+pressures with the new options. D982 pressure selection and D983 heat
+integration are outside this step.
+
+Check mass and energy closure at the entire boundary and every unit using
+the existing 1e-4 and 1e-3 relative limits. Check every component at the
+entire boundary, the mixer and each column within max(1e-9 mol/s,
+1e-4 times that component's inlet flow). Count only external feeds and
+final products at the overall boundary.
+
+Engineering demonstrations reuse the D982 n-pentane / n-hexane / n-heptane
+PR basis, 101325 Pa, 100 mol/s total, and 0.98 purity and recovery minima.
+For the two-feed run use two 50 mol/s saturated liquids with mole fractions
+(1/2, 1/3, 1/6) and (1/6, 1/3, 1/2) to preserve the equimolar combined
+material basis while exercising the mixer. Check both ternary trees. For
+the grouped run use one equimolar saturated liquid and products n-pentane
+and (n-hexane, n-heptane), each of the blend's members between 0.45 and
+0.55 of its total stream. Check the one admissible cut. These inputs are
+specified engineering cases. No matched independent reference is supplied.
+Keep validation partial and all new results marked not validated.

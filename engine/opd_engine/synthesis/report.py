@@ -172,16 +172,25 @@ def _notes(comparison: Comparison, order: list[Candidate]) -> list[dict[str, Any
 
 
 def _problem(comparison: Comparison, sources: _Sources) -> list[dict[str, Any]]:
-    problem, feed = comparison.problem, comparison.problem.feed
+    problem = comparison.problem
 
     def given(quantity: str, value: float, unit: str, ref: str, component: str | None = None) -> dict[str, Any]:
         return sources.figure(Figure(quantity=quantity, value=value, unit=unit, source=Source(kind="input", ref=ref)), component)
 
-    figures = [given(name, value.value, value.unit, "feed") for name in ("molar_flow", "temperature", "vapor_fraction", "pressure")
-               if (value := getattr(feed, name)) is not None]
-    figures += [given("mole_fraction", (feed.mole_fractions or {}).get(c, 0.0), "1", "feed", c) for c in problem.components]
-    for target in problem.targets:
-        figures += [given("purity", target.purity, "1", "targets", target.component), given("recovery", target.recovery, "1", "targets", target.component)]
+    figures = []
+    feed_sources = [("feed", problem.feed)] if problem.feeds is None else [
+        (f"feeds[{i}]", feed) for i, feed in enumerate(problem.feeds)]
+    for ref, feed in feed_sources:
+        figures += [given(name, value.value, value.unit, ref) for name in ("molar_flow", "temperature", "vapor_fraction", "pressure")
+                    if (value := getattr(feed, name)) is not None]
+        figures += [given("mole_fraction", (feed.mole_fractions or {}).get(c, 0.0), "1", ref, c) for c in problem.components]
+    ref = "targets" if problem.product_groups is None else "product_groups"
+    for target in problem.product_targets:
+        figures += [given("purity", target.purity, "1", ref, target.component),
+                    given("recovery", target.recovery, "1", ref, target.component)]
+    for group in problem.product_groups or []:
+        for c, (low, high) in group.composition_ranges.items():
+            figures += [given("composition_lower", low, "1", ref, c), given("composition_upper", high, "1", ref, c)]
     pressure = "column_pressure" if problem.pressure_selection is None else "trial_pressure"
     return [*figures, given(pressure, problem.pressure, "Pa", "pressure"),
             given("reflux_ratio_factor", problem.reflux_ratio_factor, "1", "reflux_ratio_factor")]
@@ -191,6 +200,7 @@ def _evidence(candidate: Candidate, sources: _Sources) -> list[dict[str, Any]]:
     """What each part found, for the parts that have run."""
     screening, rigorous, cost = candidate.screening, candidate.rigorous, candidate.cost
     products = [(f, p.component) for p in rigorous.products for f in (p.purity, p.recovery)]
+    products += [(f, c) for p in rigorous.products for c, f in (p.composition or {}).items()]
     totals = [f for f in (cost.annual_cost, cost.uncertainty) if f is not None]
     parts: list[tuple[str, Any, list[tuple[Figure, str | None]]]] = [
         ("screening", screening, [(f, None) for f in screening.figures]),
@@ -234,6 +244,8 @@ def report(comparison: Comparison) -> dict[str, Any]:
            if judged.problem.pressure_selection is not None else {}),
         **({"heat_integration": judged.problem.heat_integration.model_dump()}
            if judged.problem.heat_integration is not None else {}),
+        **({"product_groups": [g.members for g in judged.problem.product_groups]}
+           if judged.problem.product_groups is not None else {}),
         "basis": [sources.figure(f) for f in (basis.cost_index, basis.operating_hours, basis.capital_charge, *basis.utility_prices)] if basis else [],
         **({"currency": basis.currency, "cost_year": str(basis.cost_year)} if basis else {}),
         "candidates": [{"id": c.id, "structure": c.structure,

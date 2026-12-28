@@ -19,6 +19,8 @@ export interface Shape {
   /** Free space it needs on the ground, x and z, around its origin. */
   footprint: [number, number];
   height: number;
+  /** Equal items side by side: the z of the one that the pipes are drawn to. */
+  lane?: number;
 }
 
 /** Something to draw: a unit, or a part beside it such as a condenser. */

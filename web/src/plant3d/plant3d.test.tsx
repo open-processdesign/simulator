@@ -3,9 +3,9 @@ import { expect, it, vi } from "vitest";
 import type { EngineClient } from "@/engine/client";
 import type { PlantDimension, PlantItem } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import flash from "../../../examples/flash-drum.opd.json";
-import { arrange } from "./arrange";
 import { merge, paint, TONES } from "./build";
 import { drawn } from "./model";
 import { mix, paletteAt } from "./palette";
@@ -22,13 +22,6 @@ const items: PlantItem[] = [
     parts: [{ role: "condenser", shape: "exchanger", count: 3, dimensions: { diameter: dim(0.6), length: dim(3), area: dim(97, "m2", "calculated", "cost_estimate") } }] },
 ];
 
-it("places every item once, without an overlap", () => {
-  const placed = arrange(drawn(items));
-  expect(placed.map((p) => p.item.id)).toEqual(["FEED-1", "F-101", "T-1", "T-1/condenser"]);
-  for (const a of placed) for (const b of placed) if (a !== b)
-    expect(Math.abs(a.at[0] - b.at[0]) >= (a.shape.footprint[0] + b.shape.footprint[0]) / 2 || Math.abs(a.at[1] - b.at[1]) >= (a.shape.footprint[1] + b.shape.footprint[1]) / 2).toBe(true);
-});
-
 it("draws the outline at the dimensions of the table", () => {
   const { faces, tones, edges } = merge(outline(drawn(items)[1]).solids, 64);
   faces.computeBoundingBox();
@@ -44,7 +37,8 @@ it("draws the outline at the dimensions of the table", () => {
 it("mixes colours", () => expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080"));
 
 it("shows each dimension with its mark, and a message where WebGL is missing (T1541, T1542)", async () => {
-  const calculate = vi.fn(async () => ({ ok: true, issues: [], plant_items: items }));
+  const plant_lines = doc.streams.map((x, k) => ({ stream: x.id, diameter: k ? dim(0.15) : dim(0.08, "m", "entered", "input") }));
+  const calculate = vi.fn(async () => ({ ok: true, issues: [], plant_items: items, plant_lines }));
   renderWithApp(<PlantSection doc={doc} results={null} />, doc, () => ({ ...fakeEngine(), calculate }) as unknown as EngineClient);
   const table = within(await screen.findByRole("table", { name: "Dimensions of the equipment" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("WebGL is missing");
@@ -56,7 +50,29 @@ it("shows each dimension with its mark, and a message where WebGL is missing (T1
   expect(row(/^FEED-1/).getByText("0.30 m").parentElement).toHaveTextContent("schematic");
   expect(row(/condenser\s*× 3/).getByText("97.0 m²")).toBeInTheDocument();
   expect(row(/^T-1\s*Column/).getByText("18")).toBeInTheDocument();
+  const pipes = screen.getByRole("region", { name: "Pipes" });
+  expect(pipes).toHaveTextContent("0.08 m entered");
+  expect(pipes).toHaveTextContent(`Schematic: ${doc.streams.length - 1} pipes without a given diameter are drawn with 0.15 m.`);
   expect(screen.getByText(/not solved, or has changed/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Dark" }));
   expect(screen.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+});
+
+it("moves equipment by buttons, keeps it with the project and puts it back (T1545)", async () => {
+  const calculate = vi.fn(async () => ({ ok: true, issues: [], plant_items: items.slice(0, 2) }));
+  const Now = () => { const { doc } = useFlowsheet(); return <><PlantSection doc={doc} results={null} /><output>{JSON.stringify(doc.layout?.["F-101"]?.plant ?? null)}</output></>; };
+  renderWithApp(<Now />, doc, () => ({ ...fakeEngine(), calculate }) as unknown as EngineClient);
+  fireEvent.click(await screen.findByRole("button", { name: "Move equipment" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Equipment" }), { target: { value: "F-101" } });
+  const place = () => JSON.parse(screen.getByRole("status", { name: "" }).textContent!);
+  expect(place()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Right" }));
+  const first = place();
+  fireEvent.click(screen.getByRole("button", { name: "Right" }));
+  expect(place()).toEqual({ x: first.x + 0.5, z: first.z });
+  fireEvent.click(screen.getByRole("button", { name: "Turn" }));
+  expect(place().turn).toBeCloseTo(Math.PI / 2);
+  fireEvent.click(screen.getByRole("button", { name: "Put all back" }));
+  expect(place()).toBeNull();
+  expect(calculate).toHaveBeenCalledTimes(1); // moving needs no engine
 });

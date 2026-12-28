@@ -3104,3 +3104,9 @@ A fold at every calculation step shows the range of use with its source, what el
 
 - Read Kenkel A7–A8, documented the molar-flow discrepancy and confirmed 12 equilibrium stages and PC-SAFT. Froze D964 before any simulator comparison.
 - Next / blockers: T1529 remains partial pending the DEPG definition and PC-SAFT settings. Confirm the molar-flow convention before using the printed totals. Stop at the maintainer's commit checkpoint.
+
+## 2026-12-28 · T1530 · ChatGPT
+
+- Audited the Nieminen article and supplementary S1–S2 streams, recorded replay inputs and gaps, and fixed D965 before any simulation comparison.
+- Added candidate reference notes to T1514 and T1518 after reading Mtogo Tables 1–4.
+- Next / blockers: maintainer commit first. Gas-phase RPLUG and isolated flashes are candidates for an alternate-property-method check. The exact Aspen methods, RADFRAC feed trays/specifications and liquid-reactive equilibrium remain unresolved. Keep T1530 partial.

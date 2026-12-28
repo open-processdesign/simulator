@@ -16,6 +16,29 @@ def case(index=0):
     return screen(generate(data["document"], data["request"]))
 
 
+def test_four_component_plan_closes_with_unequal_feeds():
+    from test_sequences import case as alkane
+
+    document, request = alkane(4, purity=0.5, recovery=0.9)
+    components = list(request["feed"]["mole_fractions"])
+    feeds = [10, 20, 30, 40]
+    request["feed"]["mole_fractions"] = dict(zip(components, [f / 100 for f in feeds]))
+    problem = generate(document, request).problem
+    rates, purities = evaluate._plan(problem)
+
+    assert list(rates) == list(purities) == components
+    # Each end component can lose up to 10% to one neighbour and each
+    # interior component up to 5% per neighbour, with the D977 margin.
+    expected_own = [9.001, 18.002, 27.003, 36.004]
+    expected_rates = [10, 20.4995, 31.998, 37.5025]
+    assert list(rates.values()) == pytest.approx(expected_rates)
+    assert sum(rates.values()) == pytest.approx(sum(feeds))
+    for t, fed, own in zip(problem.targets, feeds, expected_own):
+        assert purities[t.component] * rates[t.component] == pytest.approx(own)
+        assert purities[t.component] >= t.purity
+        assert own / fed >= t.recovery
+
+
 def test_equal_separation_and_editable_columns():
     before = case()
     after = evaluate.evaluate(before)

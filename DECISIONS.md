@@ -2366,3 +2366,69 @@ Capital is a conceptual Class 5 screening estimate. Feed and utility sums
 are screening estimates on simulated flows and caller prices. Preserve
 costing warnings, including size extrapolation. No estimate accuracy band
 or plant economics validation is implied.
+
+## D976 - Maintainer opens G1 on EPB 118 (2026-12-28)
+
+Berkay opened G1 on the conditional D970 EPB 118 result. EPB 811
+remains unresolved. In the last indirect column the paper's ethanol /
+1-propanol relative volatility of 2.022 gives minimum reflux near 0.91,
+while the paper prints 0.635. The 1-propanol / 1-butanol discrepancy
+comes from the bundled NRTL pair. The authors' parameters are needed.
+See [the Lin replay](validation/t1377/LIN-2020.md#property-sensitivity-after-the-scored-run-unscored).
+Keep new results marked not validated until validated against each task's
+own published example.
+
+## D977 - Common product basis and solve limits for four components (T1511)
+
+Order components A to D from light to heavy. Use one feed, property method,
+column pressure and set of caller-supplied molar purity and recovery minima for
+all five trees. Allocate the adjacent impurity transfers once with T1373
+`key_losses`, multiplied by 0.999 as in the ternary plan. For each product
+its own molar rate is the feed component rate less both outgoing transfers.
+Its total rate adds both incoming transfers. Planned purity is own rate over
+product rate, and planned recovery is own rate over fresh-feed component rate.
+Use the common planned values for all four products. Test every outlet against
+the caller's minima and within 5e-6 absolute of both its common purity and
+recovery. The maximum spread between qualifying rows is therefore 1e-5 in
+each quantity. Use the engine's existing ternary acceptance rule for ternaries.
+
+For each column, specify (1) the sum of planned product molar rates on the
+distillate side and (2) a mole fraction, adjusting reflux with the existing
+T1373 purity target. When the distillate is a single final product, target
+its final purity. Otherwise, when bottoms is a single final product, target
+its final purity. In AB/CD, target the B mole fraction in AB from the planned
+component allocation into A and B. For any initial trial without a published
+design, initialize stages and reflux from the T1510 shortcut screen as in T1373.
+At fixed column designs the three reflux targets do not guarantee all four
+final purities. Exact common product rates already follow from the three
+distillate rates. Use remaining stage or feed-stage choices for a bounded
+correction where needed. Assess all four products from solved outlet states.
+
+Use relative total mass closure of 1e-4 of inlet mass and relative energy
+closure of 1e-3 of the largest energy term per the existing engine convention.
+Assess both per unit and over the train. For each component, require the
+absolute molar residual to be at most the larger of 1e-9 mol/s and 1e-4 of
+that component's inlet rate at the column or train boundary. Compare summed
+reboiler duties only for qualifying rows.
+Report all five rows, each with targets met, a physical screen reason, a
+column/solver failure, an outlet specification or balance mismatch, or a
+budget stop. Report failed checks with achieved and required values when
+available. A material-bound proof applies only to the specified design.
+Use the T1510 store to reuse exact shortcut states. A shortcut cost
+elimination alone cannot skip a T1511 rigorous trial.
+
+Allow one initial flowsheet attempt per tree before retries, at most two
+correction trials per tree and 15 flowsheet attempts overall. This budgets
+up to 45 rigorous column target searches, including failed trials. Count
+internal reflux evaluations and record elapsed time. Stop starting attempts
+after 55 s elapsed. A stage solve already in progress can overrun this
+cooperative deadline, so use interruptible execution or a 60 s external
+timeout for replay scripts. Record untouched rows as budget stops where
+applicable. These limits are prospective, with performance still to be
+measured.
+
+The [source audit](validation/t1511/SOURCES.md) found no complete published
+case. No reference scoring limits apply yet. When a complete original is
+available, record limits based on its reported precision, model settings and
+ranking gaps before replay. Until then all four-component results are
+not validated.

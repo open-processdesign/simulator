@@ -3239,3 +3239,21 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - maintainer commit. A costed comparison of library routes
   needs matched product rates and equipment sizing data. T1535 and T1536
   still depend on G1.
+
+## 2026-12-28 - G1 and T1511 part 1 - ChatGPT
+
+- Recorded the maintainer's opening of G1 on D970 EPB 118 in D976.
+  EPB 811 remains unresolved pending the authors' parameters.
+- Audited three open originals in validation/t1511/SOURCES.md.
+  None gives a complete finite-stage comparison of the five simple trains.
+  D977 fixes the common purity and recovery basis, the two specifications
+  per column, candidate reasons, closure tolerances and the solve budget.
+- Extended the common product plan to four components and tested closure
+  with unequal feed component rates. The two ternary fixtures had identical
+  product plans, statuses, product results and figures before and after the
+  change. Passed 82 focused tests with four workers in 129.89 s. The template
+  replay solved 37 saved points in 26.89 s, with 126 measurements within
+  limits and 24 recorded gaps.
+- Next / blockers - maintainer commit. Wire the bounded four-component
+  rigorous matching in part 2. A matched published example is still needed
+  for validation.

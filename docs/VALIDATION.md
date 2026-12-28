@@ -1809,6 +1809,13 @@ The Validation Center checks the individual duties and bottoms. `engine/tests/te
 
 Lin, Huang and Ward (2020), DOI 10.1021/acs.iecr.0c01741, supplementary workbook EPB results. Both orders meet the common 99 mol% minimum and rate-derived recovery requirements. EPB 118 reproduces the conditional indirect ranking. EPB 811 remains unresolved because reflux, duties and costs exceed the investigation thresholds despite a lower predicted direct TAC. The cost replay uses the source diameters and utility basis. The exact Aspen replay and the two-direction claim remain partial. The [protocol and results](../validation/t1377/LIN-2020.md) give per-quantity limits, misses and offline reproduction commands.
 
+### Four-component simple sequences (T1511, D977)
+
+The shared product plan has an unequal-feed material-balance test. A
+finite-stage comparison of all five sequences is pending and remains
+not validated. The [source audit](../validation/t1511/SOURCES.md) records
+the published inputs and the gaps in each candidate reference.
+
 ## Leaving out property methods on known mixtures (T1417; `engine/tests/test_known_mixtures.py`)
 
 44 pairs at 1 atm (`engine/tests/data/known_mixtures.json`): 30 azeotropes of one liquid from Lange's Handbook (10th ed.) and the CRC Handbook (44th ed.) as listed in Wikipedia's azeotrope tables, 11 with two liquids from the Azeotrope Databank of the University of Edinburgh, 3 pairs without an azeotrope from our own validation cases. The handbooks themselves were not opened. All 24 methods were run on 27 December 2026 with `python scripts/check_method_elimination.py` (about 7 minutes); CI repeats seven quick ones.

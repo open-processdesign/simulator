@@ -28,14 +28,19 @@ def _figure(name, value, measured_in="1", ref="synthesis.evaluate", **where):
 
 
 def _plan(problem: Problem):
-    """Allocate the same impurity flows in both orders (D769)."""
+    """Allocate the same adjacent impurity transfers for every tree (D769, D977)."""
     feed = problem.feed
     flows = [feed.molar_flow.value * feed.mole_fractions[c] for c in problem.components]
-    (ab, ba), (bc, cb) = key_losses(flows, problem.targets)
     # Leave a small margin for closing a finite-precision column solve.
-    ab, ba, bc, cb = (loss * 0.999 for loss in (ab, ba, bc, cb))
-    pure = [flows[0] - ab, flows[1] - ba - bc, flows[2] - cb]
-    rates = [pure[0] + ba, pure[1] + ab + cb, pure[2] + bc]
+    losses = [(down * 0.999, up * 0.999) for down, up in key_losses(flows, problem.targets)]
+    pure = flows.copy()
+    for i, (down, up) in enumerate(losses):
+        pure[i] -= down
+        pure[i + 1] -= up
+    rates = pure.copy()
+    for i, (down, up) in enumerate(losses):
+        rates[i] += up
+        rates[i + 1] += down
     return dict(zip(problem.components, rates)), dict(zip(problem.components, (x / f for x, f in zip(pure, rates))))
 
 

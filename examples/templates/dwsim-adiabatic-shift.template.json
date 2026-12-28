@@ -1,0 +1,40 @@
+{
+  "version": "1",
+  "example": "dwsim-adiabatic-shift.opd.json",
+  "category": "hydrogen",
+  "source": "examples/templates/dwsim-adiabatic-shift.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "R-1",
+      "field": "duty",
+      "unit": "W",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R-1",
+      "field": "pressure_drop",
+      "unit": "Pa",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/dwsim-adiabatic-shift.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/dwsim-adiabatic-shift.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Comparison with DWSIM at the saved feed only."
+    ],
+    "replay": "validation/templates/hydrogen.csv"
+  }
+}

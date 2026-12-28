@@ -3088,6 +3088,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Added a Rankine cycle, its turbine and a heat recovery example (#436). Five existing benchmark limits passed and the cycle closes under D962.
 - Next / blockers: T1528. Missing whole-cycle reference checks are recorded in QUESTIONS.md. G1 remains closed.
 
+## 2026-12-28 · T1528 · ChatGPT
+- Added three hydrogen templates (#437). Six shift checks pass. The reforming quotient agrees with the original NBS table under the existing test limit. 31 Python tests passed.
+- Next / blockers: T1529. No matched hydrogen purification benchmark. G1 remains closed.
+
 ## 2026-12-28 · T1529 · ChatGPT
 - Replayed 26 fixed checks for two-stage membranes and CO₂–water equilibria (#438). Seven discrepancies remain visible. The library shows scope and gaps in source language. 35 Python and 6 web tests passed.
 - Next / blockers: T1530. No complete physical solvent train reference. G1 stays closed.

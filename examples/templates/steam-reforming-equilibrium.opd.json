@@ -1,0 +1,98 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Steam methane reforming at equilibrium",
+  "components": [
+    {
+      "id": "co",
+      "name": "carbon monoxide",
+      "cas": "630-08-0"
+    },
+    {
+      "id": "h2o",
+      "name": "water",
+      "cas": "7732-18-5"
+    },
+    {
+      "id": "co2",
+      "name": "carbon dioxide",
+      "cas": "124-38-9"
+    },
+    {
+      "id": "h2",
+      "name": "hydrogen",
+      "cas": "1333-74-0"
+    },
+    {
+      "id": "ch4",
+      "name": "methane",
+      "cas": "74-82-8"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "FEED",
+      "type": "feed"
+    },
+    {
+      "id": "R-1",
+      "type": "gibbs_reactor",
+      "specs": {
+        "temperature": {
+          "value": 1000.0,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "P",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "FEED",
+        "port": "out"
+      },
+      "to": {
+        "unit": "R-1",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 1000.0,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 506625,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 10.0,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "ch4": 0.25,
+          "h2o": 0.75
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "R-1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "P",
+        "port": "in"
+      }
+    }
+  ],
+  "description": "Ideal gas test at 1000 K and 5 atm from test_val_reactors.py. Wagman et al. (1945), Table 11, PDF p. 15, gives the equilibrium constant. No rate or equipment size is inferred."
+}

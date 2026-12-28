@@ -2157,9 +2157,63 @@ property method and binary settings. Report complementary vapour rates and
 phase totals as dependent quantities. Carry out mixer material balances with
 the printed inlet component rates. Defer mixer temperatures until the
 enthalpy and inlet pressure-conditioning inputs are known. Keep the
-Stream 3 discrepancy, predictive kinetics, columns and closed recycle partial.
+Stream 3 discrepancy, matched reactor model, columns and closed recycle partial.
 The existing open-loop replay adds no new comparisons in this task. No
 operating range follows from a single point under D960.
 
-Stop at the source-audit checkpoint before any engine solve. See
+### R-801 cooled packed-bed comparison
+
+Use Stream 7 and the printed kinetics as inputs. Table 1 gives 350 °C at
+both ends. Table 2 and Appendix 2 describe steam generation, and the printed
+duty implies a wall-area-weighted mean gas temperature of about 377 °C for
+constant 254 °C coolant and uniform U. The isothermal conversion is a
+diagnostic. The shell temperature profile and original thermodynamic model
+are unavailable, so the cooled calculation is conditional.
+
+Use the reported 6.50 m³ for catalyst inventory, distributed uniformly over
+the 6 m length of the 234 parallel tubes. Use the printed U and 342 m² as a
+pair and distribute their product uniformly. The U area basis is unspecified.
+Use the published bulk density once to convert per-catalyst-mass rates to
+bed-volume rates, with no voidage multiplier or additional effectiveness
+factor. Use identical flow per tube, ideal-gas concentrations, constant
+254 °C boiling coolant and a linear pressure profile between 3,075 and
+3,025 kPa. Use existing gas-phase formation enthalpies and temperature-dependent
+ideal-gas heat capacities for all five species. Compute each reaction
+enthalpy at local T from stoichiometry and sensible increments from 298.15 K.
+Keep outlet temperature and heat removed free. The current packed-bed API
+supports cooling but cannot impose a linear pressure profile or use this
+variable-property balance. A standalone validation calculation can reuse
+the existing rate laws and property data without changing the packed-bed API
+or inventing Ergun inputs. No calibration to Stream 8 or the reported duty.
+
+| R-801 quantity | Published reference | Limit | Reason |
+| --- | --- | --- | --- |
+| Propylene conversion | (107.89 − 8.86) / 107.89 | 2 percentage points absolute | Allows a modest difference for the ideal-gas and shell-side approximations while checking overall reaction progress. |
+| Cumene outlet | 94.39 kmol/h | 4% relative plus 0.005 kmol/h | Uses the upper standard flow limit and the print allowance for the main product. |
+| p-DIPB outlet | 2.79 kmol/h | 10% relative plus 0.005 kmol/h | The lower-flow side product is especially sensitive to the hot spot through its higher activation energy. |
+| Outlet temperature | 350 °C | 5 K absolute | Covers a modest thermal-model difference with uniform U and the constant boiling-temperature approximation. |
+| Heat removed | 9,840 MJ/h | 7% relative | Screens the integrated wall heat against the published duty with the same relative limit as the other utility duties, allowing for the simplified shell-side boundary. |
+
+The standalone calculation tests the source data and the property data. It is
+no evidence for the simulator's own bed model. Run the same bed once more with
+the existing packed-bed entry point and judge it by the same limits in its own
+column. Its fixed inputs are constant pressure at the 3,050 kPa midpoint, the
+same UA per length and constant 254 °C coolant, and constant heat capacity
+and reaction enthalpies taken from the same property data at 377 °C and the
+Stream 7 composition. That temperature comes from the reported duty, U and
+area. Report both runs, also when only one meets a limit.
+
+Use conversion and p-DIPB rate as the two independent material coordinates.
+Cumene follows from those extents and the feed by stoichiometry. Outlet
+temperature is the independent thermal coordinate. Compare the integrated
+wall duty to the separately reported duty as an energy consistency check.
+For fixed inlet and outlet states and extents the first law determines the
+duty, so count three independent comparisons and show all five deviations.
+
+Report the unscored peak temperature and axial location, area-weighted mean
+temperature, and changes in the five results for one-at-a-time perturbations:
+the 6.4028 m³ tube volume, inlet temperature ±1 K, coolant temperature ±1 K,
+and UA ±5%. Use tighter integration to verify the peak and heat integral
+and retain any failed or sharply sensitive run in the record. Stop before
+any solve until the maintainer commits this amendment. See
 [the audit and validation plan](validation/T1525.md).

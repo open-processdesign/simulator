@@ -3169,6 +3169,11 @@ A fold at every calculation step shows the range of use with its source, what el
 
 ## 2026-12-28 - T1525 Cumene Unit 800 source audit - ChatGPT
 
-- Checked the existing transcription against the maintainer-supplied WVU original. Stream 3 fails component and atom closure. The reactor and loop share a smaller stoichiometric residual. The source-only ideal-gas kinetics check gives 66.64% propylene conversion at the 6.50 m³ point with linear pressure versus 91.79% in Table 1.
+- Checked the existing transcription against the maintainer-supplied WVU original. Stream 3 fails component and atom closure. The reactor and loop share a smaller stoichiometric residual. The isothermal diagnostic gives 66.64% propylene conversion at 6.50 m³ with linear pressure versus 91.79% in Table 1. The table reports 350 °C only at the two endpoints.
 - Recorded D972 and validation/T1525.md before an engine solve. The prior petrochemical checks were left at their recorded results.
-- Next / blockers: maintainer commit first. Compare the E-803 and E-805 utility-side duties under D972. Matched V-802, R-801, the columns and the recycle remain partial pending the source clarifications in QUESTIONS.md.
+- Next / blockers: maintainer commit first. Compare the E-803 and E-805 utility-side duties under D972. See the cooled R-801 amendment below.
+
+## 2026-12-28 - T1525 Cooled R-801 limits - ChatGPT
+
+- Checked the reported steam conditions, U, area and duty against the WVU PDF. With constant 254 °C coolant they imply a mean gas temperature near 377 °C. Retained the isothermal diagnostic and the printed rate laws. Amended D972 with a conditional nonisothermal model, comparison limits and unscored hot-spot sensitivities.
+- Next / blockers: maintainer commit first. Run the conditional cooled-bed and condenser duty comparisons. The original property and shell-side settings are still needed for a matched reactor replay. No engine solve was run at this checkpoint.

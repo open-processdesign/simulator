@@ -2,7 +2,8 @@
 
 Request, SI: {"components"?: [ids from light to heavy], "feed": stream state (temperature and/or
 vapor_fraction, pressure, molar_flow, mole_fractions), "targets": [{"component", "purity", "recovery"}],
-"pressure"?: Pa of all columns (default: that of the feed), "reflux_ratio_factor"?: R/Rmin (default 1.2)}.
+"pressure"?: Pa of all columns (default: that of the feed), "reflux_ratio_factor"?: R/Rmin (default 1.2),
+"pressure_selection"?: {"decomposition_temperature"?: K} to select pressures during screening}.
 `components` defaults to the order of the document. The order is taken as given; whether the volatilities
 follow it is checked by the screening (T1372).
 
@@ -26,7 +27,8 @@ from pydantic import ValidationError
 from ..adapter import Severity
 from ..diagrams import DiagramError, _issue, _number, _subset
 from ..models import FRACTION_TOLERANCE, Flowsheet, StreamState, load
-from .contract import MAX_COMPONENTS, MIN_COMPONENTS, RIGOROUS_COMPONENTS, Candidate, Column, Comparison, Problem, Target
+from .contract import (MAX_COMPONENTS, MIN_COMPONENTS, RIGOROUS_COMPONENTS, Candidate, Column,
+                       Comparison, PressureSelection, Problem, Target)
 
 Tree = Union[int, tuple["Tree", "Tree"]]  # a component, or (distillate, bottoms) of a column
 _LETTERS = "ABCDEF"
@@ -115,6 +117,8 @@ def _document(fs: Flowsheet, problem: Problem, tree: Tree) -> tuple[dict[str, An
     description = "Generated sequence of simple columns, designed with the shortcut method."
     if len(ids) > RIGOROUS_COMPONENTS:
         description += " Results for four components and more are not validated."
+    if problem.pressure_selection is not None:
+        description = "Generated sequence for utility-based column pressure screening. Not validated."
     letters = dict(zip(ids, _LETTERS))
     structure = ", ".join("/".join("".join(letters[c] for c in side) for side in (s.distillate, s.bottoms)) for s in columns)
     setup = fs.to_dict()
@@ -172,7 +176,9 @@ def _problem(doc: dict[str, Any], request: dict[str, Any]) -> tuple[Flowsheet, P
             raise DiagramError("sequence_target", component=c) from None
     pressure = _number(request, "pressure") if request.get("pressure") is not None else given["pressure"]["value"]
     factor = _number(request, "reflux_ratio_factor", 1.0) if request.get("reflux_ratio_factor") is not None else REFLUX_RATIO_FACTOR
-    return fs, Problem(components=ids, feed=feed, targets=targets, pressure=pressure, reflux_ratio_factor=factor)
+    selection = request.get("pressure_selection")
+    return fs, Problem(components=ids, feed=feed, targets=targets, pressure=pressure, reflux_ratio_factor=factor,
+                       pressure_selection=None if selection is None else PressureSelection.model_validate(selection))
 
 
 def generate(doc: dict[str, Any], request: dict[str, Any]) -> Comparison:
@@ -183,7 +189,8 @@ def generate(doc: dict[str, Any], request: dict[str, Any]) -> Comparison:
     for k, tree in enumerate(trees(0, n - 1), start=1):
         document, structure, columns, products = _document(fs, problem, tree)
         candidates.append(Candidate(id=f"SEQ-{k}", structure=structure, columns=columns, products=products, document=document,
-                                    validation="ternary" if n <= RIGOROUS_COMPONENTS else "not_validated"))
+                                    validation="ternary" if n <= RIGOROUS_COMPONENTS
+                                    and problem.pressure_selection is None else "not_validated"))
     return Comparison(problem=problem, candidates=candidates)
 
 

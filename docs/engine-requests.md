@@ -308,3 +308,21 @@ catalogue entry. Source fields are omitted and floating-point values are rounded
 ### Hydrate of a gas mixture (T355, T1302)
 
 `tool_json("gas_hydrate", document, {"stream": "S1", "temperature": 278.15, "pressure": 6e6, "water_activity": 1})`: values `hydrate_temperature`, `margin`, `hydrate_pressure`, `structure`, `hydration_number`; columns `line_temperature`, `boundary`.
+
+### Utility-based sequence column pressures (T1513)
+
+Add `"pressure_selection": {}` to a `distillation_sequences_json` request
+for utility-based pressure selection, or pass
+`"pressure_selection": {"decomposition_temperature": value}` with a
+documented limiting temperature in K. Without the option, `pressure`
+still specifies every column. With it, the same input supplies one trial
+pressure. The fresh feed retains its own pressure.
+
+Pass the resulting comparison to `screen_sequences_json`. It writes each
+selected column pressure in Pa into the candidate OPD document and its
+screening evidence. A train without a qualified pressure selection stays
+unresolved. `evaluate_sequences_json` carries these pressures forward
+and checks utilities and any supplied temperature limit at the rigorous
+solution. `sequence_report_json` shows the trial input and selected
+pressures. The option is available through the engine request. See the
+[engineering replay](../validation/t1513/README.md) for its scope and cost basis.

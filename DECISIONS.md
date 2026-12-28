@@ -2623,3 +2623,63 @@ cold solver before enabling warm starts. Record timing separately for
 warm and cold trials. Ordinary flowsheets keep the cold path. Time and
 memory in the desktop and phone app remain separate measurements.
 
+
+## D982 - Utility-based column pressure candidates (T1513)
+
+Prospective rule, recorded before screening or solving any comparison.
+An optional request `pressure_selection: {}` uses the generated shortcut
+columns in feed-to-product order. The input `pressure` remains the common
+pressure in fixed mode and a trial pressure in utility mode. Use planned
+distillate and bottoms compositions from the common adjacent-transfer
+allocation (D977, including its numerical margin). Use bubble pressures
+at the limiting temperatures of the three cooling services and three steam
+levels as trial boundaries. Include atmospheric pressure, the submitted
+common pressure, the supplied decomposition temperature boundary when
+available, and arithmetic midpoints between successive in-range boundaries.
+Use the request's property method. An unavailable boundary flash adds no trial.
+
+The condenser uses cooling water, refrigerated water or refrigeration.
+The reboiler uses LP, MP or HP steam. Use the temperatures and prices in
+`utilities.default_utilities` (WVU design-project utility basis) and the
+10 K default minimum approach in `utilities._calculate` at both ends.
+Use the isothermal column-duty convention and tests of `utilities._fits`.
+Exclude fired heat. At each trial solve the existing shortcut with the
+actual upstream shortcut inlet. Use its outlet temperatures and duties to
+find the cheapest eligible service at each end. Minimize their combined
+utility bill locally, breaking exact ties by lower pressure. Carry the winning
+outlet states downstream. This finite greedy search covers local candidates.
+
+Exclude pressures below 101325 Pa (no vacuum equipment) and at or above
+the lowest pure-component critical pressure in the feed (conservative
+bound of the binary boiling screen). Require a successful two-phase
+shortcut and the existing azeotrope, relative order and second-liquid
+checks at each selected pressure. Exclude a trial with absent eligible
+utilities, invalid equilibrium, or an endpoint at or above a caller-supplied
+decomposition temperature. Recheck that limit over the rigorous stage
+profile and check both utilities with actual rigorous outlet temperatures.
+When decomposition data are absent, report the limit as unknown. Leave a
+train with an unqualified cut unresolved. Treat columns as constant-pressure
+with the existing inlet enthalpy convention. Pressure-transfer hardware,
+power and capital, vacuum operation, pressure drop and heat integration are
+outside the objective.
+
+Rank annual condenser plus reboiler utility cost on the same WVU basis
+at 8000 h/year in both modes. Hold feed and targets fixed. Apply the
+existing common-plan rigorous assessment, 5e-6 absolute purity match,
+caller purity and recovery minima, and existing flow and energy closure
+limits. Attempt both topologies in both modes even if shortcut cost would
+eliminate one. Apply D772 with 10% per annual bill (D777's paired-cost
+assumption). Report raw order. Require an opposite order with signed cost
+differences outside the combined bands in both modes for a demonstrated
+ranking change. A missing qualified row leaves the comparison unresolved.
+
+Start with equimolar n-pentane / n-hexane / n-heptane, saturated liquid,
+101325 Pa, 100 mol/s, PR, and 0.98 minimum molar purity and recovery.
+This places the light product near the cooling-water boundary while
+keeping both cuts in a simple homologous series. If needed, try equimolar
+propane / n-pentane / n-hexane at 500000 Pa (different cooling services)
+and the first screening fixture, equimolar benzene / toluene / p-xylene
+at 101325 Pa (warmer reboilers). Both use the same saturated-liquid basis,
+throughput, PR and targets. These are engineering inputs. No sourced
+decomposition temperature is specified for these feeds. All results
+remain not validated under D976.

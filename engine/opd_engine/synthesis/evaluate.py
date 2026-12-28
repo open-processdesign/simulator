@@ -15,6 +15,7 @@ from ..utilities import default_utilities, utilities
 from .contract import (Basis, Candidate, Comparison, Cost, Figure, Problem, Product, Reason,
                        Rigorous, RIGOROUS_COMPONENTS, Search, Source, Verdict)
 from .sequences import key_losses
+from .pressure import has_selection, rigorous_limits
 
 
 PURITY_TOLERANCE = 5e-6  # half the allowed difference between two solved products (D852)
@@ -60,6 +61,7 @@ def _design(candidate: Candidate, problem: Problem):
     units = {u["id"]: u for u in doc["units"]}
     for column in candidate.columns:
         unit = units[column.unit]
+        pressure = unit["specs"]["pressure"]["value"] if problem.pressure_selection is not None else problem.pressure
         estimate = {f.quantity: f.value for f in candidate.screening.figures if f.source.unit == column.unit}
         # Inconclusive screening can have no shortcut solution. These are initial
         # design choices only, never reported as a successful shortcut estimate.
@@ -79,7 +81,7 @@ def _design(candidate: Candidate, problem: Problem):
             "column_target_metric": "purity", "column_target_product": "distillate" if top else "bottoms",
             "column_target_component": component,
         }, specs={
-            "pressure": {"value": problem.pressure, "unit": "Pa"},
+            "pressure": {"value": pressure, "unit": "Pa"},
             "number_of_stages": {"value": stages, "unit": "1"},
             "feed_stage": {"value": (stages + 1) // 2, "unit": "1"},
             "distillate_rate": {"value": sum(rates[c] for c in column.distillate), "unit": "mol/s"},
@@ -92,6 +94,8 @@ def _design(candidate: Candidate, problem: Problem):
         doc["description"] = "Rigorous four-component sequence with a common product basis. Not validated."
     elif size == FIVE_COMPONENTS:
         doc["description"] = "Rigorous five-component sequence with a common product basis. Not validated."
+    if problem.pressure_selection is not None:
+        doc["description"] += " Utility-selected pressures. Not validated."
     return doc
 
 
@@ -189,6 +193,12 @@ def _assess(candidate, problem, doc):
                        _figure("minimum_recovery", t.recovery, stream=stream)] if multicomponent else []
             errors.append(Reason(code="not_converged", params={"unit": uid, "issue": "column_target_unreachable"},
                                  figures=details))
+    if problem.pressure_selection is not None:
+        figures.extend(_figure("pressure", u["specs"]["pressure"]["value"], "Pa",
+                               "adapters.reference:distillation_column", unit=u["id"])
+                       for u in doc["units"] if u["type"] == "distillation_column")
+        errors.extend(Reason(code="not_converged", params={"unit": unit, "issue": issue})
+                      for unit, issue in rigorous_limits(doc, problem.pressure_selection))
     return Rigorous(status="not_converged" if errors else "solved",
                     reasons=errors or [Reason(code="targets_met")], figures=figures, products=products, document=doc)
 
@@ -293,6 +303,11 @@ def _evaluate_bounded(comparison):
             for c in candidates]
     results = [Rigorous(status="not_solved", reasons=comparison.halted) if comparison.halted else Rigorous()
                for _ in candidates]
+    if problem.pressure_selection is not None and not comparison.halted:
+        for i, candidate in enumerate(candidates):
+            if docs[i] is not None and not has_selection(candidate):
+                docs[i] = None
+                results[i] = Rigorous(status="not_solved", reasons=candidate.screening.reasons)
     counts, seconds = [0] * len(candidates), [0.0] * len(candidates)
     exhausted = [False] * len(candidates)
     used = 0
@@ -356,6 +371,8 @@ def evaluate(comparison: Comparison) -> Comparison:
             result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         elif c.screening.status != "kept":
             result = Rigorous()
+        elif problem.pressure_selection is not None and not has_selection(c):
+            result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         else:
             result = _match(c, problem)
         evaluated.append(c.model_copy(update={"rigorous": result, "cost": Cost(), "verdict": Verdict()}))

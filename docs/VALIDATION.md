@@ -1917,3 +1917,14 @@ capacity, a hand-calculated feed charge, cost index propagation and refusal
 codes. Library checks cover route counts and unsupported loads at fixed
 Patil points. No plant cost benchmark is claimed. See the
 [route inventory and basis](PRODUCT_ROUTES.md).
+
+### Utility-selected sequence pressures (T1513)
+
+The D982 engineering replay uses PR, common product targets and the engine's
+WVU utilities with a 10 K approach. It compares rigorous annual utility bills
+using D772 with a 10% scenario uncertainty per bill. The pentane / hexane /
+heptane result moves from a distinguishable direct-cost advantage into the
+indistinguishable group. Neither train qualifies on the propane feed.
+The aromatic comparison retains the original pressures and bills.
+Results are not validated and the ranking reversal criterion remains open.
+See [the replay and limits](../validation/t1513/README.md).

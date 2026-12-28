@@ -116,6 +116,12 @@ class Target(_Part):
     recovery: Share
 
 
+class PressureSelection(_Part):
+    """Opt in to utility-selected pressures (D982). Temperatures are in K."""
+
+    decomposition_temperature: FiniteFloat | None = Field(default=None, gt=0, strict=True)
+
+
 class Problem(_Part):
     """The separation. Every candidate gets the same feed and the same targets."""
 
@@ -124,6 +130,7 @@ class Problem(_Part):
     targets: list[Target]  # one per component, in the same order
     pressure: FiniteFloat = Field(gt=0)  # Pa, of every column as generated
     reflux_ratio_factor: FiniteFloat = Field(gt=1)  # R/Rmin of the shortcut columns as generated
+    pressure_selection: PressureSelection | None = None
 
     @model_validator(mode="after")
     def _one_target_each(self) -> "Problem":

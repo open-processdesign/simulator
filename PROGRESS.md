@@ -3384,3 +3384,22 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - a longer allowance or a faster column solver for five
   components. Desktop and phone measurements and independent validation
   remain open.
+
+## 2026-12-29 - T1513, utility-selected column pressure - ChatGPT
+
+- Recorded D982 before running any case. Added opt-in shortcut pressure
+  selection using the existing utility catalogue and 10 K approach.
+  Rigorous columns reuse the selected pressures and check the actual
+  utilities and any documented decomposition limit.
+- Pentane / hexane / heptane moved to cooling water on both trains. The
+  direct train's annual utility advantage fell from USD 510,156 to
+  USD 131,920, within the USD 185,291 D772 band. Its raw lead remained.
+  The propane trains did not converge. The aromatics retained the
+  fixed pressures and bills. All results are not validated.
+- The 130 existing affected tests passed with four workers. All eight
+  new tests passed after correcting the synthetic solved-point fixture.
+  The template replay passed with 126 measurements within tolerance,
+  24 recorded gaps and eight recorded open boundaries.
+- Next / blockers - maintainer commit. T1513 is partial pending a ranking
+  reversal at matched product specifications and an independent reference.
+  The site has no controls for the engine option. See validation/t1513.

@@ -1,0 +1,6 @@
+table,page,sequence,column_1,column_2,column_3,sum
+1,1383,Direct,1.2109,0.6984,0.6133,2.5227
+1,1383,Indirect,1.1021,0.9471,0.8793,2.9285
+1,1383,Direct-indirect,1.2109,0.8732,0.6361,2.7202
+1,1383,Indirect-direct,1.1021,0.9372,0.6270,2.6663
+1,1383,Prefractionator,1.0376,0.6137,0.8795,2.5308

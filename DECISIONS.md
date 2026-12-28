@@ -2408,3 +2408,137 @@ or plant economics validation is implied.
 - What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
 - Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
 - Distances are for the drawing: no safety distances, access or maintenance space.
+
+## D976 - Maintainer opens G1 on EPB 118 (2026-12-28)
+
+Berkay opened G1 on the conditional D970 EPB 118 result. EPB 811
+remains unresolved. In the last indirect column the paper's ethanol /
+1-propanol relative volatility of 2.022 gives minimum reflux near 0.91,
+while the paper prints 0.635. The 1-propanol / 1-butanol discrepancy
+comes from the bundled NRTL pair. The authors' parameters are needed.
+See [the Lin replay](validation/t1377/LIN-2020.md#property-sensitivity-after-the-scored-run-unscored).
+Keep new results marked not validated until validated against each task's
+own published example.
+
+## D977 - Common product basis and solve limits for four components (T1511)
+
+Order components A to D from light to heavy. Use one feed, property method,
+column pressure and set of caller-supplied molar purity and recovery minima for
+all five trees. Allocate the adjacent impurity transfers once with T1373
+`key_losses`, multiplied by 0.999 as in the ternary plan. For each product
+its own molar rate is the feed component rate less both outgoing transfers.
+Its total rate adds both incoming transfers. Planned purity is own rate over
+product rate, and planned recovery is own rate over fresh-feed component rate.
+Use the common planned values for all four products. Test every outlet against
+the caller's minima and within 5e-6 absolute of both its common purity and
+recovery. The maximum spread between qualifying rows is therefore 1e-5 in
+each quantity. Use the engine's existing ternary acceptance rule for ternaries.
+
+For each column, specify (1) the sum of planned product molar rates on the
+distillate side and (2) a mole fraction, adjusting reflux with the existing
+T1373 purity target. When the distillate is a single final product, target
+its final purity. Otherwise, when bottoms is a single final product, target
+its final purity. In AB/CD, target the B mole fraction in AB from the planned
+component allocation into A and B. For any initial trial without a published
+design, initialize stages and reflux from the T1510 shortcut screen as in T1373.
+At fixed column designs the three reflux targets do not guarantee all four
+final purities. Exact common product rates already follow from the three
+distillate rates. Use remaining stage or feed-stage choices for a bounded
+correction where needed. Assess all four products from solved outlet states.
+
+Use relative total mass closure of 1e-4 of inlet mass and relative energy
+closure of 1e-3 of the largest energy term per the existing engine convention.
+Assess both per unit and over the train. For each component, require the
+absolute molar residual to be at most the larger of 1e-9 mol/s and 1e-4 of
+that component's inlet rate at the column or train boundary. Compare summed
+reboiler duties only for qualifying rows.
+Report all five rows, each with targets met, a physical screen reason, a
+column/solver failure, an outlet specification or balance mismatch, or a
+budget stop. Report failed checks with achieved and required values when
+available. A material-bound proof applies only to the specified design.
+Use the T1510 store to reuse exact shortcut states. A shortcut cost
+elimination alone cannot skip a T1511 rigorous trial.
+
+Allow one initial flowsheet attempt per tree before retries, at most two
+correction trials per tree and 15 flowsheet attempts overall. This budgets
+up to 45 rigorous column target searches, including failed trials. Count
+internal reflux evaluations and record elapsed time. Stop starting attempts
+after 55 s elapsed. A stage solve already in progress can overrun this
+cooperative deadline, so use interruptible execution or a 60 s external
+timeout for replay scripts. Record untouched rows as budget stops where
+applicable. These limits are prospective, with performance still to be
+measured.
+
+The [source audit](validation/t1511/SOURCES.md) found no complete published
+case. No reference scoring limits apply yet. When a complete original is
+available, record limits based on its reported precision, model settings and
+ranking gaps before replay. Until then all four-component results are
+not validated.
+
+Offline runs (added after the first run): the replay script may give each
+tree its own process and 240 s in place of the 55 s interactive budget. The
+rounds, attempts per tree and acceptance limits stay unchanged.
+
+## D978 - Prospective minimum-boilup check against Ghadrdan Table 1 (T1511)
+
+Compare the five simple trains in Fig. 1 by topology. Use the same equimolar
+alcohols, saturated-liquid fresh feed, and 95% component recovery basis.
+Use Underwood minimum vapor flow, with saturated-liquid column feeds and
+constant molar overflow on the shortcut basis. For each cut, use
+`V_min = (R_min + 1) D`, with that column's own distillate flow `D`.
+Divide each minimum rate and their sum by the original train feed.
+Include no finite-reflux factor,
+energy duty, cost, or Kaibel result. Do not substitute a per-column key
+recovery for a final recovery. If the publication does not specify the
+allocation of impurities, use the D977 adjacent transfer allocation with
+each interior component's 5% loss split equally between its neighbours and
+each end component's loss assigned to its sole neighbour. Use this
+allocation without the numerical margin for the shortcut check only.
+Treat any unreported pressure or volatility settings as an explicit
+model assumption. Use the cited bundled NRTL fits at 101325 Pa if the
+published volatility basis cannot be recovered. The comparison is then
+conditional on that basis.
+
+For each of the 15 column values and five train totals, allow 5% of its
+printed normalized value plus 0.00005 for final-digit rounding. The
+relative term is a prospective model allowance for using representative
+constant volatilities and a documented allocation of non-key leakage.
+It is not a confidence interval. Also require specified final recovery
+and material closure on the common shortcut allocation. The order is
+reproduced within resolution only if every value passes, the winner
+group matches, and every pair distinguishable in the source keeps the
+same order and remains distinguishable in the replay. For both sets, use
+D772's root-sum-square rule with the above allowances for each train as
+the absolute bands. Pairs within that combined band have no required
+order. Report whether the raw order also agrees.
+
+For the separate unvalidated D977 rigorous demonstrations, compare
+qualifying reboiler totals using the same D772 rule with a deliberately
+conservative 30% screening band per total (D770). This is a reporting
+assumption for the engineering run. It does not validate a duty or
+provide a calibrated uncertainty. Fewer than two qualifying rows give
+no pairwise ranking.
+
+## D979 - Correct floating four-component purity by product rate (T1511)
+
+Written after the D977 runs and before any D979 run. Replace stage changes
+with the D852 first-order material-balance correction shared with the
+ternary evaluator. Change the distillate rate of the column that produces
+the floating product, while holding its companion purity specification.
+For a purity miss of either sign, the floating rate changes by its current
+rate times its signed purity error divided by the planned floating purity
+plus the observed companion purity minus one. Reverse the delta when the
+floating product is bottoms. If two independent terminal cuts miss, apply
+both corrections in the same retry. An off-target fixed product remains
+an assessment failure. Skip unphysical rate changes and corrections
+without a complete, balanced solve. Recheck all outlets after each retry.
+
+Use D852's comparison basis of matched purity and recovery at or above
+the requested minimum. Holding the common planned recovery within 5e-6
+would effectively fix the product rate that this correction needs to move.
+Report actual recovery and deviation from the common plan for every
+product on each measured row, and the per-component range across measured
+rows. The resulting basis is matched purity with recovery minima.
+Keep the 5e-6 absolute purity limit, all caller minima, all D977 balance
+limits, three rounds, 15 attempts and the existing time budget. A matched
+published finite-stage reference is still required for validation.

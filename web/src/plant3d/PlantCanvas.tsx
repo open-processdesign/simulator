@@ -6,6 +6,7 @@ import { useUnits } from "@/units/UnitSetProvider";
 import type { Placed } from "./model";
 import { paletteAt } from "./palette";
 import type { Pipe } from "./pipes";
+import { SLOW } from "./pace";
 import { PERSON, Viewer, type Pick, type Way } from "./viewer";
 
 const PAD: [Way, typeof ArrowUp][] = [["left", ArrowLeft], ["up", ArrowUp], ["down", ArrowDown], ["right", ArrowRight]];
@@ -22,6 +23,7 @@ export function PlantCanvas({ placed, pipes, dark, labels, walk, selected, onPic
   const viewer = useRef<Viewer | null>(null);
   const [failed, setFailed] = useState(false);
   const [grid, setGrid] = useState(1);
+  const [detail, setDetail] = useState(0);
 
   useEffect(() => {
     const element = host.current!;
@@ -33,6 +35,7 @@ export function PlantCanvas({ placed, pipes, dark, labels, walk, selected, onPic
       return;
     }
     viewer.current = view;
+    view.onDetail = setDetail;
     const lost = () => setFailed(true);
     view.canvas.addEventListener("webglcontextlost", lost);
     return () => {
@@ -69,13 +72,13 @@ export function PlantCanvas({ placed, pipes, dark, labels, walk, selected, onPic
     else if (viewer.current?.key(e.key, on)) e.preventDefault();
   };
   return (
-    <div data-theme={dark ? "dark" : undefined} className="relative h-[66vh] min-h-80 min-w-0 flex-1 overflow-hidden rounded-md border border-border bg-bg text-text">
+    <div data-theme={dark ? "dark" : undefined} data-detail={detail} className="relative h-[66vh] min-h-80 min-w-0 flex-1 overflow-hidden rounded-md border border-border bg-bg text-text">
       <div ref={host} role="application" tabIndex={0} aria-label={t("plant3d.picture", { count: placed.length })} aria-describedby="plant3d-keys"
         className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
         onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)} onBlur={() => PAD.forEach(([way]) => viewer.current?.hold(way, false))} />
       <p className="pointer-events-none absolute left-3 top-3 rounded-sm bg-surface/85 px-2 py-1 text-xs font-medium">{t("plant3d.concept")}</p>
       <p className="pointer-events-none absolute bottom-3 left-3 max-w-[60%] rounded-sm bg-surface/85 px-2 py-1 text-xs text-muted">
-        {t("plant3d.scale", { grid: metres(grid, units.set === "ENGLISH" ? 1 : 0), person: metres(PERSON, 2) })}</p>
+        {t("plant3d.scale", { grid: metres(grid, units.set === "ENGLISH" ? 1 : 0), person: metres(PERSON, 2) })}{detail > 0 && <span className="block">{t("plant3d.simpler", { limit: SLOW })}</span>}</p>
       {walk && (
         <div role="group" aria-label={t("plant3d.walk")} className="absolute bottom-3 right-3 flex gap-1">
           {PAD.map(([way, Icon]) => (

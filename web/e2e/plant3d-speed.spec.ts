@@ -2,7 +2,7 @@ import { expect, test, type Browser } from "@playwright/test";
 import { largePlant } from "../src/test/largePlant";
 import { watchErrors } from "./app";
 
-// T1551. Measures, and holds only what must not break: the numbers belong to a machine without a graphics card and are in the log and in docs/PLANT_3D_SPEED.md.
+// T1551. Measures opening and memory, and that a slow machine gets less detail; the time per picture is measured by scripts/plant-speed.mjs, since callbacks run ahead of the pictures. Holds only what must not break: the numbers belong to a machine without a graphics card and are in the log and in docs/PLANT_3D_SPEED.md.
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--enable-precise-memory-info"] } });
 test.describe.configure({ mode: "serial" });
 
@@ -36,26 +36,22 @@ async function measure(browser: Browser, sections: number, name: string, options
   // Turning the plant with a key held down: every picture is drawn anew.
   await picture.focus();
   await page.evaluate(() => {
-    const frames: { at: number; detail: string }[] = ((window as unknown as { frames: unknown }).frames = []);
+    const frames: string[] = ((window as unknown as { frames: unknown }).frames = []);
     const stage = document.querySelector<HTMLElement>("[data-detail]")!;
-    const tick = (at: number) => { frames.push({ at, detail: stage.dataset.detail! }); if (frames.length < 5000) requestAnimationFrame(tick); };
+    const tick = () => { frames.push(stage.dataset.detail!); if (frames.length < 5000) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
   await page.keyboard.down("ArrowRight");
   await page.waitForTimeout(12_000);
   await page.keyboard.up("ArrowRight");
-  const frames = await page.evaluate(() => (window as unknown as { frames: { at: number; detail: string }[] }).frames);
-  const speed = ["0", "1", "2"].map((detail) => {
-    const own = frames.filter((f) => f.detail === detail);
-    return own.length > 2 ? `${(((own.length - 1) * 1000) / (own[own.length - 1].at - own[0].at)).toFixed(1)}` : "–";
-  });
+  const frames = await page.evaluate(() => (window as unknown as { frames: string[] }).frames);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   const after = await heap();
-  console.log(`SPEED | ${name} | ${doc.units.length} units, ${doc.streams.length} streams | opened in ${opened} ms | pictures per second at detail 0 / 1 / 2: ${speed.join(" / ")} | ends at detail ${frames[frames.length - 1].detail} | heap ${before.toFixed(0)} to ${after.toFixed(0)} MB`);
+  console.log(`SPEED | ${name} | ${doc.units.length} units, ${doc.streams.length} streams | opened in ${opened} ms | ends at detail ${frames[frames.length - 1]} | heap ${before.toFixed(0)} to ${after.toFixed(0)} MB`);
   expect(errors).toEqual([]);
   expect(opened).toBeLessThan(60_000);
   // This machine is slow at every size, so the detail must have been lowered.
-  expect(frames[frames.length - 1].detail).toBe("2");
+  expect(frames[frames.length - 1]).toBe("2");
   expect(after - before).toBeLessThan(200);
   await context.close();
 }

@@ -111,3 +111,31 @@ test("the plant is explored by pointer, keys and touch (T1545, T1547)", async ({
   expect((await picture(page).screenshot()).equals(before)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test("colours show a result with its scale, and the flow follows the setting of the system (T1548)", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await openExample(page, "HDA benzene plant — CHEMCAD-validated case");
+  await run(page);
+  await page.goto("./#/results/plant");
+  await expect(picture(page)).toBeVisible({ timeout: 60_000 });
+  const plain = await picture(page).screenshot();
+  await page.getByRole("combobox", { name: "Colour" }).selectOption({ label: "Temperature" });
+  const scale = page.getByRole("figure", { name: "Scale of the colours, Temperature" });
+  await expect(scale).toContainText("[K]");
+  expect((await scale.locator("div.num span").allInnerTexts()).map((x) => Number(x.replaceAll(",", "")))).toHaveLength(3);
+  await expect.poll(async () => (await picture(page).screenshot()).equals(plain)).toBe(false);
+  // Marks that stand still where less movement is asked for, and move elsewhere.
+  await page.getByRole("button", { name: "Flow", exact: true }).click();
+  await page.waitForTimeout(500);
+  const still = await picture(page).screenshot();
+  await page.waitForTimeout(500);
+  expect((await picture(page).screenshot()).equals(still)).toBe(true);
+  await page.getByRole("button", { name: "Flow", exact: true }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("button", { name: "Flow", exact: true }).click();
+  const moving = await picture(page).screenshot();
+  await expect.poll(async () => (await picture(page).screenshot()).equals(moving)).toBe(false);
+  expect(errors).toEqual([]);
+});

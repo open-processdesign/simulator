@@ -8,6 +8,8 @@ import type { RunResults } from "@/state/RunProvider";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { arrange, overlaps } from "./arrange";
+import { colouring, SHOWN, type Shown } from "./colours";
+import { Scale } from "./Scale";
 import { DimensionTable, LineTable } from "./DimensionTable";
 import { Inspector } from "./Inspector";
 import { drawn } from "./model";
@@ -27,6 +29,8 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
   const [moving, setMoving] = useState(false);
   const [labels, setLabels] = useState(true);
   const [walk, setWalk] = useState(false);
+  const [flow, setFlow] = useState(false);
+  const [shown, setShown] = useState<Shown | "">("");
   const { selection, setSelection } = useSelection();
   const frame = useRef<HTMLDivElement>(null);
   const ready = status.state === "ready";
@@ -50,6 +54,9 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
   const plant = useMemo(() => arrange(all, { units, streams }, Object.fromEntries(Object.entries(layout ?? {}).map(([id, l]) => [id, l.plant]))), [all, units, streams, layout]);
   const { placed } = plant;
   const pipes = useMemo(() => route(plant, { streams }, lines), [plant, streams, lines]);
+  const colours = useMemo(() => (results && shown ? colouring(results, shown) : null), [results, shown]);
+  // Nothing moves in a pipe without a flow; the lines of a column itself have no stream, and no number to ask.
+  const flowing = useMemo(() => pipes.filter((p) => !results || !p.stream || (results.streams[p.stream]?.molar_flow?.value ?? 0) > 0), [pipes, results]);
   const clash = useMemo(() => overlaps(placed), [placed]);
   const { readOnly } = useFlowsheet();
   const fixed = readOnly || !!doc.assignment;
@@ -67,15 +74,23 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
       <div className="flex flex-wrap items-center gap-2">
         {toggle(labels, setLabels, t("plant3d.labels"))}
         {toggle(walk, setWalk, t("plant3d.walk"))}
+        {toggle(flow, setFlow, t("plant3d.flow"))}
+        {results && (
+          <select aria-label={t("plant3d.colour")} value={shown} onChange={(e) => setShown(e.target.value as Shown | "")} className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-xs">
+            <option value="">{t("plant3d.colour")}: –</option>
+            {SHOWN.map((s) => <option key={s} value={s}>{t(`flowsheet.specs.${s}`)}</option>)}
+          </select>
+        )}
         {!fixed && toggle(moving, setMoving, t("plant3d.move.title"))}
         {toggle(dark, setDark, t("plant3d.dark"))}
         {document.fullscreenEnabled && <Button type="button" size="sm" variant="secondary" onClick={() => void frame.current?.requestFullscreen()}>{t("plant3d.full")}</Button>}
         {moving && !fixed && <MoveBar doc={doc} placed={placed} chosen={selected?.kind === "unit" ? selected.id : ""} onChoose={(id) => setSelection({ kind: "unit", id })} />}
       </div>
       <div ref={frame} className="plant-frame flex flex-col gap-3 bg-bg lg:flex-row">
-        <PlantCanvas placed={placed} pipes={pipes} dark={dark} labels={labels} walk={walk} selected={selected} onPick={setSelection} onMove={moving && !fixed ? move.by : undefined} />
+        <PlantCanvas placed={placed} pipes={pipes} dark={dark} labels={labels} walk={walk} colours={colours} flow={flow} flowing={flowing} selected={selected} onPick={setSelection} onMove={moving && !fixed ? move.by : undefined} />
         {selected && <Inspector selected={selected} items={all} lines={lines} doc={doc} results={results} onClose={() => setSelection(null)} />}
       </div>
+      {colours && shown && <Scale shown={shown} low={colours.low} high={colours.high} />}
       <p id="plant3d-keys" className="max-w-3xl text-xs text-subtle">{t(walk ? "plant3d.keys_walk" : "plant3d.keys")}</p>
       {clash.length > 0 && <p role="status" className="text-sm text-warn-text">{t("plant3d.move.overlap", { items: clash.slice(0, 5).map((pair) => pair.join(" + ")).join(", ") })}</p>}
       <p className="max-w-3xl text-sm text-muted">{t("plant3d.marks")}</p>

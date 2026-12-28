@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from "@testing-library/react";
+import { Suspense } from "react";
 import { expect, it, vi } from "vitest";
 import type { EngineClient } from "@/engine/client";
 import type { PlantDimension, PlantItem } from "@/engine/bootstrap";
@@ -13,6 +14,7 @@ import flash from "../../../examples/flash-drum.opd.json";
 import { merge, paint, TONES } from "./build";
 import { drawn } from "./model";
 import { mix, paletteAt } from "./palette";
+import { openPlant } from "./open";
 import { PlantSection } from "./PlantSection";
 import { outline } from "./shapes";
 
@@ -100,4 +102,11 @@ it("shows the results of what is selected, with the numbers of the tables (T1547
   expect(panel().getByText("0.15 m")).toBeInTheDocument();
   fireEvent.click(panel().getByRole("button", { name: "Clear the selection" }));
   expect(screen.queryByRole("region", { name: "Selected in the plant" })).toBeNull();
+});
+
+it("says so when the file of the 3D plant is not there, and the page goes on (T1548)", async () => {
+  const Plant = openPlant(() => Promise.reject(new TypeError("Failed to fetch dynamically imported module")));
+  renderWithApp(<><p>beside</p><Suspense fallback="…"><Plant doc={doc} results={null} /></Suspense></>, doc);
+  expect(await screen.findByRole("alert")).toHaveTextContent("The 3D plant could not be loaded");
+  expect(screen.getByText("beside")).toBeInTheDocument();
 });

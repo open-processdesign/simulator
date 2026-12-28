@@ -168,6 +168,18 @@ def costing_json(doc_json: str, request_json: str) -> str:
     return json.dumps(costing(json.loads(doc_json), json.loads(request_json)))
 
 
+def plant_dimensions(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Shape and dimensions of every unit for the drawing in three dimensions (see plant_dimensions.py)."""
+    from . import plant_dimensions as module
+
+    result = module.plant_dimensions(doc, request)
+    return {**result, "issues": [_issue_dict(i) for i in result["issues"]]}
+
+
+def plant_dimensions_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(plant_dimensions(json.loads(doc_json), json.loads(request_json)))
+
+
 def hydraulics(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Tray or packing hydraulics of a solved column (see hydraulics.py)."""
     from . import hydraulics as module

@@ -3031,6 +3031,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - known limits: the other 13 examples have no advice. The further languages were not tried here.
 - results that change: none.
 
+## 2026-12-28 · T1541 · Claude (Duet)
+- T1541–T1551 passed to Claude Duet (D944). New engine calculation `plant_dimensions`: shape and dimensions of all 64 kinds of units, each marked calculated, entered or schematic (D945). 75 tests.
+- Next / blockers: T1542, the viewer. The dimensions are not on a screen before that.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

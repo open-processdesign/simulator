@@ -1460,7 +1460,7 @@ Module 3. Elimination, not automatic choice: without measurements no rule knows 
 | T1414 | **Phase behaviour under each candidate.** Look for azeotropes and second liquids at the flowsheet's conditions with each candidate, and show where the methods disagree. | T1412 | Uses the existing search (`synthesis/screening.py`, `liquid_stability.py`, `ternary.py`), imported and not copied. Within a stated time budget; an unfinished search is reported as unfinished. | done (Claude Duet, D934) |
 | T1415 | **Elimination with reasons.** Methods that cannot describe the mixture are left out, each with its reason; the rest are shown without an order of merit. | T1413, T1414 | Every elimination names a fact and its source. When nothing suitable remains, or nothing can be said, it says so. No confidence number. | done (Claude Duet, D935) |
 | T1416 | **Method screen on the Thermodynamics page.** Candidates side by side: parameters, phase behaviour, reasons, evidence. The user chooses. | T1415, T1401 | Nothing changes without a click, and undo restores it. English, Turkish, phone. | done (Claude Duet, D941) |
-| T1417 | **Check on known mixtures.** At least 20 mixtures whose azeotrope or second liquid is published. | T1415 | The wrong methods are left out and no method that describes the measurement within its tolerance is. Failures are listed in `docs/VALIDATION.md`, not tuned away. | done (Claude Duet, D936) |
+| T1417 | **Check on known mixtures.** At least 20 mixtures whose azeotrope or second liquid is published. | T1415 | The wrong methods are left out and no method that describes the measurement within its tolerance is. Failures are listed in `docs/VALIDATION.md`, not tuned away. | done (Claude Duet, D936, D943) |
 
 #### Comparing methods over a whole process
 
@@ -1517,6 +1517,7 @@ Module 10. Last on this side, one language after the other. Only this side touch
 | T1450 | **Arabic.** Texts of the app, by the glossary. | T1449 | All language tests pass, nothing missing. The language is marked "machine translation, not reviewed" in the menu until a person who knows the subject has read it. | done (Claude Duet, D925) |
 | T1451 | **User guide in the further languages.** Translate `docs/USER_GUIDE.md` for the languages that exist by then. | T1436, T1437, T1438, T1439, T1440, T1441, T1442, T1443, T1445, T1446, T1447, T1448, T1450 | Same sections and pictures as the English guide; marked as not reviewed until a person has read it. | done (Claude Duet, D928) |
 | T1452 | **A flash that fails by chance.** A stream with a component left over by rounding (6e-17) did not flash at about one temperature in twelve. Found while a cooler was split for the advice (T1428). | – | The stream of the acetone stripper flashes at every temperature from 300 to 370 K, and the results stay the same. | done (Claude Duet) |
+| T1453 | **Calculate in the advice, on the live site.** `npm run try-site -- --only advice` presses *Calculate* for every advice of every example, holds the screen against the answer of the engine, and opens and runs each changed copy. | T1430 | Every advice on the examples gives the result of the engine run outside the browser. | done (Claude Duet) |
 
 ### Track 2: optimisation, design, templates, 3D (ChatGPT, T1500–T1551)
 

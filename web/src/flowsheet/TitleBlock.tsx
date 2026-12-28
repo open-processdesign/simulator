@@ -10,7 +10,7 @@ export function TitleBlock({ solved, pid }: { solved: boolean; pid?: boolean }) 
   return (
     <section aria-label={t("title_block.label")}
       className="pointer-events-none absolute right-3 top-3 z-[5] max-w-60 rounded-sm border border-border-strong bg-surface/90 text-xs">
-      <p className="truncate border-b border-border px-2.5 py-1 font-medium">{doc.name}</p>
+      <p dir="auto" className="truncate border-b border-border px-2.5 py-1 font-medium">{doc.name}</p>
       <p className="num px-2.5 py-1 text-[11px] text-muted">{pid && `${t("pid.pid")} · `}{doc.thermo.package} · {t(`shell.unit_sets.${set}`)}</p>
       {pid && (
         <ul className="flex flex-wrap gap-x-3 border-t border-border px-2.5 py-1 text-[11px] text-muted">

@@ -141,6 +141,7 @@ export function ProcessName() {
       readOnly={readOnly}
       key={doc.name}
       aria-label={t("file.process_name")}
+      dir="auto"
       defaultValue={doc.name}
       onBlur={(e) => dispatch({ type: "set_name", name: e.target.value })}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}

@@ -151,12 +151,12 @@ it("takes the methods that were not left out, and the flowsheet's own (T1418)", 
   await open({ calculate } as never);
   fireEvent.change(screen.getByLabelText("Compare"), { target: { value: "flowsheet" } });
   fireEvent.click(screen.getByRole("button", { name: "Leave out unsuitable methods first" }));
-  expect(await screen.findByText(/^Left out as unsuitable: 2\./)).toBeInTheDocument();
+  expect(await screen.findByText(/^Left out as unsuitable: 1\./)).toBeInTheDocument();
   const chosen = screen.getAllByRole("checkbox", { checked: true }).map((c) => c.closest("label")!.textContent);
   expect(chosen).toContain("NRTL");
   expect(chosen.some((c) => c!.startsWith("Peng–Robinson"))).toBe(true);
-  expect(chosen).not.toContain("Wilson");
-  expect(screen.getByRole("checkbox", { name: "Wilson", hidden: true })).not.toBeChecked(); // still there for whoever wants it
+  expect(chosen).not.toContain("Ideal (Raoult's law)");
+  expect(screen.getByRole("checkbox", { name: "Ideal (Raoult's law)", hidden: true })).not.toBeChecked(); // still there for whoever wants it
 });
 
 it("draws the diagrams of the models over each other and lists azeotropes", async () => {

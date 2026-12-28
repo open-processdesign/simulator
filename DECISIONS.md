@@ -1712,6 +1712,16 @@ That the methods agree is never shown as accuracy. The list of steady results is
 - **An order appears only** for one quantity of one named case, and only among at least two methods for which the measurements are independent and every point was found. The errors of the others stand in the table without a place in the order. There is no order over quantities, cases or the flowsheet.
 - **Report.** `report/methods.ts` prints every card in the words of the screen (`thermo/methodTexts.ts`), as PDF or Word.
 
+## D943 — A second liquid that nobody measured leaves nothing out (Claude, Duet; T1417)
+
+The maintainer asked for the cause of the three methods that were left out though right (`docs/VALIDATION.md`), without a rule for those mixtures and without a wider tolerance. This changes point 1 of the facts in D935 and one point of D936.
+
+- **Second liquid.** NRTL, UNIQUAC and modified UNIFAC (Dortmund) agreed on a second liquid of tetrahydrofuran and water that is not there. A stricter agreement between them was tried first (also about the azeotrope between the two liquids): it repaired this pair and failed on tert-butanol with water and methanol with heptane, which had not been looked at before. So agreement of fitted parameters is no proof here. The elimination by it (`one_liquid`, `misses_second_liquid`) is now the caution `second_liquid_likely`. It still leaves a method out where the solubility in water is measured (Henry's constant, below 0.01).
+- **The azeotrope of such a pair** stays a fact. An azeotrope of Wilson counts for it; that Wilson has none does not, because it cannot give the second liquid.
+- **`nonpolar_only`** yields to what is known of the pair for every method, not only for activity models. Grayson–Streed was left out for two mixtures that it describes.
+- **Numbers.** 44 pairs: right methods left out 3 → 0, wrong ones that remain 94 → 97. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
+- **The screen says it.** Above the methods that remain stands that none of them is proven right.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

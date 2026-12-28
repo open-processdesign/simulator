@@ -1,6 +1,6 @@
 """How the elimination of property methods (T1415) does on published azeotropes and second liquids (T1417).
 
-    python scripts/check_method_elimination.py [-j 4] [--json out.json]
+    python scripts/check_method_elimination.py [-j 4] [--later] [--json out.json]
 
 Every method is asked for its own azeotrope at 1 atm and compared with the published one in `tests/data/known_mixtures.json`.
 It describes the measurement if it gives the same kind (one or two liquids, or no azeotrope) and the composition and the
@@ -66,10 +66,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("-j", type=int, default=4)
     parser.add_argument("--json")
+    parser.add_argument("--later", action="store_true", help="the 13 pairs that were added for D943")
     args = parser.parse_args()
     data = json.loads(DATA.read_text(encoding="utf-8"))
     with ProcessPoolExecutor(args.j) as pool:
-        jobs = [pool.submit(check, m, data["cas"]) for m in data["mixtures"]]
+        jobs = [pool.submit(check, m, data["cas"]) for m in data["later" if args.later else "mixtures"]]
         rows = []
         for job in jobs:
             r = job.result()

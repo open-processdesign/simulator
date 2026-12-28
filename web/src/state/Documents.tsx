@@ -223,7 +223,7 @@ export function DocumentTabs() {
                 requestAnimationFrame(() => document.querySelector<HTMLElement>(".documents [aria-selected=true]")?.focus());
               }}>
               {Icon && <Icon size={14} aria-hidden className={s.status === "running" ? "animate-spin" : s.status === "solved" ? "text-ok" : "text-warn-text"} />}
-              <span>{label(s)}</span>
+              <span dir="auto">{label(s)}</span>
             </button>
             {/* For the pointer; the keyboard has Delete, and the list of open processes has a button (T1022). */}
             <button aria-hidden tabIndex={-1} aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={13} /></button>
@@ -250,7 +250,7 @@ export function DocumentTabs() {
       <div className="max-h-[60dvh] overflow-auto p-3">
         {book.sheets.map(s => <div key={s.id} className="flex items-center gap-2 border-b border-border p-2">
           <button className="flex min-w-0 flex-1 flex-col text-left hover:text-accent-strong" onClick={() => { overview.current?.close(); activate(s.id); }}>
-            <strong className="max-w-full truncate">{label(s)}</strong>
+            <strong dir="auto" className="max-w-full truncate">{label(s)}</strong>
             <span className="text-xs text-muted">{s.doc.thermo.package} · {t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length })} · {t(`documents.${s.status}`)}</span>
           </button>
           <button className="text-xs text-accent-strong" onClick={() => downloadDocument(s.doc)}>{t("file.save")}</button>

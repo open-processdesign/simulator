@@ -42,7 +42,7 @@ export function StatusBar() {
         </Cell>
       )}
       <Cell className="hidden md:flex">
-        <span className="num">{t("status_bar.size", { units: doc.units.length, streams: doc.streams.length })}</span>
+        <span className="tabular-nums">{t("status_bar.size", { units: doc.units.length, streams: doc.streams.length })}</span>
       </Cell>
       <Cell className="hidden md:flex"><span className="num">{doc.thermo.package}</span></Cell>
       <span className="ml-auto truncate px-3" title={t("app.disclaimer")}>{t("app.disclaimer")}</span>

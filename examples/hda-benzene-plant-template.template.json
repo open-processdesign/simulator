@@ -9,14 +9,22 @@
       "id": "S1",
       "field": "molar_flow",
       "unit": "mol/s",
-      "limits": null
+      "limits": {
+        "lower": 0,
+        "upper": 30.194444444444443,
+        "source": "DECISIONS.md#D961"
+      }
     },
     {
       "kind": "stream",
       "id": "S3",
       "field": "molar_flow",
       "unit": "mol/s",
-      "limits": null
+      "limits": {
+        "lower": 0,
+        "upper": 83.61111111111111,
+        "source": "DECISIONS.md#D961"
+      }
     },
     {
       "kind": "unit",
@@ -65,14 +73,22 @@
       "id": "T-101",
       "field": "hk_recovery",
       "unit": "1",
-      "limits": null
+      "limits": {
+        "lower": 0,
+        "upper": 1,
+        "source": "DECISIONS.md#D961"
+      }
     },
     {
       "kind": "unit",
       "id": "T-101",
       "field": "reflux_ratio_factor",
       "unit": "1",
-      "limits": null
+      "limits": {
+        "lower": 1,
+        "upper": 1.3,
+        "source": "DECISIONS.md#D961"
+      }
     }
   ],
   "assumptions": [

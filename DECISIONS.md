@@ -2008,3 +2008,10 @@ An interval and a split alone identify 10 or 20 cuts, but upstream non-key distr
 Pair each examples/*.opd.json with a versioned *.template.json by basename. The OPD reader and format stay unchanged. Store input references and units, never a second copy of their values. A null limits field permits only the saved point. An interval must include its source and the saved input. No range is inferred from one successful solve.
 
 The source points to the description in the original document. The assumptions fix composition, topology and property package. Alternatives are related examples with their own assumptions. The reference_cases state means that named repository validation cases use that exact example. It makes no claim about other conditions, whole-plant validity or agreement. Without a linked case the state is unverified.
+
+<a id="D961"></a>
+## D961 — Preliminary sizing for two shortcut templates (T1523)
+
+Capacity means fresh S1 mol/s. Keep the feed ratios and compositions. Scale all fresh flow rates and recycle initial estimates together. Support positive capacity up to the saved base point and reflux factors above one up to the saved factor. These are software limits chosen to avoid extrapolation above the saved load or reflux factor. Heavy-key recovery must be strictly between zero and one as required by the shortcut model. The lower flow and reflux bounds, and both recovery bounds, are open. A failed solve or unmet minimum benzene mole fraction yields no project. The user chooses the recovery. The purity is a requirement checked on the solved distillate.
+
+Report theoretical stages and reboiler duty from the solved shortcut. With a total condenser, approximate the overhead vapour flow as distillate times (1 + reflux ratio). Use the ideal gas law at column pressure and distillate temperature, R = 8.31446261815324 J/(mol K) from the exact SI constants k and N_A ([BIPM](https://www.bipm.org/en/measurement-units/si-defining-constants)). Top area equals that volume rate divided by the user's positive velocity. This is a circular top-section estimate only. No tray flooding, pressure profile or mechanical sizing is implied.

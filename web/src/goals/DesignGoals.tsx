@@ -1,3 +1,5 @@
+import { SizeForm } from "@/templates/SizeForm";
+import { supported } from "@/templates/size";
 import { useTranslation } from "react-i18next";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,10 +23,10 @@ export function GoalGallery() {
   const { doc, dispatch } = useFlowsheet();
   const documents = useDocuments();
   const text = useGoalText();
-  const open = (g: DesignGoal) => {
-    if (doc.components.length > 0 && documents) return documents.open([goalDocument(g)]);
+  const open = (g: DesignGoal, project = goalDocument(g)) => {
+    if (doc.components.length > 0 && documents) return documents.open([project]);
     if (doc.components.length > 0 && !window.confirm(t("file.confirm_replace", { name: doc.name }))) return;
-    dispatch({ type: "replace", doc: goalDocument(g) });
+    dispatch({ type: "replace", doc: project });
   };
   return (
     <section aria-label={t("goals.title")} className="pointer-events-auto flex w-full flex-col gap-2 text-left">
@@ -42,6 +44,7 @@ export function GoalGallery() {
               onClick={() => open(g)}>
               {t("goals.open")}
             </Button>
+          {supported.includes(g.file) && <SizeForm doc={goalDocument(g)} open={project => open(g, project)} />}
           </li>
         ))}
       </ul>

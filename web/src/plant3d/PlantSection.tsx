@@ -11,6 +11,7 @@ import { arrange, overlaps } from "./arrange";
 import { colouring, SHOWN, type Shown } from "./colours";
 import { Scale } from "./Scale";
 import { DimensionTable, LineTable } from "./DimensionTable";
+import type { View } from "./inside";
 import { Inspector } from "./Inspector";
 import { drawn } from "./model";
 import { MoveBar, useMove } from "./MoveBar";
@@ -29,6 +30,7 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
   const [moving, setMoving] = useState(false);
   const [labels, setLabels] = useState(true);
   const [walk, setWalk] = useState(false);
+  const [view, setView] = useState<View>("closed");
   const [flow, setFlow] = useState(false);
   const [shown, setShown] = useState<Shown | "">("");
   const { selection, setSelection } = useSelection();
@@ -75,6 +77,9 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
         {toggle(labels, setLabels, t("plant3d.labels"))}
         {toggle(walk, setWalk, t("plant3d.walk"))}
         {toggle(flow, setFlow, t("plant3d.flow"))}
+        <select aria-label={t("plant3d.view.title")} value={view} onChange={(e) => setView(e.target.value as View)} className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-xs">
+          {(["closed", "glass", "cut"] as const).map((v) => <option key={v} value={v}>{t(`plant3d.view.${v}`)}</option>)}
+        </select>
         {results && (
           <select aria-label={t("plant3d.colour")} value={shown} onChange={(e) => setShown(e.target.value as Shown | "")} className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-xs">
             <option value="">{t("plant3d.colour")}: –</option>
@@ -87,7 +92,7 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
         {moving && !fixed && <MoveBar doc={doc} placed={placed} chosen={selected?.kind === "unit" ? selected.id : ""} onChoose={(id) => setSelection({ kind: "unit", id })} />}
       </div>
       <div ref={frame} className="plant-frame flex flex-col gap-3 bg-bg lg:flex-row">
-        <PlantCanvas placed={placed} pipes={pipes} dark={dark} labels={labels} walk={walk} colours={colours} flow={flow} flowing={flowing} selected={selected} onPick={setSelection} onMove={moving && !fixed ? move.by : undefined} />
+        <PlantCanvas placed={placed} pipes={pipes} dark={dark} labels={labels} walk={walk} view={view} colours={colours} flow={flow} flowing={flowing} selected={selected} onPick={setSelection} onMove={moving && !fixed ? move.by : undefined} />
         {selected && <Inspector selected={selected} items={all} lines={lines} doc={doc} results={results} onClose={() => setSelection(null)} />}
       </div>
       {colours && shown && <Scale shown={shown} low={colours.low} high={colours.high} />}

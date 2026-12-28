@@ -1782,6 +1782,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - One ramp from blue to orange serves all three. The selected item is then dark instead of orange.
 - Marks show the direction of flow. They move at one speed for all pipes, which says nothing about the flow, and only where something flows. They are off at first, since a moving picture costs power, and stand still where the system asks for less movement.
 
+## D1003 — Looking inside (T1549)
+
+- Shells can be transparent or cut open. Columns show trays or packing, exchangers and tube reactors their tubes, stirred tanks the agitator, beds the bed. Other equipment stays closed, because nothing about its inside is known.
+- The number of trays is the calculated one, and that of tubes the entered or calculated one. Where only theoretical stages are known, as many trays are drawn and marked schematic, like tubes that follow from an area with assumed proportions.
+- One exchanger shows 600 tubes at most, fewer in large plants. The panel says how many are drawn; the table has the full number.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
@@ -2398,3 +2404,7 @@ Capital is a conceptual Class 5 screening estimate. Feed and utility sums
 are screening estimates on simulated flows and caller prices. Preserve
 costing warnings, including size extrapolation. No estimate accuracy band
 or plant economics validation is implied.
+- Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
+- What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
+- Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
+- Distances are for the drawing: no safety distances, access or maintenance space.

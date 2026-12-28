@@ -23,4 +23,8 @@ export const DRAWINGS: Record<string, (item: Drawn) => Shape> = { ...VESSELS, ..
 /** Equal items that are drawn side by side at most; the table has the full number. */
 export const SIDE_BY_SIDE = 3;
 
-export const shapeOf = (item: Drawn): Shape => repeated((DRAWINGS[item.shape] ?? outline)(item), Math.min(item.count, SIDE_BY_SIDE));
+export const copies = (item: Drawn) => Math.min(item.count, SIDE_BY_SIDE);
+const one = (item: Drawn) => (DRAWINGS[item.shape] ?? outline)(item);
+/** Place on the ground of one of the equal items. */
+export const single = (item: Drawn) => one(item).footprint;
+export const shapeOf = (item: Drawn): Shape => repeated(one(item), copies(item));

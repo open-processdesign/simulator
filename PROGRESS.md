@@ -3072,6 +3072,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Found by the pictures of the site during an update: an open page asked for a file of the old version and showed the crash page. The 3D plant now says what is missing and offers to reload.
 - Next / blockers: T1549, looking inside.
 
+## 2026-12-28 · T1549 · Claude (Duet)
+- Transparent and cut shells with trays, packing, tubes, beds and agitators (D1003).
+- Next / blockers: T1550, export and two arrangements.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

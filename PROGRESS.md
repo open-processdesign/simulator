@@ -3044,6 +3044,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Upright and lying vessels, columns with platforms, reactors, beds, stirred tanks, evaporators and crystallisers drawn from their dimensions (D947). Tests check the shell against the table, and that each shape stands on the ground within its place, from 16 mm to 45 m.
 - Next / blockers: T1544, the other equipment.
 
+## 2026-12-28 · T1544 · Claude (Duet)
+- Shapes for exchangers, kettles, air coolers, fired heaters, machines, solids equipment, membranes and pipe fittings. A test reads the list of shapes from the engine: all 64 kinds of units have a drawing, the multi-stream exchanger the neutral box.
+- Next / blockers: T1545, the arrangement along the flow.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

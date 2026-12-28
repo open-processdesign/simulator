@@ -2404,10 +2404,6 @@ Capital is a conceptual Class 5 screening estimate. Feed and utility sums
 are screening estimates on simulated flows and caller prices. Preserve
 costing warnings, including size extrapolation. No estimate accuracy band
 or plant economics validation is implied.
-- Units stand in rows by their distance from the feeds, on both sides of a strip that is kept free for pipes; long plants fold into several strips. Streams that lead back do not turn the order round. The arrangement depends on units, streams and dimensions alone, so the same flowsheet gives the same plant.
-- What the user moves is kept as `plant` (metres, turn) in the `layout` entry of the unit. The format allows further fields there since version 0.1, so neither the schema nor older files change, and the engine never reads it. A pasted copy finds its own place.
-- Automatic arrangement never puts items into each other. What was moved by hand may; the screen names the pair instead of moving anything back.
-- Distances are for the drawing: no safety distances, access or maintenance space.
 
 ## D976 - Maintainer opens G1 on EPB 118 (2026-12-28)
 

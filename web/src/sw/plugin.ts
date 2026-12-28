@@ -30,6 +30,8 @@ export function serviceWorker(source: EngineSource): Plugin {
       const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html" && !file.startsWith("engine/")).sort();
       // The further languages are kept when they are used, so that nobody downloads all of them (T1434); nor their fonts (T1444).
       const further = new Set(LANGUAGES.filter(isFurther).map((l) => Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(`virtual:texts/${l}`))?.fileName));
+      // The drawing in three dimensions, with three.js, comes when it is opened, and is kept from then on (T1542).
+      for (const file of Object.values(bundle)) if (file.type === "chunk" && file.facadeModuleId?.endsWith("/plant3d/PlantSection.tsx")) further.add(file.fileName);
       const files = ["./", ...built.filter((file) => !further.has(file) && !isScriptFont(bundle[file])), ...PUBLIC];
       const code = readFileSync(fileURLToPath(new URL("./worker.js", import.meta.url)), "utf8");
       const hash = createHash("sha256").update(code).update(JSON.stringify(files));

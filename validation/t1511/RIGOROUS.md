@@ -19,12 +19,22 @@ ten trees. Tracing slowed each column solve, and one untraced attempt takes
 solver. The interactive API still stops starting attempts after 55 s and
 can therefore leave trees unevaluated.
 
-**Result.** All ten trees give complete, balanced solutions. None qualifies,
-because at least one product lies more than 5e-6 from the common planned
-purity. The three reflux targets hold three purities. The fourth floats with
-non-neighbour leakage, and the two allowed stage corrections do not remove
-it. No ranking is given. The duties below belong to slightly different
-separations and are for information only.
+**D977 runs.** All ten trees gave complete, balanced solutions, but in each
+tree at least one product missed the common planned purity by more than
+5e-6 (9e-6 to 8e-5 for the alcohols, 4e-5 to 1.9e-3 for the hydrocarbons).
+Three reflux targets hold three purities, the fourth floats, and the stage
+changes of D977 did not remove the gap. None of these rows qualified.
+
+**D979 runs.** D979 replaces the stage changes by the rate correction that
+the ternary code already uses. The rule was written after the D977 runs and
+before these. All ten trees qualify after one correction. The tables below
+show these runs. Purity is matched within 5e-6. Recovery is above its
+minimum but not equal between the trees, by up to 9.4e-5 for the alcohols
+and 2.7e-3 for the hydrocarbons.
+
+**Reading.** Each feed has a lowest duty, but every other tree lies inside
+the 30% screening band per total, so the trees cannot be distinguished.
+Stage counts come from the shortcut and are not optimised.
 
 ## Equimolar alcohols — not validated
 
@@ -41,18 +51,15 @@ pairs. The corresponding publications are
 [ethanol/1-butanol](https://doi.org/10.1021/je500731x) and
 [1-propanol/1-butanol](https://doi.org/10.1016/j.jct.2010.02.001).
 
-| Tree | Attempts / column solves / time | Stages T-1/T-2/T-3 (last attempt) | Total reboiler duty, MW | Purity minus plan, A/B/C/D | All minima met | Result |
-| --- | --- | --- | ---: | --- | --- | --- |
-| A/BCD, B/CD, C/D | 3 / 134 / 129 s | 32/27/24 | 11.32 | 0/0/0/-1.7e-05 | yes | off the common separation |
-| A/BCD, BC/D, B/C | 3 / 126 / 108 s | 32/22/27 | 12.00 | 0/0/+1.5e-05/0 | yes | off the common separation |
-| AB/CD, A/B, C/D | 3 / 131 / 125 s | 27/31/24 | 11.50 | 0/0/0/+3.1e-05 | yes | off the common separation |
-| ABC/D, A/BC, B/C | 3 / 123 / 111 s | 24/34/27 | 12.57 | 0/0/+8.8e-06/0 | yes | off the common separation |
-| ABC/D, AB/C, A/B | 3 / 121 / 113 s | 24/25/33 | 13.07 | 0/+8.0e-05/0/0 | yes | off the common separation |
+| Tree | Attempts / column solves / time | Stages T-1/T-2/T-3 | Total reboiler duty, MW | Largest purity gap | Recovery minus plan, A/B/C/D | Result | Ranking (D978) |
+| --- | --- | --- | ---: | ---: | --- | --- | --- |
+| A/BCD, B/CD, C/D | 2 / 90 / 74 s | 32/27/22 | 11.12 | 3e-10 | 0/0/+1.8e-05/-1.8e-05 | targets met | reference |
+| AB/CD, A/B, C/D | 2 / 88 / 76 s | 27/31/22 | 11.30 | 3e-09 | 0/0/-3.2e-05/+3.2e-05 | targets met | cannot be distinguished |
+| A/BCD, BC/D, B/C | 2 / 83 / 69 s | 32/22/25 | 12.03 | 2e-09 | 0/-1.2e-05/+1.2e-05/0 | targets met | cannot be distinguished |
+| ABC/D, A/BC, B/C | 2 / 81 / 72 s | 24/34/25 | 12.60 | 7e-10 | 0/-5.7e-06/+5.7e-06/0 | targets met | cannot be distinguished |
+| ABC/D, AB/C, A/B | 2 / 80 / 73 s | 24/25/31 | 13.18 | 2e-12 | -8.4e-05/+8.2e-05/0/0 | targets met | cannot be distinguished |
 
-All products meet the 95% minima in every tree. The largest departure from
-the plan is 8.0e-5. The lowest and highest duties are 11.32 and 13.07 MW.
-That difference is far inside the 30% screening band per total (D978), so
-the trees could not be told apart even if the matching limit were met.
+The duties span 11.12 to 13.18 MW.
 
 ## Equimolar hydrocarbons — not validated
 
@@ -65,20 +72,14 @@ are E-PPR78 estimates at 298.15 K (Qian, Jaubert and Privat,
 *Fluid Phase Equilibria* 354, 2013, p. 212).
 [Engine parameter references](../../engine/opd_engine/adapters/cubic_kij.py).
 
-| Tree | Attempts / column solves / time | Stages T-1/T-2/T-3 (last attempt) | Total reboiler duty, MW | Purity minus plan, A/B/C/D | All minima met | Result |
-| --- | --- | --- | ---: | --- | --- | --- |
-| A/BCD, B/CD, C/D | 3 / 138 / 220 s | 31/114/31 | 11.38 | 0/0/0/+1.9e-03 | yes | off the common separation |
-| A/BCD, BC/D, B/C | 3 / 130 / 179 s | 31/29/108 | 12.00 | 0/0/-6.7e-04/0 | no | off the common separation |
-| AB/CD, A/B, C/D | 3 / 133 / 229 s | 119/31/29 | 11.23 | 0/+4.3e-05/0/-1.6e-05 | yes | off the common separation |
-| ABC/D, A/BC, B/C | 3 / 145 / 187 s | 28/28/108 | 12.28 | 0/0/-1.4e-03/0 | no | off the common separation |
-| ABC/D, AB/C, A/B | 3 / 145 / 239 s | 28/119/31 | 12.22 | 0/-1.2e-03/0/0 | no | off the common separation |
+| Tree | Attempts / column solves / time | Stages T-1/T-2/T-3 | Total reboiler duty, MW | Largest purity gap | Recovery minus plan, A/B/C/D | Result | Ranking (D978) |
+| --- | --- | --- | ---: | ---: | --- | --- | --- |
+| AB/CD, A/B, C/D | 2 / 86 / 147 s | 119/29/29 | 11.29 | 2e-08 | -3.6e-05/+3.6e-05/+1.7e-05/-1.7e-05 | targets met | reference |
+| A/BCD, B/CD, C/D | 2 / 92 / 143 s | 31/114/29 | 11.39 | 3e-06 | 0/0/-2.0e-03/+2.0e-03 | targets met | cannot be distinguished |
+| A/BCD, BC/D, B/C | 2 / 85 / 112 s | 31/29/106 | 12.12 | 3e-15 | 0/+6.8e-04/-6.8e-04/0 | targets met | cannot be distinguished |
+| ABC/D, AB/C, A/B | 2 / 94 / 155 s | 28/119/29 | 12.29 | 6e-07 | +1.3e-03/-1.3e-03/0/0 | targets met | cannot be distinguished |
+| ABC/D, A/BC, B/C | 2 / 95 / 119 s | 28/28/106 | 12.43 | 2e-15 | 0/+1.4e-03/-1.4e-03/0 | targets met | cannot be distinguished |
 
-Only A/BCD, B/CD, C/D and AB/CD, A/B, C/D meet all minima. The other three
-miss the 98% purity of one middle product. The duties span 11.23 to
-12.28 MW, again inside the screening band.
+The duties span 11.29 to 12.43 MW.
 
 The separate [D978 shortcut comparison](GHADRDAN.md) is complete.
-
-The D979 run is pending. Its replay will test the shared rate correction at
-the same 5e-6 purity limit, report each recovery against the plan and give
-the recovery range across measured rows. The tables above record D977.

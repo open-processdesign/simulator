@@ -1809,13 +1809,14 @@ The Validation Center checks the individual duties and bottoms. `engine/tests/te
 
 Lin, Huang and Ward (2020), DOI 10.1021/acs.iecr.0c01741, supplementary workbook EPB results. Both orders meet the common 99 mol% minimum and rate-derived recovery requirements. EPB 118 reproduces the conditional indirect ranking. EPB 811 remains unresolved because reflux, duties and costs exceed the investigation thresholds despite a lower predicted direct TAC. The cost replay uses the source diameters and utility basis. The exact Aspen replay and the two-direction claim remain partial. The [protocol and results](../validation/t1377/LIN-2020.md) give per-quantity limits, misses and offline reproduction commands.
 
-### Four-component simple sequences (T1511, D977)
+### Four-component simple sequences (T1511, D977, D979)
 
 The shared product plan has an unequal-feed material-balance test. The
 [bounded finite-stage replays](../validation/t1511/RIGOROUS.md) report
-all five trees on each of two feeds. All ten solve and balance, but each
-misses the common planned purity (5e-6) in at least one product, so
-neither feed yields a duty ranking. Results are
+all five trees on each of two feeds. With the D979 rate correction all ten
+match the common purity within 5e-6 and meet the recovery minima. On both
+feeds the duties lie inside the screening band, so no tree is preferred.
+Results are
 not validated. The [source audit](../validation/t1511/SOURCES.md) records
 reference gaps. D978 fixes limits for a separate minimum-boilup comparison.
 

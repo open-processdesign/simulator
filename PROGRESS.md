@@ -3305,6 +3305,8 @@ A fold at every calculation step shows the range of use with its source, what el
   including a solve-free check of both correction signs and two misses.
   The offline replay reports recovery deviations by row and per-component
   recovery spread across measured rows.
-- Next / blockers - maintainer commit and 240 s per tree replay on both
-  feeds. D979 results are pending. A matched finite-stage reference is
-  still needed for validation.
+- Claude ran both feeds. All ten trees match the common purity after one
+  correction and meet the minima. The duties cannot be distinguished.
+- Next / blockers - one tree takes 70 to 155 s, more than the 55 s budget
+  in the app. A matched finite-stage reference is still needed for
+  validation.

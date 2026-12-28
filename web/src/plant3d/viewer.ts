@@ -90,6 +90,7 @@ export class Viewer {
     this.resize.observe(host);
     canvas.addEventListener("pointerdown", this.grab, { capture: true });
     canvas.addEventListener("pointerdown", this.down);
+    canvas.addEventListener("plant-measure", this.measure);
     this.labels.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none";
     this.labels.setAttribute("aria-hidden", "true");
     host.append(this.labels);
@@ -299,13 +300,38 @@ export class Viewer {
   };
 
   setDetail(detail: number) {
+    const rebuilt = detail === 2 || this.detail === 2;
     this.detail = detail;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SHARPNESS[detail]));
     this.sun.castShadow = detail === 0;
-    if (detail === 2) this.show(this.shown.placed, this.shown.pipes, false);
+    if (rebuilt) this.show(this.shown.placed, this.shown.pipes, false);
     this.fitWindow();
     this.onDetail?.(detail);
   }
+
+  /**
+   * One turn around the plant at one detail, for `web/scripts/plant-speed.mjs`: the same pictures from the same places at every detail,
+   * each finished before the next begins. Answers milliseconds per picture.
+   */
+  private measure = (e: Event) => {
+    const ask = (e as CustomEvent<{ detail: number; pictures: number; answer?: object }>).detail, gl = this.renderer.getContext(), pixel = new Uint8Array(4), times: number[] = [];
+    cancelAnimationFrame(this.waiting);
+    this.setDetail(ask.detail);
+    this.frame();
+    const from = new Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target)), theta = from.theta;
+    // The first turn of two pictures prepares shaders and shadows and is not counted.
+    for (let k = -2; k < ask.pictures; k++) {
+      from.theta = theta + (2 * Math.PI * k) / ask.pictures;
+      this.camera.position.setFromSpherical(from).add(this.controls.target);
+      this.camera.lookAt(this.controls.target);
+      const start = performance.now();
+      this.renderer.render(this.scene, this.camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // waits until the picture is there
+      if (k >= 0) times.push(performance.now() - start);
+    }
+    ask.answer = { times, ...this.memory, width: this.canvas.width, height: this.canvas.height };
+    this.pace.forget();
+  };
 
   private fitWindow() {
     const { clientWidth: w, clientHeight: h } = this.host;

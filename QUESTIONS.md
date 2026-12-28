@@ -46,6 +46,13 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 
 **T1525 (ChatGPT).** Is there an accessible original of Turton’s Unit 800 Appendix 1 and a published input and outlet table matching the isothermal ethane PFR? The WVU PDF returned 403. The separate teaching HDA examples lack matched published inputs. The supplied CHEMCAD HDA project retains the R-6 duty gap.
 
+The maintainer supplied the original WVU Unit 800 PDF and approved the audit.
+Can the original simulation settings or a corrected source be obtained for
+Stream 3, the R-801 rate parameters and outlet data, the property model and
+binary parameters, and both column feed stages and active specifications?
+Default is to preserve the printed entries and keep the matched cumene
+replay partial. See validation/T1525.md.
+
 **T1528 (ChatGPT).** Can you obtain the NETL Case 1 Aspen inputs or equivalent reactor and VLE settings, stage-wise shift states and specifications, the wet knock-out feed and condensate composition, and Polybed adsorbent and cycle data? NETL now supplies the PSA feed and outlet references. The conditional flash misses the gas water molar-flow limit. Keep stage-wise shift, predictive PSA and the matched Aspen replay partial. See validation/T1528.md.
 **T1527 (ChatGPT).** Is there a complete published gas turbine reference with compressor and heat source inputs and a matching Rankine cycle table? The turbine transcription checks only expansion. The CMU original could not be retrieved. See validation/T1527.md.
 

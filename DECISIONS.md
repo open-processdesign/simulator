@@ -2133,3 +2133,33 @@ allowance. Use bed equilibrium at each published outlet T and P only as an
 unscored thermodynamic diagnostic. A fixed-conversion replay or a purge
 derived from the same outlet rates adds no independent material checks.
 Stop after the source audit and this decision until the maintainer commits.
+
+## D972 - Prospective WVU Unit 800 checks (T1525)
+
+Use the base point in Richard Turton's WVU *Cumene Production - Change in
+Reactor Conditions*, Appendices 1 and 2. Preserve the printed stream values.
+For source balances allow half the last printed place per term (0.005 kmol/h
+or 5 kg/h). Propagate those intervals through molecular weights, formulas and
+stoichiometry. Read dashes as zero for bookkeeping and leave their detection
+limits unspecified. For future numerical conservation tests use 1e-6 of each
+conserved inlet total, with a floor of 1e-9 in kg/h or kmol/h on its own basis.
+
+| Candidate comparison at the published point | Limit | Reason |
+| --- | --- | --- |
+| E-803 and E-805 heat removed, from the cooling-water side | 7% relative to the magnitude of the printed duty | Two temperatures rounded to whole degrees can give up to 1 K error on a 15 K rise. The remaining allowance covers the flow, pressure and duty rounding. Use IAPWS-IF97 for liquid water at the Table 2 inlet and outlet T and P. |
+| V-802 liquid propylene and propane rates, once the source property settings are available | 4% of each printed rate plus 0.005 kmol/h | Both are minor liquid constituents sensitive to partitioning. Use the upper end of the repository's standard simulator-flow tolerance and one half-digit for rounding. |
+
+The two cooling-water checks are isolated utility balances. They establish
+agreement between the utility table and the reported condenser duties. Use
+Stream 8 composition and component rates with 90 °C and 175 kPa imposed for
+any future isolated flash comparison. Keep the flash partial pending the
+property method and binary settings. Report complementary vapour rates and
+phase totals as dependent quantities. Carry out mixer material balances with
+the printed inlet component rates. Defer mixer temperatures until the
+enthalpy and inlet pressure-conditioning inputs are known. Keep the
+Stream 3 discrepancy, predictive kinetics, columns and closed recycle partial.
+The existing open-loop replay adds no new comparisons in this task. No
+operating range follows from a single point under D960.
+
+Stop at the source-audit checkpoint before any engine solve. See
+[the audit and validation plan](validation/T1525.md).

@@ -3166,3 +3166,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Applied committed D971. The isolated SRK flash passes four of six independent checks, including duty. Dissolved N2 and CH4 remain gaps. All six published bed extents fall below their unscored SRK equilibrium extents.
 - Recorded the comparison and actual binary parameters in validation/T1530.md. Four focused tests passed with four workers. The chemical template replay retained its six recorded DME gaps.
 - Next / blockers: maintainer commit. Obtain Rossetti Table S7, Figure S1, per-bed catalyst loadings and matched Aspen settings before attempting a predictive loop.
+
+## 2026-12-28 - T1525 Cumene Unit 800 source audit - ChatGPT
+
+- Checked the existing transcription against the maintainer-supplied WVU original. Stream 3 fails component and atom closure. The reactor and loop share a smaller stoichiometric residual. The source-only ideal-gas kinetics check gives 66.64% propylene conversion at the 6.50 m³ point with linear pressure versus 91.79% in Table 1.
+- Recorded D972 and validation/T1525.md before an engine solve. The prior petrochemical checks were left at their recorded results.
+- Next / blockers: maintainer commit first. Compare the E-803 and E-805 utility-side duties under D972. Matched V-802, R-801, the columns and the recycle remain partial pending the source clarifications in QUESTIONS.md.

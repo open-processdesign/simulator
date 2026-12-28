@@ -141,10 +141,12 @@ def run(args):
                                       text=True, timeout=2 * seconds, check=True)
                 return json.loads(done.stdout.splitlines()[-1])
             except (subprocess.SubprocessError, ValueError, IndexError) as exc:
-                error = (getattr(exc, "stderr", None) or str(exc))[-1000:]
+                # Only the last line on screen: the text holds local paths and does not belong in the CSV.
+                error = (getattr(exc, "stderr", None) or str(exc)).strip().splitlines()[-1]
+                print(candidate.id, error[-300:], file=sys.stderr)
                 return {"tree": candidate.id, "structure": candidate.structure, "validation": "not_validated",
                         "screening": candidate.screening.status, "status": "worker_error",
-                        "reasons": json.dumps([{"code": type(exc).__name__, "detail": error}])}
+                        "reasons": json.dumps([{"code": type(exc).__name__}])}
 
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             pending = [pool.submit(work, candidate) for candidate in comparison.candidates

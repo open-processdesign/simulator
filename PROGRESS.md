@@ -3323,6 +3323,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Six focused tests passed with four workers. The solve-free comparison
   matched the previous plans and design documents exactly on 32 fixture
   feeds. The replay worker and coverage logic passed a no-solve smoke check.
-- Next / blockers - maintainer commit and run both bounded and full replays
-  in validation/t1512. Coverage, time and memory on desktop and phone, and
-  an independent matched reference remain open. Results are not validated.
+- Claude ran both feeds. The full runs qualify 12 and 10 of 14 trees, the
+  others ran out of time before their correction. Within the 55 s budget no
+  tree qualifies on either feed. See validation/t1512/README.md.
+- Next / blockers - shorten the runtime (exact reuse, corrected column only),
+  then repeat. Memory and phone times and an independent matched reference
+  remain open. Results are not validated.

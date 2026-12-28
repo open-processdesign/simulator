@@ -45,6 +45,36 @@ rerun in this part.
 All 14 trees were kept by shortcut screening on each feed. SEQ-8 was first
 for the hydrocarbons and SEQ-6 for the alcohols.
 
+## Results of 2026-12-28, not validated
+
+| Feed | Run | Qualified | Lowest and highest duty of qualified trees, MW | Wall time |
+| --- | --- | ---: | --- | ---: |
+| hydrocarbons | bounded | 0 of 14 | none | 100 s |
+| hydrocarbons | full | 12 of 14 | 12.63 to 14.29 | 1115 s |
+| alcohols | bounded | 0 of 14 | none | 99 s |
+| alcohols | full | 10 of 14 | 12.01 to 15.25 | 866 s |
+
+The bounded runs start one hydrocarbon tree and two alcohol trees. Each
+needs a rate correction, and the budget ends before it. No tree qualifies
+within the budget on either feed. **The app's 55 s budget therefore does not
+give a five-component comparison yet.** D980 coverage is formally
+inconclusive because the full runs are incomplete. It cannot pass with
+these bounded runs, because they contain no qualified tree.
+
+In the full runs all trees that received their correction qualify. The six
+others (hydrocarbon SEQ-8 and SEQ-13, alcohol SEQ-1, SEQ-7, SEQ-9 and
+SEQ-12) used their 240 s allowance, or the 480 s watchdog, before it. This is
+a time limit and says nothing about these trees. Six processes ran at once
+on eight cores, which slows each solve. The two alcohol trees of the bounded
+run took 35 and 60 s for one attempt, and one attempt in the full run took
+215 to 330 s.
+
+The qualified trees of each feed lie inside the 30% screening band around
+the lowest duty, so none is preferred. Raw results are in the four CSV files.
+Runtime must come down before the budget can be tested again. The two exact
+reuse options above and a retry that solves only the corrected column are
+the first candidates.
+
 ## Run offline
 
 From the repository root in PowerShell:

@@ -1,4 +1,5 @@
 import { size, type Drawn, type Shape } from "./model";
+import { repeated, VESSELS } from "./vessels";
 
 /** Height above the ground at which lying equipment rests. */
 export const SADDLE = 0.8;
@@ -16,6 +17,9 @@ export function outline(item: Drawn): Shape {
 }
 
 /** Drawings by the shape that the engine names. */
-const DRAWINGS: Record<string, (item: Drawn) => Shape> = {};
+export const DRAWINGS: Record<string, (item: Drawn) => Shape> = { ...VESSELS };
 
-export const shapeOf = (item: Drawn): Shape => (DRAWINGS[item.shape] ?? outline)(item);
+/** Equal items that are drawn side by side at most; the table has the full number. */
+export const SIDE_BY_SIDE = 3;
+
+export const shapeOf = (item: Drawn): Shape => repeated((DRAWINGS[item.shape] ?? outline)(item), Math.min(item.count, SIDE_BY_SIDE));

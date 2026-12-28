@@ -22,15 +22,15 @@ def quantity(value, unit):
     return {"value": value, "unit": unit}
 
 
-def document(name, package, unit, feed_id, feed_kg_h, temperature, pressure, outlets):
+def document(name, package, unit, feed_id, feed_kg_h, temperature, pressure, outlets, *, cas=CAS):
     # Use component kg/h directly. Independently rounded molar rows do not set the feed.
-    rates = {key: mass / (3.6 * MW(CAS[key])) for key, mass in feed_kg_h.items()}
+    rates = {key: mass / (3.6 * MW(cas[key])) for key, mass in feed_kg_h.items()}
     flow = sum(rates.values())
     return {
         "format": "opd-flowsheet",
         "version": "0.1",
         "name": name,
-        "components": [{"id": key, "name": key, "cas": CAS[key]} for key in rates],
+        "components": [{"id": key, "name": key, "cas": cas[key]} for key in rates],
         "thermo": {"package": package},
         "units": [
             {"id": "feed", "type": "feed"},

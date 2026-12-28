@@ -3173,3 +3173,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Applied committed D970 to both EPB feeds. EPB 118 reproduces the conditional indirect TAC ranking. EPB 811 keeps the published cost ordering and meets the shared separation specifications, but remains unresolved at the investigation thresholds.
 - Saved the replay, per-quantity CSV and fixed-reflux diagnostic. Ran 45 focused and template tests with four workers. The primary replay took about 190 s across both cases and runs outside the normal tests.
 - Next / blockers: maintainer commit and G1 decision. Resolve the EPB 811 source settings in QUESTIONS.md. BPP remains partial pending matched rates and original PR interaction data.
+
+## 2027-01-01 - T1530 Rossetti ammonia replay - ChatGPT
+
+- Applied committed D971. The isolated SRK flash passes four of six independent checks, including duty. Dissolved N2 and CH4 remain gaps. All six published bed extents fall below their unscored SRK equilibrium extents.
+- Recorded the comparison and actual binary parameters in validation/T1530.md. Four focused tests passed with four workers. The chemical template replay retained its six recorded DME gaps.
+- Next / blockers: maintainer commit. Obtain Rossetti Table S7, Figure S1, per-bed catalyst loadings and matched Aspen settings before attempting a predictive loop.

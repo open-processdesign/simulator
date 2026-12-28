@@ -1845,6 +1845,16 @@ passes the molar split limit of 0.07 and misses five checks covering outlet
 totals, CO2 rates and liquid methanol purity. The regression is in
 `test_nieminen_replay.py`. The matched Aspen replay remains partial.
 
+## Rossetti ammonia unit screens (T1530)
+
+The [D971 replay](../validation/T1530.md#d971-results) uses the Rossetti et al.
+Table 4 R6 outlet and the published separator conditions. SRK passes four of
+six independent checks, including separation duty at -0.58210 versus
+-0.585 Gcal/h with an absolute limit of 0.02390 Gcal/h. Liquid N2 is 17.3%
+high and liquid CH4 is 65.4% low. All six published extents are below
+their unscored SRK equilibrium extents. The predictive Aspen loop remains
+partial pending the supporting file, bed loadings and matched Aspen settings.
+
 ## R-134a refrigeration templates (T1531)
 
 The PRSV cut-loop replays pass the D967 return-state, energy and throttle checks.

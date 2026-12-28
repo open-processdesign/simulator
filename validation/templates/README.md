@@ -28,3 +28,12 @@ The replay reports 13 passes for Purdue and three passes with seven gaps for
 the biomass study. Energy changes use the heat-into-fluid convention and the
 compressor denominator in COP is the power delivered to the refrigerant.
 See the [CSV](refrigeration.csv) and [D967 source audit and results](../T1531.md).
+
+## Hydrogen templates (T1528)
+
+Run `python validation/templates/replay.py hydrogen` for the six earlier shift
+checks and the two NETL Case 1 screens. The NETL reformer passes nine checks.
+The conditional knock-out passes nine checks with one gas water molar-flow gap.
+The conversion row uses methane consumed per unit of total feed. The NETL
+shift conversion and PSA design performance carry zero independent checks.
+See the [25 replay rows](hydrogen.csv) and the [D969 audit and results](../T1528.md).

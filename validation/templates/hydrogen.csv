@@ -1,7 +1,26 @@
-case,path,unit,reference,value,deviation,absolute,tolerance,status
-dwsim-adiabatic-shift,streams.S2.temperature,K,727.06,725.8951389346181,-1.1648610653818423,True,1.5,pass
-dwsim-adiabatic-shift,units.R-1.extent_1,mol/s,9.7327,9.694212039303935,-0.003954499850613382,False,0.01,pass
-dwsim-adiabatic-shift,streams.S2.mole_fractions.co,1,0.05267,0.05305787960696065,0.0003878796069606491,True,0.02,pass
-water-gas-shift,units.R600.equilibrium_constant_1,1,27.104,28.18732219149898,0.03996908911964947,False,0.06,pass
-water-gas-shift,units.R700.equilibrium_constant_1,1,9.1131,9.39464650596398,0.03089470168921449,False,0.06,pass
-water-gas-shift,units.R800.equilibrium_constant_1,1,4.0239,4.213696446202356,0.04716728701069991,False,0.06,pass
+case,measurement,path,unit,reference,value,deviation,absolute,tolerance,status
+dwsim-adiabatic-shift,"Outlet, temperature",streams.S2.temperature,K,727.06,725.8951389346181,-1.1648610653818423,True,1.5,pass
+dwsim-adiabatic-shift,Extent,units.R-1.extent_1,mol/s,9.7327,9.694212039303935,-0.003954499850613382,False,0.01,pass
+dwsim-adiabatic-shift,Carbon monoxide at the outlet,streams.S2.mole_fractions.co,1,0.05267,0.05305787960696065,0.0003878796069606491,True,0.02,pass
+netl-case1-knockout,S10 total molar flow,streams.S10.molar_flow,kmol/h,15654,15652.37332360882,-0.00010391442386487852,False,0.02003194071802734,pass
+netl-case1-knockout,S10 total mass flow,streams.S10.mass_flow,kg/h,171320,171127.09987322427,-0.0011259638499633825,False,0.020002918515059538,pass
+netl-case1-knockout,S10 CH4 molar flow,streams.S10.molar_flow,kmol/h,803.0502,802.3111116190811,-0.0009203514063241987,False,0.021006630718727118,pass
+netl-case1-knockout,S10 CO molar flow,streams.S10.molar_flow,kmol/h,78.27,78.26345783593088,-8.358456712810792e-05,False,0.03003226012520758,pass
+netl-case1-knockout,S10 CO2 molar flow,streams.S10.molar_flow,kmol/h,2960.1713999999997,2953.0770175781377,-0.0023966120414047865,False,0.020296359528370497,pass
+netl-case1-knockout,S10 H2 molar flow,streams.S10.molar_flow,kmol/h,11713.8882,11713.105123605419,-6.685025340948263e-05,False,0.02009876097332059,pass
+netl-case1-knockout,S10 H2O molar flow,streams.S10.molar_flow,kmol/h,39.135,47.05375713335137,0.20234463097869862,False,0.04003257953238802,gap
+netl-case1-knockout,S10 N2 molar flow,streams.S10.molar_flow,kmol/h,59.4852,58.562855836898045,-0.015505439388317666,False,0.033190255727475165,pass
+netl-case1-knockout,Condensate mass flow,streams.COND.mass_flow,lb/h,153542,153877.41582900644,0.002184521687918856,False,0.020003256437977884,pass
+netl-case1-knockout,Gas water mole fraction,streams.S10.mole_fractions.h2o,1,0.0025,0.0030061739622820748,0.0005061739622820747,True,0.00055,pass
+netl-case1-reformer,S8 total molar flow,streams.S8.molar_flow,kmol/h,19519,19547.91985261494,0.0014816257295425582,False,0.020025616066396846,pass
+netl-case1-reformer,S8 total mass flow,streams.S8.mass_flow,kg/h,240966,240968.74960556053,1.1410761520420906e-05,False,0.020002074981532666,pass
+netl-case1-reformer,S8 CH4 molar flow,streams.S8.molar_flow,kmol/h,802.2308999999999,789.5189215773186,-0.015845785075944273,False,0.021242192241660126,pass
+netl-case1-reformer,S8 CO molar flow,streams.S8.molar_flow,kmol/h,2795.1207999999997,2810.3530656214007,0.005449591166650467,False,0.02037478702172731,pass
+netl-case1-reformer,S8 CO2 molar flow,streams.S8.molar_flow,kmol/h,242.0356,242.40624062406238,0.0015313475540886926,False,0.024057977421503215,pass
+netl-case1-reformer,S8 H2 molar flow,streams.S8.molar_flow,kmol/h,8996.3071,9038.46793773829,0.004686460485357471,False,0.020134102247354395,pass
+netl-case1-reformer,S8 H2O molar flow,streams.S8.molar_flow,kmol/h,6622.7967,6608.661835868748,-0.002134274200392043,False,0.020172982057564914,pass
+netl-case1-reformer,S8 N2 molar flow,streams.S8.molar_flow,kmol/h,58.557,58.51185118511851,-0.0007710233598287675,False,0.03669270966750343,pass
+netl-case1-reformer,Methane conversion on a total feed basis,units.SMR.extent_1,1,0.20072991505898616,0.20164823591582698,0.0009183208568408208,True,0.001376409787660588,pass
+water-gas-shift,K at 600 K,units.R600.equilibrium_constant_1,1,27.104,28.18732219149898,0.03996908911964947,False,0.06,pass
+water-gas-shift,K at 700 K,units.R700.equilibrium_constant_1,1,9.1131,9.39464650596398,0.03089470168921449,False,0.06,pass
+water-gas-shift,K at 800 K,units.R800.equilibrium_constant_1,1,4.0239,4.213696446202356,0.04716728701069991,False,0.06,pass

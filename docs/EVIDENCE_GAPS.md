@@ -2,8 +2,8 @@
 
 Written by `engine/scripts/evidence_history.py gaps`; do not edit. Every example is solved and each unit and phase equilibrium is held against the cases in `validation/` (rule: D901). Listed here is what has no case at all. A case is added only where an open source prints its inputs; until then the gap stays on this list.
 
-- Phase equilibria: 25 of 42 without a case, 13 partly covered.
-- Units: 39 of 99 without a case, 34 partly covered.
+- Phase equilibria: 23 of 42 without a case, 15 partly covered.
+- Units: 38 of 99 without a case, 35 partly covered.
 
 ## Phase equilibria
 
@@ -16,7 +16,6 @@ Written by `engine/scripts/evidence_history.py gaps`; do not edit. Every example
 | vapour-liquid NRTL | Acetone, Nitrogen, Water | no case of this mixture; pairs without a case for this method: Acetone–Nitrogen, Acetone–Water, Nitrogen–Water | acetone-absorber-stripper |
 | vapour-liquid NRTL | Dimethyl ether, Methanol, Water | no case of this mixture; pairs without a case for this method: Dimethyl ether–Methanol, Dimethyl ether–Water | dme-unit-200-validation |
 | vapour-liquid PITZER | Carbon dioxide, Sodium bicarbonate, Sodium carbonate, Water | no case contains Sodium carbonate, Sodium bicarbonate | baking-soda-carbonation |
-| vapour-liquid PR | carbon dioxide, carbon monoxide, hydrogen, water | no case of this mixture; pairs without a case for this method: carbon dioxide–hydrogen, carbon dioxide–carbon monoxide, carbon dioxide–water, hydrogen–carbon monoxide, hydrogen–water, carbon monoxide–water | water-gas-shift-equilibrium |
 | vapour-liquid UNIFAC_DORTMUND | Ethanol, Ethylene glycol, Water | cases exist only for NRTL, UNIQUAC, WILSON | ethanol-extractive-distillation |
 
 ## Units
@@ -36,7 +35,6 @@ Written by `engine/scripts/evidence_history.py gaps`; do not edit. Every example
 | filter | Sodium chloride, Water | no case compares this unit with these components | salt-works-recycle |
 | filter | Sodium sulfate, Water | no case contains Sodium sulfate | glauber-salt-neutralisation |
 | flash | Carbon dioxide, Sodium bicarbonate, Sodium carbonate, Water | no case contains Sodium carbonate, Sodium bicarbonate | baking-soda-carbonation |
-| flash | carbon dioxide, carbon monoxide, hydrogen, water | no case compares this unit with these components | water-gas-shift-equilibrium |
 | heat exchanger | Benzene, Toluene, Water | no case compares this unit with these components | steam-vaporizer-zones |
 | heat exchanger | Toluene, Water | no case compares this unit with these components | toluene-cooler-shell-and-tube |
 | heater | 1-Butanol, Water | no case contains 1-Butanol | butanol-water-decanter |

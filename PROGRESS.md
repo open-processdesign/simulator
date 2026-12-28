@@ -3150,3 +3150,14 @@ A fold at every calculation step shows the range of use with its source, what el
 - Added the standalone El-Dessouky and Ettouney single-effect sizing case. All four literature checks pass the precommitted D968 limits. Recorded the IF97 superheat treatment and the source's steam-flow rounding in validation/T1532.md.
 - Ran 50 affected Python tests with four workers, including the case schema and replay, the benchmark inventory checks, and the focused mass, salt and first-law closure test.
 - Next / blockers: maintainer commit. The evaporator template needs a documented seawater composition and liquid-feed pressure. Reverse osmosis needs reconciled first-pass stream readings and matching transport data listed in QUESTIONS.md. G1 stays closed.
+
+## 2026-12-28 - T1528 NETL Case 1 sources and limits - ChatGPT
+
+- Audited the published reformer, shift, condensate and PSA boundaries. Recorded source balances, equilibrium diagnostics, missing inputs and prospective criteria in validation/T1528.md and D969.
+- Next / blockers: maintainer commit first. Prepare isolated reforming and conditional knock-out cases after the checkpoint. Stage-wise shift and predictive PSA remain partial pending source settings.
+
+## 2026-12-28 - T1528 NETL Case 1 replay - ChatGPT
+
+- Added the isolated primary reformer and conditional water knock-out templates, localized catalog text and paired cases. Eighteen of 19 NETL checks pass D969. The flash gas water molar-flow gap is recorded. The catalog contains 37 template pairs and Validation Center has 101 cases.
+- Replayed all 25 linked hydrogen rows and passed the targeted checks by direct Python invocation. The managed shell denied pytest creation of its system-temp base directory, blocking the four-worker run.
+- Next / blockers: maintainer commit. Keep the matched replay, stage-wise shift and predictive PSA partial pending the source inputs in QUESTIONS.md.

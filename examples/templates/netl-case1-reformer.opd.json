@@ -1,0 +1,143 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "NETL Case 1 primary reformer",
+  "description": "DOE/NETL-2022/3241, Case 1, Exhibit 3-4, streams 7 and 8. Isolated primary reformer at specified outlet conditions using the reported steam-reforming reaction.",
+  "components": [
+    {
+      "id": "ch4",
+      "name": "Methane",
+      "cas": "74-82-8",
+      "formula": "CH4"
+    },
+    {
+      "id": "co",
+      "name": "Carbon monoxide",
+      "cas": "630-08-0",
+      "formula": "CO"
+    },
+    {
+      "id": "co2",
+      "name": "Carbon dioxide",
+      "cas": "124-38-9",
+      "formula": "CO2"
+    },
+    {
+      "id": "h2",
+      "name": "Hydrogen",
+      "cas": "1333-74-0",
+      "formula": "H2"
+    },
+    {
+      "id": "h2o",
+      "name": "Water",
+      "cas": "7732-18-5",
+      "formula": "H2O"
+    },
+    {
+      "id": "n2",
+      "name": "Nitrogen",
+      "cas": "7727-37-9",
+      "formula": "N2"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "FEED",
+      "type": "feed"
+    },
+    {
+      "id": "SMR",
+      "type": "equilibrium_reactor",
+      "specs": {
+        "temperature": {
+          "value": 1144.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 2833745.247492048,
+          "unit": "Pa"
+        }
+      },
+      "options": {
+        "reactions": [
+          {
+            "stoichiometry": {
+              "ch4": -1,
+              "h2o": -1,
+              "co": 1,
+              "h2": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "P-S8",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S7",
+      "from": {
+        "unit": "FEED",
+        "port": "out"
+      },
+      "to": {
+        "unit": "SMR",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 668.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 2902692.820423728,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 3869.4444444444443,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "ch4": 0.2583258325832583,
+          "co": 0.00010001000100010001,
+          "co2": 0.0174017401740174,
+          "h2": 0.04390439043904391,
+          "h2o": 0.6760676067606761,
+          "n2": 0.0042004200420042
+        }
+      }
+    },
+    {
+      "id": "S8",
+      "from": {
+        "unit": "SMR",
+        "port": "out"
+      },
+      "to": {
+        "unit": "P-S8",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "FEED": {
+      "x": 0,
+      "y": 80
+    },
+    "SMR": {
+      "x": 200,
+      "y": 80
+    },
+    "P-S8": {
+      "x": 400,
+      "y": 40
+    }
+  }
+}

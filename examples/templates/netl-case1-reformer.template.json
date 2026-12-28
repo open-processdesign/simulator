@@ -1,0 +1,61 @@
+{
+  "version": "1",
+  "example": "netl-case1-reformer.opd.json",
+  "category": "hydrogen",
+  "source": "examples/templates/netl-case1-reformer.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S7",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S7",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "S7",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "SMR",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "SMR",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/netl-case1-reformer.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/T1528.md",
+    "scope": "Ideal-gas equilibrium for the steam reforming reaction at the published outlet temperature and pressure.",
+    "gaps": [
+      "Aspen settings, kinetics and furnace heat transfer remain undocumented."
+    ],
+    "replay": "validation/templates/hydrogen.csv"
+  }
+}

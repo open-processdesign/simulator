@@ -1,0 +1,62 @@
+{
+  "version": "1",
+  "example": "netl-case1-knockout.opd.json",
+  "category": "hydrogen",
+  "source": "examples/templates/netl-case1-knockout.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "WET",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "WET",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "stream",
+      "id": "WET",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "KO",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "KO",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=PR",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/netl-case1-knockout.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/T1528.md",
+    "scope": "Peng–Robinson flash at stream 10 conditions. The feed assumes the published 97.2% overall shift conversion.",
+    "gaps": [
+      "Wet-feed composition is derived from the specified shift conversion. Aspen VLE settings and condensate composition are unavailable.",
+      "Gas water molar flow exceeds the D969 limit."
+    ],
+    "replay": "validation/templates/hydrogen.csv"
+  }
+}

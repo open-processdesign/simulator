@@ -1,0 +1,281 @@
+{
+  "id": "netl-case1-knockout",
+  "order": 2153,
+  "group": "units",
+  "title": {
+    "en": "NETL Case 1 syngas water knock-out",
+    "tr": "NETL Vaka 1 sentez gazından su ayırma"
+  },
+  "note": {
+    "en": "Peng–Robinson flash at stream 10 conditions. The feed assumes the published 97.2% overall shift conversion.",
+    "tr": "Akım 10 koşullarında Peng–Robinson flaşı. Besleme, yayımlanan %97,2 toplam su gazı kaydırma dönüşümüne dayanır."
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DOE/NETL-2022/3241, Case 1, Exhibits 3-4 and 3-12, pp. 60–61 and 67 (Aspen Plus design)",
+    "url": "https://www.netl.doe.gov/projects/files/ComparisonofCommercialStateofArtFossilBasedHydrogenProductionTechnologies_041222.pdf#page=78"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "NETL Case 1 syngas water knock-out",
+    "description": "DOE/NETL-2022/3241, Case 1, Exhibits 3-4 and 3-12. Peng–Robinson flash of stream 9 after applying the specified shift conversion of 97.2%. The wet feed is evaluated at the separator conditions.",
+    "components": [
+      {
+        "id": "ch4",
+        "name": "Methane",
+        "cas": "74-82-8",
+        "formula": "CH4"
+      },
+      {
+        "id": "co",
+        "name": "Carbon monoxide",
+        "cas": "630-08-0",
+        "formula": "CO"
+      },
+      {
+        "id": "co2",
+        "name": "Carbon dioxide",
+        "cas": "124-38-9",
+        "formula": "CO2"
+      },
+      {
+        "id": "h2",
+        "name": "Hydrogen",
+        "cas": "1333-74-0",
+        "formula": "H2"
+      },
+      {
+        "id": "h2o",
+        "name": "Water",
+        "cas": "7732-18-5",
+        "formula": "H2O"
+      },
+      {
+        "id": "n2",
+        "name": "Nitrogen",
+        "cas": "7727-37-9",
+        "formula": "N2"
+      }
+    ],
+    "thermo": {
+      "package": "PR"
+    },
+    "units": [
+      {
+        "id": "FEED",
+        "type": "feed"
+      },
+      {
+        "id": "KO",
+        "type": "flash",
+        "specs": {
+          "temperature": {
+            "value": 311.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2454533.596367808,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "P-S10",
+        "type": "product"
+      },
+      {
+        "id": "P-COND",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "WET",
+        "from": {
+          "unit": "FEED",
+          "port": "out"
+        },
+        "to": {
+          "unit": "KO",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 311.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 2454533.596367808,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 5421.944444444444,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "ch4": 0.0411041104110411,
+            "co": 0.004010001000100016,
+            "co2": 0.1516055605560556,
+            "h2": 0.6001504150415041,
+            "h2o": 0.20012961296129614,
+            "n2": 0.0030003000300030005
+          }
+        }
+      },
+      {
+        "id": "S10",
+        "from": {
+          "unit": "KO",
+          "port": "vapor"
+        },
+        "to": {
+          "unit": "P-S10",
+          "port": "in"
+        }
+      },
+      {
+        "id": "COND",
+        "from": {
+          "unit": "KO",
+          "port": "liquid"
+        },
+        "to": {
+          "unit": "P-COND",
+          "port": "in"
+        }
+      }
+    ],
+    "layout": {
+      "FEED": {
+        "x": 0,
+        "y": 80
+      },
+      "KO": {
+        "x": 200,
+        "y": 80
+      },
+      "P-S10": {
+        "x": 400,
+        "y": 40
+      },
+      "P-COND": {
+        "x": 400,
+        "y": 160
+      }
+    }
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "S10 total molar flow",
+        "tr": "S10 toplam mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 15654,
+      "tolerance": 0.02003194071802734
+    },
+    {
+      "label": {
+        "en": "S10 total mass flow",
+        "tr": "S10 toplam kütle debisi"
+      },
+      "path": "streams.S10.mass_flow",
+      "unit": "kg/h",
+      "reference": 171320,
+      "tolerance": 0.020002918515059538
+    },
+    {
+      "label": {
+        "en": "S10 CH4 molar flow",
+        "tr": "S10 Metan mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 803.0502,
+      "tolerance": 0.021006630718727118,
+      "times": "streams.S10.mole_fractions.ch4"
+    },
+    {
+      "label": {
+        "en": "S10 CO molar flow",
+        "tr": "S10 Karbon monoksit mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 78.27,
+      "tolerance": 0.03003226012520758,
+      "times": "streams.S10.mole_fractions.co"
+    },
+    {
+      "label": {
+        "en": "S10 CO2 molar flow",
+        "tr": "S10 Karbon dioksit mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 2960.1713999999997,
+      "tolerance": 0.020296359528370497,
+      "times": "streams.S10.mole_fractions.co2"
+    },
+    {
+      "label": {
+        "en": "S10 H2 molar flow",
+        "tr": "S10 Hidrojen mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 11713.8882,
+      "tolerance": 0.02009876097332059,
+      "times": "streams.S10.mole_fractions.h2"
+    },
+    {
+      "label": {
+        "en": "S10 H2O molar flow",
+        "tr": "S10 Su mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 39.135,
+      "tolerance": 0.04003257953238802,
+      "times": "streams.S10.mole_fractions.h2o",
+      "gap": {
+        "en": "Peng–Robinson with the reconstructed wet feed gives more water in the gas than NETL reports. The Aspen VLE settings and actual wet feed are unavailable.",
+        "tr": "Türetilen ıslak besleme ile Peng–Robinson, gazda NETL değerinden daha fazla su hesaplıyor. Aspen faz dengesi ayarları ve gerçek ıslak besleme bilinmiyor."
+      }
+    },
+    {
+      "label": {
+        "en": "S10 N2 molar flow",
+        "tr": "S10 Azot mol debisi"
+      },
+      "path": "streams.S10.molar_flow",
+      "unit": "kmol/h",
+      "reference": 59.4852,
+      "tolerance": 0.033190255727475165,
+      "times": "streams.S10.mole_fractions.n2"
+    },
+    {
+      "label": {
+        "en": "Condensate mass flow",
+        "tr": "Kondensat kütle debisi"
+      },
+      "path": "streams.COND.mass_flow",
+      "unit": "lb/h",
+      "reference": 153542,
+      "tolerance": 0.020003256437977884
+    },
+    {
+      "label": {
+        "en": "Gas water mole fraction",
+        "tr": "Gazda su mol kesri"
+      },
+      "path": "streams.S10.mole_fractions.h2o",
+      "unit": "1",
+      "reference": 0.0025,
+      "tolerance": 0.00055
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "NETL Case 1 syngas water knock-out",
+  "description": "DOE/NETL-2022/3241, Case 1, Exhibits 3-4 and 3-12. Peng–Robinson flash of stream 9 after applying the specified shift conversion of 97.2%. The wet feed is evaluated at the separator conditions.",
+  "components": [
+    {
+      "id": "ch4",
+      "name": "Methane",
+      "cas": "74-82-8",
+      "formula": "CH4"
+    },
+    {
+      "id": "co",
+      "name": "Carbon monoxide",
+      "cas": "630-08-0",
+      "formula": "CO"
+    },
+    {
+      "id": "co2",
+      "name": "Carbon dioxide",
+      "cas": "124-38-9",
+      "formula": "CO2"
+    },
+    {
+      "id": "h2",
+      "name": "Hydrogen",
+      "cas": "1333-74-0",
+      "formula": "H2"
+    },
+    {
+      "id": "h2o",
+      "name": "Water",
+      "cas": "7732-18-5",
+      "formula": "H2O"
+    },
+    {
+      "id": "n2",
+      "name": "Nitrogen",
+      "cas": "7727-37-9",
+      "formula": "N2"
+    }
+  ],
+  "thermo": {
+    "package": "PR"
+  },
+  "units": [
+    {
+      "id": "FEED",
+      "type": "feed"
+    },
+    {
+      "id": "KO",
+      "type": "flash",
+      "specs": {
+        "temperature": {
+          "value": 311.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 2454533.596367808,
+          "unit": "Pa"
+        }
+      }
+    },
+    {
+      "id": "P-S10",
+      "type": "product"
+    },
+    {
+      "id": "P-COND",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "WET",
+      "from": {
+        "unit": "FEED",
+        "port": "out"
+      },
+      "to": {
+        "unit": "KO",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 311.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 2454533.596367808,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 5421.944444444444,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "ch4": 0.0411041104110411,
+          "co": 0.004010001000100016,
+          "co2": 0.1516055605560556,
+          "h2": 0.6001504150415041,
+          "h2o": 0.20012961296129614,
+          "n2": 0.0030003000300030005
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "from": {
+        "unit": "KO",
+        "port": "vapor"
+      },
+      "to": {
+        "unit": "P-S10",
+        "port": "in"
+      }
+    },
+    {
+      "id": "COND",
+      "from": {
+        "unit": "KO",
+        "port": "liquid"
+      },
+      "to": {
+        "unit": "P-COND",
+        "port": "in"
+      }
+    }
+  ],
+  "layout": {
+    "FEED": {
+      "x": 0,
+      "y": 80
+    },
+    "KO": {
+      "x": 200,
+      "y": 80
+    },
+    "P-S10": {
+      "x": 400,
+      "y": 40
+    },
+    "P-COND": {
+      "x": 400,
+      "y": 160
+    }
+  }
+}

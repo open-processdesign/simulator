@@ -4590,6 +4590,27 @@
     "open": ["Open", "Aç"],
     "save": ["Save", "Kaydet"]
   },
+  "templateSize": {
+    "title": ["Size a new case", "Yeni tasarımı boyutlandır"],
+    "scope": ["Scale all feeds together up to the saved S1 flow ({{max}} mol/s). Fixed feed composition. Ideal gas estimate at the distillate temperature using your top vapour velocity. Preliminary sizing only.", "Tüm beslemeler birlikte ölçeklenir. Üst sınır kayıtlı S1 debisidir ({{max}} mol/s). Besleme bileşimi sabittir. Üst buhar hızı ve distilat sıcaklığıyla ideal gaz yaklaşımı kullanılır. Yalnız ön boyutlandırma içindir."],
+    "capacity": ["S1 feed capacity (mol/s)", "S1 besleme kapasitesi (mol/s)"],
+    "purity": ["Minimum benzene mole fraction", "En düşük benzen mol kesri"],
+    "factor": ["Reflux ratio / minimum reflux ratio", "Geri akış oranı / en düşük geri akış oranı"],
+    "recovery": ["Heavy key recovery in bottoms", "Ağır anahtar bileşenin dipte geri kazanımı"],
+    "velocity": ["Top vapour velocity (m/s)", "Tepe buhar hızı (m/s)"],
+    "capacityRange": ["Enter a positive flow up to {{max}} mol/s.", "En fazla {{max}} mol/s olacak şekilde pozitif bir debi girin."],
+    "factorRange": ["The reflux factor must exceed 1 and be at most {{factor}}.", "Geri akış çarpanı 1’den büyük ve en fazla {{factor}} olmalı."],
+    "purityRange": ["Enter a mole fraction above 0 and at most 1.", "Mol kesri 0’dan büyük ve en fazla 1 olmalı."],
+    "recoveryRange": ["Recovery must be strictly between 0 and 1.", "Geri kazanım 0’dan büyük ve 1’den küçük olmalı."],
+    "velocityRange": ["Enter a positive vapour velocity.", "Pozitif bir buhar hızı girin."],
+    "failed": ["No converged sizing result for these inputs.", "Bu girdilerle boyutlandırma sonucu alınamadı."],
+    "run": ["Solve and size", "Çöz ve boyutlandır"],
+    "running": ["Solving…", "Çözülüyor…"],
+    "actual": ["Benzene mole fraction {{value}}", "Benzen mol kesri {{value}}"],
+    "sized": ["Top diameter ≈ {{d}} m · {{n}} theoretical stages · Reboiler {{q}} kW", "Tepe çapı ≈ {{d}} m · {{n}} teorik kademe · Kaynatıcı {{q}} kW"],
+    "miss": ["Purity target missed. Check the recovery and feed.", "Saflık hedefi sağlanamadı. Geri kazanımı ve beslemeyi kontrol edin."],
+    "open": ["Open this design", "Bu tasarımı aç"]
+  },
   "templateLibrary": {
     "title": ["Process templates", "Süreç şablonları"],
     "search": ["Search by process or component", "Süreç veya bileşen ara"],

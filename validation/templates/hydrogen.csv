@@ -1,0 +1,7 @@
+case,path,unit,reference,value,deviation,absolute,tolerance,status
+dwsim-adiabatic-shift,streams.S2.temperature,K,727.06,725.8951389346181,-1.1648610653818423,True,1.5,pass
+dwsim-adiabatic-shift,units.R-1.extent_1,mol/s,9.7327,9.694212039303935,-0.003954499850613382,False,0.01,pass
+dwsim-adiabatic-shift,streams.S2.mole_fractions.co,1,0.05267,0.05305787960696065,0.0003878796069606491,True,0.02,pass
+water-gas-shift,units.R600.equilibrium_constant_1,1,27.104,28.18732219149898,0.03996908911964947,False,0.06,pass
+water-gas-shift,units.R700.equilibrium_constant_1,1,9.1131,9.39464650596398,0.03089470168921449,False,0.06,pass
+water-gas-shift,units.R800.equilibrium_constant_1,1,4.0239,4.213696446202356,0.04716728701069991,False,0.06,pass

@@ -4634,6 +4634,9 @@
     "saved": ["Saved point only", "Yalnız kayıtlı nokta"],
     "open": ["Open template", "Şablonu aç"],
     "names": {
+      "steam-reforming-equilibrium": ["Steam methane reforming at equilibrium", "Dengede buharla metan reformlama"],
+      "water-gas-shift": ["Shift equilibrium constants", "Su gazı kaydırma denge sabitleri"],
+      "dwsim-adiabatic-shift": ["Adiabatic water-gas shift", "Adyabatik su gazı kaydırma"],
       "ideal-rankine": ["Ideal Rankine cycle", "İdeal Rankine çevrimi"],
       "rankine-turbine": ["Steam expansion", "Buhar türbini"],
       "dwsim-exchanger-ua": ["Heat recovery at specified UA", "Belirli UA ile ısı geri kazanımı"],

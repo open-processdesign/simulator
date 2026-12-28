@@ -1884,3 +1884,10 @@ absolute limit. Both screens close numerically. The published shift conversion
 sets the flash feed and the PSA figures specify design performance, contributing
 zero independent NETL checks. The matched replay remains partial. See the
 [source audit and results](../validation/T1528.md) and [replay CSV](../validation/templates/hydrogen.csv).
+
+## Template regression replay (T1533)
+
+The engine report checks every saved template point and every distinct sidecar
+endpoint using D973. Linked benchmarks retain their own source tolerances.
+Recorded out-of-limit measurements remain visible and block CI if they
+worsen. See the [replay instructions and boundary findings](../validation/templates/README.md#template-regression-check-t1533).

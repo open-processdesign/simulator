@@ -77,12 +77,13 @@ jobs:
       - run: pip install -e ".[dev,reference]"
       # The scripts agents use to check a calculation (D450) and before they merge (D220).
       - run: pytest -q ../.claude/skills
-      # Validation Center (T315): the limits are enforced by the tests above; this publishes the errors.
-      - name: Benchmark summary
+      # T315 and T1533 share the benchmark solves. The template gate adds uncovered saved points and endpoints.
+      - name: Benchmark summary and template replay
         if: ${{ !cancelled() }}
+        shell: bash
         run: |
           echo "## Validation Center" >> "$GITHUB_STEP_SUMMARY"
-          opd benchmark ../validation | tee -a "$GITHUB_STEP_SUMMARY"
+          python ../validation/templates/replay.py --report | tee -a "$GITHUB_STEP_SUMMARY"
       # T542: the differences are reported; the tests hold those that matter to their own limits.
       - name: Comparison with the stream table of CHEMCAD
         if: ${{ !cancelled() }}

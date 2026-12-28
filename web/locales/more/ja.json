@@ -6789,7 +6789,7 @@
   "A sequence is rejected for its cost only if the difference is larger than its uncertainty, which is the root of the sum of the squares of both uncertainties.": "シーケンスをコストで不採用にするのは、差がその不確かさより大きい場合だけです。差の不確かさは、両方の不確かさの二乗和の平方根です。",
   "Invented test data. None of these numbers is a result.": "架空のテストデータです。これらの数値はいずれも計算結果ではありません。",
   "The comparison stopped before any sequence was judged.": "どのシーケンスも判定されないうちに比較が停止しました。",
-  "With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.": "4成分以上では、ショートカット法による推算だけを行います。検証されていないため、どのシーケンスも採用と判定しません。",
+  "Results for four components or more are not validated, and no sequence is accepted.": "4成分以上の結果は検証されていないため、どのシーケンスも採用と判定しません。",
   "Lowest annual cost of the sequences that could be compared: {{best}}.": "比較できたシーケンスの中で年間コストが最も低いもの：{{best}}。",
   "{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.": "年間コストは {{best}} が最も低いものの、{{others}} とは区別できません。",
   "No sequence could be accepted.": "採用できるシーケンスはありませんでした。",

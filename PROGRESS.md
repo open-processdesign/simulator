@@ -3099,3 +3099,8 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1530 · ChatGPT
 - Added ammonia equilibrium and methanol packed-bed templates, checked MTBE activity balance and recorded DME gaps (#439). 37 Python tests passed. D963 was pushed before comparison.
 - Next / blockers: T1531. The MTBE outlet lacks independent evidence. G1 remains closed.
+
+## 2026-12-28 — T1529 Selexol source audit — ChatGPT
+
+- Read Kenkel A7–A8, documented the molar-flow discrepancy and confirmed 12 equilibrium stages and PC-SAFT. Froze D964 before any simulator comparison.
+- Next / blockers: T1529 remains partial pending the DEPG definition and PC-SAFT settings. Confirm the molar-flow convention before using the printed totals. Stop at the maintainer's commit checkpoint.

@@ -1,0 +1,4 @@
+.plant-label { position: absolute; left: 0; top: 0; padding: 1px 6px; border: 1px solid var(--opd-border-strong); border-radius: 9px; background: var(--opd-surface); color: var(--opd-text); font: 11px/1.4 var(--opd-font-num); white-space: nowrap; }
+.plant-label[data-chosen] { border-color: var(--opd-accent); color: var(--opd-accent-strong); }
+.plant-frame:fullscreen { padding: 8px; }
+.plant-frame:fullscreen > * { height: 100%; max-height: none; }

@@ -1,5 +1,5 @@
 import {
-  Box3, BufferAttribute, BufferGeometry, Color, ConeGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshLambertMaterial,
+  Box3, BufferAttribute, BufferGeometry, Color, ConeGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshLambertMaterial,
   PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, Scene, ShadowMaterial, Sphere, Spherical, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -9,6 +9,9 @@ import { merge, paint, UP, type Palette } from "./build";
 import type { Placed, Solid } from "./model";
 import type { Colouring } from "./colours";
 import { marks, MOST, SPEED } from "./flow";
+import { insideOf, type View } from "./inside";
+import { copies, single } from "./shapes";
+import { repeated } from "./vessels";
 import { pipeSolids, type Pipe } from "./pipes";
 
 /** Steps of the grid on the ground, in metres. */
@@ -33,7 +36,8 @@ const KEYS: Record<string, Way> = { ArrowLeft: "left", ArrowRight: "right", Arro
 
 const PIPE_SIDES = [10, 8, 6], SHARPNESS = [2, 1.25, 1];
 
-interface Entry { placed: Placed; mesh: Mesh; lines: LineSegments; tones: Uint8Array }
+interface Entry { placed: Placed; mesh: Mesh; tones: Uint8Array; /** The shell on its own, while one looks inside. */ shell?: { mesh: Mesh; tones: Uint8Array } }
+const parts = (x: Entry) => (x.shell ? [x.mesh, x.shell.mesh] : [x.mesh]);
 
 /** The one place that talks to three.js while the view is open. It draws only when something changed. */
 export class Viewer {
@@ -60,6 +64,10 @@ export class Viewer {
   private visible = true;
   private seen = new IntersectionObserver((entries) => { this.visible = entries[entries.length - 1].isIntersecting; if (this.visible) this.draw(); });
   private faces = new MeshLambertMaterial({ vertexColors: true });
+  private glass = new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false, side: DoubleSide });
+  private opened = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  /** How the shells are drawn (T1549). */
+  view: View = "closed";
   private lines = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private waiting = 0;
   private closed = false;
@@ -133,8 +141,8 @@ export class Viewer {
 
   private under(e: PointerEvent): Pick {
     this.aim(e);
-    const hit = this.ray.intersectObjects([...this.entries.map((x) => x.mesh), ...(this.lineup ? [this.lineup.mesh] : [])], false)[0];
-    const entry = this.entries.find((x) => x.mesh === hit?.object), pipe = hit && hit.object === this.lineup?.mesh ? this.lineup.spans.find((s) => hit.faceIndex! < s.triangles)?.pipe : undefined;
+    const hit = this.ray.intersectObjects([...this.entries.flatMap(parts), ...(this.lineup ? [this.lineup.mesh] : [])], false)[0];
+    const entry = this.entries.find((x) => hit && parts(x).includes(hit.object as Mesh)), pipe = hit && hit.object === this.lineup?.mesh ? this.lineup.spans.find((s) => hit.faceIndex! < s.triangles)?.pipe : undefined;
     return entry ? { kind: "unit", id: entry.placed.item.unit } : pipe ? (pipe.stream ? { kind: "stream", id: pipe.stream } : { kind: "unit", id: pipe.id.split("/")[0] }) : null;
   }
 
@@ -147,7 +155,11 @@ export class Viewer {
   /** Paints everything: what is selected in the accent colour. */
   private colour() {
     const { palette, picked, colours } = this, accent = colours ? palette.frame : palette.accent, chosen = (kind: string, id?: string) => picked?.kind === kind && picked.id === id;
-    this.entries.forEach((e) => paint(e.mesh.geometry, e.tones, palette, chosen("unit", e.placed.item.unit) ? accent : e.placed.item.role ? undefined : colours?.units[e.placed.item.unit]));
+    this.entries.forEach((e) => {
+      const body = chosen("unit", e.placed.item.unit) ? accent : e.placed.item.role ? undefined : colours?.units[e.placed.item.unit];
+      paint(e.mesh.geometry, e.tones, palette, body);
+      if (e.shell) paint(e.shell.mesh.geometry, e.shell.tones, palette, body);
+    });
     if (!this.lineup) return;
     const { mesh, tones, spans } = this.lineup;
     spans.forEach(({ pipe, corners }, k) => paint(mesh.geometry, tones, palette, chosen("stream", pipe.stream) ? accent : (pipe.stream && colours?.streams[pipe.stream]) || palette.pipe, k ? spans[k - 1].corners : 0, corners));
@@ -299,8 +311,8 @@ export class Viewer {
   /** The unit under the pointer. */
   unitAt(e: PointerEvent): string | null {
     this.aim(e);
-    const hit = this.ray.intersectObjects(this.entries.map((x) => x.mesh), false)[0];
-    return this.entries.find((x) => x.mesh === hit?.object)?.placed.item.unit ?? null;
+    const hit = this.ray.intersectObjects(this.entries.flatMap(parts), false)[0];
+    return this.entries.find((x) => hit && parts(x).includes(hit.object as Mesh))?.placed.item.unit ?? null;
   }
 
   private grab = (e: PointerEvent) => {
@@ -311,7 +323,7 @@ export class Viewer {
     e.preventDefault();
     const own = this.entries.filter((x) => x.placed.item.unit === unit), ground = new Plane(UP, 0), from = new Vector3(), to = new Vector3();
     // The point on a plane at the height that was grasped stays under the pointer.
-    ground.constant = -(this.ray.intersectObjects(own.map((x) => x.mesh), false)[0]?.point.y ?? 0);
+    ground.constant = -(this.ray.intersectObjects(own.flatMap(parts), false)[0]?.point.y ?? 0);
     this.ray.ray.intersectPlane(ground, from);
     let by: [number, number] = [0, 0];
     const move = (m: PointerEvent) => {
@@ -353,6 +365,12 @@ export class Viewer {
     this.renderer.render(this.scene, this.camera);
     this.placeLabels();
   };
+
+  setView(view: View) {
+    if (view === this.view) return;
+    this.view = view;
+    this.show(this.shown.placed, this.shown.pipes, false);
+  }
 
   setDetail(detail: number) {
     const rebuilt = detail === 2 || this.detail === 2;
@@ -412,8 +430,11 @@ export class Viewer {
     this.shown = { placed, pipes };
     this.clear(this.plant);
     const sides = this.detail === 2 ? 10 : placed.length > 150 ? 16 : placed.length > 60 ? 22 : 32;
-    this.entries = placed.map((p) => {
-      const { faces, edges, tones } = merge(p.shape.solids, sides);
+    const tubed = placed.filter((p) => p.item.dimensions.tubes).length, most = Math.max(20, Math.min(600, Math.floor([12000, 6000, 2000][this.detail] / Math.max(1, tubed))));
+    this.entries = placed.map((p): Entry => {
+      const inside = this.view === "closed" ? null : insideOf(p.item, most), { solids } = p.shape, isShell = (s: Solid) => s.tone === "body" && s.kind !== "box";
+      const inner = inside ? repeated({ solids: inside.solids, footprint: single(p.item), height: 0 }, copies(p.item)).solids : [];
+      const { faces, edges, tones } = merge(inside ? [...solids.filter((s) => !isShell(s)), ...inner] : solids, sides);
       const mesh = new Mesh(faces, this.faces), lines = new LineSegments(edges, this.lines);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.name = p.item.id;
@@ -422,7 +443,13 @@ export class Viewer {
       mesh.position.set(p.at[0], 0, p.at[1]);
       mesh.rotation.y = p.turn;
       this.plant.add(mesh);
-      return { placed: p, mesh, lines, tones };
+      if (!inside) return { placed: p, mesh, tones };
+      const cut = this.view === "cut", own = merge(solids.filter(isShell), sides, cut), shell = new Mesh(own.faces, cut ? this.opened : this.glass);
+      own.edges.dispose();
+      shell.castShadow = cut;
+      shell.renderOrder = 1;
+      mesh.add(shell);
+      return { placed: p, mesh, tones, shell: { mesh: shell, tones: own.tones } };
     });
     this.lineup = null;
     if (pipes.length) {
@@ -496,7 +523,7 @@ export class Viewer {
     group.traverse((o) => {
       if (o instanceof Mesh || o instanceof LineSegments) {
         o.geometry.dispose();
-        if (o.material !== this.faces && o.material !== this.lines) (o.material as LineBasicMaterial).dispose();
+        if (![this.faces, this.lines, this.glass, this.opened].includes(o.material as MeshLambertMaterial)) (o.material as LineBasicMaterial).dispose();
       }
     });
     group.clear();
@@ -515,6 +542,8 @@ export class Viewer {
     this.lineup = null;
     this.faces.dispose();
     this.lines.dispose();
+    this.glass.dispose();
+    this.opened.dispose();
     this.sun.dispose();
     this.renderer.dispose();
     // The browser keeps only a few WebGL contexts; without this a closed view holds its own until the garbage is collected.

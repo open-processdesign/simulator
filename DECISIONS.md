@@ -1782,6 +1782,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - One ramp from blue to orange serves all three. The selected item is then dark instead of orange.
 - Marks show the direction of flow. They move at one speed for all pipes, which says nothing about the flow, and only where something flows. They are off at first, since a moving picture costs power, and stand still where the system asks for less movement.
 
+## D1003 — Looking inside (T1549)
+
+- Shells can be transparent or cut open. Columns show trays or packing, exchangers and tube reactors their tubes, stirred tanks the agitator, beds the bed. Other equipment stays closed, because nothing about its inside is known.
+- The number of trays is the calculated one, and that of tubes the entered or calculated one. Where only theoretical stages are known, as many trays are drawn and marked schematic, like tubes that follow from an area with assumed proportions.
+- One exchanger shows 600 tubes at most, fewer in large plants. The panel says how many are drawn; the table has the full number.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

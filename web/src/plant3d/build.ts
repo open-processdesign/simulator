@@ -11,13 +11,14 @@ const TURN: Record<Axis, Matrix4> = {
 };
 export const TONES: Tone[] = ["body", "trim", "frame", "inside", "ground"];
 
-function solidGeometry({ kind, size, axis = "y", flip, at }: Solid, segments: number): BufferGeometry {
+/** `cut` leaves out the half that looks towards +z, and the ends. */
+function solidGeometry({ kind, size, axis = "y", flip, at }: Solid, segments: number, cut: boolean): BufferGeometry {
   let g: BufferGeometry;
   if (kind === "box") g = new BoxGeometry(size[0], size[1], size[2]);
-  else if (kind === "cylinder") g = new CylinderGeometry(size[1], size[0], size[2], segments);
+  else if (kind === "cylinder") g = new CylinderGeometry(size[1], size[0], size[2], segments, 1, cut, cut ? Math.PI / 2 : 0, cut ? Math.PI : Math.PI * 2);
   else if (kind === "ring") g = new TorusGeometry(size[0], size[1], 6, segments).rotateX(Math.PI / 2);
   else {
-    g = new SphereGeometry(size[0], segments, Math.max(3, Math.round(segments / 5)), 0, Math.PI * 2, 0, Math.PI / 2);
+    g = new SphereGeometry(size[0], segments, Math.max(3, Math.round(segments / 5)), cut && !flip ? Math.PI : 0, cut ? Math.PI : Math.PI * 2, 0, Math.PI / 2);
     g.scale(1, size[1] / size[0], 1);
     if (flip) g.rotateX(Math.PI);
   }
@@ -26,8 +27,8 @@ function solidGeometry({ kind, size, axis = "y", flip, at }: Solid, segments: nu
 }
 
 /** One geometry for all solids of a shape, so that an item is one draw call; `tones` keeps what each corner is made of. */
-export function merge(solids: Solid[], segments = 32): { faces: BufferGeometry; edges: BufferGeometry; tones: Uint8Array; /** Where each solid ends, in corners and in triangles. */ ends: { corners: number; triangles: number }[] } {
-  const parts = solids.map((s) => solidGeometry(s, segments));
+export function merge(solids: Solid[], segments = 32, cut = false): { faces: BufferGeometry; edges: BufferGeometry; tones: Uint8Array; /** Where each solid ends, in corners and in triangles. */ ends: { corners: number; triangles: number }[] } {
+  const parts = solids.map((s) => solidGeometry(s, segments, cut));
   const faces = parts.length > 1 ? mergeGeometries(parts) : parts[0].clone();
   const tones = new Uint8Array(faces.getAttribute("position").count);
   let k = 0, triangles = 0;

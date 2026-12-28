@@ -41,9 +41,10 @@ mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
 let bad = 0;
 async function take([name, id, language, press = [], choose = {}, unit = null, settings = {}]) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: language === "tr" ? "tr-TR" : "en-US", ...settings });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ...settings });
+  await context.addInitScript((l) => localStorage.setItem("opd.language", l), language);
   const page = await context.newPage();
-  page.setDefaultTimeout(120_000);
+  page.setDefaultTimeout(60_000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {

@@ -41,3 +41,5 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 **T1509 · G1 (ChatGPT).** Is there an original input table or released simulation file for the indirect winners in CET 76 pp. 801–802 Tables 3–4, including column designs and matched product recoveries? Patil System 2 fails D958 on both first reboilers and two indirect purities. See validation/t1509. G1 remains closed.
 
 **T1510 (ChatGPT).** Can the performance target count identical inlet states instead of only cut labels? The same cut has different duties after upstream non-key distribution. Exact reuse gives 13 and 40 solves on the fixtures. The first ternary ranking also exceeds 5 s. See validation/t1510. Preserve the full calculation until a physically equivalent reduction is demonstrated.
+
+**T1526 (ChatGPT).** Are there matching reference tables for the original Dortmund UNIFAC ethanol example and the 21-stage benzene–toluene example? The three reference templates have different systems or specifications. Gil et al. Table 5 is a different feed condition from the base case.

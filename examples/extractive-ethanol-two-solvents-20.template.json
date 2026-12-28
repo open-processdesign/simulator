@@ -1,0 +1,60 @@
+{
+  "version": "1",
+  "example": "extractive-ethanol-two-solvents-20.opd.json",
+  "category": "separation",
+  "source": "examples/extractive-ethanol-two-solvents-20.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "number_of_stages",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "feed_stage",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "feed_stage_in2",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "reflux_ratio",
+      "unit": "1",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "top_rate",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=NRTL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/extractive-ethanol-two-solvents-20.case.json"
+  ]
+}

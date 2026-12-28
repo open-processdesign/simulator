@@ -42,7 +42,11 @@ def test_sidecar(path):
         assert (EXAMPLES / alternative).is_file()
         assert template.example in read(EXAMPLES / alternative.replace(".opd.", ".template."))["alternatives"]
     for case in template.cases:
-        assert read(ROOT / case)["example"] == template.example
+        linked = read(ROOT / case)
+        if "document" in linked:
+            assert {**doc, "description": None} == {**linked["document"], "description": None}
+        else:
+            assert linked["example"] == template.example
 
 
 def test_bad_references_and_limits():

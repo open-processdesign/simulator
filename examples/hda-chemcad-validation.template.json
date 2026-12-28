@@ -115,5 +115,14 @@
   "validation": "reference_cases",
   "cases": [
     "validation/hda-chemcad.case.json"
-  ]
+  ],
+  "evidence": {
+    "reference": "engine/tests/data/hda_chemcad_case.json",
+    "scope": "Supplied CHEMCAD 8.1 design point only",
+    "gaps": [
+      "R-6 duty outside the original tolerance.",
+      "Two reaction steps share one model reactor."
+    ],
+    "replay": "validation/templates/petrochemical.csv"
+  }
 }

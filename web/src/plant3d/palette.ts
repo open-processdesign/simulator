@@ -14,6 +14,6 @@ export function paletteAt(element: Element): Palette {
   return {
     background, accent: token("accent", "#D9733B"), grid: mix(background, border, dark ? 0.8 : 0.75),
     body: dark ? mix(steel, background, 0.2) : mix(border, background, 0.35), trim: mix(border, steel, dark ? 0.1 : 0.45), frame: mix(steel, text, dark ? 0 : 0.3),
-    inside: token("accent", "#D9733B"), ground: border, line: dark ? background : text, person: steel,
+    inside: token("accent", "#D9733B"), ground: border, pipe: mix(border, steel, dark ? 0.55 : 0.75), line: dark ? background : text, person: steel,
   };
 }

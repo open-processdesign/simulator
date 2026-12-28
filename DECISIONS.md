@@ -1788,6 +1788,12 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - The number of trays is the calculated one, and that of tubes the entered or calculated one. Where only theoretical stages are known, as many trays are drawn and marked schematic, like tubes that follow from an area with assumed proportions.
 - One exchanger shows 600 tubes at most, fewer in large plants. The panel says how many are drawn; the table has the full number.
 
+## D1004 — Export and two arrangements (T1550)
+
+- The export is binary glTF 2.0, written by the exporter that belongs to three.js and loaded only when asked for. One node per item and pipe carries the name of the flowsheet, in metres; dimensions stand in the extras with their source.
+- "Concept, not for construction" is in the file three times: in the name of the scene, in its data, and as a sign on the ground that every viewer shows. It is in English, since the reader of a file is not known.
+- The two arrangements side by side are the automatic one and the user's own, with the ground that each covers. Nothing is rated: the drawing knows no safety distances, access or cost of pipes.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
@@ -2538,3 +2544,4 @@ rows. The resulting basis is matched purity with recovery minima.
 Keep the 5e-6 absolute purity limit, all caller minima, all D977 balance
 limits, three rounds, 15 attempts and the existing time budget. A matched
 published finite-stage reference is still required for validation.
+

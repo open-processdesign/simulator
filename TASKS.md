@@ -1605,7 +1605,7 @@ Module 9. Passed from ChatGPT to Claude Duet on 28 December 2026 (D944); done in
 | T1547 | **Move and inspect.** Orbit, walk, labels, selection with the results of the unit or stream. | T1544, T1545 | The same numbers as in the tables. Keyboard and touch. | done (Claude, Duet, D1000) |
 | T1548 | **Colours and flow.** Temperature, pressure or flow as colour with a scale; moving flow. | T1546, T1547 | The scale names unit and limits. Movement can be switched off and follows the setting of the system. | done (Claude, Duet, D1002): `web/src/plant3d/colours.ts`, `flow.ts` |
 | T1549 | **Look inside.** Sections, transparency, trays and tubes. | T1543, T1544 | The number of trays and tubes is the calculated one, otherwise marked as schematic. | done (Claude, Duet, D1003): `web/src/plant3d/inside.ts` |
-| T1550 | **Export and arrangements.** glTF file; two arrangements side by side. | T1546 | The file opens in an independent viewer. The mark "concept, not for construction" is inside it. | todo (Claude Duet) |
+| T1550 | **Export and arrangements.** glTF file; two arrangements side by side. | T1546 | The file opens in an independent viewer. The mark "concept, not for construction" is inside it. | done (Claude, Duet, D1004): `web/src/plant3d/gltf.ts` |
 | T1551 | **Large plants and phones.** Measure 50, 100 and 200 units and a phone. | T1546, T1547 | Frame rate and memory are recorded with the device; below a stated limit the detail is reduced. | done (Claude, Duet, D1001): `docs/PLANT_3D_SPEED.md`; no real phone was measured |
 
 

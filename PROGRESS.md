@@ -3076,6 +3076,11 @@ A fold at every calculation step shows the range of use with its source, what el
 - Transparent and cut shells with trays, packing, tubes, beds and agitators (D1003).
 - Next / blockers: T1550, export and two arrangements.
 
+## 2026-12-28 · T1550 · Claude (Duet)
+- glTF export and the automatic arrangement beside the user's own (D1004). The file of the CHEMCAD-validated HDA plant (1.9 MB) has no error or warning in the validator of Khronos and opens in trimesh, another program, with all 61 parts at the right size.
+- State: T1541–T1551 are all done. Open: speed on a real phone and with a graphics card, and a look at the drawing by a person; the pictures of the job `plant pictures` could not be downloaded in this session.
+- Next / blockers: none in Module 9.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

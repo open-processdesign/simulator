@@ -1722,6 +1722,20 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - **Numbers.** 44 pairs: right methods left out 3 → 0, wrong ones that remain 94 → 97. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
 - **The screen says it.** Above the methods that remain stands that none of them is proven right.
 
+## D944 — The plant in three dimensions passes to Claude Duet (T1541–T1551)
+
+- The maintainer moved the eleven tasks from ChatGPT's list to Claude Duet's on 28 December 2026. ChatGPT keeps T1500–T1540. Neither side waits for, reviews or merges work of the other.
+- `web/src/plant3d/` and `engine/opd_engine/plant_dimensions.py` belong to Claude Duet; `docs/WORK_SPLIT.md` says so. Decisions: D944–D949, then D1000–D1049.
+- T1551 (large plants, phones) comes before T1548–T1550, so that a slow view is noticed early.
+
+## D945 — Dimensions of the equipment, and what is only drawn (T1541)
+
+- `plant_dimensions` designs nothing. It reads diameters, heights, areas and volumes from the results, the inputs and the cost estimate, and marks each as calculated or entered. What the drawing needs beyond that is marked schematic and says on what it rests.
+- A size that is derived from a schematic one is schematic. The shell of a column is schematic even where its internals are calculated, because the 4 m for both ends are an assumption of the cost estimate.
+- Units without any known size get one fixed size for their shape. It does not grow with the flow, since that would look like a result.
+- Pumps, compressors and turbines have a calculated power but no dimensions; no size is guessed from the power.
+- Theoretical stages are called stages. Trays are counted only where a tray efficiency gave their number.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

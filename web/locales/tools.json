@@ -4634,6 +4634,9 @@
     "saved": ["Saved point only", "Yalnız kayıtlı nokta"],
     "open": ["Open template", "Şablonu aç"],
     "names": {
+      "ideal-rankine": ["Ideal Rankine cycle", "İdeal Rankine çevrimi"],
+      "rankine-turbine": ["Steam expansion", "Buhar türbini"],
+      "dwsim-exchanger-ua": ["Heat recovery at specified UA", "Belirli UA ile ısı geri kazanımı"],
       "acetone-absorber-stripper": ["Acetone absorber and stripper with water recycle", "Aseton absorpsiyonu ve sıyırma"],
       "baking-soda-carbonation": ["Baking soda from soda ash and carbon dioxide", "Karbonatlama ile sodyum bikarbonat üretimi"],
       "benzene-toluene-column": ["Benzene–toluene shortcut column", "Benzen–toluen kısa yol kolonu"],

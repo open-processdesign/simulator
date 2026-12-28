@@ -3079,3 +3079,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1525 · ChatGPT
 - Recorded scope and known gaps for five petrochemical examples (#434). Replayed 43 pre-existing checks. The HDA R-6 duty remains outside its 1% limit. 24 metadata tests passed.
 - Next / blockers: T1526. Missing primary references tracked in QUESTIONS.md. G1 remains closed.
+
+## 2026-12-28 · T1527 · ChatGPT
+- Added a Rankine cycle, its turbine and a heat recovery example (#436). Five existing benchmark limits passed and the cycle closes under D962.
+- Next / blockers: T1528. Missing whole-cycle reference checks are recorded in QUESTIONS.md. G1 remains closed.

@@ -155,3 +155,9 @@ export function overlaps(placed: Placed[]): [string, string][] {
   });
   return out;
 }
+
+/** Length and depth of the ground that the drawing covers. */
+export function ground(placed: Placed[]): [number, number] {
+  const spread = (k: 0 | 1) => (placed.length ? Math.max(...placed.map((p) => p.at[k] + halves(p)[k])) - Math.min(...placed.map((p) => p.at[k] - halves(p)[k])) : 0);
+  return [spread(0), spread(1)];
+}

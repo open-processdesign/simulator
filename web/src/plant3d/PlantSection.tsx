@@ -7,21 +7,28 @@ import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
-import { arrange, overlaps } from "./arrange";
+import { useUnits } from "@/units/UnitSetProvider";
+import { formatNumber } from "@/lib/format";
+import { arrange, ground, overlaps } from "./arrange";
 import { colouring, SHOWN, type Shown } from "./colours";
 import { Scale } from "./Scale";
 import { DimensionTable, LineTable } from "./DimensionTable";
 import type { View } from "./inside";
 import { Inspector } from "./Inspector";
-import { drawn } from "./model";
+import { exportPlant } from "./exportPlant";
+import { drawn, type Placed } from "./model";
+import { paletteAt } from "./palette";
 import { MoveBar, useMove } from "./MoveBar";
-import { route } from "./pipes";
+import { route, type Pipe } from "./pipes";
 import { PlantCanvas } from "./PlantCanvas";
 import "./plant3d.css";
 
+const NONE: Pipe[] = [];
+
 /** The plant in three dimensions (Module 9): a concept drawing from the dimensions that the engine knows. three.js comes with this file only. */
 export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last run, if it still fits the flowsheet. */ results: RunResults | null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const shownIn = useUnits();
   const { client, status } = useEngine();
   const [items, setItems] = useState<PlantItem[] | null>(null);
   const [lines, setLines] = useState<PlantLine[]>([]);
@@ -30,6 +37,7 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
   const [moving, setMoving] = useState(false);
   const [labels, setLabels] = useState(true);
   const [walk, setWalk] = useState(false);
+  const [compare, setCompare] = useState(false);
   const [view, setView] = useState<View>("closed");
   const [flow, setFlow] = useState(false);
   const [shown, setShown] = useState<Shown | "">("");
@@ -59,12 +67,19 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
   const colours = useMemo(() => (results && shown ? colouring(results, shown) : null), [results, shown]);
   // Nothing moves in a pipe without a flow; the lines of a column itself have no stream, and no number to ask.
   const flowing = useMemo(() => pipes.filter((p) => !results || !p.stream || (results.streams[p.stream]?.molar_flow?.value ?? 0) > 0), [pipes, results]);
+  const automatic = useMemo(() => (compare ? arrange(all, { units, streams }) : null), [compare, all, units, streams]);
+  const automaticPipes = useMemo(() => (automatic ? route(automatic, { streams }, lines) : []), [automatic, streams, lines]);
+  const save = () => { if (frame.current) void exportPlant(doc.name, all, placed, pipes, paletteAt(frame.current)); };
   const clash = useMemo(() => overlaps(placed), [placed]);
   const { readOnly } = useFlowsheet();
   const fixed = readOnly || !!doc.assignment;
   const move = useMove(placed);
 
   const selected = selection && (selection.kind === "unit" ? units : streams).some((x) => x.id === selection.id) ? selection : null;
+  const groundOf = (list: Placed[]) => {
+    const [w, d] = ground(list);
+    return `${formatNumber(shownIn.toDisplay("length", w), i18n.resolvedLanguage, 0)} × ${formatNumber(shownIn.toDisplay("length", d), i18n.resolvedLanguage, 0)} ${shownIn.unit("length")}`;
+  };
   const toggle = (on: boolean, set: (on: boolean) => void, label: string) =>
     <Button type="button" size="sm" variant="secondary" aria-pressed={on} className={on ? "border-accent bg-accent-soft" : ""} onClick={() => set(!on)}>{label}</Button>;
 
@@ -88,11 +103,16 @@ export function PlantSection({ doc, results }: { doc: Flowsheet; /** Of the last
         )}
         {!fixed && toggle(moving, setMoving, t("plant3d.move.title"))}
         {toggle(dark, setDark, t("plant3d.dark"))}
+        {toggle(compare, setCompare, t("plant3d.compare"))}
+        <Button type="button" size="sm" variant="secondary" onClick={save}>{t("plant3d.export")}</Button>
         {document.fullscreenEnabled && <Button type="button" size="sm" variant="secondary" onClick={() => void frame.current?.requestFullscreen()}>{t("plant3d.full")}</Button>}
         {moving && !fixed && <MoveBar doc={doc} placed={placed} chosen={selected?.kind === "unit" ? selected.id : ""} onChoose={(id) => setSelection({ kind: "unit", id })} />}
       </div>
       <div ref={frame} className="plant-frame flex flex-col gap-3 bg-bg lg:flex-row">
-        <PlantCanvas placed={placed} pipes={pipes} dark={dark} labels={labels} walk={walk} view={view} colours={colours} flow={flow} flowing={flowing} selected={selected} onPick={setSelection} onMove={moving && !fixed ? move.by : undefined} />
+        <PlantCanvas placed={placed} pipes={pipes} dark={dark} labels={labels} walk={walk} view={view} colours={colours} flow={flow} flowing={flowing} selected={selected} onPick={setSelection} onMove={moving && !fixed ? move.by : undefined}
+          title={compare ? t("plant3d.yours", { area: groundOf(placed) }) : undefined} />
+        {automatic && <PlantCanvas placed={automatic.placed} pipes={automaticPipes} dark={dark} labels={labels} walk={false} view={view} colours={colours} flow={false} flowing={NONE} selected={selected} onPick={setSelection}
+          title={t("plant3d.automatic", { area: groundOf(automatic.placed) })} />}
         {selected && <Inspector selected={selected} items={all} lines={lines} doc={doc} results={results} onClose={() => setSelection(null)} />}
       </div>
       {colours && shown && <Scale shown={shown} low={colours.low} high={colours.high} />}

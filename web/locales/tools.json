@@ -19,6 +19,10 @@
       "cut": ["Cut open", "Kesit"],
       "inside": ["Drawn inside: {{drawn}} × {{what}}", "İçinde çizilen: {{drawn}} × {{what}}"]
     },
+    "export": ["Export glTF", "glTF dışa aktar"],
+    "compare": ["Compare arrangements", "Yerleşimleri karşılaştır"],
+    "yours": ["Yours, ground {{area}}", "Sizinki, zemin {{area}}"],
+    "automatic": ["Automatic, ground {{area}}", "Otomatik, zemin {{area}}"],
     "labels": ["Names", "Adlar"],
     "walk": ["Walk", "Yürü"],
     "full": ["Full screen", "Tam ekran"],

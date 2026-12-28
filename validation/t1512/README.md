@@ -75,6 +75,60 @@ Runtime must come down before the budget can be tested again. The two exact
 reuse options above and a retry that solves only the corrected column are
 the first candidates.
 
+## Part 2. Exact column target reuse, not validated
+
+D981 applies to the five-component rigorous evaluation. Within a target
+search, Brent and the trace see the same trial sequence, including the
+bracket endpoints and final root. The solver computes each exact reflux
+value once. Across a comparison, successful target profiles are shared by
+full inlet state, ordered component data, effective property method and
+parameters, and column ports, options and specifications. This lets a
+retry run only the changed cut and any downstream cut with a changed
+inlet or specification. The flowsheet still rebuilds streams, balances,
+rating results and diagnostics through the reference adapter. Each
+evaluation starts with an empty store.
+
+To reproduce the serial before/after measurement from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe validation/t1512/measure.py hydrocarbons
+.\.venv\Scripts\python.exe validation/t1512/measure.py alcohols
+```
+
+The script measures the first screening choice in each feed with the
+offline allowance. It prints each flowsheet attempt's seconds and
+fixed-reflux solve count. It compares the complete rigorous result,
+excluding elapsed time, with the default cold result.
+
+| Feed and first tree | Cold total | Exact reuse total | First attempt with reuse | Correction with reuse |
+| --- | ---: | ---: | ---: | ---: |
+| Hydrocarbons, SEQ-8 | 289.7 s / 124 solves | 139.8 s / 72 solves | 119.1 s / 50 solves | 20.7 s / 22 solves |
+| Alcohols, SEQ-6 | 108.5 s / 114 solves | 50.2 s / 55 solves | 42.1 s / 45 solves | 8.1 s / 10 solves |
+
+Both complete rigorous results were identical, including stage profiles,
+trace, balances, product recoveries and duties. The first-attempt column
+solve counts fell by 12 in both trees. The hydrocarbon correction
+reran two target searches and the alcohol correction reran one.
+
+An experimental warm start seeded the temperatures, phase compositions and
+vapour flows from the closest completed profile within 15% of the new reflux
+ratio. It solved the bracket endpoints cold and fell back to cold starts
+after a seeded solve failed or the returned root missed the target.
+Hydrocarbons took 106.3 s and 168 solves. Alcohols took 39.4 s and
+114 solves. Both runs qualified and met the D981 limits on duty, reflux and
+stream compositions. The largest stage mole fraction differences were
+1.6033e-7 and 1.6037e-7, respectively, above the 1e-7 limit on both feeds.
+The five-component evaluator uses exact reuse with cold starts.
+
+At these timings the bounded hydrocarbon evaluation would return after
+about 119 s, plus screening, with the first attempt complete. The alcohol
+evaluation can start its second tree at about 42 s. Allow roughly 90–105 s
+in total, plus screening, using the prior second-tree time as a guide.
+The 55 s limit controls when another attempt may start. D980 tries all
+eligible trees before any correction, even though the isolated alcohol
+tree fit both attempts into 55 s. A bounded run on the full feeds is
+needed to measure reuse across different trees and verify coverage.
+
 ## Run offline
 
 From the repository root in PowerShell:

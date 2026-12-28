@@ -66,6 +66,8 @@ from __future__ import annotations
 import copy
 import json
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -4075,6 +4077,30 @@ def _solve_gibbs_reactor(u, inlets, outs, th, fs):
                              "pressure": _q(P, "Pa"), "vapor_fraction": _q(outlet.VF, "1")}
 
 
+_column_target_cache = ContextVar("column_target_cache", default=None)
+
+
+@contextmanager
+def reuse_column_targets():
+    """Keep successful cold column targets for one synthesis evaluation."""
+    token = _column_target_cache.set({})
+    try:
+        yield
+    finally:
+        _column_target_cache.reset(token)
+
+
+def _column_target_key(u, inlets, outs, th):
+    return json.dumps([
+        [component.model_dump(mode="json") for component in th._fs.components],
+        th._fs.thermo.model_dump(mode="json"),
+        {port: vars(state) for port, state in inlets.items()},
+        sorted(outs),
+        {name: spec.model_dump(mode="json") for name, spec in u.specs.items()},
+        u.options,
+    ], sort_keys=True)
+
+
 def _solve_distillation_column(u, inlets, outs, th, fs):
     """Rigorous column by the bubble-point method (see column.py)."""
     P = u.specs["pressure"].value if "pressure" in u.specs else inlets["in"].P
@@ -4128,6 +4154,9 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
     else:
         from scipy.optimize import brentq
 
+        cache = _column_target_cache.get() if not th.in_loop else None
+        cache_key = _column_target_key(u, inlets, outs, th) if cache is not None else None
+        profiles = {} if cache is not None else None
         key = th.ids.index(u.options["column_target_component"])
         to_distillate = u.options.get("column_target_product", "distillate") == "distillate"
         component_feed = sum(feed.flow * feed.composition[key] for feed in feeds)
@@ -4139,22 +4168,35 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             raise _InputError(_error("column_target_no_component", "unit", u.id, target=u.id))
 
         def trial(value):
-            profile = calculate(value, D) if metric == "purity" else calculate(R, value)
-            if to_distillate:
-                fraction = (profile.y if partial else profile.x)[0][key]
-                rate = profile.D
+            if profiles is not None and value in profiles:
+                profile, achieved = profiles[value]
             else:
-                fraction, rate = profile.x[-1][key], profile.B
-            achieved = fraction if metric == "purity" else fraction * rate / component_feed
+                profile = calculate(value, D) if metric == "purity" else calculate(R, value)
+                if to_distillate:
+                    fraction = (profile.y if partial else profile.x)[0][key]
+                    rate = profile.D
+                else:
+                    fraction, rate = profile.x[-1][key], profile.B
+                achieved = fraction if metric == "purity" else fraction * rate / component_feed
+                if profiles is not None:
+                    profiles[value] = profile, achieved
             trials.append((value, achieved))
             return profile, achieved
 
-        if (trial(lower)[1] - target) * (trial(upper)[1] - target) > 0.0:
-            raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
-        found = brentq(lambda value: trial(value)[1] - target, lower, upper)
-        r, achieved = trial(found)
-        if not math.isclose(target, achieved, abs_tol=1e-6, rel_tol=0):
-            raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
+        cached = cache.get(cache_key) if cache is not None else None
+        if cached is None:
+            if (trial(lower)[1] - target) * (trial(upper)[1] - target) > 0.0:
+                raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
+            found = brentq(lambda value: trial(value)[1] - target, lower, upper)
+            r, achieved = trial(found)
+            if not math.isclose(target, achieved, abs_tol=1e-6, rel_tol=0):
+                raise _InputError(_error("column_target_unreachable", "unit", u.id, target=u.id))
+            if cache is not None:
+                # The outlets share profile arrays with the solver. Keep the
+                # cached result private from the rest of the flowsheet.
+                cache[cache_key] = copy.deepcopy((r, achieved, found, trials))
+        else:
+            r, achieved, found, trials = copy.deepcopy(cached)
         name, unit = ("reflux_ratio", "1") if metric == "purity" else ("distillate_rate", "mol/s")
         target_results = {name: _q(found, unit), "column_target_achieved": _q(achieved, "1")}
     warnings += two_liquids(u.id, th, r.T, [P] * len(r.T), r.x)

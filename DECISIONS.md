@@ -2584,3 +2584,29 @@ the budget qualified a representative, with no claim that the raw
 minimum was recovered. Incomplete full-run qualification leaves
 coverage inconclusive. Report time and memory on a computer and a phone
 when measured. All results remain not validated.
+
+## D981 - Exact reuse and timing for five-component column targets (T1512)
+
+Freeze this comparison before measuring. Use the first D980 screening row
+on each feed (hydrocarbon SEQ-8 and alcohol SEQ-6). Run one tree at a time
+with one native numerical thread and the same 240 s allowance and three
+rounds. Exclude imports and screening. Record wall time, fixed-reflux
+column solve calls, flowsheet attempts, and whether the first attempt
+returns before 55 s. Compare before and after on the same machine.
+
+Exact reuse requires identical reported statuses, reasons, attempts,
+product and balance figures, duties, reflux, and solved stream and stage
+profiles. Exclude timestamps and timing counters. Reuse only successful
+column target searches with identical full inlet states, thermodynamic
+method and parameters, and column specifications, options and ports,
+within one evaluation. A rate correction invalidates its changed cut and
+any downstream cut whose actual inlet changes. Preserve the target bracket,
+Brent evaluations and trace, the balance criteria and the D980 schedule.
+
+If a separate warm-start trial is needed, retain the cold fallback and
+require the same qualifying statuses and balance checks, duties and
+reflux within 1e-5 relative, stream and stage mole fractions within 1e-7
+absolute, and every D980 product and balance limit. Compare against the
+cold solver before enabling warm starts. Record timing separately for
+warm and cold trials. Ordinary flowsheets keep the cold path. Time and
+memory in the desktop and phone app remain separate measurements.

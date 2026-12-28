@@ -338,7 +338,12 @@ def _evaluate_bounded(comparison):
 
 def evaluate(comparison: Comparison) -> Comparison:
     """Return a new comparison without dropping failed or screened-out candidates."""
-    if len(comparison.problem.components) in (FOUR_COMPONENTS, FIVE_COMPONENTS):
+    if len(comparison.problem.components) == FIVE_COMPONENTS:
+        from ..adapters.reference import reuse_column_targets
+
+        with reuse_column_targets():
+            return _evaluate_bounded(comparison)
+    if len(comparison.problem.components) == FOUR_COMPONENTS:
         return _evaluate_bounded(comparison)
     if comparison.halted:
         return comparison.model_copy(deep=True)

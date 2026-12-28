@@ -3353,3 +3353,23 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - shorten the runtime (exact reuse, corrected column only),
   then repeat. Memory and phone times and an independent matched reference
   remain open. Results are not validated.
+
+## 2026-12-29 - T1512 part 2, exact column target reuse - ChatGPT
+
+- Recorded D981 before timing the first screening choice on each feed.
+  The five-component path reuses exact target evaluations and completed
+  target profiles with identical inlet state, thermodynamics and column
+  specifications. The reference adapter rebuilds balances and traces.
+- Hydrocarbon SEQ-8 fell from 289.7 s and 124 solves to 139.8 s and 72.
+  Alcohol SEQ-6 fell from 108.5 s and 114 solves to 50.2 s and 55.
+  The complete rigorous results were identical on both trees.
+- Trialled previous-profile starts with cold fallback. Both feeds exceeded
+  the prospective stage mole fraction difference limit, so the trial
+  was removed. See validation/t1512/README.md and measure.py.
+- All 14 focused sequence and column target tests passed with four workers.
+  The column test compares results and trace, confirms reuse across unit
+  IDs, and checks that changing the target or leaving the scope solves again.
+- Next / blockers - rerun both bounded and full feeds after the maintainer
+  commits. The 55 s limit and D980 first-pass ordering still constrain
+  coverage. Desktop and phone measurements and independent validation
+  remain open.

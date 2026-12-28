@@ -29,6 +29,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from .separation_store import SeparationStore
 from ..adapter import Severity
 from ..adapters.reference import _Thermo
 from ..diagrams import DiagramError, _issue, _subset
@@ -137,10 +138,18 @@ def obstacles(fs: Flowsheet, ids: list[str], P: float) -> tuple[list[Reason], li
     return found, sorted(set(failed))
 
 
-def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo) -> tuple[list[Figure], Reason | None]:
+def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=None) -> tuple[list[Figure], Reason | None]:
     """The numbers of the shortcut columns, and why they are not to be relied on, if so."""
     ref = "adapters.reference:shortcut_column"
-    result = _load_engine("reference").simulate(candidate.document)
+    result = None
+    if store is not None:
+        try:
+            result = store.estimate(candidate)
+        except Exception:
+            # Repeat through the adapter for its normal diagnostic and issue target.
+            result = None
+    if result is None:
+        result = _load_engine("reference").simulate(candidate.document)
     if not result.converged:
         issue = next(i for i in result.issues if i.severity == Severity.ERROR)
         unit = issue.target.id if issue.target is not None and issue.target.id else candidate.columns[0].unit
@@ -198,7 +207,8 @@ def screen(comparison: Comparison) -> Comparison:
                     for _ in comparison.candidates]
     else:
         th = _Thermo(fs)  # the same in every candidate
-        estimates = [_estimate(c, comparison, th) for c in comparison.candidates]
+        store = SeparationStore(fs, problem, th) if len(problem.components) in (4, 5) else None
+        estimates = [_estimate(c, comparison, th, store) for c in comparison.candidates]
         sure = [(figures[0], c.id) for (figures, doubt), c in zip(estimates, comparison.candidates) if doubt is None]
         best, best_id = min(sure, key=lambda entry: entry[0].value) if sure else (None, "")
         for (figures, doubt), candidate in zip(estimates, comparison.candidates):

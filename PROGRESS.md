@@ -3045,3 +3045,7 @@ A fold at every calculation step shows the range of use with its source, what el
 - Sampled Study preview with an announced solve count and resumable steps (#422). See validation/T1506.md and D955.
 - The independent 33-solve heater scan agreed at every point. The nominal and sampled settings differ, and a constraint moves the sampled choice. Tested failed scenarios, invalid budgets, input overlap and the count before starting. Checked English and Turkish forms.
 - Next / blockers: T1507 after the two open Study tasks. G1 stays closed.
+
+## 2026-12-28 · T1508 · ChatGPT
+- Compared Study with three published optima after freezing D957 (#428). All finite scans and cold replays agreed. Continuous Beale missed the coordinate and objective limits. See validation/T1508.md.
+- Next / blockers: T1509. G1 remains closed. These analytic functions give no evidence for distillation rankings.

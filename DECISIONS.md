@@ -1978,3 +1978,11 @@ Compare inlet, outlet and process boundary temperature, pressure, molar flow, va
 Enumerate one design input on an evenly spaced grid for a small flowsheet. Use the same seeded T159I Latin hypercube at each point. Report the best nominal point and the best arithmetic mean among designs satisfying every sampled constraint. Neither is a guarantee beyond the grid or draws. A failed simulation ends the comparison. Never average a reduced sample.
 
 Limit the interactive grid to 256 simulations including one nominal run per design, consistent with the existing exhaustive Study grid size. Exclude Adjust because it would make the count unpredictable. Each worker step runs one simulation and retains completed rows. The current design is eligible only after its last sample.
+
+## D957 — Published objective checks for Study (T1508)
+
+Before running the comparisons, freeze the cases and acceptance criteria. Use Jamil and Yang, [A Literature Survey of Benchmark Functions for Global Optimization Problems](https://arxiv.org/pdf/1308.4008), Beale (p. 7, function 10), Booth (p. 9, function 20) and three-hump camel (p. 10, function 29). Use the printed boxes, zero objectives and minimisers. Exercise Study with four starts, seed zero and the same initial point (−1, 1) in each box. Check both coordinates after a cold replay. These dimensionless analytic tests assess the optimiser and formula evaluation only.
+
+Require absolute error at most 0.001 per coordinate and 0.000001 in objective, together. Relative error is undefined at zero. A thousandth resolves three decimal places on these unit-scale variables and is well above a normalised COBYLA final radius of 0.000001 mapped across even the widest box (20). The squared threshold independently checks residuals at that scale for quadratic behaviour near a minimum. Record every miss, including a low objective at the wrong coordinates. Require exact replay under T1503.
+
+Separately enumerate both endpoints and every half-unit for Beale and whole unit for Booth and camel. These are the coarsest uniform subdivisions of one unit containing the printed solutions. Require exact grid minima and coordinates since all three evaluate exactly to zero at binary-representable grid points. The scans check finite grids only.

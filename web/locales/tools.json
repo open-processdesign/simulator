@@ -4634,6 +4634,9 @@
     "saved": ["Saved point only", "Yalnız kayıtlı nokta"],
     "open": ["Open template", "Şablonu aç"],
     "names": {
+      "ideal-rankine": ["Ideal Rankine cycle", "İdeal Rankine çevrimi"],
+      "rankine-turbine": ["Steam expansion", "Buhar türbini"],
+      "dwsim-exchanger-ua": ["Heat recovery at specified UA", "Belirli UA ile ısı geri kazanımı"],
       "patil-direct": ["Patil and Jadhav · direct sequence", "Patil ve Jadhav · doğrudan dizi"],
       "patil-indirect": ["Patil and Jadhav · indirect sequence", "Patil ve Jadhav · dolaylı dizi"],
       "extractive-ethanol-two-solvents-20": ["Ethanol extraction with two glycols", "İki glikolle etanol ekstraktif damıtması"],

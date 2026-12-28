@@ -1,0 +1,40 @@
+{
+  "version": "1",
+  "example": "rankine-turbine.opd.json",
+  "category": "energy",
+  "source": "examples/templates/rankine-turbine.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "U1",
+      "field": "pressure",
+      "unit": "Pa",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "U1",
+      "field": "efficiency",
+      "unit": "1",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IAPWS97",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/rankine-turbine.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/rankine-turbine.case.json",
+    "scope": "Saved point only",
+    "gaps": [
+      "Only the expansion is compared to the textbook."
+    ],
+    "replay": "validation/templates/energy.csv"
+  }
+}

@@ -3083,3 +3083,7 @@ A fold at every calculation step shows the range of use with its source, what el
 ## 2026-12-28 · T1526 · ChatGPT
 - Added two rigorous Patil designs and a two-solvent extractive column to the template library (#435). Verified each OPD against its reference document, with source details in validation/T1526.md.
 - Next / blockers: T1527. Keep the two unmatched teaching examples unverified. G1 remains closed.
+
+## 2026-12-28 · T1527 · ChatGPT
+- Added a Rankine cycle, its turbine and a heat recovery example (#436). Five existing benchmark limits passed and the cycle closes under D962.
+- Next / blockers: T1528. Missing whole-cycle reference checks are recorded in QUESTIONS.md. G1 remains closed.

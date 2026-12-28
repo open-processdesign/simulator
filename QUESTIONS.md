@@ -45,3 +45,5 @@ Default: keep the side panel; a pop-up mock-up can follow if you want to compare
 **T1526 (ChatGPT).** Are there matching reference tables for the original Dortmund UNIFAC ethanol example and the 21-stage benzene–toluene example? The three reference templates have different systems or specifications. Gil et al. Table 5 is a different feed condition from the base case.
 
 **T1525 (ChatGPT).** Is there an accessible original of Turton’s Unit 800 Appendix 1 and a published input and outlet table matching the isothermal ethane PFR? The WVU PDF returned 403. The separate teaching HDA examples lack matched published inputs. The supplied CHEMCAD HDA project retains the R-6 duty gap.
+
+**T1527 (ChatGPT).** Is there a complete published gas turbine reference with compressor and heat source inputs and a matching Rankine cycle table? The turbine transcription checks only expansion. The CMU original could not be retrieved. See validation/T1527.md.

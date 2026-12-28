@@ -1,0 +1,81 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Steam turbine from 25 MPa to 5 kPa",
+  "components": [
+    {
+      "id": "w",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "IAPWS97"
+  },
+  "units": [
+    {
+      "id": "F1",
+      "type": "feed"
+    },
+    {
+      "id": "U1",
+      "type": "expander",
+      "specs": {
+        "pressure": {
+          "value": 5000,
+          "unit": "Pa"
+        },
+        "efficiency": {
+          "value": 1,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "A1",
+      "from": {
+        "unit": "F1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "U1",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 773.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 25000000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 55.508435,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "w": 1
+        }
+      }
+    },
+    {
+      "id": "B1",
+      "from": {
+        "unit": "U1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "P1",
+        "port": "in"
+      }
+    }
+  ],
+  "description": "Borgnakke and Sonntag, Fundamentals of Thermodynamics, problem 11.14, solution of course 24-221 of Carnegie Mellon University.  Only the expansion is compared to the textbook."
+}

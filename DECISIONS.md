@@ -1722,6 +1722,20 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - **Numbers.** 44 pairs: right methods left out 3 → 0, wrong ones that remain 94 → 97. Thirteen further pairs with twelve methods: 2 → 0 and 25 → 21.
 - **The screen says it.** Above the methods that remain stands that none of them is proven right.
 
+## D944 — The plant in three dimensions passes to Claude Duet (T1541–T1551)
+
+- The maintainer moved the eleven tasks from ChatGPT's list to Claude Duet's on 28 December 2026. ChatGPT keeps T1500–T1540. Neither side waits for, reviews or merges work of the other.
+- `web/src/plant3d/` and `engine/opd_engine/plant_dimensions.py` belong to Claude Duet; `docs/WORK_SPLIT.md` says so. Decisions: D944–D949, then D1000–D1049.
+- T1551 (large plants, phones) comes before T1548–T1550, so that a slow view is noticed early.
+
+## D945 — Dimensions of the equipment, and what is only drawn (T1541)
+
+- `plant_dimensions` designs nothing. It reads diameters, heights, areas and volumes from the results, the inputs and the cost estimate, and marks each as calculated or entered. What the drawing needs beyond that is marked schematic and says on what it rests.
+- A size that is derived from a schematic one is schematic. The shell of a column is schematic even where its internals are calculated, because the 4 m for both ends are an assumption of the cost estimate.
+- Units without any known size get one fixed size for their shape. It does not grow with the flow, since that would look like a result.
+- Pumps, compressors and turbines have a calculated power but no dimensions; no size is guessed from the power.
+- Theoretical stages are called stages. Trays are counted only where a tray efficiency gave their number.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.
@@ -2053,17 +2067,3 @@ Exclude imposed values and unreported outputs from the literature pass count. Pr
 Use El-Dessouky and Ettouney, Chapter 2, Example 1, for sizing the single effect at its published product concentration. Use the book's bulk seawater heat capacity and boiling-point elevation with IAPWS-IF97 steam. Convert the saturation temperatures to pressures using IAPWS-IF97. Require evaporator area, steam mass flow and heat input within 2% relative plus half the last printed digit. Require steam economy within 0.02 kg distillate/kg steam plus half the last printed digit. The thermal limits allow for the different steam properties and the book's intermediate rounding. The economy limit allows for the uncertainty of the same steam flow when expressed as a ratio. Use the book's published duty and document its intermediate rounding. Exclude imposed states and the mass split fixed by the concentration target from the independent check count.
 
 Keep the Al-Obaidi first-pass reverse osmosis replay partial pending a consistent measured operating point, measured outlet salinities and documented transport parameters for the actual feed. For a future matched point, use 2% relative plus rounding on permeate and concentrate volume rates, 0.5 percentage points plus rounding on volumetric recovery and apparent salt rejection, and 5% relative plus rounding on a calculated and independently reported pressure drop. These limits allow for the measured flow and ratio scatter in Table 4 and the sensitivity of friction predictions. Compare recovery and rejection on the source's volume and concentration bases. Exclude input pressures and drops from pass counts. Use half the last printed digit for each direct reading and propagate the separate allowances for derived references. Require relative internal total and solute mass closure within 1e-7, scaled by their respective feed rates. Require evaporator first-law closure within 1e-5 of steam duty. These are numerical checks distinct from literature acceptance. See `validation/T1532.md` for the audited numbers and file plan.
-
-## D944 — The plant in three dimensions passes to Claude Duet (T1541–T1551)
-
-- The maintainer moved the eleven tasks from ChatGPT's list to Claude Duet's on 28 December 2026. ChatGPT keeps T1500–T1540. Neither side waits for, reviews or merges work of the other.
-- `web/src/plant3d/` and `engine/opd_engine/plant_dimensions.py` belong to Claude Duet; `docs/WORK_SPLIT.md` says so. Decisions: D944–D949, then D1000–D1049.
-- T1551 (large plants, phones) comes before T1548–T1550, so that a slow view is noticed early.
-
-## D945 — Dimensions of the equipment, and what is only drawn (T1541)
-
-- `plant_dimensions` designs nothing. It reads diameters, heights, areas and volumes from the results, the inputs and the cost estimate, and marks each as calculated or entered. What the drawing needs beyond that is marked schematic and says on what it rests.
-- A size that is derived from a schematic one is schematic. The shell of a column is schematic even where its internals are calculated, because the 4 m for both ends are an assumption of the cost estimate.
-- Units without any known size get one fixed size for their shape. It does not grow with the flow, since that would look like a result.
-- Pumps, compressors and turbines have a calculated power but no dimensions; no size is guessed from the power.
-- Theoretical stages are called stages. Trays are counted only where a tray efficiency gave their number.

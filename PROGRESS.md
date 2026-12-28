@@ -3257,3 +3257,25 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - maintainer commit. Wire the bounded four-component
   rigorous matching in part 2. A matched published example is still needed
   for validation.
+
+## 2026-12-28 - T1511 part 2, bounded rigorous runs - ChatGPT
+
+- Wired the five four-component trees through the existing rigorous column
+  design and assessment. Added D977 component closure and common recovery
+  checks, round-robin attempts, and time and reason reporting. Four-component
+  results carry the not-validated label.
+- Claude replaced the first replay, whose line tracing and 10 s slices
+  stopped every tree early. With 240 s per tree all ten trees solve and
+  balance. None matches the common planned purity within 5e-6, so there is
+  no ranking. All alcohol trees and two of five hydrocarbon trees meet the
+  caller's minima. See validation/t1511/RIGOROUS.md.
+- Recorded the prospective Ghadrdan Table 1 shortcut criteria in D978.
+  All 129 affected tests passed in 133.76 s. After adding the explicit
+  overall cap check, all three short four-component tests passed in 2.09 s.
+  Both ternary fixtures matched their frozen numerical outputs exactly.
+  The template replay passed in 20.90 s with 37 saved points solved,
+  126 measurements within limits, 24 recorded gaps and eight documented
+  open boundaries.
+- Next / blockers - maintainer commit before running the Ghadrdan shortcut
+  comparison. Finite-stage ranking remains pending completed D977 solves
+  and an independent matched reference.

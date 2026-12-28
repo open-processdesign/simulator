@@ -76,7 +76,8 @@ def _verdict(comparison: Comparison, candidate: Candidate) -> Verdict | None:
     rigorous, cost = candidate.rigorous, candidate.cost
     if comparison.halted:
         return Verdict(status="undecided", reasons=comparison.halted)
-    if candidate.screening.status == "eliminated" and rigorous.status in ("not_run", "not_solved"):
+    if (candidate.screening.status == "eliminated" and rigorous.status in ("not_run", "not_solved")
+            and not any(r.code == "budget_used" for r in rigorous.reasons)):
         return Verdict(status="rejected", reasons=candidate.screening.reasons)
     if candidate.validation == "not_validated":
         return Verdict(status="undecided", reasons=rigorous.reasons or [Reason(code="outside_rigorous_scope")])
@@ -89,6 +90,11 @@ def _verdict(comparison: Comparison, candidate: Candidate) -> Verdict | None:
     if rigorous.status == "not_run" or cost.status == "not_run":
         return Verdict()
     return None
+
+
+def difference_uncertainty(first: float, second: float) -> float:
+    """D772 uncertainty of a difference for uncorrelated estimates."""
+    return math.hypot(first, second)
 
 
 def judge(comparison: Comparison) -> Comparison:
@@ -104,7 +110,7 @@ def judge(comparison: Comparison) -> Comparison:
                 continue
             own = c.cost.annual_cost
             difference = Figure(quantity="difference", value=own.value - lowest.value, unit=own.unit, source=_JUDGE)
-            uncertainty = Figure(quantity="uncertainty", value=math.hypot(c.cost.uncertainty.value, best.cost.uncertainty.value), unit=own.unit, source=_JUDGE)
+            uncertainty = Figure(quantity="uncertainty", value=difference_uncertainty(c.cost.uncertainty.value, best.cost.uncertainty.value), unit=own.unit, source=_JUDGE)
             if difference.value > uncertainty.value:
                 verdicts[c.id] = Verdict(status="rejected", reasons=[Reason(code="costlier", params={"best": best.id}, figures=[
                     own.model_copy(update={"quantity": "annual_cost"}), lowest.model_copy(update={"quantity": "best_cost"}), difference, uncertainty])])

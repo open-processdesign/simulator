@@ -1811,10 +1811,13 @@ Lin, Huang and Ward (2020), DOI 10.1021/acs.iecr.0c01741, supplementary workbook
 
 ### Four-component simple sequences (T1511, D977)
 
-The shared product plan has an unequal-feed material-balance test. A
-finite-stage comparison of all five sequences is pending and remains
+The shared product plan has an unequal-feed material-balance test. The
+[bounded finite-stage replays](../validation/t1511/RIGOROUS.md) report
+all five trees on each of two feeds. All ten solve and balance, but each
+misses the common planned purity (5e-6) in at least one product, so
+neither feed yields a duty ranking. Results are
 not validated. The [source audit](../validation/t1511/SOURCES.md) records
-the published inputs and the gaps in each candidate reference.
+reference gaps. D978 fixes limits for a separate minimum-boilup comparison.
 
 ## Leaving out property methods on known mixtures (T1417; `engine/tests/test_known_mixtures.py`)
 

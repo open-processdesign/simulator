@@ -4073,7 +4073,7 @@
     "notes": {
       "fixture": ["Invented test data. None of these numbers is a result.", "Uydurma test verisi. Bu sayıların hiçbiri sonuç değildir."],
       "halted": ["The comparison stopped before any sequence was judged.", "Karşılaştırma, hiçbir dizi değerlendirilmeden durdu."],
-      "not_validated": ["With four components or more there is only an estimate by the shortcut method. It is not validated, and no sequence is accepted.", "Dört ve daha fazla bileşende yalnızca kısa yol yöntemiyle tahmin yapılır. Bu tahmin doğrulanmamıştır ve hiçbir dizi kabul edilmez."],
+      "not_validated": ["Results for four or more components are not validated.", "Dört veya daha fazla bileşen için sonuçlar doğrulanmamıştır."],
       "best": ["Lowest annual cost of the sequences that could be compared: {{best}}.", "Karşılaştırılabilen diziler içinde yıllık maliyeti en düşük olan: {{best}}."],
       "best_shared": ["{{best}} has the lowest annual cost, but cannot be distinguished from {{others}}.", "Yıllık maliyeti en düşük olan {{best}}, ama {{others}} ile ayırt edilemiyor."],
       "none_accepted": ["No sequence could be accepted.", "Hiçbir dizi kabul edilemedi."],

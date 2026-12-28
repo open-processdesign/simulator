@@ -1,4 +1,4 @@
-"""Rigorous ternary sequences (T1373). Evaluate only after screening.
+"""Rigorous simple-column sequences (T1373, T1511). Evaluate after screening.
 
 Use one material split for both trees. Set the two outside product purities
 with the ordinary rigorous columns. Check the actual middle cut independently.
@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import math
 from collections.abc import Callable
+from time import monotonic
 
 from ..adapter import Severity
 from ..adapters.balance import ENERGY_TOLERANCE, MASS_TOLERANCE
@@ -21,14 +22,17 @@ from .sequences import key_losses
 
 
 PURITY_TOLERANCE = 5e-6  # half the allowed difference between two solved products (D852)
+FOUR_COMPONENTS = 4
+FOUR_ROUNDS = 3
+FOUR_ATTEMPTS = 15
+FOUR_SECONDS = 55
 
 
 def _figure(name, value, measured_in="1", ref="synthesis.evaluate", **where):
     return Figure(quantity=name, value=value, unit=measured_in, source=Source(kind="calculation", ref=ref, **where))
 
 
-def _plan(problem: Problem):
-    """Allocate the same adjacent impurity transfers for every tree (D769, D977)."""
+def _allocation(problem: Problem):
     feed = problem.feed
     flows = [feed.molar_flow.value * feed.mole_fractions[c] for c in problem.components]
     # Leave a small margin for closing a finite-precision column solve.
@@ -41,12 +45,19 @@ def _plan(problem: Problem):
     for i, (down, up) in enumerate(losses):
         rates[i] += up
         rates[i + 1] += down
+    return rates, pure, losses
+
+
+def _plan(problem: Problem):
+    """Allocate the same adjacent impurity transfers for every tree (D769, D977)."""
+    rates, pure, _ = _allocation(problem)
     return dict(zip(problem.components, rates)), dict(zip(problem.components, (x / f for x, f in zip(pure, rates))))
 
 
 def _design(candidate: Candidate, problem: Problem):
     doc = copy.deepcopy(candidate.document)
     rates, purity = _plan(problem)
+    four = len(problem.components) == FOUR_COMPONENTS
     units = {u["id"]: u for u in doc["units"]}
     for column in candidate.columns:
         unit = units[column.unit]
@@ -57,6 +68,14 @@ def _design(candidate: Candidate, problem: Problem):
         reflux = estimate.get("reflux_ratio", 2.0)
         top = column.distillate == problem.components[:1]
         component = problem.components[0 if top else -1]
+        target = purity[component]
+        if four:
+            top = len(column.distillate) == 1 or len(column.bottoms) > 1
+            component = column.keys[0 if top else 1]
+            target = purity[component]
+            if top and len(column.distillate) == 2:
+                _, pure, losses = _allocation(problem)
+                target = (pure[1] + losses[0][1]) / sum(rates[c] for c in column.distillate)
         unit.update(type="distillation_column", options={
             "column_target_metric": "purity", "column_target_product": "distillate" if top else "bottoms",
             "column_target_component": component,
@@ -65,11 +84,13 @@ def _design(candidate: Candidate, problem: Problem):
             "number_of_stages": {"value": stages, "unit": "1"},
             "feed_stage": {"value": (stages + 1) // 2, "unit": "1"},
             "distillate_rate": {"value": sum(rates[c] for c in column.distillate), "unit": "mol/s"},
-            "column_target_fraction": {"value": purity[component], "unit": "1"},
+            "column_target_fraction": {"value": target, "unit": "1"},
             "target_reflux_min": {"value": reflux * 0.6, "unit": "1"},
             "target_reflux_max": {"value": reflux * 2.5, "unit": "1"},
         })
     doc["description"] = "Rigorous ternary sequence with common product rates and purity specifications."
+    if four:
+        doc["description"] = "Rigorous four-component sequence with a common product basis. Not validated."
     return doc
 
 
@@ -95,6 +116,26 @@ def _impossible(candidate, problem, doc):
     return None
 
 
+def _component_balances(candidate, problem, doc):
+    ports = doc["streams"]
+    states = doc["results"]["streams"]
+
+    def flow(stream, component):
+        state = states[stream]
+        return state["molar_flow"]["value"] * state["mole_fractions"].get(component, 0.0)
+
+    root = candidate.columns[0].unit
+    for uid in [None, *(col.unit for col in candidate.columns)]:
+        inlet = next(s["id"] for s in ports if s["to"]["unit"] == (uid or root))
+        outlets = ([s["id"] for s in ports if s["from"]["unit"] == uid]
+                   if uid else list(candidate.products.values()))
+        for component in problem.components:
+            entering = flow(inlet, component)
+            residual = abs(entering - sum(flow(s, component) for s in outlets))
+            limit = max(1e-9, 1e-4 * entering)
+            yield uid, component, residual, limit
+
+
 def _assess(candidate, problem, doc):
     results = doc["results"]
     results.pop("timestamp", None)
@@ -115,7 +156,15 @@ def _assess(candidate, problem, doc):
             if error > limit:
                 errors.append(Reason(code="balance_not_closed", params={"balance": name}, figures=[
                     figure.model_copy(update={"quantity": "error"}), _figure("tolerance", limit, ref="adapters.balance")]))
-    _, planned = _plan(problem)
+    rates, planned = _plan(problem)
+    four = len(problem.components) == FOUR_COMPONENTS
+    if four:
+        for uid, component, residual, limit in _component_balances(candidate, problem, doc):
+            figure = _figure("component_balance_error", residual, "mol/s", unit=uid)
+            figures.append(figure)
+            if residual > limit:
+                errors.append(Reason(code="balance_not_closed", params={"balance": component}, figures=[
+                    figure.model_copy(update={"quantity": "error"}), _figure("tolerance", limit, "mol/s")]))
     for t in problem.targets:
         stream = candidate.products[t.component]
         state = results["streams"][stream]
@@ -129,9 +178,17 @@ def _assess(candidate, problem, doc):
         figures.append(_figure("design_purity", goal, ref="synthesis.evaluate:_plan", stream=stream))
         # Non-neighbour leakage may change the middle cut. Never rank a
         # point off the common separation, even if all minima are met.
-        if x < t.purity or product.recovery.value < t.recovery or abs(x - goal) > PURITY_TOLERANCE:
+        planned_recovery = goal * rates[t.component] / fed
+        misses_recovery = four and abs(product.recovery.value - planned_recovery) > PURITY_TOLERANCE
+        if x < t.purity or product.recovery.value < t.recovery or abs(x - goal) > PURITY_TOLERANCE or misses_recovery:
             uid = next(s["from"]["unit"] for s in doc["streams"] if s["id"] == stream)
-            errors.append(Reason(code="not_converged", params={"unit": uid, "issue": "column_target_unreachable"}))
+            details = [product.purity, product.recovery,
+                       _figure("design_purity", goal, stream=stream),
+                       _figure("design_recovery", planned_recovery, stream=stream),
+                       _figure("minimum_purity", t.purity, stream=stream),
+                       _figure("minimum_recovery", t.recovery, stream=stream)] if four else []
+            errors.append(Reason(code="not_converged", params={"unit": uid, "issue": "column_target_unreachable"},
+                                 figures=details))
     return Rigorous(status="not_converged" if errors else "solved",
                     reasons=errors or [Reason(code="targets_met")], figures=figures, products=products, document=doc)
 
@@ -177,8 +234,75 @@ def _match(candidate, problem):
     return _solve(candidate, problem, doc)
 
 
+def _correct(doc, result, round_index):
+    """Vary the failing column's stage allocation while holding both specs."""
+    if result.status != "not_converged" or any(r.code == "balance_not_closed" for r in result.reasons):
+        return None
+    trial = copy.deepcopy(doc)
+    uid = result.reasons[0].params["unit"]
+    unit = next((u for u in trial["units"] if u["id"] == uid and u["type"] == "distillation_column"), None)
+    if unit is None:
+        return None
+    stages, feed = (unit["specs"][key] for key in ("number_of_stages", "feed_stage"))
+    if round_index == 1:
+        stages["value"] += 2
+        feed["value"] += 1
+    else:
+        feed["value"] = max(2, feed["value"] - 2)
+    return trial
+
+
+def _evaluate_four(comparison):
+    deadline = monotonic() + FOUR_SECONDS
+    problem = comparison.problem
+    candidates = comparison.candidates
+    docs = [_design(c, problem) if c.screening.status != "not_run" and not comparison.halted else None
+            for c in candidates]
+    results = [Rigorous(status="not_solved", reasons=comparison.halted) if comparison.halted else Rigorous()
+               for _ in candidates]
+    counts, seconds = [0] * len(candidates), [0.0] * len(candidates)
+    exhausted = [False] * len(candidates)
+    used = 0
+    for round_index in range(FOUR_ROUNDS):
+        for i, candidate in enumerate(candidates):
+            if docs[i] is None:
+                continue
+            start = monotonic()
+            if start >= deadline or used >= FOUR_ATTEMPTS:
+                exhausted[i] = True
+                if not counts[i]:
+                    results[i] = Rigorous(status="not_solved", reasons=[Reason(code="budget_used")])
+                continue
+            counts[i] += 1
+            used += 1
+            result = _solve(candidate, problem, docs[i])
+            seconds[i] += monotonic() - start
+            if not result.products:
+                result.figures.extend(_figure(key, u["specs"][key]["value"], unit=u["id"])
+                                      for u in docs[i]["units"] if u["type"] == "distillation_column"
+                                      for key in ("number_of_stages", "feed_stage"))
+            if result.products or not results[i].products:
+                results[i] = result
+            elif result.status == "not_converged":
+                results[i].reasons.extend(result.reasons)
+            elif any(reason.code == "budget_used" for reason in result.reasons):
+                exhausted[i] = True
+            if round_index + 1 < FOUR_ROUNDS:
+                docs[i] = _correct(docs[i], result, round_index + 1)
+    evaluated = []
+    for c, result, attempts, elapsed, stopped in zip(candidates, results, counts, seconds, exhausted):
+        result.figures.extend([_figure("attempts", attempts), _figure("elapsed_time", elapsed, "s")])
+        if stopped:
+            result.figures.append(_figure("deadline_reached", 1))
+        evaluated.append(c.model_copy(update={"validation": "not_validated", "rigorous": result,
+                                             "cost": Cost(), "verdict": Verdict()}))
+    return comparison.model_copy(update={"candidates": evaluated, "basis": None, "search": None})
+
+
 def evaluate(comparison: Comparison) -> Comparison:
     """Return a new comparison without dropping failed or screened-out candidates."""
+    if len(comparison.problem.components) == FOUR_COMPONENTS:
+        return _evaluate_four(comparison)
     if comparison.halted:
         return comparison.model_copy(deep=True)
     problem = comparison.problem
@@ -293,7 +417,8 @@ def cost_and_search(comparison: Comparison, *, operating_hours: float, capital_c
     basis = _basis(operating_hours, capital_charge)
     best = [c.model_copy(update={"cost": _price(c, basis, relative_uncertainty), "verdict": Verdict()})
             for c in comparison.candidates]
-    trials = [(i, _neighbours(c)) for i, c in enumerate(best) if c.cost.status == "costed"]
+    trials = [(i, _neighbours(c)) for i, c in enumerate(best)
+              if c.cost.status == "costed" and len(comparison.problem.components) == RIGOROUS_COMPONENTS]
     used = 0
     failed = [0] * len(best)
 

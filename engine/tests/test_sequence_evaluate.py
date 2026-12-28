@@ -109,7 +109,7 @@ def test_only_kept_ternary_candidates_and_no_halted_runs(monkeypatch):
     from test_sequences import case as alkane
     halted = screen(comparison("NRTL", 101325, "methanol", "ethanol", "water"))
     assert halted.halted
-    big = screen(generate(*alkane(4)))
+    big = screen(generate(*alkane(5)))
     data = case(1)
     data.candidates = [c for c in data.candidates if c.screening.status == "eliminated"]
     assert data.candidates
@@ -117,6 +117,51 @@ def test_only_kept_ternary_candidates_and_no_halted_runs(monkeypatch):
     assert evaluate.evaluate(halted) == halted
     assert all(c.rigorous.status == "not_solved" for c in evaluate.evaluate(big).candidates)
     assert evaluate.evaluate(data).candidates[0].rigorous.status == "not_solved"
+
+
+@pytest.mark.parametrize("seconds_per_attempt, rounds", [(11, 1), (0, 3)])
+def test_four_component_round_robin_and_budget(monkeypatch, seconds_per_attempt, rounds):
+    from opd_engine.synthesis.contract import Reason, Rigorous, Screening
+    from test_sequences import case as alkane
+
+    comparison = generate(*alkane(4))
+    for candidate in comparison.candidates:
+        candidate.screening = Screening(status="eliminated", reasons=[Reason(
+            code="clearly_worse", params={"best": "SEQ-1"}, figures=[
+                evaluate._figure(name, 1.0) for name in
+                ("screening_measure", "best_measure", "screening_error")])])
+    visits = []
+
+    def solve(candidate, problem, doc):
+        visits.append(candidate.id)
+        units = {u["id"]: u for u in doc["units"]}
+        rates, purities = evaluate._plan(problem)
+        for col in candidate.columns:
+            unit = units[col.unit]
+            assert unit["type"] == "distillation_column"
+            assert unit["specs"]["distillate_rate"]["value"] == pytest.approx(
+                sum(rates[c] for c in col.distillate))
+            if len(col.distillate) == 1:
+                assert unit["options"]["column_target_product"] == "distillate"
+                assert unit["specs"]["column_target_fraction"]["value"] == purities[col.distillate[0]]
+            elif len(col.bottoms) == 1:
+                assert unit["options"]["column_target_product"] == "bottoms"
+                assert unit["specs"]["column_target_fraction"]["value"] == purities[col.bottoms[0]]
+            else:
+                assert unit["options"]["column_target_component"] == problem.components[1]
+                assert 0 < unit["specs"]["column_target_fraction"]["value"] < 0.51
+        return Rigorous(status="not_converged", reasons=[Reason(
+            code="not_converged", params={"unit": "T-1", "issue": "column_target_unreachable"})])
+
+    monkeypatch.setattr(evaluate, "_solve", solve)
+    monkeypatch.setattr(evaluate, "monotonic", lambda: seconds_per_attempt * len(visits))
+    answer = evaluate.evaluate(comparison)
+    Comparison.model_validate(answer.to_dict())
+    assert visits == [c.id for c in comparison.candidates] * rounds
+    assert all(c.validation == "not_validated" and c.rigorous.status == "not_converged"
+               for c in answer.candidates)
+    assert all(any(f.quantity == "attempts" and f.value == rounds for f in c.rigorous.figures)
+               for c in answer.candidates)
 
 
 def test_close_boilers_match_middle_purity_even_when_recoveries_differ():

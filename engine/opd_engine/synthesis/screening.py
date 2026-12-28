@@ -156,13 +156,16 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=N
         return [], Reason(code="shortcut_failed", params={"unit": unit, "issue": issue.code})
     results = result.document["results"]
     plan = utilities(result.document, {})
-    if not plan["complete"]:
+    if not plan["complete"] and len(comparison.problem.components) != 4:
         return [], Reason(code="screening_not_possible", params={"issue": plan["issues"][0].code})
-    # The price list is per 8000 h; the ratio of two sequences does not depend on the hours.
-    figures = [_figure("screening_measure", plan["totals"]["annual_cost"]["value"], "USD/year", "utilities.utilities")]
+    figures = []
     for column in candidate.columns:
         figures += [_figure(name, results["units"][column.unit][name]["value"], of, ref, unit=column.unit)
                     for name, of in (("reboiler_duty", "W"), ("stages", "1"), ("reflux_ratio", "1"))]
+    if not plan["complete"]:
+        return figures, Reason(code="screening_not_possible", params={"issue": plan["issues"][0].code})
+    # The price list is per 8000 h; the ratio of two sequences does not depend on the hours.
+    figures.insert(0, _figure("screening_measure", plan["totals"]["annual_cost"]["value"], "USD/year", "utilities.utilities"))
 
     ports = {(s["from"]["unit"], s["from"]["port"]): s["id"] for s in candidate.document["streams"]}
     P = comparison.problem.pressure

@@ -2432,3 +2432,47 @@ case. No reference scoring limits apply yet. When a complete original is
 available, record limits based on its reported precision, model settings and
 ranking gaps before replay. Until then all four-component results are
 not validated.
+
+Offline runs (added after the first run): the replay script may give each
+tree its own process and 240 s in place of the 55 s interactive budget. The
+rounds, attempts per tree and acceptance limits stay unchanged.
+
+## D978 - Prospective minimum-boilup check against Ghadrdan Table 1 (T1511)
+
+Compare the five simple trains in Fig. 1 by topology. Use the same equimolar
+alcohols, saturated-liquid fresh feed, and 95% component recovery basis.
+Use Underwood minimum vapor flow, with saturated-liquid column feeds and
+constant molar overflow on the shortcut basis. For each cut, use
+`V_min = (R_min + 1) D`, with that column's own distillate flow `D`.
+Divide each minimum rate and their sum by the original train feed.
+Include no finite-reflux factor,
+energy duty, cost, or Kaibel result. Do not substitute a per-column key
+recovery for a final recovery. If the publication does not specify the
+allocation of impurities, use the D977 adjacent transfer allocation with
+each interior component's 5% loss split equally between its neighbours and
+each end component's loss assigned to its sole neighbour. Use this
+allocation without the numerical margin for the shortcut check only.
+Treat any unreported pressure or volatility settings as an explicit
+model assumption. Use the cited bundled NRTL fits at 101325 Pa if the
+published volatility basis cannot be recovered. The comparison is then
+conditional on that basis.
+
+For each of the 15 column values and five train totals, allow 5% of its
+printed normalized value plus 0.00005 for final-digit rounding. The
+relative term is a prospective model allowance for using representative
+constant volatilities and a documented allocation of non-key leakage.
+It is not a confidence interval. Also require specified final recovery
+and material closure on the common shortcut allocation. The order is
+reproduced within resolution only if every value passes, the winner
+group matches, and every pair distinguishable in the source keeps the
+same order and remains distinguishable in the replay. For both sets, use
+D772's root-sum-square rule with the above allowances for each train as
+the absolute bands. Pairs within that combined band have no required
+order. Report whether the raw order also agrees.
+
+For the separate unvalidated D977 rigorous demonstrations, compare
+qualifying reboiler totals using the same D772 rule with a deliberately
+conservative 30% screening band per total (D770). This is a reporting
+assumption for the engineering run. It does not validate a duty or
+provide a calibrated uncertainty. Fewer than two qualifying rows give
+no pairwise ranking.

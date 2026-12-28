@@ -2,7 +2,7 @@ import { BoxGeometry, BufferAttribute, Color, CylinderGeometry, EdgesGeometry, M
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Axis, Solid, Tone } from "./model";
 
-export type Palette = Record<Tone | "line" | "accent" | "background" | "grid" | "person", string>;
+export type Palette = Record<Tone | "line" | "pipe" | "accent" | "background" | "grid" | "person", string>;
 
 const TURN: Record<Axis, Matrix4> = {
   x: new Matrix4().makeRotationZ(-Math.PI / 2),

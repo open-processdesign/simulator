@@ -33,6 +33,8 @@ from .diagrams import DiagramError, _issue
 from .adapter import Severity
 
 STAGE_HEIGHT, END_HEIGHT = 0.6, 4.0
+#: Pipe of a stream whose diameter nobody has given.
+LINE = 0.15
 TUBE, PITCH, FILLED, SLENDER = 0.01905, 0.0254, 0.85, 5.0
 _RANK = ("calculated", "entered", "schematic")
 
@@ -281,6 +283,19 @@ class _Unit:
         return {"unit": self.unit["id"], "type": kind, "shape": shape, "count": 1, "parts": [], **answer}
 
 
+def _lines(doc: dict[str, Any], units: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Diameter of the pipe of every stream (T1546): that of the pipe unit or manifold branch at one of its ends, else a fixed size, marked."""
+    out = []
+    for s in doc.get("streams", []):
+        found = None
+        for end in ("from", "to"):
+            port, unit = s[end].get("port"), units.get(s[end]["unit"]) or {}
+            name = "pipe_diameter" if unit.get("type") == "pipe" else f"line_diameter_{port}" if unit.get("type") == "line_manifold" else None
+            found = found or (name and _Unit.known((unit.get("specs") or {}).get(name) or {}, "entered", "input"))
+        out.append({"stream": s["id"], "diameter": found or _dim(LINE, "m", "schematic", "typical")})
+    return out
+
+
 def plant_dimensions(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
     """Shape and dimensions of every unit; without results only inputs and fixed sizes. Never raises for bad input."""
     from .costing import costing
@@ -293,4 +308,4 @@ def plant_dimensions(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, 
         items = [_Unit(u, (results.get("units") or {}).get(u["id"]) or {} if solved else {}, [r for r in rows if r["unit"] == u["id"]]).run() for u in units]
     except DiagramError as exc:
         return {"ok": False, "solved": solved, "plant_items": [], "issues": [_issue(Severity.ERROR, exc.code, **exc.params)]}
-    return {"ok": True, "solved": solved, "plant_items": items, "issues": []}
+    return {"ok": True, "solved": solved, "plant_items": items, "plant_lines": _lines(doc, {u["id"]: u for u in units}), "issues": []}

@@ -1357,3 +1357,13 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     from .design.equipment import compare
 
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+def compare_absorber(request: dict[str, Any]) -> dict[str, Any]:
+    """D990 opt-in comparison of a refrigerated binary column and solvent loop."""
+    from .synthesis.absorber import compare
+
+    return compare(request)
+
+
+def compare_absorber_json(request_json: str) -> str:
+    return json.dumps(compare_absorber(json.loads(request_json)), allow_nan=False)

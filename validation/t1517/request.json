@@ -1,0 +1,57 @@
+{
+  "components": [
+    {
+      "id": "propane",
+      "name": "Propane",
+      "cas": "74-98-6"
+    },
+    {
+      "id": "pentane",
+      "name": "n-Pentane",
+      "cas": "109-66-0"
+    }
+  ],
+  "solvent": {
+    "id": "decane",
+    "name": "n-Decane",
+    "cas": "124-18-5"
+  },
+  "thermo": {
+    "package": "PR"
+  },
+  "feed_temperature": 330,
+  "feed_pressure": 500000,
+  "feed_rate": 50,
+  "feed_light_fraction": 0.7,
+  "targets": [
+    {
+      "purity": 0.91,
+      "recovery": 0.84
+    },
+    {
+      "purity": 0.69,
+      "recovery": 0.83
+    }
+  ],
+  "ordinary": {
+    "pressure": 450000,
+    "stages": 3,
+    "feed_stage": 2,
+    "distillate_rate": 31.996132320226266,
+    "light_purity": 0.9216524112411424,
+    "reflux_min": 1.0,
+    "reflux_max": 2.5
+  },
+  "absorber_pressure": 450000,
+  "absorber_stages": 5,
+  "stripper_pressure": 455000,
+  "stripper_stages": 7,
+  "stripper_feed_stage": 4,
+  "stripper_reflux": 1.5,
+  "recycle_rate": 20,
+  "makeup_rate": 0.14620040080189756,
+  "lean_temperature": 303,
+  "rich_temperature": 340,
+  "pump_efficiency": 0.75,
+  "solvent_price": 0.2
+}

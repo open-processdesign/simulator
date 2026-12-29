@@ -410,3 +410,41 @@ when sizes and prices are available. Cost search keeps these paired designs
 fixed. The Sequences interface lacks the opt-in control, phase evidence,
 paired utility and capital results, and a way to open the alternate flowsheet
 from the comparison. See [D985 replay and limits](../validation/t1516/README.md).
+
+### Absorber and stripper for a refrigerated binary split (D990)
+
+Call `compare_absorber(request)` or `compare_absorber_json(request_json)`
+in `opd_engine.runtime`. This separate opt-in entry point takes a complete
+request and returns the ordinary column and, if offered, the solvent
+alternative. [Complete request](../validation/t1517/request.json)
+
+- List the two molecular `components` in light-to-heavy order, a distinct
+  pure `solvent`, and the common `thermo` package. Use the component IDs in
+  any property parameters. Supply `feed_temperature` in K, `feed_pressure`
+  in Pa, `feed_rate` in mol/s, `feed_light_fraction`, and the two `targets`
+  (minimum molar `purity` and fresh-feed `recovery`).
+- Set `ordinary.pressure` (Pa), `stages`, `feed_stage`, `distillate_rate`
+  (mol/s), `light_purity`, `reflux_min` and `reflux_max`. Set absorber and
+  stripper pressures (Pa) and stages, the `stripper_feed_stage` and
+  `stripper_reflux`, the `recycle_rate` and `makeup_rate` (mol/s),
+  `lean_temperature` and `rich_temperature` (K), and `pump_efficiency`.
+  The recycle setpoint is the total stripper bottoms molar rate.
+- Optionally supply `solvent_price` (USD/mol), `operating_hours` (default
+  8000 h/year) and `relative_uncertainty` (default 0.10). A missing price
+  leaves the annual operating cost verdict undecided.
+
+The refrigeration gate checks the solved total condenser against the default
+utility catalogue at a 10 K approach. Refrigeration and refrigerated water
+both qualify. Cooling water returns `refused`. A failed solve or unavailable
+condenser service returns `unresolved`. The feed must be at least 99 mol%
+vapour. Each route returns its OPD document, engine issue codes, and
+available product and utility results. The alternative reports solvent
+recovery, loss in each product and make-up. An `unmatched` result supplies
+the solved routes for adjusting the submitted designs. The `matched`
+result checks full-stream purities, fresh-feed recoveries and relative
+product rates within 0.005 and applies D772 to annual operating cost when
+both utility plans and the solvent price are available.
+
+The Sequences interface needs inputs for the solvent and both designs, a
+paired product and balance display, and controls for viewing the two OPD
+flowsheets and their utility and solvent costs. [Engineering replay](../validation/t1517/README.md)

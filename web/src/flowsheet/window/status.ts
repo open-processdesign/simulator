@@ -1,12 +1,16 @@
 import type { TFunction } from "i18next";
 import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet, Unit } from "@/opd/types";
+import { unitDef } from "../catalog";
 import { missingInputs, specGroups } from "../missingInputs";
 import { issueText } from "../SidePanel";
 import { issuesForUnit } from "../useIssues";
 
 /** One thing that keeps a unit from being calculated, and where in its window it is put right. */
-export interface Todo { text: string; fields: string[]; port?: string }
+export interface Todo { text: string; fields: string[]; port?: string; /** Put right by another property method, not in the window. */ method?: true }
+
+/** Issues of a unit that its property method causes. */
+const METHOD = new Set(["multiphase_package", "gibbs_requires_ideal", "brine_method"]);
 
 const inputName = (t: TFunction, name: string) => name.startsWith("split_")
   ? t("flowsheet.split_to", { port: t(`flowsheet.ports.${name.slice(6)}`) })
@@ -23,6 +27,9 @@ export function unitTodo(t: TFunction, unit: Unit, doc: Flowsheet, issues: Engin
   const todo = issuesForUnit(unit.id, doc, issues).filter((i) => i.severity === "error").map((issue): Todo => {
     const { spec, option, port } = issue.params ?? {};
     if (issue.code === "missing_spec") return missing(String(spec ?? "").split(" / "));
+    if (issue.code === "choose_component") return missing([String(option)]);
+    if (METHOD.has(issue.code)) return { text: issueText(t, issue), fields: [], method: true };
+    if (issue.code === "multistream_open") return { text: issueText(t, issue), fields: unitDef(unit.type)!.outlets.map((p) => `outlet_temperature_${p.replace(/_out$/, "")}`) };
     if (issue.code === "unconnected_port") return { fields: [], port: String(port), text: t("equipment_window.unconnected", { port: t(`flowsheet.ports.${port}`) }) };
     if (issue.code === "split_needs_one_open_outlet") return { text: issueText(t, issue), fields: missingInputs(unit, doc, [issue]) };
     return { text: issueText(t, issue), fields: [spec, option].filter((x) => typeof x === "string") };

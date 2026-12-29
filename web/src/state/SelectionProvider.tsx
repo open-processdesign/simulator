@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Selection = { kind: "unit" | "stream"; id: string } | null;
 
-/** Tabs of the settings window; without one the window opens on what is special to the unit, or on the inputs while one is missing. */
+/** Tabs of the settings window; without one the window opens on the first tab. */
 export type SettingsTab = "inputs" | "specific" | "results" | "drawing";
 export type SettingsTarget = NonNullable<Selection> & { tab?: SettingsTab };
 

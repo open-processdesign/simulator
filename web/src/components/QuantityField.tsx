@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { InputRow } from "./InputTable";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { NumberReading, useNumberReading } from "@/components/NumberReading";
@@ -13,7 +14,7 @@ import { useUnits } from "@/units/UnitSetProvider";
  * and is shown and typed in the user's unit set. Accepts a decimal comma; commits on blur or
  * Enter; empty clears the value.
  */
-export function QuantityField({ label, name, field = name, value, onCommit, suffix, compact = false, disabled = false }: {
+export function QuantityField({ label, name, field = name, value, onCommit, suffix, compact = false, disabled = false, row = false }: {
   label: string;
   name: string;
   /** What the engine calls this input when it is missing, where that is not `name`. */
@@ -23,6 +24,7 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
   /** Unit to show instead of the one of `name`, where it depends on other inputs. */
   suffix?: string;
   compact?: boolean;
+  row?: boolean;
   disabled?: boolean;
 }) {
   const { i18n } = useTranslation();
@@ -46,9 +48,7 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
     onCommit(units.fromDisplay(name, parsed));
   };
 
-  return (
-    <div className={cn("flex items-center gap-2", compact ? "" : "justify-between")}>
-      <label htmlFor={id} className="text-sm text-muted">{label}</label>
+  const control = (
       <div
         className={cn(
           "relative flex h-7 items-center rounded-sm border bg-surface focus-within:shadow-[var(--opd-focus)]",
@@ -60,16 +60,22 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
           data-field={field}
           inputMode={NUMBER_KEYPAD}
           disabled={disabled}
+          aria-label={row ? label : undefined}
           aria-invalid={invalid}
           value={text}
           onChange={(e) => { setText(e.target.value); setTyped(e.target.value); }}
           onBlur={commit}
-          onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-          className="num w-28 bg-transparent px-2 text-right text-sm outline-none focus-visible:shadow-none"
+          onKeyDown={(e) => e.key === "Enter" && !e.currentTarget.closest(".settings-window") && e.currentTarget.blur()}
+          className={cn("num bg-transparent px-2 text-right text-sm outline-none focus-visible:shadow-none", row ? "w-full min-w-0" : "w-28")}
         />
         <span className="num min-w-12 whitespace-nowrap border-l border-border px-1.5 text-xs text-muted">{unit}</span>
         <NumberReading typed={typed} />
       </div>
-    </div>
   );
+
+  if (row) return <InputRow label={label}>{control}</InputRow>;
+  return <div className={cn("flex items-center gap-2", compact ? "" : "justify-between")}>
+    <label htmlFor={id} className="text-sm text-muted">{label}</label>
+    {control}
+  </div>;
 }

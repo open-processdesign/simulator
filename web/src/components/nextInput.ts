@@ -22,11 +22,10 @@ export function goToNextInput(next: NextInput, setSelection: (s: Selection) => v
   }
 }
 
-/** The first empty one of these inputs on the page, or the choice that brings it, where the form shows none yet. */
+/** The first empty visible field that satisfies one of the missing specifications. */
 export function emptyInput(places: Element[], fields: string[]): HTMLInputElement | undefined {
   const all = (selector: string) => places.flatMap((place) => [...place.querySelectorAll<HTMLInputElement>(selector)]);
-  return all("input[data-field]:enabled").find((input) => fields.includes(input.dataset.field!) && input.value.trim() === "")
-    ?? all("input[data-choice]:enabled").find((input) => fields.includes(input.dataset.choice!));
+  return all("input[data-field]:enabled").find((input) => fields.includes(input.dataset.field!) && input.value.trim() === "");
 }
 
 /** Puts the cursor into the first empty one of these inputs, in the settings window or the side panel; else shows what is missing. */

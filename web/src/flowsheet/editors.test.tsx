@@ -46,7 +46,7 @@ describe("feeds in mass (T140B)", () => {
       const st = now.streams.find((s) => s.id === feed.id)!.state!;
       return st.molar_flow!.value * meanMolarMass(st.mole_fractions!, doc.components)!;
     };
-    fireEvent.click(screen.getByRole("radio", { name: "Mass" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Basis" }), { target: { value: "mass" } });
     const before = mass();
     type(a.name, "0.9");
     type(b.name, "0.1");

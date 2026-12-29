@@ -6,8 +6,9 @@ import { pruneSubs, putInSheet, type Subflowsheet } from "@/subflowsheets/model"
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
 import { detachedFeedState, filterFeedComponents, withDetachedFeedState } from "./feedState";
-import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type KValue, type Thermo, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
+import { hasAutomaticMethod, makeId, withAutomaticMethod, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type KValue, type Thermo, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 import { retag } from "./tags";
+import { applyPackage, enteredPressure, methodSuggestion } from "./propertyMethod";
 
 type StateField = "temperature" | "pressure" | "molar_flow" | "vapor_fraction";
 export type Endpoint = { unit: string; port: string };
@@ -23,6 +24,7 @@ export type FlowsheetAction =
   | { type: "remove_component"; id: string }
   /** `henry` also sets the dissolved gases. */
   | { type: "set_package"; package: ThermoPackage; henry?: string[] }
+  | { type: "choose_automatic_package" }
   /** Dissolved gases that follow Henry's law. */
   | { type: "set_henry"; components: string[] }
   /** Gives a unit its own property method, or takes it away. */
@@ -163,6 +165,27 @@ export const defaultPosition = (index: number) => ({ x: 80 + 160 * index, y: 120
 
 /** Pure reducer over the OPD document; the UI never edits the document any other way. */
 export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flowsheet {
+  if (action.type === "choose_automatic_package") {
+    return doc.assignment ? doc : applyAutomaticMethod(withAutomaticMethod(doc, true));
+  }
+  const edited = editFlowsheet(doc, action);
+  if (action.type === "set_package") return withAutomaticMethod(edited, false);
+  if (action.type === "replace" || edited === doc || !hasAutomaticMethod(doc)) return edited;
+  // Replacing drawing data also preserves editor preferences.
+  const next = withAutomaticMethod(edited, true);
+  if (next.components !== doc.components ||
+      ((next.units !== doc.units || next.streams !== doc.streams) && enteredPressure(next) !== enteredPressure(doc))) {
+    return applyAutomaticMethod(next);
+  }
+  return next;
+}
+
+function applyAutomaticMethod(doc: Flowsheet): Flowsheet {
+  const suggestion = methodSuggestion(doc);
+  return suggestion ? { ...doc, thermo: applyPackage(doc.thermo, suggestion.package, suggestion.henry ?? []) } : doc;
+}
+
+function editFlowsheet(doc: Flowsheet, action: Exclude<FlowsheetAction, { type: "choose_automatic_package" }>): Flowsheet {
   switch (action.type) {
     case "add_component": {
       if (doc.components.some((c) => c.cas === action.cas)) return doc;
@@ -215,7 +238,10 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "set_unit_thermo":
       return mapUnit(doc, action.id, ({ thermo: _, ...unit }) => (action.thermo ? { ...unit, thermo: action.thermo } : unit));
     case "in_unit":
-      return mapUnit(doc, action.id, (unit) => (unit.thermo ? { ...unit, thermo: flowsheetReducer({ ...doc, thermo: unit.thermo }, action.action).thermo } : unit));
+      return mapUnit(doc, action.id, (unit) => {
+        if (!unit.thermo || action.action.type === "choose_automatic_package") return unit;
+        return { ...unit, thermo: editFlowsheet({ ...doc, thermo: unit.thermo }, action.action).thermo };
+      });
     case "set_enthalpy": {
       const { enthalpy: _, ...thermo } = doc.thermo;
       return { ...doc, thermo: action.package ? { ...thermo, enthalpy: action.package } : thermo };
@@ -223,7 +249,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "set_k_values":
       return { ...doc, thermo: { ...doc.thermo, k_values: action.rows } };
     case "set_package":
-      return { ...doc, thermo: { ...doc.thermo, package: action.package, ...(action.henry ? { henry_components: action.henry } : {}) } };
+      return { ...doc, thermo: applyPackage(doc.thermo, action.package, action.henry) };
     case "set_henry":
       return { ...doc, thermo: { ...doc.thermo, henry_components: action.components } };
     case "set_binary": {
@@ -367,7 +393,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
     case "add_feed_component": {
       if (!doc.units.some((u) => u.id === action.id && u.type === "feed")) return doc;
       const entry = action.component;
-      const next = "cas" in entry ? flowsheetReducer(doc, { type: "add_component", ...entry }) : doc;
+      const next = "cas" in entry ? editFlowsheet(doc, { type: "add_component", ...entry }) : doc;
       const component = next.components.find((c) => "cas" in entry ? c.cas === entry.cas : c.id === entry.id);
       if (!component) return doc;
       return mapFeedState(next, action.id, (st) => ({

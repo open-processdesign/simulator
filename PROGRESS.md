@@ -3706,3 +3706,52 @@ A fold at every calculation step shows the range of use with its source, what el
   style when the browser had dropped the file. Only sheets that declare such a
   font are left out now.
 - The build stops when a file that index.html loads is not in the list.
+## 2026-12-29 - T1553, equipment input windows - ChatGPT
+
+- D998 puts solve inputs on the first tab, open connection rows below them,
+  and current results last. Entering an alternative replaces the old value in
+  one edit. Required blanks show what is missing. Sizing and rating holds the
+  optional design editors, available profiles and engine equipment cost.
+  Equipment drawing retains the symbol controls.
+- Exercised all 64 catalogue types across pressure, mixing, thermal, separation,
+  reaction, solids and the remaining models. Conditional model specifications
+  stay with their modes. Rated machines and other models whose curves are
+  solve inputs retain those data on the first tab. Heat exchanger geometry is
+  under Sizing and rating. The operating U and area pair is editable on Inputs.
+  Component search is available in the equipment that needs components.
+- The local ethanol–water shortcut case converged in under 2 s with a
+  111457.5 Pa pump discharge and a 343.15 K heater outlet. Molar flow closed
+  to 277.77778 mol/s.
+  The engine warned about missing binary parameters, the liquid-water heat
+  correction and two liquid phases. The more demanding 12-stage trial ran
+  beyond two minutes and was stopped. The workflow result is not validated.
+- TypeScript, 156 focused Vitest tests, production build and budget passed.
+  Gzipped startup and largest measured locale were 418/420 kB and 177/180 kB.
+  Playwright discovered the browser test. Saved templates were not edited.
+- Claude ran the browser tests with the real engine (11 passed) and gave the
+  condenser temperature of a column its unit. The distillate of the test case
+  is purer than the azeotrope, which the shortcut method does not see. With a
+  water recovery of 0.98 the method finds no minimum reflux (Peng-Robinson
+  without a binary parameter).
+- Next / blockers - the second round belongs to Claude Duet (T1454 on).
+  T1554 records the missing specification modes from the supplied examples
+  and the remaining comparison work.
+
+## 2026-12-29 - T1555, automatic property method - ChatGPT
+
+- D1050 applies the existing T101 rule in the flowsheet edit. Automatic
+  selection follows the components and highest entered absolute pressure,
+  and shares the package and Henry option update with manual selection.
+  The optional `drawing.auto_thermo` marker survives file and draft saves.
+  The status bar and explorer link to the reason and existing warnings.
+- Ethanol and water select NRTL. Benzene and toluene select Peng–Robinson.
+  The functional NRTL feed replay converged at 298.15 K, 101325 Pa and
+  277.7778 mol/s with mole fractions 0.1 ethanol and 0.9 water. The existing
+  equipment-window case also converged with NRTL, giving 111457.5 Pa at
+  the pump outlet and 343.15 K at the heater outlet. These results are
+  not validated against published data.
+- TypeScript, 192 Vitest tests, eight saved-schema checks, the production
+  build and budget passed. The gzip budget was 414/420 kB at startup and
+  177/180 kB for the measured locale texts. Saved templates and existing
+  PR expectations required no changes.
+- Claude ran ten browser tests with the real engine, with save and reopen: passed.

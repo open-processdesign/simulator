@@ -194,8 +194,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["notes"],
-      "description": "Layers, notes, callouts and dimensions of the drawing; never process data.",
+      "description": "Drawing and editor settings; ignored by the solver.",
       "properties": {
+        "auto_thermo": { "const": true, "description": "Follow the browser's property-method recommendation. Absence means manual selection." },
         "layers": { "type": "object", "additionalProperties": false,
           "properties": { "equipment": { "$ref": "#/$defs/layer" }, "pipes": { "$ref": "#/$defs/layer" },
             "instruments": { "$ref": "#/$defs/layer" }, "notes": { "$ref": "#/$defs/layer" } } },

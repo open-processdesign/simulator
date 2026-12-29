@@ -3591,9 +3591,6 @@
       "adsorption_end": ["End of adsorption", "Adsorpsiyonun sonu"],
       "adsorbent_mass": ["Bed", "Yatak"]
     },
-    "none_label": {
-      "bed_thermal": ["Adiabatic", "Adyabatik"]
-    },
     "categories": {
       "solids": ["Solids", "Katılar"]
     },
@@ -4873,5 +4870,13 @@
     "used_elsewhere": ["{{name}} was removed from this feed. It is used elsewhere in the process.", "{{name}} bu beslemeden çıkarıldı. Prosesin başka bir yerinde kullanılıyor."],
     "flashing": ["Calculating feed…", "Besleme hesaplanıyor…"],
     "flash_failed": ["The feed calculation failed with the current inputs and property method.", "Besleme hesabı mevcut girdiler ve özellik yöntemiyle başarısız oldu."]
+  },
+  "equipment_window": {
+    "one_spec": ["Enter only one of the following.", "Aşağıdakilerden yalnızca birini girin."],
+    "sizing": ["Sizing and rating", "Boyutlandırma ve performans"]
+  },
+  "automatic_method": {
+    "label": ["Automatic", "Otomatik"],
+    "choose": ["Choose automatically", "Otomatik seç"]
   }
 }

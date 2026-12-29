@@ -3545,3 +3545,56 @@ reopening. The solve must converge and return the specified temperature,
 pressure, flow and composition within the precision of the displayed digits.
 The case checks the workflow and unit conversions. No matched published
 thermodynamic output was supplied, so preview properties remain not validated.
+
+<a id="D998"></a>
+## D998 - Equipment input windows (T1553)
+
+Open the specifications first. Use the feed window's table and the saved
+OPD fields. For mutually exclusive specifications, entering a value replaces
+the previous value in one undoable edit. Clearing a value leaves the group
+empty. Use the engine's existing defaults and checks, and preserve locked
+assignment inputs. Display current results after the connections. Keep curves,
+geometry and other data needed by a selected solver mode accessible from
+its window.
+
+The functional replay uses Peng–Robinson, a 25 °C, 1 atm feed of
+1000 kmol/h with mole fractions 0.1 ethanol and 0.9 water, a 1.1 atm pump
+with efficiency 1, a 70 °C heater and a shortcut column at 1 atm. Specify
+ethanol and water as the light and heavy keys, recoveries of 0.95 and
+0.999, respectively, and a reflux factor of 1.5. The shortcut method does
+not see the azeotrope, so this distillate (about 99 mol% ethanol) is not a
+real separation at 1 atm; the case only tests the windows.
+Accept a converged flowsheet with the four equipment windows used,
+the entered pressures and heater temperature within 1 Pa and 0.01 K,
+and outlet molar flows closing to within 0.01 mol/s of the feed. This
+exercises form routing and conversion. It is not a published comparison
+of the calculated equipment or separation results.
+
+<a id="D1050"></a>
+## D1050 - Automatic property method (T1555)
+
+New user-created processes follow the existing T101 recommendation whenever
+the component list or highest entered absolute pressure changes. Use the
+stream states, detached feed states and absolute-pressure equipment specs
+in pascals. Apply the package and suggested Henry components in the same
+history edit. With no recommendation, retain the current package. Show
+the existing recommendation and binary-parameter warnings.
+
+A manual package choice clears automatic mode. The Thermodynamics page
+can turn it back on. Store optional `drawing.auto_thermo: true` in the
+browser-only drawing record. Older site versions read the selected package
+from the same place and the engine ignores the drawing record.
+Documents without the marker retain their saved method.
+Opening a file retains the saved package, and assignments keep their
+method locked. Resolve the method synchronously before the run receives
+the edited document.
+
+The functional checks expect NRTL for ethanol and water, Peng-Robinson
+for benzene and toluene, and the existing Henry recommendation for water
+and hydrogen at 101,325 Pa. At 1,500,000 Pa the water and hydrogen case
+must switch to Peng-Robinson and retain its pressure-related warning.
+For the ethanol and water browser run, check convergence and compare the
+stream with the entered 298.15 K, 101,325 Pa, 1,000 kmol/h and mole
+fractions 0.1 and 0.9 to the displayed precision. These checks verify
+selection, editing and file compatibility. Calculated properties are
+not validated against a published reference by this task.

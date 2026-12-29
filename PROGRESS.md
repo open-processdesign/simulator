@@ -3628,3 +3628,37 @@ A fold at every calculation step shows the range of use with its source, what el
   The browser lacks the request, decision display and candidate-opening
   controls. See validation/t1519.
 
+## 2026-12-29 - T1521, distillation sequence screen - ChatGPT
+
+- D995 fixes report order, filters, three selections, phone layout, and
+  on-demand details for larger sets. Every listed candidate has open
+  and save actions for its supplied document, including rejected rows.
+  The validated filter has zero matches because the contract holds no
+  per-candidate published validation result.
+- The six-alkane engine smoke check returned 42 distinct sequences in
+  9.7 s. First split counts were 14, 5, 4, 5 and 14 in light-to-heavy
+  cut order. There were 40 undecided and 2 rejected rows, each with a
+  document containing five shortcut columns and six components.
+- Added a synthetic 42-tree fixture, component tests, and a 390 px
+  Playwright case using the six-alkane feed. Checked all 15 new keys
+  across all 15 locales for UTF-8, unique JSON keys and placeholders.
+  Estimated gzip growth for the English and Turkish chunks was 191 and
+  238 bytes, respectively. See docs/SEQUENCE_SCREEN.md.
+- Next / blockers - CI must run the type check, Vitest, browser and
+  production bundle checks. Node and the web dependencies were absent
+  in this worktree. Published validation remains open. The form has no
+  bounded trial settings or heat-integration inputs.
+## 2026-12-29 - T1540, general design study - ChatGPT
+
+- D993 records the transfer check from HDA to acetone recovery from air using
+  the saved water absorber-stripper. The study maps reuse, family-specific
+  changes and missing evidence from the brief through candidate export.
+- The T1539 long replay took 19 solves and 407 seconds. Coupled rigorous
+  columns used 164 seconds and failed purge trials used 202 seconds. Both
+  sized HDA routes satisfy the brief and remain partial and not validated.
+- Documentation only. Checked the worktree engine import, local references
+  and document diff. No simulations or pytest runs.
+- Next / blockers - maintainer handoff. Recommend one bounded pilot conditional
+  on matched published data, with higher-reflux and purge convergence, full
+  relevant cost coverage and browser brief, progress, comparison and project
+  controls still open. See docs/GENERAL_DESIGN.md.

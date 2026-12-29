@@ -3425,3 +3425,38 @@ extractive probes use a nominal pure-solvent blend based on the seeded
 circulation and make-up. Actual recycle composition is reported by the
 flowsheet solve.
 
+## D995 - Distillation sequence browser (T1521)
+
+List all candidates from the engine report in report order, including
+rejections and budget stops. The standard binary trees yield 2, 5, 14
+and 42 candidates for three through six components. Preserve the engine's
+ordering and verdicts. Filter by verdict, first split, text in candidate
+reasons, and evidence (all, rigorously solved, or validated only). Combine
+filters, show the number of matches and the total, and keep selections
+when a filter hides them. A rigorous solve alone cannot establish
+validation. The current contract has no positive, per-candidate published
+comparison result, so mark each candidate and show zero validated matches.
+
+Compare up to three selected candidates in report order, side by side when
+space permits and stacked on a phone. Keep the familiar detailed cards for
+up to five candidates. Larger sets use a compact list with the sequence,
+verdict, validation, actions and expandable evidence. Mount drawings and
+numerical detail only when expanded or compared. Keep documents supplied
+with the engine response and use the existing open and save paths, including
+for rejected candidates. Open and save prefer the rigorous document when
+present, with the shortcut still available to open from details. Use the
+existing language chunks and design tokens. No engine budget or calculation
+changes. Exercise the display with a synthetic six-component fixture and
+the real browser at phone width. Published validation is outside the scope
+of the fixture and remains open.
+<a id="D993"></a>
+## D993 - Bounded transfer study for general design (T1540)
+
+Use the recorded T1539 timings and the saved acetone absorber-stripper route
+to assess reuse. The measured cost is 19 adapter calls in 407 seconds, with
+164 seconds in rigorous column loops and 202 seconds in failed purge trials.
+Retain the D992 verdict of partial and not validated. Recommend one bounded
+template-based pilot conditional on matched references, with reliable rigorous
+solves and complete relevant cost coverage before extending the scope. Stop at
+template screening if the evidence or agreed runtime gate cannot be met. See
+[the study](docs/GENERAL_DESIGN.md).

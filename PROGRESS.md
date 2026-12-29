@@ -3440,3 +3440,26 @@ A fold at every calculation step shows the range of use with its source, what el
   are not validated. A matched independent reference remains open, and the
   Sequences interface lacks multiple-feed and product-group controls and
   grouped results. See validation/t1515.
+
+## 2026-12-29 - T1516, feed flash before the direct train - ChatGPT
+
+- D985 fixes the phase screen and product, balance and cost limits. The
+  opt-in adiabatic flash sends liquid to the original first-column feed
+  tray and vapour one tray above it. The earlier bypass overran the
+  light-product impurity allowance at the tight pentane slate.
+- The matched pentane / hexane / heptane replay meets the common products
+  within 1.31e-7 for purity and recovery. The largest overall component
+  error with the flash is 8.74e-6 mol/s. The bill decreases by USD 256.44
+  per year inside a USD 203,661.81 D772 band. Estimated module capital
+  increases by USD 47,384.48.
+- The saturated-liquid propane feed is refused. Its 2% vapour counterpart
+  passes the phase gate, but its baseline first column fails with negative
+  stage flow. Both outcomes are in the replay.
+- The legacy generation and screening payloads match the pre-change
+  payloads exactly. All 135 other affected regression tests passed, and
+  all seven flash tests passed after fixing the routing test failure. The
+  three-case Windows engineering replay passed.
+- Next / blockers - maintainer commit. T1516 stays partial and results are
+  not validated. A matched published case and a converged propane baseline
+  remain open. The Sequences interface needs a flash control, paired
+  evidence and a way to open the alternative flowsheet. See validation/t1516.

@@ -239,7 +239,12 @@ def screen(comparison: Comparison) -> Comparison:
         return _screen_pressures(comparison, fs)
     found, failed = obstacles(fs, problem.components, problem.pressure)
     if found:
-        return comparison.model_copy(update={"halted": found})
+        halted = comparison.model_copy(update={"halted": found})
+        if problem.feed_flash is not None:
+            from .feed_flash import screen_options
+
+            return screen_options(halted)
+        return halted
     screened: list[Screening] = []
     if failed:  # an azeotrope may have been missed, so nothing may be left out
         screened = [Screening(status="kept", reasons=[Reason(code="screening_not_possible", params={"issue": code}) for code in failed])
@@ -267,9 +272,14 @@ def screen(comparison: Comparison) -> Comparison:
                 worse = measure.value > (1 + SCREENING_ERROR) * best.value
                 reason = Reason(code="clearly_worse" if worse else "within_screening_error", params={"best": best_id}, figures=numbers)
             screened.append(Screening(status="eliminated" if reason.code == "clearly_worse" else "kept", reasons=[reason], figures=figures))
-    return comparison.model_copy(update={"candidates": [
+    result = comparison.model_copy(update={"candidates": [
         c.model_copy(update={"screening": s, "heat_integration": None})
         for c, s in zip(comparison.candidates, screened)]})
+    if problem.feed_flash is not None:
+        from .feed_flash import screen_options
+
+        return screen_options(result)
+    return result
 
 
 def screening(data: dict[str, Any]) -> dict[str, Any]:

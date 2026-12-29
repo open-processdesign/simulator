@@ -1947,3 +1947,13 @@ ranges. The largest overall component residual is 1.42e-14 mol/s and the
 largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
+
+### Feed flash before a direct ternary train (T1516)
+
+D985 checks an adiabatic phase split and a finite-stage alternative with
+separate liquid and vapour feed trays. Both trains must pass the common
+product specifications and the unit and overall balances before comparing
+their utility bills. The pure-liquid engineering case is refused. A matched
+published case with feed state, stage placement, products and duties in both
+modes remains open. Results are not validated.
+See [the engineering replay and limits](../validation/t1516/README.md).

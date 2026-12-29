@@ -393,3 +393,48 @@ requested ranges on the solved product. Other groupings stay at screening.
 The Sequences interface has no multiple-inlet controls, group and range
 editor, or grouped results view. See the
 [engineering replay and limits](../validation/t1515/README.md).
+
+### Binary pressure swing (T1518)
+
+Call `opd_engine.runtime.pressure_swing(doc, request)`. The OPD
+document supplies two components and NRTL, UNIQUAC or Wilson pair data.
+Configure a fresh TP feed, the two columns in ascending pressure order,
+a recycle tray for the selected first column, and common product minima.
+
+```json
+{
+  "feed": {
+    "temperature": {"value": 298.15, "unit": "K"},
+    "pressure": {"value": 100000, "unit": "Pa"},
+    "molar_flow": {"value": 27.7777777778, "unit": "mol/s"},
+    "mole_fractions": {"acetone": 0.5, "methanol": 0.5}
+  },
+  "columns": [
+    {"pressure": 100000, "stages": 16, "feed_stage": 8, "reflux_ratio": 6},
+    {"pressure": 1000000, "stages": 20, "feed_stage": 10, "reflux_ratio": 4}
+  ],
+  "recycle_stage": 8,
+  "purity": 0.995,
+  "recovery": 0.995,
+  "circulation_factor": 2.5,
+  "solve": true
+}
+```
+
+Pressures are absolute. The number of stages includes the condenser and
+reboiler. Inlet trays are between those two stages. The circulation factor is greater than one and defaults to
+1.2. `solve` defaults to true. With `solve: false` a qualifying
+screen returns `candidate` and a ready-to-solve OPD document. The
+response names the composition axis and reports both azeotropes, signed
+shift, the screening limit, the selected feed pressure, the balance
+estimate and the design recycle. Refusals such as `shift_too_small`
+return a reason and the available equilibrium evidence. A numerical
+failure reports `not_converged`. A converged point missing a product or
+balance criterion reports `specifications_not_met` and retains its
+calculated evidence. A qualifying solve reports `solved`, includes
+the OPD results and reports the product and component balances. The
+response carries `validation: "not_validated"`.
+
+The Sequences interface lacks pressure-swing request controls and a view
+of the two-pressure screen, design choice and recycle evidence. See
+[the replay and source limits](../validation/t1518/README.md).

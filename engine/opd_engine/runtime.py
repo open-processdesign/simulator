@@ -1357,3 +1357,10 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     from .design.equipment import compare
 
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def pressure_swing(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Screen and solve a binary pressure swing with the reference engine (D991)."""
+    from .synthesis.pressure_swing import pressure_swing as design
+
+    return design(doc, request)

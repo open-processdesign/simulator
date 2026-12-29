@@ -2802,3 +2802,83 @@ and (n-hexane, n-heptane), each of the blend's members between 0.45 and
 0.55 of its total stream. Check the one admissible cut. These inputs are
 specified engineering cases. No matched independent reference is supplied.
 Keep validation partial and all new results marked not validated.
+
+## D991 - Binary pressure-swing design and comparison (T1518)
+
+Recorded before calculation. Reuse the T1372 binary boiling and liquid
+stability search at two caller-supplied pressures. Scope is two positive
+feed fractions, one homogeneous azeotrope of the same minimum- or
+maximum-boiling type at each pressure, and NRTL, UNIQUAC or Wilson with
+documented pair data. Refuse estimated or missing pair data, Henry
+components, a second liquid, absent or multiple roots, or an unresolved
+boiling check. Confirm each T1372 root against its boiling K values and
+classify its type by the signs on the two sides. A failed check is unresolved.
+The Wilson ethanol-water fit is a screen within its recorded range, with
+extrapolation identified when used beyond it.
+
+Use 10 kPa to 1 MPa absolute inclusive and strictly below both pure critical
+pressures. These bounds cover the designs investigated by Mtogo et al.
+and limit the screen to roughly a 10 atm pressure span. Require at least
+0.05 absolute mole-fraction movement (five percentage points), following
+the preliminary practical guideline in Pressure selection for non-reactive
+and reactive pressure-swing distillation (2018),
+https://www.sciencedirect.com/science/article/pii/S025527011830429X.
+Report the signed shift on the first component basis. The limit is a
+screening margin and carries no economic or utility guarantee (D772, D982).
+
+Define x as mole fraction of the first component. For a common minimum
+purity p above 0.5, the planned products are x = 1-p and p. Allocate them
+by the global binary lever rule. For each column order, use the
+azeotropes a1 and a2 as estimates of the intercolumn and recycle
+composition. The second column balance gives R = B2*(x2-a1)/(a1-a2),
+with B2 the second external product rate and x2 its planned fraction.
+The intercolumn rate is B2+R. Keep orders with positive rates, each
+inlet and product on its column's required side, and the product
+beyond the mixed inlet away from the azeotrope. Use the order with the
+smaller estimated recycle, breaking a tie by feeding the lower pressure.
+The azeotrope limit is a circulation estimate. Report solved circulation
+and compositions separately.
+
+Use two constant-pressure rigorous OPD columns with total condensers,
+explicit transfer and recycle connections, and the recycle state seeded
+at the second-pressure azeotrope. A minimum azeotrope circulates the
+distillates and uses fixed transfer and recycle rates as the distillate
+specs. A maximum azeotrope circulates the bottoms and fixes the two
+external distillate rates. Its total circulation is set by the seed
+because the two fixed withdrawals sum to the fresh feed. Stage counts,
+feed trays and reflux ratios are caller inputs. Use the D982
+intercolumn enthalpy convention. Pressure transfer equipment, utility
+sizing, heat integration (D983), pressure drop, optimization and control
+design are outside this request. Accept when each product meets the
+requested molar purity and recovery, allowing 5e-6 absolute numerical
+error, stays on its proper branch and its total rate matches its design
+within max(1e-9 mol/s, 1e-4 of design rate). Check each component at both
+columns and overall to max(1e-9 mol/s, 1e-4 of entering component flow).
+Use the adapter relative mass and energy limits, 1e-4 and 1e-3, at each
+unit and overall. Separate a converged specification miss from a
+numerical failure.
+
+Compare with Mtogo et al. (online 2022), doi:10.1021/acsomega.2c05959,
+section 2.1 and Tables 1-4. For the acetone-methanol nonintegrated design,
+compare the azeotropic compositions within 0.02 absolute each, shift
+within 0.02 absolute and temperatures within 3 K. Compare pressure,
+topology, end-stage conventions, trays and property method on the
+same basis. For a matched replay require product purity within 0.002
+absolute and product, recycle and transfer rates, reflux and summed
+reboiler heat within 5% relative to their respective published values.
+Table 3 and the integrated values in Table 4 belong to a different
+design. Source omissions stay open. Bundled parameters and a selected
+engineering feed temperature are allowed for a separately labelled
+demonstration. Results stay not validated until the matched comparison
+passes (D976).
+
+Implementation clarification before the first column solve. The endpoint
+balance gives the limiting circulation at the azeotropes. A positive
+finite-stage approach consumes part of the shift, so use a caller
+circulation factor greater than one (engineering default 1.2) on that
+limiting recycle to set the OPD rates or seed. Report both figures.
+
+Use direct substitution for the maximum-boiling loop so the specified
+product withdrawals preserve the seeded total circulation on every pass.
+The adapter stage numbering excludes the condenser and reboiler from
+eligible inlet trays.

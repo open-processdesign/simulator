@@ -7788,6 +7788,14 @@
   "analysis.blowdown.outlet_vapour": "De la vapeur",
   "trace.rows.run": "Calcul",
   "sequence_report.part_statuses.not_solved": "non résolue",
-  "flowsheet.specs.screen_opening": "Ouverture de maille"
+  "flowsheet.specs.screen_opening": "Ouverture de maille",
+  "ribbon_extra.simulation": "Simulation",
+  "ribbon_extra.plots": "Graphiques",
+  "ribbon_extra.reports": "Rapports",
+  "ribbon_extra.tools": "Outils",
+  "ribbon_extra.help": "Aide",
+  "ribbon_extra.selected_run": "Exécuter la sélection",
+  "ribbon_extra.chart": "Créer un graphique",
+  "ribbon_extra.pending": "Disponible dans une version ultérieure."
  }
 }

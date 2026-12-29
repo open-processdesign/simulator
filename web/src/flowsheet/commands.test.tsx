@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
 import { drawingOf, setLayer } from "@/drawing/model";
 import i18n from "@/i18n";
@@ -9,6 +9,7 @@ import { emptyFlowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { renderWithApp } from "@/test/render";
+import { loadContextMenu } from "@/views";
 
 const doc = {
   ...emptyFlowsheet("Command test"),
@@ -29,6 +30,7 @@ const deleteMenuItem = () => within(screen.getByRole("menu")).getByRole("menuite
 const status = () => screen.getByTestId("command-status");
 
 describe("workspace commands", () => {
+  beforeAll(async () => { await loadContextMenu(); });
   beforeEach(async () => {
     window.innerWidth = 1440;
     window.location.hash = "";

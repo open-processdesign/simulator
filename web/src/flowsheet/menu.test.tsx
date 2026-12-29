@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "@/App";
@@ -9,6 +9,9 @@ import { flowsheetReducer } from "@/state/flowsheet";
 import { missingInputs } from "./missingInputs";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { fakeEngine, renderWithApp } from "@/test/render";
+import { loadContextMenu } from "@/views";
+
+beforeAll(async () => { await loadContextMenu(); });
 
 const quantity = (value: number, unit: string) => ({ value, unit });
 

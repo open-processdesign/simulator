@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { App } from "@/App";
 import i18n from "@/i18n";
@@ -8,6 +8,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { runInput } from "@/state/RunProvider";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { fakeEngine, renderWithApp } from "@/test/render";
+import { loadContextMenu, loadPidPanel } from "@/views";
 import { EMPTY_PID, addInstrument, addValve, along, corners, editInstrument, editValve, elbow, freeSpot, nearest, reading, removeItem, tapPath, valveSpots, type PidRecord } from "./model";
 import { turn } from "./PipeItems";
 
@@ -94,6 +95,7 @@ let saved: PidRecord | undefined;
 const Spy = () => { saved = useFlowsheet().doc.pid; return null; };
 
 describe("P&ID mode (T271)", () => {
+  beforeAll(async () => { await Promise.all([loadContextMenu(), loadPidPanel()]); });
   beforeEach(async () => { setWorkspace(DEFAULT_WORKSPACE); window.location.hash = "#/flowsheet"; await i18n.changeLanguage("en"); saved = undefined; });
 
   it("adds a controller with a new valve and hides both in the PFD", async () => {

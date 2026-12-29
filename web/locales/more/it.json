@@ -7840,6 +7840,14 @@
   "analysis.dynamic_plant.fields.stage_holdup": "Liquido per stadio",
   "trace.values.start_pressure": "Pressione iniziale",
   "flowsheet.specs.screen_opening": "Apertura del vaglio",
-  "unit_models.bowl_disc": "A dischi"
+  "unit_models.bowl_disc": "A dischi",
+  "ribbon_extra.simulation": "Simulazione",
+  "ribbon_extra.plots": "Grafici",
+  "ribbon_extra.reports": "Rapporti",
+  "ribbon_extra.tools": "Strumenti",
+  "ribbon_extra.help": "Aiuto",
+  "ribbon_extra.selected_run": "Esegui selezione",
+  "ribbon_extra.chart": "Crea grafico",
+  "ribbon_extra.pending": "Disponibile in una versione successiva."
  }
 }

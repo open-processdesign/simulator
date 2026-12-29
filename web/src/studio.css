@@ -23,8 +23,31 @@
   .app-shell:has(.studio) > [role=toolbar] { height: 36px; }
   .app-shell:has(.studio) > footer { display: none; }
 }
-.ribbon-more { position: sticky; right: 0; display: grid; place-items: center; min-width: 28px; background: var(--opd-surface-muted); border-left: 1px solid var(--opd-border); }
-.ribbon-more:hover { background: var(--opd-accent-soft); }
+.ribbon-tab { padding-inline: clamp(8px, 1vw, 16px); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-top: 2px solid transparent; color: var(--opd-chrome-text); font-size: 14px; }
+.ribbon-tab:hover { background: var(--opd-chrome-raised); }
+.ribbon-tab[data-context=true] { border-color: var(--opd-chrome-accent); color: var(--opd-chrome-accent); }
+.ribbon-tab[aria-selected=true] { border-color: var(--opd-accent); background: var(--opd-surface); color: var(--opd-text); font-weight: 500; }
+.ribbon-band { display: flex; height: var(--opd-commandbar-h); flex: none; background: var(--opd-surface); border-bottom: 1px solid var(--opd-border); }
+.ribbon-pinned, .ribbon-panel, .ribbon-inline > div { display: flex; align-items: center; gap: 4px; }
+.ribbon-pinned { flex: none; padding-inline: 8px; border-inline-end: 1px solid var(--opd-border); }
+.ribbon-panel { align-items: stretch; min-width: 0; gap: 0; }
+.ribbon-group { position: relative; min-width: 0; border-inline-end: 1px solid var(--opd-border); }
+.ribbon-inline { display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: max-content; padding: 6px 8px 2px; }
+.ribbon-inline > span { color: var(--opd-text-muted); font-size: 10px; line-height: 12px; text-align: center; }
+.ribbon-inline[inert] { position: absolute; inset-inline-end: 0; visibility: hidden; pointer-events: none; }
+.ribbon-tool, .ribbon-trigger { display: flex; align-items: center; gap: 6px; min-height: 28px; padding-inline: 8px; border-radius: 6px; font-size: 12px; text-align: start; }
+.ribbon-inline .ribbon-tool, .ribbon-pinned .ribbon-tool { white-space: nowrap; }
+.ribbon-tool svg { color: var(--opd-text-muted); }
+.ribbon-tool[aria-pressed=true], .ribbon-tool[aria-checked=true], .ribbon-trigger[aria-expanded=true] { background: var(--opd-accent-soft); }
+.ribbon-tool[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
+.ribbon-tool:not([aria-disabled=true]):hover, .ribbon-trigger:hover { background: var(--opd-surface-muted); }
+.ribbon-trigger { height: 100%; max-width: 100%; }
+.ribbon-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ribbon-menu { position: fixed; z-index: 50; min-width: 12rem; max-width: min(22rem, calc(100vw - 8px)); max-height: 65dvh; overflow: auto; padding: 4px; border: 1px solid var(--opd-border); border-radius: 10px; background: var(--opd-surface); box-shadow: var(--opd-shadow); }
+.ribbon-menu .ribbon-tool { width: 100%; min-height: 32px; }
+.ribbon-tab:focus-visible { outline-offset: -2px; }
+.ribbon-tabs .ribbon-workflow a { padding-inline: 8px; }
+.ribbon-tabs .ribbon-workflow a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .app-shell .drawer-mask svg { background: var(--opd-chrome); border-radius: 50%; padding: 4px; width: 30px; height: 30px; }
 .app-shell main :is(section,fieldset) { min-width: 0; }
 .app-shell:is([data-view=components],[data-view=thermo]) main > fieldset > div > :is(section,fieldset) {

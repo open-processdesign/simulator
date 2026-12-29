@@ -7849,6 +7849,14 @@
   "datasheet.inlet": "Entrada",
   "datasheet.outlet": "Salida",
   "flowsheet.specs.screen_opening": "Abertura",
-  "unit_models.bowl_disc": "De discos"
+  "unit_models.bowl_disc": "De discos",
+  "ribbon_extra.simulation": "Simulación",
+  "ribbon_extra.plots": "Gráficos",
+  "ribbon_extra.reports": "Informes",
+  "ribbon_extra.tools": "Herramientas",
+  "ribbon_extra.help": "Ayuda",
+  "ribbon_extra.selected_run": "Ejecutar selección",
+  "ribbon_extra.chart": "Crear gráfico",
+  "ribbon_extra.pending": "Disponible en una versión posterior."
  }
 }

@@ -7826,6 +7826,14 @@
   "analysis.dynamic_plant.fields.stage_holdup": "1段当たりの液量",
   "trace.values.start_pressure": "開始時の圧力",
   "flowsheet.specs.screen_opening": "目開き",
-  "unit_models.bowl_disc": "ディスク型"
+  "unit_models.bowl_disc": "ディスク型",
+  "ribbon_extra.simulation": "シミュレーション",
+  "ribbon_extra.plots": "グラフ",
+  "ribbon_extra.reports": "レポート",
+  "ribbon_extra.tools": "ツール",
+  "ribbon_extra.help": "ヘルプ",
+  "ribbon_extra.selected_run": "選択対象を実行",
+  "ribbon_extra.chart": "グラフを作成",
+  "ribbon_extra.pending": "後のリリースで利用できます。"
  }
 }

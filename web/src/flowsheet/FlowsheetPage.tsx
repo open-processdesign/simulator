@@ -21,12 +21,12 @@ import { matchesCommandKey } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { DRAG_TYPE } from "./Palette";
 import { Dock } from "./Dock";
-import { ContextMenu, type MenuItem, type MenuState, type PickFilter } from "./ContextMenu";
+import type { MenuItem, MenuState, PickFilter } from "./ContextMenu";
 import { Explorer } from "./Explorer";
 import { RightPanel, type RightTab } from "./RightPanel";
 import { setCanvas, useCanvas } from "@/state/canvas";
 import { useCompact, usePhone } from "@/lib/useCompact";
-import { SettingsWindow } from "@/views";
+import { ContextMenu, DrawingPanel, PidPanel, SettingsWindow } from "@/views";
 import { symbolDef, symbolKey } from "./icons";
 import { boxesOf, type Box } from "./route";
 import { Obstacles, StreamEdge, type StreamEdgeType } from "./StreamEdge";
@@ -43,7 +43,6 @@ import type { Stream } from "@/opd/types";
 import { unitDef } from "./catalog";
 import { UnitNode, type UnitNodeType } from "./UnitNode";
 import { InstrumentNode, NODE_PREFIX, type InstrumentNodeType } from "@/pid/InstrumentNode";
-import { DrawingPanel } from "@/drawing/DrawingPanel";
 import { GRIP, NOTE_PREFIX, NoteNode, type NoteNodeType } from "@/drawing/NoteNode";
 import { NoteLine } from "@/drawing/NoteShapes";
 import { addNote, drawingOf, editNote, fixedLayer, layerOf, removeNote, targetPoint, type NoteKind } from "@/drawing/model";
@@ -51,7 +50,6 @@ import { OUTSIDE, OUTSIDE_PREFIX, OutsideNode, SUB_PREFIX, SubNode, type Outside
 import { BLOCK_TYPE, blockOf, blocks as savedBlocks, insertBlock, saveBlock } from "@/subflowsheets/blocks";
 import { SubPanel } from "@/subflowsheets/SubPanel";
 import { SUB_WIDTH, dissolveSub, editSub, makeSub, pathTo, portTop, portsOf, sheetFor, sheetView, subHeight, subOf, unitsInside, type SheetEnd } from "@/subflowsheets/model";
-import { PidPanel } from "@/pid/PidPanel";
 import { pipesOf, tapsOfUnits } from "@/pid/pipes";
 import { BUBBLE } from "@/pid/symbols";
 import { anchor, pidOf, reading, removeItem, type PidTarget } from "@/pid/model";
@@ -713,7 +711,8 @@ function FlowsheetEditor() {
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
   // Menus retain the object IDs they opened for; execution reads the current canvas.
-  const selected = objectsOf(selection?.kind === "unit" ? [selection.id] : group, blocks);
+  const selected: Objects = picked && pidMode ? [{ kind: "instrument", id: picked }]
+    : objectsOf(selection?.kind === "unit" ? [selection.id] : group, blocks);
   const target: Objects = selection?.kind === "stream" ? [selection] : selected;
   const splitObjects = (objects: Objects): [string[], string[]] => [
     objects.filter(({ kind }) => kind === "unit").map(({ id }) => id),
@@ -721,7 +720,10 @@ function FlowsheetEditor() {
   ];
   const context: CanvasContext = {
     doc, readOnly, canPaste: !!clipboard,
-    hasResults: ({ kind, id }) => kind === "unit" ? unitHasResults(id) : !!results?.streams[id],
+    hasResults: ({ kind, id }) => kind === "unit" ? unitHasResults(id)
+      || (doc.units.some((u) => u.id === id && u.type === "feed") && doc.streams.some((s) => s.from.unit === id && !!results?.streams[s.id]))
+      : !!results?.streams[id],
+    inspectInstrument: (id) => { pick(id); setLayersOpen(false); showRight(true); showLeft(false); },
     open: ({ kind, id }, tab) => { if (kind === "unit" || kind === "stream") open(kind, id, tab); },
     copy: (objects) => { if (copy(...splitObjects(objects))) { latest.current.canPaste = true; publish(); } },
     duplicate: (objects) => duplicate(...splitObjects(objects)),
@@ -751,7 +753,7 @@ function FlowsheetEditor() {
   latest.current = context;
   const bind = <T,>(command: Command<CanvasContext, T>, to: T) => commandButton(command, latest.current, to, () => latest.current);
   const publish = () => setCanvas({ actions: { selected, sideOpen: right, bind } });
-  useEffect(publish, [doc, readOnly, selection, group, blocks, right, results]);
+  useEffect(publish, [doc, readOnly, selection, group, blocks, right, results, picked, pidMode]);
   useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
 
   useEffect(() => {

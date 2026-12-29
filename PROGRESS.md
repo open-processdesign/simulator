@@ -3797,3 +3797,25 @@ A fold at every calculation step shows the range of use with its source, what el
   input again.
 - Next / blockers - T1561 adds ribbon
   routes, T1562 owns Run and T1572 expands file and discovery commands.
+
+## 2026-12-29 - T1561, ribbon tabs and contextual tools - ChatGPT
+
+- D1052 adds 11 normal tabs alongside File, plus the contextual tab
+  when an object has supported tools. Run and Next Input stay fixed.
+  The phone keeps its own bar and uses the same command bindings in More.
+  P&ID selection preserves the active normal tab, and Next Input opens the
+  feed editor when the P&ID inspector is showing drawing controls.
+- The seven wide shortcuts expose four current routes and three disabled
+  entries with reasons. The ribbon map lists the active groups and the
+  later tasks that supply the deferred commands.
+- Startup gzip moved from 417 to 407 kB against a 420 kB limit, and locale
+  texts measure 177 kB against a 180 kB limit. Dialogs, menus, export code
+  and the full example list load on demand. Eight new strings are included
+  in all 15 languages.
+- TypeScript, production build, bundle budget and 144 focused Vitest tests
+  passed. Playwright collects three ribbon cases at 1440, 1024 and 390 CSS px.
+- Claude ran the browser tests: passed. Two corrections: running a flowsheet
+  no longer resets the open analysis tool, and only the groups that do not fit
+  fold, the last ones first.
+- Next / blockers - T1562 adds run preflight and identity. T1574
+  covers the wider browser, zoom, touch and assistive-technology matrix.

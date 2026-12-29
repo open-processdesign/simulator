@@ -7823,6 +7823,14 @@
   "trace.values.estimate_cepci": "추정 연도의 비용 지수",
   "trace.values.start_pressure": "시작 압력",
   "flowsheet.specs.screen_opening": "체눈 크기",
-  "unit_models.bowl_disc": "디스크형"
+  "unit_models.bowl_disc": "디스크형",
+  "ribbon_extra.simulation": "시뮬레이션",
+  "ribbon_extra.plots": "그래프",
+  "ribbon_extra.reports": "보고서",
+  "ribbon_extra.tools": "도구",
+  "ribbon_extra.help": "도움말",
+  "ribbon_extra.selected_run": "선택 항목 실행",
+  "ribbon_extra.chart": "그래프 만들기",
+  "ribbon_extra.pending": "후속 릴리스에서 제공됩니다."
  }
 }

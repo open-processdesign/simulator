@@ -4921,5 +4921,15 @@
     "history": ["There is no edit in that direction.", "Bu yönde düzenleme yok."],
     "results": ["No current results are available.", "Güncel sonuç yok."],
     "input": ["There is no missing input to open.", "Açılacak eksik girdi yok."]
+  },
+  "ribbon_extra": {
+    "simulation": ["Simulation", "Simülasyon"],
+    "plots": ["Plots", "Grafikler"],
+    "reports": ["Reports", "Raporlar"],
+    "tools": ["Tools", "Araçlar"],
+    "help": ["Help", "Yardım"],
+    "selected_run": ["Run selected", "Seçileni çalıştır"],
+    "chart": ["Create chart", "Grafik oluştur"],
+    "pending": ["Available in a later release.", "Sonraki bir sürümde sunulacak."]
   }
 }

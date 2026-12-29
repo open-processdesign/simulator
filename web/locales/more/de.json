@@ -7784,6 +7784,14 @@
   "trace.rows.run": "Rechnung",
   "datasheet.inlet": "Eintritt",
   "datasheet.outlet": "Austritt",
-  "flowsheet.specs.screen_opening": "Maschenweite"
+  "flowsheet.specs.screen_opening": "Maschenweite",
+  "ribbon_extra.simulation": "Simulation",
+  "ribbon_extra.plots": "Diagramme",
+  "ribbon_extra.reports": "Berichte",
+  "ribbon_extra.tools": "Werkzeuge",
+  "ribbon_extra.help": "Hilfe",
+  "ribbon_extra.selected_run": "Auswahl berechnen",
+  "ribbon_extra.chart": "Diagramm erstellen",
+  "ribbon_extra.pending": "In einer späteren Version verfügbar."
  }
 }

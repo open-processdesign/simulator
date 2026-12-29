@@ -34,7 +34,7 @@ export function ColorField({ label, family, value, changed, onChange }: {
 const SAMPLE = ["pump.centrifugal", "cstr.stirred", "heat_exchanger.u_tubes"];
 
 /** Drawing style and family colours of all equipment. Kept per browser (state/workspace). */
-export function SymbolMenu() {
+export function SymbolMenu({ menuItem = false }: { menuItem?: boolean } = {}) {
   const { t } = useTranslation();
   const { symbolStyle, colors } = useWorkspace();
   const button = useRef<HTMLButtonElement>(null);
@@ -62,14 +62,15 @@ export function SymbolMenu() {
 
   return (
     <>
-      <button ref={button} type="button" aria-haspopup="dialog" aria-expanded={!!at} onClick={toggle}
+      <button ref={button} type="button" role={menuItem ? "menuitem" : undefined} tabIndex={menuItem ? -1 : undefined}
+        aria-haspopup="dialog" aria-expanded={!!at} onClick={toggle}
         className={cn("flex h-7 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-xs hover:bg-surface-muted", at && "bg-surface-muted")}>
         <PaletteIcon aria-hidden className="size-4 shrink-0 text-muted" />
         {t("symbols.menu")}
       </button>
       {/* In the body: the command bar scrolls sideways and would cut the panel off. */}
       {at && createPortal(
-        <div ref={panel} role="dialog" aria-label={t("symbols.menu")} style={at}
+        <div ref={panel} role="dialog" data-symbol-popup aria-label={t("symbols.menu")} style={at}
           className="fixed z-50 flex max-h-[80vh] w-80 flex-col gap-3 overflow-y-auto rounded-md border border-border bg-surface p-3 text-text shadow-[var(--opd-shadow)]">
           <div role="radiogroup" aria-label={t("symbols.style")} className="flex flex-col gap-1">
             {SYMBOL_STYLES.map((s) => (

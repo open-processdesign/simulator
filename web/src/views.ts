@@ -1,23 +1,31 @@
-import { createElement, lazy, Suspense, useState, type ComponentProps } from "react";
-import type { SettingsWindow as Settings } from "@/flowsheet/SettingsWindow";
+import { createElement, lazy, Suspense, useState, type ComponentType } from "react";
 
 const analysis = () => import("@/analysis/AnalysisPage");
 const results = () => import("@/results/ResultsPage");
 
-let settings: typeof Settings | undefined;
-/** The window of a double click; once it is here, it opens without waiting. */
-export const loadSettingsWindow = () => import("@/flowsheet/SettingsWindow").then((m) => ({ default: (settings = m.SettingsWindow) }));
-const LazySettings = lazy(loadSettingsWindow);
+/** Keep the surrounding layout mounted, and open synchronously after the first load. */
+function onDemand<P extends object>(importView: () => Promise<ComponentType<P>>) {
+  let loaded: ComponentType<P> | undefined;
+  const load = () => importView().then((view) => ({ default: (loaded = view) }));
+  const Lazy = lazy(load);
+  function Panel(props: P) {
+    const [View] = useState(() => loaded ?? Lazy);
+    return createElement(Suspense, { fallback: null }, createElement(View, props));
+  }
+  return [Panel, load] as const;
+}
 
 /** Views that a visit does not start with; their code comes when they open or when the browser has time (T1023). */
 export const AnalysisPage = lazy(() => analysis().then((m) => ({ default: m.AnalysisPage })));
 export const ResultsPage = lazy(() => results().then((m) => ({ default: m.ResultsPage })));
 export const ThermoPage = lazy(() => import("@/pages/ThermoPage").then((m) => ({ default: m.ThermoPage })));
 
-export function SettingsWindow(props: ComponentProps<typeof Settings>) {
-  const [View] = useState(() => settings ?? LazySettings);
-  return createElement(Suspense, { fallback: null }, createElement(View, props));
-}
+export const [SettingsWindow, loadSettingsWindow] = onDemand(() => import("@/flowsheet/SettingsWindow").then((m) => m.SettingsWindow));
+export const [DrawingPanel, loadDrawingPanel] = onDemand(() => import("@/drawing/DrawingPanel").then((m) => m.DrawingPanel));
+export const [PidPanel, loadPidPanel] = onDemand(() => import("@/pid/PidPanel").then((m) => m.PidPanel));
+export const [SharePanel, loadSharePanel] = onDemand(() => import("@/components/SharePanel").then((m) => m.SharePanel));
+export const [ContextMenu, loadContextMenu] = onDemand(() => import("@/flowsheet/ContextMenu").then((m) => m.ContextMenu));
+export const [MoreSheet, loadMoreSheet] = onDemand(() => import("@/components/MoreSheet").then((m) => m.MoreSheet));
 
 /** Fetches them ahead, so that opening one does not wait. A failure shows when the view is opened. */
 export const loadViews = () => Promise.allSettled([loadSettingsWindow(), results(), analysis()]);

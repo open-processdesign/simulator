@@ -9,7 +9,7 @@ import type { Margins } from "@/results/documents";
 import type { Book } from "@/advice/load";
 import type { Found } from "@/advice/types";
 import type { Evidences } from "@/evidence/types";
-import { buildReport, type Units } from "./model";
+import type { Units } from "./model";
 import type { Figure, PartKey } from "./parts";
 import type { MethodReport } from "./methods";
 import type { SequenceTexts } from "./sequences";
@@ -20,8 +20,8 @@ export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; va
 /** Build and hand over the report: print dialog (PDF) or a .docx download. With `design` it is the design report (T285). */
 export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results: RunResults, issues: EngineIssue[],
   t: TFunction, units: Units, lang: string | undefined, evidence: () => Promise<Evidences>, design?: DesignOptions): Promise<void> {
-  const [{ flowsheetSvg, svgToPng }, render, { designParts, hasPid, inOrder, standardParts, PARTS }, { evidencePart }] =
-    await Promise.all([import("./figure"), import("./render"), import("./parts"), import("./evidence")]);
+  const [{ flowsheetSvg, svgToPng }, render, { designParts, hasPid, inOrder, standardParts, PARTS }, { evidencePart }, { buildReport }] =
+    await Promise.all([import("./figure"), import("./render"), import("./parts"), import("./evidence"), import("./model")]);
   const model = buildReport(doc, results, issues, t, units, lang);
   if (design) model.subtitle = t("report.design");
   const figure = async (drawn: ReturnType<typeof flowsheetSvg>): Promise<Figure> =>

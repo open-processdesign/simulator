@@ -7787,6 +7787,14 @@
   "datasheet.inlet": "इनलेट",
   "datasheet.outlet": "आउटलेट",
   "trace.values.start_pressure": "आरंभ में दाब",
-  "flowsheet.specs.screen_opening": "छिद्र आकार"
+  "flowsheet.specs.screen_opening": "छिद्र आकार",
+  "ribbon_extra.simulation": "सिमुलेशन",
+  "ribbon_extra.plots": "चार्ट",
+  "ribbon_extra.reports": "रिपोर्ट",
+  "ribbon_extra.tools": "उपकरण",
+  "ribbon_extra.help": "सहायता",
+  "ribbon_extra.selected_run": "चयन चलाएँ",
+  "ribbon_extra.chart": "चार्ट बनाएँ",
+  "ribbon_extra.pending": "बाद के संस्करण में उपलब्ध होगा।"
  }
 }

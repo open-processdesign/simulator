@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { EllipsisVertical, ListChecks, Maximize, Maximize2, Plus, Settings2, TableProperties, Target, Trash2, X, type LucideIcon } from "lucide-react";
 import { commands, type Objects } from "@/lib/commands";
@@ -38,10 +38,18 @@ export function PhoneTools({ selection, bind, target, readOnly, table, goal, foc
 }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
+  const root = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<HTMLElement>(null);
+  const rememberFocus = (event: React.FocusEvent<HTMLElement>) => { lastFocus.current = event.target; };
+  useLayoutEffect(() => {
+    if (lastFocus.current && !lastFocus.current.isConnected && document.activeElement === document.body) {
+      root.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus();
+    }
+  });
   const unit = selection?.kind === "unit" ? doc.units.find((u) => u.id === selection.id) : undefined;
   if (selection && !focus) {
     return (
-      <div className="phone-tools" role="group" aria-label={selection.id}>
+      <div ref={root} className="phone-tools" role="group" aria-label={selection.id} onFocusCapture={rememberFocus}>
         <button type="button" aria-label={t("phone.clear")} onClick={onClear}><X aria-hidden className="size-5" /></button>
         <p className="min-w-0 flex-1 pr-1">
           <strong className="num block truncate text-sm">{selection.id}</strong>
@@ -55,7 +63,7 @@ export function PhoneTools({ selection, bind, target, readOnly, table, goal, foc
     );
   }
   return (
-    <div className="phone-tools" role="group" aria-label={t("studio.tools")}>
+    <div ref={root} className="phone-tools" role="group" aria-label={t("studio.tools")} onFocusCapture={rememberFocus}>
       {!focus && !readOnly && <Tool icon={Plus} label={t("phone.add")} onClick={onAdd} />}
       {!focus && goal && <Tool icon={Target} label={t("phone.goal")} onClick={onGoal} />}
       {!focus && doc.units.length > 0 && <Tool icon={TableProperties} label={t("phone.table")} pressed={table} onClick={onTable} />}

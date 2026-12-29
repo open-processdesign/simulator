@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { EXAMPLES } from "@/examples";
+import flash from "../../../examples/flash-drum.opd.json";
+import type { Flowsheet } from "@/opd/types";
 import { useDocuments } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
+import { START_TOUR } from "@/lib/commands";
+export { START_TOUR } from "@/lib/commands";
 
 /**
  * First-run tour (T134, D054): a short, skippable walk through the usual way through a case
@@ -12,8 +15,6 @@ import { useSelection } from "@/state/SelectionProvider";
  * starts it again. A docked card (not a modal), so the app stays usable during the tour.
  */
 export const TOUR_KEY = "opd.tour";
-export const START_TOUR = "opd:start-tour";
-const EXAMPLE = "flash-drum.opd.json";
 
 interface TourStep { key: string; target: string; view: string }
 
@@ -69,15 +70,15 @@ export function Tour() {
   const close = useCallback((how: "done" | "skipped") => { remember(how); setStep(null); }, []);
 
   const begin = () => {
-    const example = EXAMPLES.find((e) => e.file === EXAMPLE);
+    const example = flash as Flowsheet;
     const hasWork = doc.components.length > 0 || doc.units.length > 0;
-    if (example && hasWork && documents) {
+    if (hasWork && documents) {
       handedOver = true;
-      documents.open([structuredClone(example.doc)]);
+      documents.open([structuredClone(example)]);
       return;
     }
-    if (example && (!hasWork || window.confirm(t("file.confirm_replace", { name: doc.name })))) {
-      dispatch({ type: "replace", doc: structuredClone(example.doc) });
+    if (!hasWork || window.confirm(t("file.confirm_replace", { name: doc.name }))) {
+      dispatch({ type: "replace", doc: structuredClone(example) });
       setSelection(null);
     }
     setStep(0);

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "@/i18n";
@@ -8,7 +8,7 @@ import { RunButton } from "@/results/RunButton";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import { issueLink, LONGEST_LINK, reportText } from "./issue";
 import { openReport } from "./openReport";
-import { ReportWindow } from "./ReportWindow";
+import { loadIssueDialog, ReportWindow } from "./ReportWindow";
 
 const doc: Flowsheet = { ...emptyFlowsheet("Secret process"), components: [{ id: "benzene", name: "Benzene" }], units: [{ id: "H-1", type: "heater" }] };
 const q = (value: number, unit: string) => ({ value, unit });
@@ -16,6 +16,7 @@ const engine = (): EngineClient => ({ ...fakeEngine(), simulate: async () => ({ 
   document: { results: { engine: "reference", engine_version: "opd-reference 9.9", converged: true, streams: {}, units: { "H-1": { duty: q(1234.5, "W") } } } } } }) });
 
 describe("reporting a wrong result (T1020)", () => {
+  beforeAll(async () => { await loadIssueDialog(); });
   beforeEach(async () => { await i18n.changeLanguage("en"); });
 
   it("names the value and the versions, and leaves the flowsheet out until it is ticked", async () => {

@@ -3623,3 +3623,27 @@ Reuse the current clipboard, history, object windows, view controls and
 export paths. T1561 owns new routes and context capabilities. T1562 owns
 Run preflight and the shared Run route. T1572 owns file lifecycle and
 workspace discovery expansion.
+
+## D1052 - Ribbon tabs and contextual routes
+
+Keep the T170 title and tab strips, the fixed Run and Next Input positions,
+and the T172 phone bar. The existing ribbon-height token is 60 px.
+Display tabs in the specified order whenever they
+have an existing destination. The Home shortcut group contains Run selected,
+Create chart and Excel as disabled entries until T1563, T1567 and T1566.
+The existing Run button starts the whole flowsheet. The Report shortcut
+opens the existing design report for current converged results.
+
+Desktop and phone use the same command bindings and eligibility reasons.
+Keep the user's normal tab when a selection appears. Resolve context
+against the live document, open the current input or result editor as the
+object permits, and restore the normal tab and focus when the context
+disappears. Next Input opens the existing settings window in P&ID, where
+the side inspector displays drawing controls. Use roving keyboard focus
+in the tab list and one menu button per folded group.
+
+Measure the gzip budget after the production build with the existing
+420 kB startup and 180 kB locale limits. Aim for 410 kB startup or less.
+Load inactive dialogs, panels, menus and the full example list on demand.
+Keep the five startup examples used by the design goals and tour. Record
+browser coverage at 1440, 1024 and 390 CSS px separately from the unit tests.

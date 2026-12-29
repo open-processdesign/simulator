@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
 import { OPEN_TYPES, useDocuments } from "@/state/Documents";
-import { EXAMPLES } from "@/examples";
+import type { EXAMPLES } from "@/examples";
 import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { commandButton, commands } from "@/lib/commands";
@@ -12,10 +12,9 @@ import { usePhone } from "@/lib/useCompact";
 import { cn } from "@/lib/utils";
 import { useDrawingExport } from "./useExports";
 import { OfflineInfo } from "./OfflineInfo";
-import { SharePanel } from "./SharePanel";
+import { SharePanel } from "@/views";
 import { openFeedImport } from "@/feeds/FeedImport";
 import { openReport } from "@/reportIssue/openReport";
-import { START_TOUR } from "@/tour/Tour";
 
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
 export function FileMenu() {
@@ -27,16 +26,25 @@ export function FileMenu() {
   const save = commandButton(commands.save, documentState, undefined);
   const { setSelection } = useSelection();
   const [open, setOpen] = useState(false);
+  const [examples, setExamples] = useState<typeof EXAMPLES>();
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const drawing = useDrawingExport();
 
   useEffect(() => {
     if (!open) return;
+    if (!examples) void import("@/examples").then(({ EXAMPLES }) => setExamples(EXAMPLES), () => setExamples([]));
+  }, [open, examples]);
+
+  useEffect(() => {
+    if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !root.current?.contains(e.target as Node)) setOpen(false);
+      if (e instanceof KeyboardEvent) {
+        if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); }
+      } else if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -86,6 +94,7 @@ export function FileMenu() {
   return (
     <div ref={root} className="relative shrink-0">
       <button
+        ref={trigger}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -110,12 +119,13 @@ export function FileMenu() {
                 onClick={() => { setOpen(false); setError(null); drawing?.(format).catch(() => setError(t("file.error_drawing"))); }}>{format}</button>
             ))}
           </div>
-          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); window.dispatchEvent(new Event(START_TOUR)); }}>{t("tour.menu")}</button>
+          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); commandButton(commands.tour, undefined, undefined).onClick(); }}>{t("tour.menu")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); openReport(); }}>{t("report_issue.menu")}</button>
           {!phone && <div className="px-3 py-1 empty:hidden"><OfflineInfo onAction={() => setOpen(false)} /></div>}
           <div className="my-1 border-t border-border" />
           <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-subtle">{t("file.examples")}</p>
-          {EXAMPLES.map((ex) => (
+          {!examples && <p role="status" className="px-3 py-1 text-xs text-muted">{t("run.opening")}</p>}
+          {examples?.map((ex) => (
             <button key={ex.file} role="menuitem" type="button" title={ex.doc.description} className={cn(item, "flex flex-col")}
               onClick={() => { replace(structuredClone(ex.doc)); window.location.hash = "#/flowsheet"; }}>
               <span>{ex.doc.name}</span>

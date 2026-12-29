@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "@/i18n";
@@ -9,7 +9,7 @@ import { resultsCsv } from "@/results/csv";
 import type { RunResults } from "@/state/RunProvider";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { renderWithApp } from "@/test/render";
-import { FeedImport, openFeedImport } from "./FeedImport";
+import { FeedImport, loadFeedImportDialog, openFeedImport } from "./FeedImport";
 import { feedState, guessDecimal, merged, numberOf, readFeedTable, type Choices } from "./feedTable";
 import { readFile, readText, readWorkbook } from "./sheets";
 import { toSI, unitOf } from "./units";
@@ -119,6 +119,7 @@ describe("reading a feed table (T1025)", () => {
 });
 
 describe("the window for feed tables (T1025)", () => {
+  beforeAll(async () => { await loadFeedImportDialog(); });
   const doc: Flowsheet = {
     ...emptyFlowsheet("t"), components, units: [{ id: "FEED", type: "feed" }, { id: "P", type: "product" }],
     streams: [{ id: "S1", from: { unit: "FEED", port: "out" }, to: { unit: "P", port: "in" }, state: { pressure: { value: 3e5, unit: "Pa" } } }],

@@ -12,7 +12,7 @@ import { AnalysisPage, loadViews, ResultsPage, ThermoPage } from "@/views";
 import { useEngine } from "@/engine/EngineProvider";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
-import { AssignmentBanner } from "@/assignment/AssignmentViews";
+import { AssignmentBanner } from "@/assignment/AssignmentBanner";
 import { FeedImport } from "@/feeds/FeedImport";
 import { ReportWindow } from "@/reportIssue/ReportWindow";
 import { Tour } from "@/tour/Tour";

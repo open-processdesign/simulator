@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { App } from "@/App";
 import i18n from "@/i18n";
@@ -10,8 +10,11 @@ import { runInput } from "@/state/RunProvider";
 import { retag } from "@/state/tags";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { renderWithApp } from "@/test/render";
+import { loadContextMenu } from "@/views";
 import { BLOCKS_KEY, asBlock, blockOf, blocks } from "./blocks";
 import { dissolveSub, freePorts, makeSub, pathTo, portsOf, pruneSubs, sheetFor, sheetView, subOf } from "./model";
+
+beforeAll(async () => { await loadContextMenu(); });
 
 const at = (id: string, x: number) => [id, { x, y: 100 }];
 const doc: Flowsheet = {

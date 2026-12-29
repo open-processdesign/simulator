@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { App } from "@/App";
 import { EXAMPLES } from "@/examples";
 import i18n from "@/i18n";
@@ -12,6 +12,7 @@ import { runInput } from "@/state/RunProvider";
 import { retag } from "@/state/tags";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { fakeEngine, renderWithApp } from "@/test/render";
+import { loadDrawingPanel } from "@/views";
 import { addNote, drawingOf, fixedLayer, linesOf, setLayer, sizeOf, targetPoint, type DrawingRecord } from "./model";
 
 const flash = EXAMPLES.find((e) => e.file.startsWith("flash"))!.doc;
@@ -74,6 +75,7 @@ let saved: Flowsheet;
 const Spy = () => { saved = useFlowsheet().doc; return null; };
 
 describe("layers and notes pane", () => {
+  beforeAll(async () => { await loadDrawingPanel(); });
   beforeEach(async () => { setWorkspace(DEFAULT_WORKSPACE); window.location.hash = "#/flowsheet"; await i18n.changeLanguage("en"); });
   const open = async () => {
     const { container } = renderWithApp(<><Spy /><App /></>, structuredClone(flash), () => fakeEngine());

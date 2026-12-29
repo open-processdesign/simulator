@@ -1,12 +1,10 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Library, X, ChevronLeft, ChevronRight } from "lucide-react";
-import { EXAMPLES } from "@/examples";
+import type { EXAMPLES } from "@/examples";
 import { UnitSymbol } from "@/flowsheet/icons";
 import type { Flowsheet } from "@/opd/types";
 
-const packages = [...new Set(EXAMPLES.map(e => e.doc.thermo.package))].sort();
-const maxUnits = Math.max(...EXAMPLES.map(e => e.doc.units.length));
 const pageSize = 6;
 
 export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void }) {
@@ -14,16 +12,22 @@ export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void })
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, search] = useState("");
   const [method, filter] = useState("");
-  const [limit, setLimit] = useState(maxUnits);
+  const [limit, setLimit] = useState<number>();
+  const [examples, setExamples] = useState<typeof EXAMPLES>([]);
+  const packages = [...new Set(examples.map(e => e.doc.thermo.package))].sort();
+  const maxUnits = Math.max(1, ...examples.map(e => e.doc.units.length));
   const [page, go] = useState(0);
   const [selected, choose] = useState<string[]>([]);
-  const matches = EXAMPLES.filter(({ doc, file }) =>
-    (!method || doc.thermo.package === method) && doc.units.length <= limit &&
+  const matches = examples.filter(({ doc, file }) =>
+    (!method || doc.thermo.package === method) && doc.units.length <= (limit ?? maxUnits) &&
     [doc.name, file, doc.description, ...doc.components.map(c => c.name)].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   const start = page * pageSize;
   return <>
-    <button type="button" aria-label={t("library.title")} title={t("library.title")} onClick={() => dialog.current?.showModal()}>
+    <button type="button" aria-label={t("library.title")} title={t("library.title")} onClick={() => {
+      dialog.current?.showModal();
+      if (!examples.length) void import("@/examples").then(({ EXAMPLES }) => setExamples(EXAMPLES), () => {});
+    }}>
       <Library size={16} />
     </button>
     <dialog ref={dialog} className="quick-find example-library" aria-label={t("library.title")}>
@@ -40,7 +44,7 @@ export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void })
           {packages.map(pkg => <option key={pkg}>{pkg}</option>)}
         </select>
         <label className="flex items-center gap-2 text-xs">{t("library.limit")} {limit}
-          <input type="range" min={1} max={maxUnits} value={limit} className="w-20 accent-accent"
+          <input type="range" min={1} max={maxUnits} value={limit ?? maxUnits} className="w-20 accent-accent"
             onChange={e => { setLimit(+e.target.value); go(0); }} />
         </label>
       </div>
@@ -67,7 +71,7 @@ export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void })
         <button aria-label={t("library.next")} disabled={page + 1 >= pages} onClick={() => go(page + 1)}><ChevronRight size={16} /></button>
         <button className="ml-auto rounded-md bg-accent-strong" disabled={!selected.length} onClick={() => {
           dialog.current?.close();
-          open(EXAMPLES.filter(e => selected.includes(e.file)).map(e => structuredClone(e.doc)));
+          open(examples.filter(e => selected.includes(e.file)).map(e => structuredClone(e.doc)));
         }}>{t("library.open", { count: selected.length })}</button>
       </footer>
     </dialog>

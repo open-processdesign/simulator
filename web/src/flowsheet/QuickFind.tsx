@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { commands as workspaceCommands, executeCommand } from "@/lib/commands";
+import { commands as workspaceCommands, executeCommand, OPEN_FIND } from "@/lib/commands";
 import { matchesCommandKey } from "@/lib/shortcuts";
 
 type FindItem = { label: string; run: () => void };
@@ -20,7 +20,11 @@ export function QuickFind({ commands, label }: { commands: FindItem[]; label?: s
       }
     };
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    window.addEventListener(OPEN_FIND, open);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener(OPEN_FIND, open);
+    };
   }, []);
   const keys = workspaceCommands.find.keys[0];
   const normalize = (s: string) => s.toLocaleLowerCase(i18n.resolvedLanguage);

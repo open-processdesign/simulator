@@ -12,8 +12,8 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | --- | --- | --- | --- | --- |
 | R01 | exists | This inventory, baseline code and tests | Inventory delivered by this pass. | D997 |
 | R02 | done for the existing workspace shell | `web/src/lib/commands.ts`, `flowsheet/commands.test.tsx` | The ribbon, context menus, phone tools and keyboard use the same executors and live guards. A refusal is announced in the workspace live region. | T1560 |
-| R03 | partial | T170/T172; `CommandBar.tsx`, `PhoneBar.tsx`, `web/src/studio.css`; `flowsheet/phone.test.tsx` | Home/View/selection on canvas, Home elsewhere, a scroll arrow on desktop and More on phones. Add workspace-wide tabs, group overflow and fixed access to Run and Next Input across widths. | T1561 |
-| R04 | partial | T161/T170; `CommandBar.tsx`, `results/RunButton.tsx`; `workspace.test.tsx` | Streams, Units and Messages open the dock, and report formats have shortcuts. Add the seven-action wide route with Selected Run, Chart and Excel wired when ready, with reasons when unavailable. | T1561, T1563, T1566, T1567 |
+| R03 | partial | T170/T172/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `MoreSheet.tsx`, `ribbon.test.tsx`, `e2e/ribbon.spec.ts` | Fixed Run and Next Input, ordered workspace tabs, measured group folding and the phone More sheet. Browser replay and further width and accessibility checks remain. | T1561, T1574 |
+| R04 | partial | T161/T170/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `results/RunButton.tsx` | Home shows the seven wide shortcuts. Run, Streams, Unit results and Report have working destinations. Run selected, Create chart and Excel show availability reasons. | T1561, T1563, T1566, T1567 |
 | R05 | partial | `state/RunProvider.tsx`, `state/Documents.tsx`; `web/e2e/simulation.spec.ts`, `state/Documents.test.tsx` | Whole-document input fingerprint with one live run per mounted document. Add run identity, dependency-based invalidation and revision-checked publication, keeping the previous success available as history on failure. | T1562 |
 | R06 | partial | T07/T161/T1309/T1333; `flowsheet/useIssues.ts`, `components/nextInput.ts`, `results/RunButton.tsx`; `workspace.test.tsx` | Live input checks, missing-field focus and full-run routing exist. Expose Check Inputs and preflight Run All, with single-flight execution and explicit status. T1552/T1553 own the fields the commands focus. | T1562 |
 | R07 | missing | `engine/opd_engine/adapters/reference.py` has internal block/unit execution; `runtime.py` and `engine/protocol.ts` expose whole simulation | Add true selected-unit execution with boundary and indivisible-loop checks. A filtered full-run result cannot satisfy the contract. | T1563 |
@@ -23,7 +23,7 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R11 | partial | T14/T132/T285; `components/useExports.ts`, `report/model.ts`, `results/StreamTable.tsx`; `report/report.test.ts` | Export hooks share a current-run gate, but tables, CSV and reports assemble values separately. Use one immutable, unit- and scope-aware selection with freshness checked at use. | T1564, T1565 |
 | R12 | partial | T14 CSV writer `results/csv.ts` and `csv.test.ts`; T1025 workbook reader `feeds/sheets.ts` and `feeds.test.tsx` | Build a real typed workbook writer and verify both formats on the same source with an independent reader, including formula-like labels, sheet names, negatives and blanks. | T1566 |
 | R13 | partial | T16/T17; `results/ProfileChart.tsx`, reusable SVG renderer `analysis/charts.tsx`; `results/profile.test.tsx` | Fixed engine profiles exist. Add numeric XY from selection and a common entry from real profiles, leaving gaps and refusing incompatible or unavailable data. | T1567 |
-| R14 | partial | T169/T170/T172; `CommandBar.tsx`, `FlowsheetPage.tsx`, `SettingsWindow.tsx`, `SidePanel.tsx`; `flowsheet/menu.test.tsx` | Generic unit/stream context already opens forms and results. T1552/T1553 cover feed/equipment forms; add capability-based selection tools and link them to those windows, with P&ID/multi/output context, eligibility and focus recovery. | T1552, T1553 (inputs); T1561 (context) |
+| R14 | partial | T169/T170/T172/T1561; `ribbonTools.ts`, `FlowsheetPage.tsx`, `SettingsWindow.tsx`, `ribbon.test.tsx` | Unit, feed stream, calculated stream, group, block and P&ID instrument routes follow the object capabilities. Opens the T1552/T1553 editors, explains missing results and restores focus on selection loss. Output context follows the later table, plot and report tasks. | T1552, T1553, T1561, T1565, T1570, T1571 |
 | R15 | missing | Internal scheduler/recycles in `engine/opd_engine/adapters/reference.py`; `engine/tests/test_recycle.py` | Preview and run group/upstream/downstream scopes including the selected unit as specified. Reject stale side feeds or offer an explicit expansion of an inseparable group. | T1568 |
 | R16 | missing | `engine/protocol.ts`, `engine/engine.worker.ts`; `engine/stopSignal.test.ts` checks a stop mechanism used by supported analyses | Main simulation has no cancel, restart or checkpoint interface. Add honest stop/restart and distinct clear/reset behavior. Step/resume require a genuinely suspendable solver and stay gated. | T1569 |
 | R17 | partial | T291/T296/T1408; `analysis/Diagnostics.tsx`, `flowsheet/Dock.tsx`, `results/IssueList.tsx`; `analysis/diagnostics.test.tsx` | Existing recycle diagnostics run separately and messages can select objects. Expose the actual run's order, available iterations and residuals with field navigation. | T1569 |
@@ -31,7 +31,7 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R19 | partial | `analysis/ProfileComparison.tsx` exports plotted series as CSV (T228, `analysis/profiles.test.tsx`). `analysis/DataTable.tsx` exports tool data. | Generalise full-series CSV and add plot definitions, image, clipboard, PDF, XLSX and report handoff from one source. Keep live and pinned charts distinct. | T1570, T1573 for persisted run history |
 | R20 | partial | T285; `results/DesignReport.tsx`, `report/parts.ts`; `report/report.test.ts` | Available sections can be toggled in fixed order. Add reorderable templates and preview bound to a selected revision, with refresh when it changes. | T1571 |
 | R21 | partial | T132/T281–T285; `report/export.ts`, `report/render.ts`, `results/DocumentsSection.tsx`; `report/report.test.ts`, `report/datasheet.test.ts` | PDF via print, Word, drawing and datasheets already work. Bind preview/print/files/sheets to shared selection and charts, with pagination and wide-table verification. | T1571 |
-| R22 | partial | T169/T170/T171/T271/T280/T1020/T1021; `components/FileMenu.tsx`, `NavPane.tsx`, `analysis/AnalysisPage.tsx` | Reuse current destinations. Fill concrete file/drawing/layout and help gaps listed below while keeping links available across views. | T1561, T1572 |
+| R22 | partial | T169/T170/T171/T271/T280/T1020/T1021/T1561; `components/FileMenu.tsx`, `ribbonTools.ts`, `analysis/AnalysisPage.tsx` | Workspace tabs route to the current drawing, property, analysis, reporting and help surfaces. File lifecycle, port-aware edits and discovery expansion remain. | T1561, T1572 |
 | R23 | partial | T169/T170; `flowsheet/QuickFind.tsx`, `components/TopBar.tsx`, `web/src/lib/commands.ts` | Canvas find and fixed quick access use the shared command keys and executors. Bilingual workspace search and pin/unpin/reset preferences remain in T1572. | T1560, T1572 |
 | R24 | partial | T316/T317; `state/revisions.ts`, `analysis/Revisions.tsx`, `ProcessComparison.tsx`; `analysis/revisions.test.tsx`, `compare.test.tsx` | Input revisions are keyed by process name and strip results. Add document-scoped run history and pins with stable identity, compatible A/B and delta/percent differences, and zero-reference handling. | T1573 |
 | R25 | partial | T1017/T1022–T1024/T1029; `web/e2e/accessibility.spec.ts`, `large.spec.ts`, `views.spec.ts`, `web/src/opd/upgrade.test.ts` | Add the ribbon-specific release matrix and same-device performance measurements, with independent use recorded or pending. Keep feature checks with their owning tasks. | T1574 and V owners below |
@@ -48,12 +48,36 @@ and keyboard bindings use the same entries.
 The object reference captured at menu opening is resolved against the current
 document at execution.
 
-T1561 can use the registry to add routes to the existing editors and results
-when their capabilities are available. The existing Run control lives in the
-Results module and retains its current entry point until T1562 adds preflight.
-File lifecycle, remaining discovery and editor-internal actions retain their
-existing controls. T1572 owns the file and workspace command expansion.
-The report preview and other result routes land with their own tasks.
+T1561 adds the following groups. The phone's More sheet shares the supported
+routes. Its drawing bar retains direct selection controls. Run and Next Input
+are fixed across desktop tabs. Run keeps its existing full-flowsheet executor
+until T1562 adds preflight.
+
+| Tab | Groups and commands wired in T1561 |
+| --- | --- |
+| File | Existing file, feed import, drawing export, examples, share and support menu. |
+| Home | Quick access has Run selected, Streams, Unit results, Create chart, Excel and Report alongside the fixed Run control. Edit has Copy, Paste, Duplicate and Delete on the canvas. CSV, PDF, Word and Datasheets also remain directly reachable from Home away from the canvas. |
+| Simulation | Diagnostics, calculation steps and canvas Messages. Diagnostics opens the existing independent Analysis tool. |
+| Flowsheet | PFD, P&ID, Arrange equipment and Select all units on the canvas. From another view the group opens the flowsheet. |
+| Properties | Components, Thermodynamics, Property data and Phase diagram. |
+| Results | Summary, Streams, Unit results, Balance, Equipment list, Economics and canvas Messages. The shortcut pair opens the dock on the drawing and the existing full sections elsewhere. |
+| Plots | Existing Profiles, Phase diagram and Pump curve. |
+| Analysis | Studies (Sensitivity, Targets, Optimiser, Uncertainty, Dynamics), mixture and process studies (Model comparison, Process comparison, Regression), and costs (Heat exchanger network, Cash flow). |
+| Reports | Design report, Instrument list when present, and CSV, PDF, Word and Datasheets. |
+| View | Stream overlays, Names, Symbols, Grid, Snap, Minimap, Fit, Layers, Reset workspace, Explorer, Dock, Units/properties and Focus mode where their panels exist. |
+| Tools | Canvas Quick Find, Data library and Validation center. |
+| Help | Lessons, Tour and Report an issue. |
+| Selection | Settings, current results and drawing choices for units. Input settings for feed streams and results for streams. Open for blocks, inspection for P&ID instruments and valves, and applicable clipboard, group and delete actions. |
+
+The design report shortcut opens the existing designer when the full run is
+current and converged. Pending wide shortcuts are Run selected (T1563), Excel
+(T1566) and Create chart (T1567). These three have no executor yet. Later
+commands land with Check Inputs and run identity (T1562), shared eligible
+result sources and balances (T1564), selectable tables (T1565), group and
+directional solves (T1568), active solver controls (T1569), editable and saved
+plots (T1570), scoped report preview and publication (T1571), file and drawing
+edits and discovery (T1572), and comparison of saved runs (T1573). The command
+inventory below maps the individual gaps.
 
 An existing destination can satisfy a command even when it lives outside the ribbon. T1561 covers routing to existing destinations. IDs in this table identify additional behavior.
 

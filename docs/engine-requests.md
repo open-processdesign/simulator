@@ -524,3 +524,25 @@ reports maximum temperature, pressure, vapor fraction and component rate
 differences. Compare recycle iterations with the original simulation's
 `recycle_converged` issues. An `ok: false` response supplies issues or
 failed trial details. See [scope and checks](HEAT_RECOVERY.md).
+
+### Benzene design study (T1539)
+
+Pass one request to `design_study_json(request_json, stop=None)`.
+The optional stop callback returns true to stop at the next checkpoint.
+Python callers may use `opd_engine.design.study.design_study(request, stop=...)`.
+
+```json
+{"brief":{"version":"1","product":"benzene","capacity":7.85,"purity":0.994,"raw_materials":["hda-toluene-feed","hda-hydrogen-feed"],"objective":"meet_specifications","investment_limit":null},"max_solves":24,"max_seconds":100}
+```
+
+Read `termination`, `solves`, `seconds`, `steps` and `best_so_far` at
+the top level. Each `steps` value contains `solves` and elapsed wall-clock
+`seconds`, with sizing and pricing attributed to their own step.
+`candidates` contains both cut orders, each with its status, reason,
+ordinary OPD `document`, achieved product, cost coverage, D772 verdict
+and its step counters. The trial history includes failed and interrupted
+OPD inputs. `column_seeds` measures standalone solves, which share the
+request budget with the coupled loop. Sizes are under `cost.column_sizes`.
+When a solve finishes after the time limit its result can
+still be used. A stopped request may return `ok: true` when it retains a
+feasible project. See [study scope and interface gaps](DESIGN_STUDY.md).

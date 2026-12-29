@@ -3538,3 +3538,29 @@ A fold at every calculation step shows the range of use with its source, what el
   HDA network data. The reactor, phase separator, stabilizer and liquid cuts
   need capital estimates for a plant verdict. The web interface lacks a
   recovery request, network import and comparison. See validation/t1536.
+
+## 2026-12-29 - T1539, benzene design study - ChatGPT
+
+- Recorded D992 before simulation. The study links the D987 brief, D986
+  recycle orders, shortcut and rigorous column trials, hydraulic sizing,
+  the Study purge optimiser, D989 heat recovery, utilities, and costing.
+  Both orders and rejected trials can be opened as OPD projects.
+- First version: 22 solves in 35-43 seconds with shortcut columns. Both
+  rigorous attempts failed because the shortcut reflux was used as it was.
+- Correction: each column is solved alone first, with a fixed ladder of
+  reflux and stages (D992). Both orders now have sized and priced columns.
+  Direct 7.8516 mol/s at 0.99523 and USD 860,020/year partial cost,
+  indirect 7.8517 mol/s at 0.99745 and USD 1,073,796/year. Capital is
+  incomplete, so D772 leaves both verdicts undecided.
+- The default budget of 100 seconds covers the direct order. The full run
+  takes 407 seconds and 19 solves. One solve stops before the capacity
+  correction, a stop request after two solves keeps a feasible design.
+- Five of seven supplied CHEMCAD flow comparisons passed. Biphenyl outlet,
+  liquid recycle and product purity missed. All six Douglas sharp-balance
+  rows missed, for the reasons in validation/t1539. Templates unchanged.
+- The ChatGPT limit ended the run during the documents. Claude finished
+  README, PROGRESS, TASKS and the long run, and added the replay options.
+- Next / blockers - purge search on designs with rigorous columns
+  (`recycle_not_converged`), column solver at higher reflux, T1540.
+  Partial and not validated pending matched published column and heat
+  recovery data and full capital coverage. The browser has no form for it.

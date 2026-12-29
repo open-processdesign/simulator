@@ -1391,3 +1391,10 @@ def candidate_heat_recovery(solved: dict[str, Any], request: dict[str, Any]) -> 
 
 def candidate_heat_recovery_json(solved_json: str, request_json: str) -> str:
     return json.dumps(candidate_heat_recovery(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def design_study_json(request_json: str, stop: Any = None) -> str:
+    """Return the bounded HDA design study and its ordinary OPD projects."""
+    from .design.study import design_study
+
+    return json.dumps(design_study(json.loads(request_json), stop=stop), allow_nan=False)

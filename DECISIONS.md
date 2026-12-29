@@ -3109,3 +3109,104 @@ template limits and outlet targets, plus any required price and capital checks.
   charge and relative annual cost uncertainty. Use D772's root-sum-square
   uncertainty of the difference. An incomplete plant basis gives no cost
   verdict. Independent matched network data are required for validation.
+
+## D992 - Bounded benzene design study (T1539)
+
+HDA only. Validate the brief with D987, generate both D986 recycle orders
+using the saved CHEMCAD fresh grades, SRK, conversions, pressures and
+temperatures, then solve each order. Keep the ideal stabilizer and state
+its missing duty and capital. Replace each sharp aromatic cut at 2 bar,
+with the saved CHEMCAD 0.1 bar drop for Fenske–Underwood–Gilliland and
+99.5% key recoveries as design assumptions. Use the FUG reflux,
+distillate rate and rounded stage design to seed constant-pressure MESH
+at 2 bar. Use hydraulic tray sizing when a MESH column converges. If a
+replacement fails, retain the last solved project and identify the
+remaining sharp or shortcut cut, missing shell and tray costs and any
+missing thermal costs. Retain each failed trial with its OPD input and reason.
+
+Scale both fresh streams together, preserving compositions and their
+ratio. The capacity target is benzene component mol/s within 0.5% of
+the brief. Minimum purity applies to the whole outlet and must be met
+as entered. Correct the feed scale once using the solved outlet rate,
+then recheck after a cut or network change. Limit the scaled feeds
+to the Turton template's recorded upper limits for each grade. Use a
+1e-5 relative material and energy closure limit for eligible trials.
+
+Try D989 heat recovery on fixed-temperature conditioning legs. Use a
+10 K requested approach, the existing 0.01 K numerical allowance and
+D989 endpoint checks. Retain utilities on a failed network. Try the
+full pinch match and, for a single match, 95% and 50% of its duty in
+that order. The Study optimiser varies gas purge from 0.13 to 0.17 for
+each eligible order, with the flow correction and outlet checks above.
+The demonstrated brief asks to meet specifications. Its secondary
+objective is partial annual utility cost plus a 0.20/year charge on
+priced bare-module capital, at 8,000 h/year in the replay, with the
+default USD utility catalogue, CEPCI 397 and U = 500 W/(m² K).
+Use brief operating hours if supplied. Refuse custom prices, investment
+ceilings and operating/capital objectives in this version rather than
+substituting the screening basis for them.
+
+Default budget is 24 reference adapter calls and 100 seconds across
+all orders and stages, including failed calls. Check the time and stop
+callback before each solve and between stages. An in-flight solve may
+finish, with its result retained. Report counts and elapsed wall time
+per step and candidate, preserving the feasible incumbent on stop.
+Projects are ordinary OPD documents. Every attempted or skipped order
+has a reason. Apply D772 to each order with combined uncertainty
+sqrt(u² + u_best²), using 10% of annual cost as the screening input.
+Unsolved or incomplete cost means undecided even when a lowest partial
+estimate can be shown. Equal uncertainty groups have no cost ranking.
+
+Compare with Douglas Fig. 12.2-5 and Table 12.2-1 on the fresh-toluene
+basis, preserving the printed table basis and the T1535 limit of 0.15
+printed flow units per outlet component and total. Explain physical
+versus sharp splits, conversion/selectivity, and fresh gas and purge
+differences. Compare with the supplied CHEMCAD SRK table at the same
+fresh-feed basis using flow ratios, holding the recorded 0.5% flow and
+5e-4 absolute product purity limits. Turton chapter 1 provides topology
+context because its adiabatic single reaction and fresh-feed basis differ.
+Keep the study not validated pending a matched published physical design
+with independent column, heat recovery, equipment and cost data.
+
+Replay implementation notes. Warm-start heat recovery from the latest
+solved states. Cap each warm-started MESH recycle trial at four recycle
+iterations. Reserve up to three solves per order for heat recovery and
+split the remaining search allowance between feasible orders. Run the
+purge search before heat integration and recheck the retained flowsheet
+when the heat network is installed.
+
+T1539 correction. Before coupling the columns, solve each MESH column
+with its own converged shortcut inlet at 2 bar. Try reflux ratios
+1.25, 1.10, 1.00, 1.50 and 2.50, in that order, at the rounded FUG
+stage count, limited to 40, less five stages, with the feed stage scaled
+proportionally and clamped to the internal stages. If none qualifies,
+try the full bounded stage count. The practical reflux floor is 1.0. Use the first
+converged seed meeting the brief purity at the benzene-producing cut.
+Require at least 0.98 light-key mole fraction in other distillates
+when they are the toluene return. For intermediate overheads carrying
+both benzene and toluene require 0.98 combined mole fraction.
+Standalone solves have a ten-attempt cap per cut and count against the
+common solve and wall-time budget, with their own counters and stop
+checks. Warm-start the coupled loop from the seed outlets and allow
+up to twelve recycle iterations for rigorous projects. Check the
+coupled product against the original brief, then size and price,
+search purge, and integrate heat on the retained design. Keep the
+last feasible shortcut project and exact rejection reason when
+a rigorous trial fails. Reserve time for subsequent stages by
+checking the common deadline before every solve and between recycle
+passes. Use the existing Wegstein recycle method for a rigorous project
+with a 1e-7 recycle tolerance and the
+original D992 closure criteria still apply. Run heat recovery before
+the local purge trial on rigorous projects so the verified network
+survives a budget stop during that trial.
+Complete each order's purge and heat checks before starting the next
+order's column ladder. On rigorous projects budget one local purge
+trial first, 0.0005 below the incumbent within the original limits.
+The indirect order uses the same ladder and refinement rules.
+Use the benzene seed's product flow for the initial capacity scale
+correction when it predicts a miss. The coupled simulation still
+checks the brief on its own product stream. Prefer a representative
+with more hydraulically sized columns, then a lower partial cost.
+Keep the converged shortcut tear guesses for initial conditioning.
+For one match on a rigorous project, try 95% first to reserve time
+for the purge check. The same D989 approach and endpoint checks apply.

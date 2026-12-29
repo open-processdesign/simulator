@@ -20,12 +20,22 @@ export function specGroups(unit: Unit): SpecGroup[] {
     .map((g) => (g.key === "volume" && optionalVolume ? { ...g, optional: true } : g));
 }
 
+export function groupRequired(unit: Unit, group: SpecGroup) {
+  // Geometry or a U/A pair can determine the duty of a heat exchanger.
+  const sized = unit.options?.geometry !== undefined || unit.specs?.u_overall !== undefined || unit.specs?.area !== undefined;
+  return !group.optional || (group.key === "hx_spec" && !sized);
+}
+
 /** Required inputs without a value, as far as the form itself knows; for the seconds before the engine can say. */
 function emptyInForm(unit: Unit, doc: Flowsheet): string[] {
-  // An exchanger may be sized by U and A or by its geometry instead, so the catalogue calls its duty optional.
-  const sized = unit.options?.geometry !== undefined || unit.specs?.u_overall !== undefined || unit.specs?.area !== undefined;
-  const required = (g: SpecGroup) => !g.optional || (g.key === "hx_spec" && !sized);
-  if (unit.type !== "feed") return specGroups(unit).filter((g) => required(g) && !g.options.some((o) => unit.specs?.[o] !== undefined)).flatMap((g) => g.options);
+  if (unit.type !== "feed") {
+    const missing = specGroups(unit).filter((g) => groupRequired(unit, g) && !g.options.some((o) => unit.specs?.[o] !== undefined)).flatMap((g) => g.options);
+    if (unit.type === "heat_exchanger") {
+      const pair = ["u_overall", "area"];
+      if (pair.some((name) => unit.specs?.[name])) missing.push(...pair.filter((name) => !unit.specs?.[name]));
+    }
+    return missing;
+  }
   const state = feedState(doc, unit);
   return [
     ...(state?.temperature || state?.vapor_fraction ? [] : ["temperature", "vapor_fraction"]),
@@ -41,7 +51,3 @@ export function missingInputs(unit: Unit, doc: Flowsheet, issues: EngineIssue[] 
       : i.code === "split_needs_one_open_outlet" ? doc.streams.filter((s) => s.from.unit === unit.id).map((s) => `split_${s.from.port}`)
       : []);
 }
-
-/** Whether an input stands on the tab *Inputs*; the others are special to the equipment. */
-export const isCommonInput = (unit: Unit, name: string) => unit.type === "feed" || specGroups(unit).some((g) => g.options.includes(name))
-  || /^split_|^feed_stage_|_side_draw_/.test(name);

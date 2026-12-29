@@ -146,6 +146,8 @@ function FlowsheetEditor() {
   const { run, stale } = useRun();
   const results = run.state === "done" && !stale ? run.results : null;
 
+  const unitHasResults = (id: string) => !!Object.keys(results?.units[id] ?? {}).length
+    || (doc.units.some((u) => u.id === id && u.type === "product") && doc.streams.some((s) => s.to.unit === id && !!results?.streams[s.id]));
   const open = useCallback((kind: "unit" | "stream", id: string, tab?: SettingsTab) => {
     setSelection({ kind, id });
     setSettings({ kind, id, tab });
@@ -598,7 +600,7 @@ function FlowsheetEditor() {
     });
     show(e, [id, unit.label || t(`units.${unit.type}`)].join(" · "), [
       { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("unit", id) },
-      { label: t("menu.results"), icon: ListChecks, disabled: !Object.keys(results?.units[id] ?? {}).length, onSelect: () => open("unit", id, "results") },
+      { label: t("menu.results"), icon: ListChecks, disabled: !unitHasResults(id), onSelect: () => open("unit", id, "results") },
       { label: t("menu.drawing"), icon: Shapes, onSelect: () => open("unit", id, "drawing") },
       ...instruments,
       "separator",
@@ -919,7 +921,7 @@ function FlowsheetEditor() {
       </div>
       {!zen && !empty && (!phone || dockOpen) && <Dock issues={issues} />}
       {phone && <PhoneTools selection={selection} actions={() => latest.current} readOnly={readOnly} focus={zen}
-        results={!!selection && !!results?.[selection.kind === "unit" ? "units" : "streams"][selection.id]}
+        results={!!selection && (selection.kind === "unit" ? unitHasResults(selection.id) : !!results?.streams[selection.id])}
         table={dockOpen} goal={!!goal} find={find(t("phone.find"))}
         onAdd={() => { setTab("palette"); showRight(true); }}
         onTable={() => setWorkspace({ dockOpen: !dockOpen })}

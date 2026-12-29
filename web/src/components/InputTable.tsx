@@ -6,17 +6,19 @@ import { NUMBER_KEYPAD } from "@/lib/inputMode";
 
 export const tableInput = "h-8 w-full min-w-0 rounded-sm border border-border-strong bg-surface px-2 text-sm";
 
-function advance(e: KeyboardEvent<HTMLTableElement>) {
+export function advanceInput(e: KeyboardEvent<HTMLElement>) {
   if (e.defaultPrevented || e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
-  const fields = [...e.currentTarget.querySelectorAll<HTMLInputElement>("input:enabled")];
-  const next = fields[fields.indexOf(e.target) + 1];
+  const fields = [...e.currentTarget.querySelectorAll<HTMLInputElement>('input:enabled:not([type="checkbox"]):not([type="radio"])')];
+  const index = fields.indexOf(e.target);
+  if (index < 0) return;
+  const next = fields[index + 1];
   e.preventDefault();
   e.target.blur();
   next?.focus();
 }
 
 export function InputTable({ label, children }: { label: string; children: ReactNode }) {
-  return <table aria-label={label} onKeyDown={advance} className="w-full table-fixed border border-border bg-surface text-sm">
+  return <table aria-label={label} onKeyDown={advanceInput} className="w-full table-fixed border border-border bg-surface text-sm">
     <colgroup><col className="w-[41%]" /><col /></colgroup>
     <tbody>{children}</tbody>
   </table>;
@@ -27,6 +29,11 @@ export function InputRow({ label, children }: { label: string; children: ReactNo
     <th scope="row" className="break-words px-2 py-1.5 text-start font-medium">{label}</th>
     <td className="px-2 py-1.5">{children}</td>
   </tr>;
+}
+
+/** Full-width row for a heading or a compound input. */
+export function InputBlock({ children }: { children: ReactNode }) {
+  return <tr className="border-b border-border"><td colSpan={2} className="px-2 py-1.5">{children}</td></tr>;
 }
 
 /** Value and limits are in the displayed unit. The caller can reject a cross-field constraint. */

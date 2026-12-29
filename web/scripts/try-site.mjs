@@ -596,10 +596,12 @@ TRY.beginner = async (browser, site) => {
     await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption("tr");
     await engineReady(page);
     await open(page, example("flash-drum").title, "tr");
-    // Another way to specify the drum, without a value.
+    // Clear the operating condition while leaving every alternative available.
     await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-101 Flash drum$/ }).click();
     const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-101` });
-    await panel.getByRole("radio", { name: tr("flowsheet.specs.duty"), exact: true }).check();
+    const temperature = panel.getByRole("textbox", { name: tr("flowsheet.specs.temperature"), exact: true });
+    await temperature.fill("");
+    await temperature.press("Enter");
     const state = page.getByTestId("run-state");
     await page.getByRole("button", { name: tr("actions.run"), exact: true }).click();
     await page.waitForFunction(() => window.trial.answers.some((a) => a.name === "simulate"));

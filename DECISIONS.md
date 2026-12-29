@@ -2803,6 +2803,102 @@ and (n-hexane, n-heptane), each of the blend's members between 0.45 and
 specified engineering cases. No matched independent reference is supplied.
 Keep validation partial and all new results marked not validated.
 
+## D985 - Adiabatic feed flash before a direct ternary train (T1516)
+
+Prospective engineering rule. Opt in with "feed_flash": {} for one feed,
+three singleton products, and fixed column pressure at the feed pressure.
+Use the existing adiabatic flash with zero specified duty, followed by the
+direct A/BC, B/C train. The liquid enters the first column. The vapour
+bypasses it and mixes adiabatically with its overhead at the same pressure.
+This mixture is the light product. The indirect train has no first-column
+overhead dedicated to A and gets no bypass. Partial condensation is outside
+this option. There is no pressure transfer or discarded stream.
+
+Offer only for a converged vapour-liquid split with no second-liquid warning,
+vapour fraction in the inclusive interval [0.01, 0.99], and vapour mole
+fraction of the first component at least 1.25 times its fresh-feed fraction.
+These are engineering choices to require phases of material size and a
+light-enriched bypass. The first component is the ordered light key, with
+no component-name whitelist. After the equilibrium gate, the bypass must
+leave a positive column distillate rate and a required distillate light
+fraction strictly between zero and one. Subtract the bypass total and
+light-component flows from the baseline product total and light flows.
+Keep both baseline columns' stages, feed stages and pressures and the
+second column's rates and purity specification. Reuse the normal
+finite-stage solve and bounded reflux search. A numerical failure is
+unresolved and a flow bound rules out only this routing at the matched cut.
+
+Check each unit and the external boundary at 1e-4 relative total mass and
+molar flow and 1e-3 relative energy (existing mass/energy checks plus molar
+closure). Check each component at max(1e-9 mol/s, 1e-4 of its incoming molar
+flow). Both solutions must pass the original minima on fresh feed and the
+existing 5e-6 planned-purity tolerance. Also require pairwise purity and
+recovery within 1e-5 absolute (D852 purity convention, extended to recovery
+as an engineering choice). Withhold the economic comparison if these fail.
+
+Use the existing utility catalogue and 10 K approach for 8000 h/year,
+excluding fired heat, and the standard hydraulic sizes and module costing
+at its base CEPCI. Size the flash with the existing vertical separator
+rating. Use engineering inputs of 0.07 m/s Souders-Brown factor, 300 s
+liquid retention, 3 height-to-diameter ratio and 0.5 liquid level fraction.
+Require a priced vessel to report complete equipment cost. Report utility
+and module capital separately. D772 applies to the annual utility bill
+with the D777 scenario of 10% uncertainty on each bill in quadrature.
+Report the absolute bill difference, its uncertainty and verdict. Do not
+infer a total economic winner. The estimate excludes annualized capital,
+delivery of the final product at a specified temperature or phase, piping,
+pressure drop, controls, utilities outside the catalogue and operability.
+
+Engineering replay: equimolar propane / n-pentane / n-hexane, 100 mol/s,
+500000 Pa, PR, 0.95 minimum molar purity and recovery for each product.
+Use a fresh-feed vapour fraction of 0.02 for the offer and 0 for refusal.
+Solve the direct train with and without the flash and report the indirect
+candidate's disposition. These inputs are engineering choices. A matched
+published feed, column settings, product slate and duties in both modes
+are needed for independent validation.
+
+Follow-up replay fixed before running the additional case: the propane
+feed passed the phase gate but the reference baseline failed with negative
+stage flow at its first column. Retain that result. Also replay the D984
+equimolar n-pentane / n-hexane / n-heptane feed at 101325 Pa, 100 mol/s,
+PR and 0.98 minimum purity and recovery, with fresh-feed vapour fraction
+0.02. This exercises the same routing and checks on the available light
+vapour of a lower-pressure ternary. Keep all gate, product and balance
+limits. Compare the shortcut-seeded finite-stage designs without widening
+the reflux brackets or changing the baseline stage counts.
+
+The 0.98 pentane case closes its baseline, but the bypass alone carries
+more impurity than the whole planned pentane product. Retain that refusal
+as a material-bound check. Also run the same 0.02 feed for a distinct
+engineering product slate with 0.90 purity and recovery minima. Use the
+same gates and closure limits. Compare both trains only within that
+slate, with no comparison of their costs to the 0.98 slate.
+
+Routing revision before the next solve. The 0.90 bypass gave on-target
+pentane and heptane purities, but hexane mole fraction was 0.905738780
+against the common plan of 0.900100000. The bypass also transfers heavy
+components directly to the light product. Replace the proposed bypass
+with separate first-column feeds: liquid at the original feed tray and
+vapour one tray above it. Keep the original column and product IDs, stage
+counts, fixed pressures, purity targets and baseline rate design. Apply
+the usual ternary rate correction for the middle product when needed.
+Keep the phase gate and all balance, product matching and economic limits.
+Limit the option to the direct train. Replay the original propane offer
+and refusal and the 0.98 pentane slate as specified above. The rejected
+bypass trials are historical engineering results and are not part of the
+shipped option. The material bound specific to the bypass is retired.
+
+Numerical retry after the split-feed 0.98 replay failed in the first
+column with the shortcut-derived reflux bracket. Keep that bracket as
+the first attempt. If T-1 returns a numerical failure without products,
+retry first with the intersection of the original bracket and +/- 5%
+of the baseline solved reflux ratio, then with +/- 10%. Use the first
+attempt that returns solved streams. This bounded retry avoids a failed
+bracket endpoint; it changes neither the target nor the acceptance
+tolerance.
+
+The vapour feed must be on an internal tray. Refuse the split-feed
+configuration if the original liquid feed is on stage 1 or 2, since stage 1 is the total condenser.
 ## D986 - Reaction recycle structure (T1535)
 
 - Use Douglas (1985), DOI 10.1002/aic.690310302, for the hierarchy.

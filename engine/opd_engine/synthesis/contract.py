@@ -157,6 +157,10 @@ class HeatIntegration(_Part):
     donor: Literal["first", "second"] = "second"
 
 
+class FeedFlash(_Part):
+    """Opt in to a same-pressure adiabatic flash ahead of a direct train."""
+
+
 class Problem(_Part):
     """The separation. Every candidate gets the same feed and the same targets."""
 
@@ -169,6 +173,7 @@ class Problem(_Part):
     heat_integration: HeatIntegration | None = None
     feeds: list[StreamState] | None = Field(default=None, min_length=2)
     product_groups: list[ProductGroup] | None = Field(default=None, min_length=2)
+    feed_flash: FeedFlash | None = None
 
     @property
     def product_targets(self) -> list[Target] | list[ProductGroup]:
@@ -190,6 +195,12 @@ class Problem(_Part):
             raise ValueError("several feeds and product groups require fixed pressures without heat integration")
         if self.heat_integration is not None and len(self.components) != RIGOROUS_COMPONENTS:
             raise ValueError("heat integration requires a three-component sequence")
+        if self.feed_flash is not None and (
+            len(self.components) != RIGOROUS_COMPONENTS or self.extended
+            or self.pressure_selection is not None or self.heat_integration is not None
+            or self.feed.pressure is None or self.pressure != self.feed.pressure.value
+        ):
+            raise ValueError("feed_flash requires a single ternary feed, singleton products and fixed feed pressure")
         return self
 
 
@@ -266,6 +277,16 @@ class HeatIntegrationResult(_Part):
     figures: list[Figure] = Field(default_factory=list)
 
 
+class FeedFlashResult(_Part):
+    """Phase gate and paired finite-stage comparison for one topology (D985)."""
+
+    status: Literal["offered", "refused", "unresolved", "compared", "cost_incomplete"]
+    issues: list[str] = Field(default_factory=list)
+    rigorous: Rigorous | None = None
+    figures: list[Figure] = Field(default_factory=list)
+    utility_verdict: Literal["flash_lower", "baseline_lower", "cannot_be_distinguished"] | None = None
+
+
 class Cost(_Part):
     """Size and cost on the common `Basis`. `uncertainty` is that of `annual_cost`, in the same unit."""
 
@@ -314,6 +335,7 @@ class Candidate(_Part):
     screening: Screening = Field(default_factory=Screening)
     rigorous: Rigorous = Field(default_factory=Rigorous)
     heat_integration: HeatIntegrationResult | None = None
+    feed_flash: FeedFlashResult | None = None
     cost: Cost = Field(default_factory=Cost)
     verdict: Verdict = Field(default_factory=Verdict)
 

@@ -394,6 +394,22 @@ The Sequences interface has no multiple-inlet controls, group and range
 editor, or grouped results view. See the
 [engineering replay and limits](../validation/t1515/README.md).
 
+### Feed flash before a direct ternary train (T1516)
+
+Add `"feed_flash": {}` to a `distillation_sequences_json` request with
+one ternary feed, three singleton products and fixed column pressure equal
+to the feed pressure. Pass the comparison through `screen_sequences_json`
+and `evaluate_sequences_json`. The usual candidates and product IDs are
+used. Their `feed_flash` field records the phase-gate result and the reason
+for refusal or a numerical failure. The direct candidate can have an
+alternate rigorous flowsheet in `feed_flash.rigorous.document`. The liquid
+enters the first column at its original feed tray, and the vapour enters
+one tray above it. The utility verdict requires both trains to meet the
+common purity and recovery checks. Module capital is reported separately
+when sizes and prices are available. Cost search keeps these paired designs
+fixed. The Sequences interface lacks the opt-in control, phase evidence,
+paired utility and capital results, and a way to open the alternate flowsheet
+from the comparison. See [D985 replay and limits](../validation/t1516/README.md).
 ### Reaction recycle candidates (T1535)
 
 Call `recycle_candidates_json(request_json)`. The Python entry point is

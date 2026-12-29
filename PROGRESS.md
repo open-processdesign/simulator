@@ -3638,3 +3638,24 @@ A fold at every calculation step shows the range of use with its source, what el
   on matched published data, with higher-reflux and purge convergence, full
   relevant cost coverage and browser brief, progress, comparison and project
   controls still open. See docs/GENERAL_DESIGN.md.
+
+## 2026-12-29 - T1552, feed input window - ChatGPT
+
+- D996 records the stream-state transfer, explicit normalisation, numeric
+  limits and local feed flash. The window accepts both mole and mass
+  fractions, independent of the total flow unit. Removing a row keeps the
+  process component and reports use elsewhere. Instructor assignments keep
+  their existing locked editing controls.
+- Added component search (including `etanol` and `su`), a reusable input
+  table, 18 strings in 15 locales, and instructions in both guides.
+- The existing OPD 0.1 schema accepts the detached and connected example.
+  The PR engine converged at 298.15 K, 101325 Pa and 277.7778 mol/s with
+  ethanol 0.1 and water 0.9. It returned vapour fraction 0 and molar enthalpy
+  -45334.6337 J/mol. These are functional results, with no matched published
+  reference for the calculated properties.
+- TypeScript and 109 focused Vitest tests passed. Playwright discovered the
+  new empty-sheet-to-solve test. Saved templates are unchanged.
+- Claude ran the browser test with the real engine (passed), looked at the
+  window in Turkish, and adjusted its height, the calculated figures, the
+  position of the search results and the units of the English set.
+- Next / blockers - the windows of the other equipment (T1553).

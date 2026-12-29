@@ -1555,7 +1555,7 @@ Module 8. **Gate G1 open (2026-12-28, maintainer, D976).** D970 EPB 118 is the b
 | T1518 | **Azeotropes: two pressures.** When the composition of the azeotrope moves with pressure, offer two columns at two pressures. | T1513 | Uses the azeotrope search of T1372. Compared with a published example; when the shift is too small it says so. | partial (ChatGPT, D991; not validated). Candidate: [Mtogo et al. (online 2022), Tables 1–4](https://doi.org/10.1021/acsomega.2c05959). Tables 1–2 give property packages and base column pressures, stages, feed/recycle trays, reflux and diameters. §2.1 gives feeds; exact feed temperature, Aspen interaction coefficients and complete stream/specification sets are missing. |
 | T1519 | **Azeotropes: solvent or decanter.** Extractive distillation with a solvent that the user names; decanter where two liquids form. | T1518 | Residue curves show that the split is possible before anything is solved. Compared with the ethanol examples of the repository and one published design. | todo (ChatGPT) |
 | T1520 | **How firm is the ranking?** Vary prices, feed and method; show at which value the order turns, and the trade-off between cost and emissions. | T1511 | The turning points are calculated, not interpolated from two solves. No order inside the uncertainty (D772). | done (ChatGPT), engine request under D988. Price and hours turning points come from the solved duties, feed trials are solved rigorously, and no order is given inside the uncertainty. Results are not validated. No view in the app. See [the replay](validation/t1520/README.md). |
-| T1521 | **Screen for more components.** Trees of up to 42 sequences, filter, comparison of selected ones. | T1512, T1514 | Readable on a phone. Every candidate can be opened and saved. Results without validation are marked. | partial (ChatGPT, D995). The sequence screen, translations and tests are implemented. Engine smoke check returned 42 candidate documents. Web checks await CI, and published validation remains open. See [the sequence screen guide](docs/SEQUENCE_SCREEN.md). |
+| T1521 | **Screen for more components.** Trees of up to 42 sequences, filter, comparison of selected ones. | T1512, T1514 | Readable on a phone. Every candidate can be opened and saved. Results without validation are marked. | done (ChatGPT, #478), D995. The app marks every sequence as not validated. See [the sequence screen guide](docs/SEQUENCE_SCREEN.md). |
 
 #### Process templates
 
@@ -1608,6 +1608,13 @@ Module 9. Passed from ChatGPT to Claude Duet on 28 December 2026 (D944); done in
 | T1550 | **Export and arrangements.** glTF file; two arrangements side by side. | T1546 | The file opens in an independent viewer. The mark "concept, not for construction" is inside it. | done (Claude, Duet, D1004): `web/src/plant3d/gltf.ts` |
 | T1551 | **Large plants and phones.** Measure 50, 100 and 200 units and a phone. | T1546, T1547 | Frame rate and memory are recorded with the device; below a stated limit the detail is reduced. | done (Claude, Duet, D1001): `docs/PLANT_3D_SPEED.md`; no real phone was measured |
 
+
+#### Input windows
+
+| ID | Task | Depends on | Done when | Status |
+|---|---|---|---|---|
+| T1552 | **Feed window.** Edit feed conditions and choose components in a single table before connecting a line. | — | Enter the ethanol–water example from an empty sheet, connect it, and solve. | done (ChatGPT), D996. The example is entered on an empty sheet and solves in the browser test. |
+| T1553 | **Input windows for the other equipment.** Bring specifications and connections into each unit's window. | T1552 | Fill the required inputs from the first tab of each equipment window. | todo |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

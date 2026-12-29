@@ -1,13 +1,15 @@
-import type { Flowsheet, Stream, Unit, UnitLayout } from "@/opd/types";
+import type { Component, Flowsheet, Stream, StreamState, Unit, UnitLayout } from "@/opd/types";
 import { unitDef } from "@/flowsheet/catalog";
 import { pathTo, putInSheet, subsOf, unitsInside, type Subflowsheet } from "@/subflowsheets/model";
 import { defaultPosition, nextId } from "./flowsheet";
+import { detachedFeedState, withDetachedFeedState } from "./feedState";
 
 /** Copied units with their inputs, and the streams that connect them to each other (T142A). */
 export interface Clip {
   units: Unit[];
   streams: Stream[];
   layout: Record<string, UnitLayout>;
+  components?: Component[];
   /** Whole subflowsheets among them (T275). */
   subflowsheets?: Subflowsheet[];
 }
@@ -18,12 +20,26 @@ export function copyUnits(doc: Flowsheet, ids: Iterable<string>, blocks: string[
     .map(({ parent, ...s }) => (blocks.includes(s.id) || !parent ? s : { ...s, parent }));
   const units = doc.units.filter((u) => chosen.has(u.id));
   if (!units.length) return null;
+  const streams = doc.streams.filter((s) => chosen.has(s.from.unit) && chosen.has(s.to.unit));
   return structuredClone({
-    units,
-    streams: doc.streams.filter((s) => chosen.has(s.from.unit) && chosen.has(s.to.unit)),
+    units: units.map((u) => withDetachedFeedState(u, detachedFeedState(u) ??
+      doc.streams.find((s) => s.from.unit === u.id && !chosen.has(s.to.unit))?.state)),
+    streams,
+    components: doc.components,
     layout: Object.fromEntries(units.map((u) => [u.id, doc.layout?.[u.id] ?? defaultPosition(doc.units.indexOf(u))])),
     ...(subs.length ? { subflowsheets: subs } : {}),
   });
+}
+
+/** A component id can mean a different substance in another process. */
+function pastedState(state: StreamState | undefined, componentIds: Map<string, string>): StreamState | undefined {
+  if (!state?.mole_fractions) return state;
+  const mole_fractions: Record<string, number> = {};
+  for (const [id, fraction] of Object.entries(state.mole_fractions)) {
+    const match = componentIds.get(id);
+    if (match !== undefined) mole_fractions[match] = fraction;
+  }
+  return { ...state, mole_fractions };
 }
 
 /** The document with the copies added under new ids to `sheet`, moved by `offset`; `ids` are the new units and `subs` the new blocks there. */
@@ -37,13 +53,19 @@ export function pasteUnits(doc: Flowsheet, clip: Clip, offset: number, sheet?: s
     names.set(u.id, id);
   }
   const lines = doc.streams.map((s) => s.id);
-  const known = new Set(doc.components.map((c) => c.id));
+  const componentIds = new Map<string, string>();
+  for (const source of clip.components ?? doc.components) {
+    const match = doc.components.find((c) => source.cas ? c.cas === source.cas
+      : c.id === source.id && c.name === source.name && !c.cas
+        && JSON.stringify(c.user) === JSON.stringify(source.user)
+        && JSON.stringify(c.petroleum) === JSON.stringify(source.petroleum));
+    if (match) componentIds.set(source.id, match.id);
+  }
   const copies = streams.map((s) => {
     const id = nextId("S", lines, "");
     lines.push(id);
     // The copy may come from another process: keep only components this one has.
-    const fractions = s.state?.mole_fractions;
-    const state = fractions && { ...s.state, mole_fractions: Object.fromEntries(Object.entries(fractions).filter(([c]) => known.has(c))) };
+    const state = pastedState(s.state, componentIds);
     return { ...s, id, from: { ...s.from, unit: names.get(s.from.unit)! }, to: { ...s.to, unit: names.get(s.to.unit)! }, ...(state ? { state } : {}) };
   });
   const blocks = new Map<string, string>();
@@ -63,7 +85,10 @@ export function pasteUnits(doc: Flowsheet, clip: Clip, offset: number, sheet?: s
     doc: {
       ...base,
       ...(added.length ? { subflowsheets: [...subsOf(base), ...added] } : {}),
-      units: [...doc.units, ...units.map((u) => ({ ...u, id: names.get(u.id)! }))],
+      units: [...doc.units, ...units.map((u) => ({
+        ...withDetachedFeedState(u, pastedState(detachedFeedState(u), componentIds)),
+        id: names.get(u.id)!,
+      }))],
       streams: [...doc.streams, ...copies],
       layout: { ...doc.layout, ...Object.fromEntries(units.map((u) => {
         const at = layout[u.id];

@@ -1,5 +1,6 @@
 import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet, Unit } from "@/opd/types";
+import { feedState } from "@/state/feedState";
 import { unitDef, type SpecGroup } from "./catalog";
 import type { RateLaw } from "./RateLawTerms";
 import { issuesForUnit } from "./useIssues";
@@ -25,9 +26,8 @@ function emptyInForm(unit: Unit, doc: Flowsheet): string[] {
   const sized = unit.options?.geometry !== undefined || unit.specs?.u_overall !== undefined || unit.specs?.area !== undefined;
   const required = (g: SpecGroup) => !g.optional || (g.key === "hx_spec" && !sized);
   if (unit.type !== "feed") return specGroups(unit).filter((g) => required(g) && !g.options.some((o) => unit.specs?.[o] !== undefined)).flatMap((g) => g.options);
-  const stream = doc.streams.find((s) => s.from.unit === unit.id);
-  const state = stream?.state;
-  return !stream ? [] : [
+  const state = feedState(doc, unit);
+  return [
     ...(state?.temperature || state?.vapor_fraction ? [] : ["temperature", "vapor_fraction"]),
     ...(["pressure", "molar_flow", "mole_fractions"] as const).filter((name) => !state?.[name]),
   ];
@@ -35,7 +35,7 @@ function emptyInForm(unit: Unit, doc: Flowsheet): string[] {
 
 /** Names of the required inputs a unit still misses, any one of those that exclude each other. A feed's are on its stream. */
 export function missingInputs(unit: Unit, doc: Flowsheet, issues: EngineIssue[] | null): string[] {
-  if (!issues) return emptyInForm(unit, doc);
+  if (!issues || (unit.type === "feed" && !doc.streams.some((s) => s.from.unit === unit.id))) return emptyInForm(unit, doc);
   return issuesForUnit(unit.id, doc, issues).filter((i) => i.severity === "error").flatMap((i) =>
     i.code === "missing_spec" ? String(i.params?.spec ?? "").split(" / ")
       : i.code === "split_needs_one_open_outlet" ? doc.streams.filter((s) => s.from.unit === unit.id).map((s) => `split_${s.from.port}`)

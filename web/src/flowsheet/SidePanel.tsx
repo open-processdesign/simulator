@@ -26,6 +26,7 @@ import { groupRequired, specGroups } from "./missingInputs";
 import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
+import { CoefficientTable } from "./window/CoefficientTable";
 import { calculatedValue } from "./window/calculated";
 import { RateLawTerms, type RateLaw } from "./RateLawTerms";
 import { AirSideEditor } from "./AirSideEditor";
@@ -417,7 +418,12 @@ function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; r
   const paired = pair.length > 0 && <p className="text-xs text-muted">
     {t("flowsheet.specs.u_overall")} × {t("flowsheet.specs.area")}
   </p>;
-  if (row) return <>{heading && <InputBlock>{heading}</InputBlock>}{fields.slice(0, group.options.length)}
+  // No heat added or removed is a duty of zero for the engine.
+  const adiabatic = group.key === "reactor_thermal" && group.options.includes("duty") && <InputRow label={t("equipment_window.adiabatic")}>
+    <input type="checkbox" aria-label={t("equipment_window.adiabatic")} checked={unit.specs?.duty?.value === 0} disabled={readOnly || !group.options.every(open)} className="accent-[var(--opd-accent)]"
+      onChange={(e) => dispatch({ type: "set_spec", id: unit.id, name: "duty", quantity: e.target.checked ? { value: 0, unit: "W" } : null, exclusive: e.target.checked ? ["temperature"] : undefined })} />
+  </InputRow>;
+  if (row) return <>{heading && <InputBlock>{heading}</InputBlock>}{adiabatic}{fields.slice(0, group.options.length)}
     {paired && <InputBlock>{paired}</InputBlock>}{fields.slice(group.options.length)}</>;
   return <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
     <legend className="px-1 text-sm font-semibold">{name}</legend>
@@ -559,6 +565,12 @@ export function StreamInputs({ stream }: { stream: Stream }) {
   );
 }
 
+/** The numbers with one of them changed; an empty field or a zero takes its component out. */
+const withNumber = (numbers: Record<string, number>, id: string, value: number | null) => {
+  const { [id]: _old, ...rest } = numbers;
+  return value ? { ...rest, [id]: value } : rest;
+};
+
 type Reaction = { stoichiometry: Record<string, number>; key: string; conversion: number };
 
 function ReactionsEditor({ unit }: { unit: Unit }) {
@@ -582,15 +594,8 @@ function ReactionsEditor({ unit }: { unit: Unit }) {
             </Button>
           </div>
           <p className="text-xs text-muted">{t("flowsheet.stoich_hint")}</p>
-          {doc.components.map((c) => (
-            <QuantityField key={c.id} label={`ν ${c.name}`} name="number" value={r.stoichiometry[c.id]}
-              onCommit={(v) => {
-                const stoich = { ...r.stoichiometry };
-                if (v === null || v === 0) delete stoich[c.id];
-                else stoich[c.id] = v;
-                update(k, { stoichiometry: stoich });
-              }} />
-          ))}
+          <CoefficientTable components={doc.components} coefficients={r.stoichiometry}
+            onCoefficient={(id, v) => update(k, { stoichiometry: withNumber(r.stoichiometry, id, v) })} />
           <label className="flex items-center justify-between gap-2 text-sm text-muted">
             {t("flowsheet.key_component")}
             <select value={r.key} onChange={(e) => update(k, { key: e.target.value })}
@@ -646,10 +651,7 @@ function KineticsEditor({ unit }: { unit: Unit }) {
   const save = (next: RateLaw[]) => dispatch({ type: "set_options", id: unit.id, options: { reactions: next } });
   const update = (k: number, patch: Partial<RateLaw>) => save(reactions.map((r, i) => (i === k ? { ...r, ...patch } : r)));
   const setMap = (k: number, key: "stoichiometry" | "orders", cid: string, v: number | null) => {
-    const map = { ...reactions[k][key] };
-    if (v === null || v === 0) delete map[cid];
-    else map[cid] = v;
-    update(k, { [key]: map } as Partial<RateLaw>);
+    update(k, { [key]: withNumber(reactions[k][key], cid, v) } as Partial<RateLaw>);
   };
 
   if (doc.components.length === 0) return <ComponentPicker />;
@@ -690,16 +692,10 @@ function KineticsEditor({ unit }: { unit: Unit }) {
               <Trash2 aria-hidden />
             </Button>
           </div>
-          {doc.components.map((c) => (
-            <QuantityField key={`nu-${c.id}`} label={`ν ${c.name}`} name="number" value={r.stoichiometry[c.id]}
-              onCommit={(v) => setMap(k, "stoichiometry", c.id, v)} />
-          ))}
+          <CoefficientTable components={doc.components} coefficients={r.stoichiometry} orders={r.orders}
+            onCoefficient={(id, v) => setMap(k, "stoichiometry", id, v)} onOrder={(id, v) => setMap(k, "orders", id, v)} />
           <QuantityField label={t("flowsheet.k0")} name="rate_constant" suffix={rateUnit(r, r.orders, i18n.resolvedLanguage)} value={r.k0} onCommit={(v) => update(k, { k0: v ?? 0 })} />
           <QuantityField label={t("flowsheet.Ea")} name="activation_energy" value={r.Ea} onCommit={(v) => update(k, { Ea: v ?? 0 })} />
-          {doc.components.map((c) => (
-            <QuantityField key={`n-${c.id}`} label={t("flowsheet.order_of", { name: c.name })} name="order" value={r.orders[c.id]}
-              onCommit={(v) => setMap(k, "orders", c.id, v)} />
-          ))}
           <RateLawTerms law={r} gas={phase === "gas"} components={doc.components} onChange={(patch) => update(k, patch)} />
         </div>
       ))}
@@ -752,15 +748,8 @@ function EquilibriumEditor({ unit }: { unit: Unit }) {
               <Trash2 aria-hidden />
             </Button>
           </div>
-          {doc.components.map((c) => (
-            <QuantityField key={c.id} label={`ν ${c.name}`} name="number" value={r.stoichiometry[c.id]}
-              onCommit={(v) => {
-                const st = { ...r.stoichiometry };
-                if (v === null || v === 0) delete st[c.id];
-                else st[c.id] = v;
-                update(k, { ...r, stoichiometry: st });
-              }} />
-          ))}
+          <CoefficientTable components={doc.components} coefficients={r.stoichiometry}
+            onCoefficient={(id, v) => update(k, { ...r, stoichiometry: withNumber(r.stoichiometry, id, v) })} />
           <label className="flex items-center justify-between gap-2 text-sm text-muted">
             {t("flowsheet.k_source")}
             <select value={r.ln_k ? "correlation" : "formation"}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { usePhone } from "@/lib/useCompact";
@@ -13,12 +13,16 @@ import { FeedWindow } from "../FeedWindow";
 import { TagField, UnitInputs, UnitSpecific, hasSizing, issueText } from "../SidePanel";
 import { UnitHints } from "../UnitHints";
 import { issuesForUnit } from "../useIssues";
+import { ExchangerInputs } from "./ExchangerInputs";
 import { PortDrawing } from "./PortDrawing";
 import { MainResults, ResultRows, solvedValues } from "./ResultRows";
 import { findField, unitTodo, type Todo } from "./status";
 import { StatusBar } from "./StatusBar";
 import { WindowCost } from "./WindowCost";
 import { Sections, WindowFrame } from "./WindowFrame";
+
+/** Types with a table of their own; here and not in the side panel, which loads with the start of the site. */
+const OWN_INPUTS: Record<string, ComponentType<{ unit: Unit }> | undefined> = { heat_exchanger: ExchangerInputs };
 
 const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
@@ -42,6 +46,7 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
   const streamId = unit.type === "feed" ? doc.streams.find((s) => s.from.unit === unit.id)?.id
     : unit.type === "product" ? doc.streams.find((s) => s.to.unit === unit.id)?.id : undefined;
   const feed = unit.type === "feed" && !doc.assignment; // its table shows the solved stream itself
+  const Own = OWN_INPUTS[unit.type];
   const equipment = unit.type !== "feed" && unit.type !== "product";
   const todo = unitTodo(t, unit, doc, issues);
   const warnings = issues ? issuesForUnit(unit.id, doc, issues).filter((i) => i.severity !== "error") : [];
@@ -77,7 +82,7 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
       {section("inputs", <>
         <PortDrawing unit={unit} symbol={symbolKey(unit, values, doc.layout?.[unit.id]?.symbol)} onDrawing={() => onTab("drawing")} />
         <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
-          {feed ? <FeedWindow unit={unit} plantResult={streamId ? results?.streams[streamId] : undefined} /> : <UnitInputs unit={unit} row />}
+          {feed ? <FeedWindow unit={unit} plantResult={streamId ? results?.streams[streamId] : undefined} /> : <UnitInputs unit={unit} row own={Own && <Own unit={unit} />} />}
         </fieldset>
         {warnings.length > 0 && <ul data-issues className="text-sm text-warn-text">{warnings.map((i, k) => <li key={k}>{issueText(t, i)}</li>)}</ul>}
         {!feed && <MainResults values={solvedValues(doc, results, unit.id, streamId).filter(([name]) => !unit.specs?.[name])} />}

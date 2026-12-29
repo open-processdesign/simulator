@@ -3843,3 +3843,20 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - T1563 can use the
   run identity and freshness data for a selected unit. T1564 links the
   remaining result surfaces. T1569 owns interruption inside the solver.
+
+## 2026-12-29 - T1563, selected heater - ChatGPT
+
+- D1054 adds a boundary preview in Home and Simulation. Only the heater
+  runs against the last full inlet. The scoped trace and outlet are new.
+  Stale branches remain marked and full output requires another full run.
+- V02/V04 software parity passed for the pump and heater case. No
+  published validation. The HDA recycle and stale inlet refused isolation.
+  26 engine tests passed. The shortcut column and HDA loop each solved
+  ten disturbed cases before and after.
+- 83 focused web tests passed across runs (one timeout passed on its
+  isolated rerun). TypeScript, production build, gzip budgets (410/420,
+  178/180 kB) and the new Chromium test with local Pyodide passed. Checked
+  both the English and Turkish preview.
+- Next / blockers - T1564 connects eligible results across surfaces.
+  Single scope requires a flowing fluid without solids, the flowsheet
+  property method and no study. Group execution belongs to T1568.

@@ -1948,6 +1948,17 @@ largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
 
+### Sequence ranking robustness (T1520)
+
+D988 checks affine tariff and operating-hours equalities at fixed solved
+loads, and uses rigorous solves in a bounded feed-flow search. The
+engineering replay compares fixed-pressure pentane / hexane / heptane
+trains and checks trial costs and utility CO2. The predeclared tariff
+substitution limit is USD 1/year. Feed bisection uses a 0.01 mol/s bracket
+and USD 1/year gap tolerance. Apply the D772 scenario cost band before
+claiming any cost order. A matched published reference on the same
+product, utility and emissions basis remains open. Results are not
+validated. See [the replay and results](../validation/t1520/README.md).
 ### Feed flash before a direct ternary train (T1516)
 
 D985 checks an adiabatic phase split and a finite-stage alternative with
@@ -1968,3 +1979,46 @@ mol/s of solvent across both products, against 0.146200 mol/s of make-up.
 The 1.8 MPa replay refuses the option because cooling water serves the
 ordinary condenser. Independent matched product, solvent and duty data for
 both routes remain open. [Inputs, limits and replay](../validation/t1517/README.md)
+### Reaction recycle structure (T1535)
+
+The D986 direct HDA candidate matches the Douglas Fig. 12.2-5 separation and
+recycle graph at screening scope using T1534 topology comparison. The SRK
+case converges in 13 iterations with a 5.88e−8 mol/s maximum component
+residual. The separate perfect-split replay passes Douglas Table 12.2-1
+for all external outlet flows and their total. Maximum difference is 0.034
+in printed flow units against the fixed 0.15 allowance. Quantitative
+physical separation performance remains not validated.
+See the [comparison, source access and replay](../validation/t1535/README.md).
+### Design brief (T1538)
+
+The D987 replay checks five briefs against the route inventory and annual
+production arithmetic at a relative agreement limit of 1e-6. HDA and
+acetone each have one feed-compatible template. The contradictory,
+incomplete and outside-library briefs hand off zero routes. The focused
+tests also exercise a chemistry-only refusal and the economic input
+requirements. The template regression replay records 126 passes, 24
+existing gaps and eight open boundaries. Published outlet performance at
+the requested brief specifications and complete capital estimates remain
+open. Brief results are not validated. See [the replay and limits](../validation/t1538/README.md).
+
+### Candidate heat recovery (T1536)
+
+The D989 direct HDA replay solves the original material recycles and a
+modified OPD flowsheet with one process exchanger. The 3.677 MW T253 match
+reaches 1.507 K internally and fails the 10 K requirement. The bounded
+search retains 3.591 MW at 10.062 K and leaves 86.19 kW on each side above
+the pinch target. The maximum endpoint component-rate change is
+5.88e-8 mol/s. The modified solve passes D989 temperature, phase, material
+and energy limits. Independent matched HDA network duties, profiles, areas
+and cost data remain open. The result is not validated.
+See [the cost comparison, limits and replay](../validation/t1536/README.md).
+
+### Benzene design study (T1539)
+
+D992 compares physical HDA designs to Douglas Table 12.2-1 on a common
+fresh-toluene basis and checks selected ratios against the supplied
+CHEMCAD stream table. Douglas used sharp cuts and other feed, selectivity
+and purge settings. The Turton template supplies topology context and
+fresh-feed scale limits. Standalone column ladder results are feasibility
+checks before the coupled solve. The study stays partial and not validated.
+See [the comparison, limits and replay](../validation/t1539/README.md).

@@ -1636,7 +1636,8 @@ Module 9. Passed from ChatGPT to Claude Duet on 28 December 2026 (D944); done in
 | ID | Task | Depends on | Done when | Status |
 |---|---|---|---|---|
 | T1552 | **Feed window.** Edit feed conditions and choose components in a single table before connecting a line. | — | Enter the ethanol–water example from an empty sheet, connect it, and solve. | done (ChatGPT), D996. The example is entered on an empty sheet and solves in the browser test. |
-| T1553 | **Input windows for the other equipment.** Bring specifications and connections into each unit's window. | T1552 | Fill the required inputs from the first tab of each equipment window. | todo |
+| T1553 | **Input windows for the other equipment.** Bring specifications and connections into each unit's window. | T1552 | Fill the required inputs from the first tab of each equipment window. | done (ChatGPT), D998: first round, specifications and connections on the first tab. The second round (comparison with CHEMCAD's windows, status bar, sketch with stream names) belongs to Claude Duet, T1454 on. |
+| T1554 | **Specifications the engine lacks.** Heater/cooler: subcooling, superheat and outlet-to-inlet temperature change. Splitter: specified outlet mass or molar flow. Ordinary pump: pressure ratio, specified shaft power, on/off and an NPSH-available calculation option. SCDS-style column: condenser subcooling, separate condenser drop and reflux/bottom pump pressures, and heat-transfer area and coefficient to surroundings. Audit the remaining types against maintainer-supplied windows. | T1553 | Identify matched source cases, implement supported modes and validate each against published data. | todo |
 
 ## Archive: open tasks set aside (maintainer, 25 Dec 2026)
 

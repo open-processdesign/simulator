@@ -1,3 +1,5 @@
+import { SPEC_UNITS } from "@/flowsheet/catalog";
+import { MODEL_SPEC_UNITS } from "@/flowsheet/models";
 import { describe, expect, it } from "vitest";
 import { conversion, kindOf, UNIT_SETS } from "./units";
 
@@ -24,6 +26,12 @@ describe("unit sets", () => {
     expect(conversion("molar_flow", "ENGLISH").toDisplay(1)).toBeCloseTo(7.9366, 4); // lbmol/h
     expect(conversion("power", "ENGLISH").toDisplay(1000)).toBeCloseTo(3412.14, 2); // Btu/h
     expect(conversion("power", "METRIC").unit).toBe("kW");
+  });
+
+  it("converts every equipment input that the unit sets convert (T1553)", () => {
+    const converted = ["K", "Pa", "W", "mol/s", "m", "m2", "m3", "m/s", "kg", "s"];
+    const specs = Object.entries({ ...SPEC_UNITS, ...MODEL_SPEC_UNITS }).filter(([, unit]) => converted.includes(unit));
+    expect(specs.filter(([name]) => ["number", "fraction"].includes(kindOf(name))).map(([name]) => name)).toEqual([]);
   });
 
   it("maps OPD names to kinds", () => {

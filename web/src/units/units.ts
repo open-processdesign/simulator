@@ -147,6 +147,7 @@ const KIND_BY_NAME: Record<string, Kind> = {
   fittings_pressure_drop: "pressure_difference",
   fittings_k: "number",
   intercool_temperature: "temperature",
+  condenser_temperature: "temperature",
   intercooling_duty: "power",
   method_change: "power",
   darcy_factor: "fraction",

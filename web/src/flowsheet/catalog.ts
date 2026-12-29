@@ -164,6 +164,8 @@ export const SPEC_UNITS: Record<string, string> = {
   pipe_roughness: "m",
   pipe_elevation: "m",
   ua: "W/K",
+  u_overall: "W/m2/K",
+  area: "m2",
   air_temperature: "K",
   process_coefficient: "W/m2/K",
   face_velocity: "m/s",

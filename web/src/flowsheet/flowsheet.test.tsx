@@ -182,21 +182,25 @@ describe("side panel", () => {
     await user.type(within(thermal).getByRole("textbox", { name: "Temperature" }), "368,15{Enter}");
     expect(currentDoc().units[1].specs).toEqual({
       pressure: { value: 101325, unit: "Pa" }, temperature: { value: 368.15, unit: "K" } });
-    await user.click(within(thermal).getByRole("radio", { name: "Duty" }));
-    expect(currentDoc().units[1].specs?.temperature).toBeUndefined();
+    expect(within(thermal).getByRole("textbox", { name: "Duty" })).toHaveValue("");
     await user.type(within(thermal).getByRole("textbox", { name: "Duty" }), "0{Enter}");
+    expect(currentDoc().units[1].specs?.temperature).toBeUndefined();
     expect(currentDoc().units[1].specs?.duty).toEqual({ value: 0, unit: "W" });
   });
 
-  it("keeps the chosen way to specify a unit until a value is entered", async () => {
+  it("leaves the alternatives empty and reports a required input when a value is cleared", async () => {
     const user = userEvent.setup();
     const panel = <SidePanel selection={{ kind: "unit", id: "F-1" }} issues={null} onDeleted={() => {}} />;
-    const first = renderWithApp(panel, flashDrum());
-    await user.click(screen.getByRole("radio", { name: "Duty" }));
-    first.unmount();
-    renderWithApp(panel, flashDrum());
-    expect(screen.getByRole("radio", { name: "Duty" })).toBeChecked();
-    await user.click(screen.getByRole("radio", { name: "Temperature" }));
+    const doc = flashDrum();
+    renderWithApp(<>{panel}<DocProbe /></>, doc);
+    const thermal = screen.getByRole("group", { name: "Outlet condition" });
+    const duty = within(thermal).getByRole("textbox", { name: "Duty" });
+    await user.type(duty, "42{Enter}");
+    await user.clear(duty);
+    await user.type(duty, "{Enter}");
+    expect(currentDoc().units[1].specs).toEqual({ pressure: { value: 101325, unit: "Pa" } });
+    expect(within(thermal).getAllByRole("textbox").every((input) => (input as HTMLInputElement).value === "")).toBe(true);
+    expect(within(thermal).getByRole("status")).toHaveTextContent("Still needed: Outlet condition");
   });
 
   it("edits feed conditions and normalizes the composition", async () => {

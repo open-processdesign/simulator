@@ -419,3 +419,23 @@ normal OPD solver. A refusal has an empty candidate list and an issue code
 with a readable `reason`. Candidate generation checks inputs and OPD
 structure. Check convergence, phase split and stream specifications after
 solving. See the [supported decisions](REACTION_RECYCLE.md).
+## Design brief (T1538)
+
+`design_brief_json(request_json)` takes a single request and returns a
+versioned answer. For example, screen the fresh toluene and hydrogen feeds
+for benzene at 25 mol/s.
+
+```json
+{"version":"1","product":"benzene","capacity":25,"purity":0.99,"raw_materials":["hda-toluene-feed","hda-hydrogen-feed"],"operating_hours":8000,"annual_amount":720000000,"objective":"meet_specifications","investment_limit":null}
+```
+
+Selected answer fields show the coverage level and the eligible route ID.
+
+```json
+{"version":"1","ok":true,"missing":[],"contradictions":[],"annual_amount_from_capacity":{"value":720000000.0,"unit":"mol/year"},"coverage":"template_without_cost","validation":"not_validated","next_step":{"action":"check_template_specifications","routes":["hda-benzene-plant-template"]},"refusal":null}
+```
+
+The full answer includes accepted fields and all three benzene route rows.
+Use the next-step route IDs to check the template limits and solved outlet
+targets. The interface has no brief form or coverage view.
+See [the request fields and handoff contract](DESIGN_BRIEF.md).

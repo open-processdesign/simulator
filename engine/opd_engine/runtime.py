@@ -1367,3 +1367,9 @@ def recycle_candidates(request: dict[str, Any]) -> dict[str, Any]:
 
 def recycle_candidates_json(request_json: str) -> str:
     return json.dumps(recycle_candidates(json.loads(request_json)), allow_nan=False)
+
+
+def design_brief_json(request_json: str) -> str:
+    from .design.brief import design_brief
+
+    return json.dumps(design_brief(json.loads(request_json)), allow_nan=False)

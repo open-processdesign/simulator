@@ -3839,6 +3839,7 @@ A fold at every calculation step shows the range of use with its source, what el
   line-ending failures plus three fixtures that lacked components at
   preflight. After the fixture corrections, all 45 focused tests passed,
   including those three.
-- Next / blockers - Berkay runs the browser workflow. T1563 can use the
+- Claude ran all web tests and 17 browser tests with the real engine: passed.
+- Next / blockers - T1563 can use the
   run identity and freshness data for a selected unit. T1564 links the
   remaining result surfaces. T1569 owns interruption inside the solver.

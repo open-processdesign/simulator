@@ -7794,5 +7794,13 @@
   "ribbon_extra.selected_run": "Selectie uitvoeren",
   "ribbon_extra.chart": "Grafiek maken",
   "ribbon_extra.pending": "Beschikbaar in een latere versie."
- }
+ },
+  "Check Inputs": "Invoer controleren",
+  "Checking inputs…": "Invoer controleren…",
+  "Discard run": "Berekening verwerpen",
+  "Run cancelled": "Berekening geannuleerd",
+  "Partly stale": "Deels verouderd",
+  "Stale": "Verouderd",
+  "Current": "Actueel",
+  "Last successful run · {{date}}": "Laatste geslaagde berekening · {{date}}"
 }

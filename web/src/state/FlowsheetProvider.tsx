@@ -9,6 +9,7 @@ import { allowedInAssignment } from "@/assignment/assignment";
 
 interface FlowsheetContextValue {
   doc: Flowsheet;
+  generation: number;
   dispatch: Dispatch<FlowsheetAction>;
   /** Step back or forward through the edits since the process was opened. */
   canUndo: boolean;
@@ -37,7 +38,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   readOnly?: boolean;
   children: ReactNode;
 }) {
-  const [{ doc, past, future }, change] = useReducer(
+  const [{ doc, generation, past, future }, change] = useReducer(
     historyReducer,
     undefined,
     () => startHistory(initial ?? (persist ? loadDraft() : null) ?? newFlowsheet("Untitled process")),
@@ -105,7 +106,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   const dismissShareError = useCallback(() => setShareError(false), []);
 
   return (
-    <FlowsheetContext.Provider value={{ doc, dispatch, undo, redo, canUndo: !!past.length, canRedo: !!future.length, readOnly, makeCopy, shareError, dismissShareError }}>
+    <FlowsheetContext.Provider value={{ doc, generation, dispatch, undo, redo, canUndo: !!past.length, canRedo: !!future.length, readOnly, makeCopy, shareError, dismissShareError }}>
       {children}
     </FlowsheetContext.Provider>
   );

@@ -7,6 +7,7 @@ import { ExampleLibrary } from "@/components/ExampleLibrary";
 import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
 import { RunProvider, useRun } from "./RunProvider";
+import type { RunStatus } from "./runIdentity";
 import { SelectionProvider } from "./SelectionProvider";
 import { BOOK_KEY, loadDraft, parseDocument, downloadDocument } from "./persistence";
 import { parseDocuments } from "@/assignment/classroom";
@@ -16,8 +17,9 @@ import { stepFromHash, type Step } from "@/steps";
 import i18n from "@/i18n";
 
 export { BOOK_KEY };
-type Status = "idle" | "running" | "solved" | "failed" | "stale";
-type Sheet = { id: string; doc: Flowsheet; readOnly: boolean; status: Status };
+type Sheet = { id: string; doc: Flowsheet; readOnly: boolean; status: RunStatus };
+const statusKey = (s: RunStatus) => s === "solved" ? "run_identity.current"
+  : s === "partial" || s === "cancelled" ? `run_identity.${s}` : `documents.${s}`;
 type Book = { sheets: Sheet[]; active: string };
 let opened = 0;
 const sheet = (doc: Flowsheet, readOnly = false): Sheet => ({
@@ -66,8 +68,7 @@ function Session({ id, visible, update, children }: {
   id: string; visible: boolean; update: (item: Sheet) => void; children: ReactNode;
 }) {
   const { doc, readOnly } = useFlowsheet();
-  const { run, stale } = useRun();
-  const status = stale ? "stale" : run.state === "done" ? (run.converged ? "solved" : "failed") : run.state;
+  const { runStatus: status } = useRun();
   useLayoutEffect(() => update({ id, doc, readOnly, status }), [id, doc, readOnly, status, update]);
   // Every converged run leaves a version to go back to (T316).
   useEffect(() => { if (status === "solved" && !readOnly) keepRevision(doc, "run"); }, [status, doc, readOnly]);
@@ -210,10 +211,10 @@ export function DocumentTabs() {
       <div ref={list} role="tablist" aria-label={t("documents.title")}>
         {book.sheets.map((s, i) => {
           const Icon = s.readOnly ? Lock : s.status === "running" ? Loader2 : s.status === "solved" ? Check
-            : s.status === "failed" || s.status === "stale" ? AlertCircle : null;
+            : s.status !== "idle" ? AlertCircle : null;
           return <div key={s.id} className="document-tab" data-active={book.active === s.id}>
             <button role="tab" aria-selected={book.active === s.id} aria-controls="process-editor"
-              tabIndex={book.active === s.id ? 0 : -1} title={label(s) + " · " + t(`documents.${s.status}`)}
+              tabIndex={book.active === s.id ? 0 : -1} title={label(s) + " · " + t(statusKey(s.status))}
               onClick={() => activate(s.id)} aria-keyshortcuts="Delete" onKeyDown={e => {
                 if (e.key === "Delete") { e.preventDefault(); close(s); return; }
                 if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
@@ -251,7 +252,7 @@ export function DocumentTabs() {
         {book.sheets.map(s => <div key={s.id} className="flex items-center gap-2 border-b border-border p-2">
           <button className="flex min-w-0 flex-1 flex-col text-left hover:text-accent-strong" onClick={() => { overview.current?.close(); activate(s.id); }}>
             <strong dir="auto" className="max-w-full truncate">{label(s)}</strong>
-            <span className="text-xs text-muted">{s.doc.thermo.package} · {t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length })} · {t(`documents.${s.status}`)}</span>
+            <span className="text-xs text-muted">{s.doc.thermo.package} · {t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length })} · {t(statusKey(s.status))}</span>
           </button>
           <button className="text-xs text-accent-strong" onClick={() => downloadDocument(s.doc)}>{t("file.save")}</button>
           <button className="text-xs text-muted hover:text-text" aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={16} aria-hidden /></button>

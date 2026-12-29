@@ -55,6 +55,9 @@ export interface OutputContext {
   next: (() => void) | null;
 }
 
+type SolveContext = { ready: boolean; busy: boolean; action: () => void };
+const solveGuard = ({ ready, busy }: SolveContext) => busy ? "run.running" : !ready ? "engine.loading" : undefined;
+
 type Guard<C, T> = (context: C, target: T) => string | undefined;
 
 export interface Command<C, T> {
@@ -191,10 +194,10 @@ export const commands = {
   summary: route("results.sections.summary.title", "#/results/summary"),
   resultsStreams: result("streams", ({ results }) => !!results),
   resultsUnits: result("units", ({ results }) => !!Object.keys(results?.units ?? {}).length),
-  balance: result("balance", ({ results }) => !!results?.balance),
+  balance: result("balance", ({ current, results }) => current && !!results?.balance),
   profiles: result("profiles", ({ results }) => !!Object.keys(results?.profiles ?? {}).length),
   steps: result("steps", ({ traces }) => traces),
-  equipment: result("equipment", ({ equipment, results }) => equipment && !!results),
+  equipment: result("equipment", ({ equipment, current }) => equipment && current),
   economics: result("economics", ({ assignment }) => !assignment),
   report: result("report", ({ current }) => current),
   instruments: result("instruments", ({ instruments }) => instruments),
@@ -209,6 +212,13 @@ export const commands = {
   exchangerNetwork: analysis("exchanger_network"),
   cashFlow: analysis("cash_flow"),
   diagnostics: analysis("diagnostics"),
+  run: define<SolveContext, undefined>("actions.run", "document", ({ action }) => action(), solveGuard),
+  checkInputs: define<SolveContext, undefined>("run_identity.check", "document", ({ action }) => {
+    window.location.hash = "#/flowsheet";
+    setWorkspace({ dockOpen: true, dockTab: "messages" });
+    action();
+  }, solveGuard),
+  cancelRun: define<SolveContext, undefined>("run_identity.discard", "document", ({ action }) => action()),
   phase: analysis("phase"),
   propertyData: analysis("properties"),
   pumpCurve: analysis("pump"),

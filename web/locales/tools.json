@@ -4931,5 +4931,39 @@
     "selected_run": ["Run selected", "Seçileni çalıştır"],
     "chart": ["Create chart", "Grafik oluştur"],
     "pending": ["Available in a later release.", "Sonraki bir sürümde sunulacak."]
+  },
+  "run_identity": {
+    "check": [
+      "Check Inputs",
+      "Girdileri denetle"
+    ],
+    "checking": [
+      "Checking inputs…",
+      "Girdiler denetleniyor…"
+    ],
+    "discard": [
+      "Discard run",
+      "Çalıştırmayı iptal et"
+    ],
+    "cancelled": [
+      "Run cancelled",
+      "Çalıştırma iptal edildi"
+    ],
+    "partial": [
+      "Partly stale",
+      "Kısmen eski"
+    ],
+    "stale": [
+      "Stale",
+      "Eski"
+    ],
+    "current": [
+      "Current",
+      "Güncel"
+    ],
+    "history": [
+      "Last successful run · {{date}}",
+      "Son başarılı çalıştırma · {{date}}"
+    ]
   }
 }

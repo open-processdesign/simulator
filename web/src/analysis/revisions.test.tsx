@@ -67,7 +67,8 @@ function Editor() {
 
 it("keeps a converged run, shows what changed since and restores it", async () => {
   localStorage.setItem("opd.draft", JSON.stringify(doc));
-  render(<EngineProvider create={() => ({ ...fakeEngine(), simulate: async () => ({ result: { converged: true, engine: "t", engine_version: "t", issues: [], document: {} }, ms: 1 }) })}>
+  render(<EngineProvider create={() => ({ ...fakeEngine(), simulate: async () => ({ result: { converged: true, engine: "t", engine_version: "t", issues: [],
+    document: { results: { engine: "t", engine_version: "t", converged: true, units: {}, streams: {} } } }, ms: 1 }) })}>
     <Documents><Editor /></Documents></EngineProvider>);
   expect(screen.getByText("No versions of this process yet.")).toBeInTheDocument();
   await waitFor(() => expect(screen.getByText("Run now")).toBeEnabled());

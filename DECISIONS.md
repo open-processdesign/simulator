@@ -3647,3 +3647,29 @@ Measure the gzip budget after the production build with the existing
 Load inactive dialogs, panels, menus and the full example list on demand.
 Keep the five startup examples used by the design goals and tour. Record
 browser coverage at 1440, 1024 and 390 CSS px separately from the unit tests.
+
+## D1053 - Full run identity, freshness and input checks
+
+One document session can publish one full-run reply at a time. The record
+holds the document and physical revision, request ID, full scope, start and
+finish times, property method, SI basis and outcome. Replacing the document,
+editing physical inputs during a run or discarding the run revokes the
+request. Discard withdraws publication immediately. A new request can queue
+on the shared worker. Interrupting a calculation in Python belongs to T1569.
+
+Component, global method and study edits mark the whole model. Local edits
+follow material and energy dependencies and recycle loops. Follow known
+stream and unit references in options and couple both sides of an adjustment.
+If a study dependency cannot be resolved, mark the full result stale.
+Document names, display labels, layout, layers, notes and display settings
+carry no physical revision. P&ID annotations do not participate in a solve.
+Use the dated last success for history and gate full balances and outputs on
+a current full result.
+
+Check Inputs and Run share the existing adapter validation. Errors block
+the solve. The functional check uses a feed, pump, heater and product. Its
+acceptance rule is that a heater duty edit marks the heater, product and
+heater outlet stale while the pump and its outlet remain fresh. A full
+replay must converge at both entered duties, report each duty within 1 W
+and reproduce the identical pump results. This is a software check without
+a published comparison.

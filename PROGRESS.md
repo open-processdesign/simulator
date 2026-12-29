@@ -3819,3 +3819,27 @@ A fold at every calculation step shows the range of use with its source, what el
   fold, the last ones first.
 - Next / blockers - T1562 adds run preflight and identity. T1574
   covers the wider browser, zoom, touch and assistive-technology matrix.
+
+## 2026-12-29 - T1562, full run identity and input checks - ChatGPT
+
+- D1053 records the document, physical revision, request ID, full scope,
+  time, property method, SI basis and state. Check Inputs shares the
+  adapter preflight with Run and links errors to the existing editors.
+  Two clicks send one solve. Stale or failed attempts leave the dated
+  success available for display and block outputs requiring a current run.
+- In the functional feed, pump, heater and product replay, both 100 and
+  200 kW converged within 1 W of the entered duty. Pump power stayed at
+  695.964 W and outlet pressure at 150,000 Pa. Heater outlet temperature
+  went from 307.386 to 314.603 K. These results are not validated against
+  a published comparison.
+- TypeScript, production build and gzip budget passed at 409/420 kB
+  startup and 178/180 kB locale text. The offline build omitted the
+  optional engine pack. Playwright collected the five simulation tests.
+- The full web run passed 1,151 tests and reported the 14 known Windows
+  line-ending failures plus three fixtures that lacked components at
+  preflight. After the fixture corrections, all 45 focused tests passed,
+  including those three.
+- Claude ran all web tests and 17 browser tests with the real engine: passed.
+- Next / blockers - T1563 can use the
+  run identity and freshness data for a selected unit. T1564 links the
+  remaining result surfaces. T1569 owns interruption inside the solver.

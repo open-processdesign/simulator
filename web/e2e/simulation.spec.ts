@@ -55,7 +55,7 @@ test("runs again after an input changes, and says when results are old", async (
   await run(page);
   await page.goto("./#/thermo");
   await page.locator('input[name=thermo-package][value=SRK]').check();
-  await expect(page.getByRole("contentinfo").getByText("Converged", { exact: true })).toBeHidden();
+  await expect(page.getByTestId("run-state")).not.toHaveText("Current");
   await run(page);
 });
 
@@ -64,7 +64,10 @@ test("opens the settings of a new unit on its first missing input", async ({ pag
   const skip = page.getByRole("button", { name: "Skip", exact: true });
   if (await skip.isVisible()) await skip.click();
   await page.getByRole("complementary", { name: "Units", exact: true }).getByRole("button", { name: "Flash", exact: true }).click();
-  await page.locator(".react-flow__node").first().dblclick();
+  await page.getByRole("tab", { name: "Simulation", exact: true }).click();
+  await page.getByRole("button", { name: "Check Inputs", exact: true }).click();
+  await page.getByRole("listitem").filter({ hasText: /Pressure \/ Pressure drop is missing/i })
+    .getByRole("button", { name: /^Show F-/ }).click();
   const settings = page.getByRole("dialog", { name: /^Settings of/ });
   await expect(settings.getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
   await expect(settings.locator('input[data-field="pressure"]')).toBeFocused();

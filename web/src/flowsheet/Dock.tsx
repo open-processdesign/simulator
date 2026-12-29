@@ -5,7 +5,8 @@ import { useEngine } from "@/engine/EngineProvider";
 import { ChevronDown, ChevronUp, PanelTop, PanelBottom } from "lucide-react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
-import { ExplainedIssues } from "@/results/IssueList";
+import { ExplainedIssues, IssueList } from "@/results/IssueList";
+import { RunHistory } from "@/results/RunHistory";
 import { StreamTable } from "@/results/StreamTable";
 import { UnitResultCards } from "@/results/UnitResults";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -16,13 +17,16 @@ import { clampDock, DOCK_MAX, DOCK_MIN, DOCK_TABS, setWorkspace, useWorkspace } 
 export function Dock({ issues }: { issues: EngineIssue[] | null }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { run, runStatus, stale, lastSuccess, inputCheck } = useRun();
   const { status } = useEngine();
   const { dockTab, dockOpen, dockHeight, dockTop } = useWorkspace();
-  const done = run.state === "done" && !stale ? run : null;
-  const results = done?.results ?? null;
+  const done = run.state === "done" ? run : null;
+  const results = lastSuccess?.results;
+  const resultDoc = stale ? lastSuccess?.doc ?? doc : doc;
   // Before a run (or after an edit) the messages are the input checks; after it, the run's own.
-  const messages = useMemo(() => (done ? done.issues : (issues ?? []).filter((i) => i.severity === "error")), [done, issues]);
+  const messages = useMemo(() => inputCheck ? (inputCheck.state === "checked" ? inputCheck.issues : [])
+    : done && (runStatus === "solved" || runStatus === "failed") ? done.issues
+    : (issues ?? []).filter((i) => i.severity === "error"), [done, inputCheck, issues, runStatus]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -87,20 +91,27 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
               <p>{doc.thermo.package} · {t("status_bar.size", { units: doc.units.length, streams: doc.streams.length })}</p>
               {stale && <p>{t("results.stale")}</p>}
               {run.state === "failed" && <p className="text-error">{run.error}</p>}
-              {done && <p>{done.results?.engine} · {done.ms} ms · {done.converged ? t("results.converged", {
+              {done && !done.preflight && !stale && <p>{done.results?.engine} · {done.ms} ms · {done.converged ? t("results.converged", {
                 ms: done.ms, engine: done.results?.engine_version ?? "",
               }) : t("results.not_converged")}</p>}
               {messages.map((m, i) => <p key={i} className="break-words">{m.code} · {m.target?.id} {m.message_key}</p>)}
-              {results?.traces && Object.entries(results.traces).map(([id, trace]) =>
+              {!stale && results?.traces && Object.entries(results.traces).map(([id, trace]) =>
                 <details key={id}><summary>{id}</summary><pre className="whitespace-pre-wrap">{JSON.stringify(trace, null, 2)}</pre></details>)}
             </div>
-          ) : dockTab === "streams" ? (results ? <StreamTable results={results} doc={doc} compact /> : empty)
-            : dockTab === "units" ? (results ? <div className="p-3"><UnitResultCards results={results} doc={doc} /></div> : empty)
+          ) : dockTab === "streams" ? (results ? <><RunHistory /><StreamTable results={results} doc={resultDoc} compact /></> : empty)
+            : dockTab === "units" ? (results ? <><RunHistory /><div className="p-3"><UnitResultCards results={results} doc={resultDoc} /></div></> : empty)
             : (
               <div className="p-3">
-                {run.state === "failed" && <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>}
-                {messages.length > 0 ? <ExplainedIssues issues={messages} results={results} />
-                  : run.state !== "failed" && <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
+                <RunHistory />
+                {inputCheck?.state === "checking" ? <p role="status">{t("run_identity.checking")}</p>
+                  : inputCheck?.state === "failed" ? <p role="alert">{t("results.engine_error", { error: inputCheck.error })}</p>
+                  : inputCheck?.state === "checked" ? (messages.length
+                    ? <IssueList issues={messages} inputs />
+                    : <p role="status">{t("status_bar.complete")}</p>)
+                  : run.state === "failed" ? <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>
+                  : messages.length > 0 ? (done?.preflight ? <IssueList issues={messages} inputs />
+                    : <ExplainedIssues issues={messages} results={!stale ? results ?? null : null} />)
+                  : <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
               </div>
             )}
         </div>

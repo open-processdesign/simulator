@@ -7806,5 +7806,13 @@
   "ribbon_extra.selected_run": "Jalankan pilihan",
   "ribbon_extra.chart": "Buat grafik",
   "ribbon_extra.pending": "Tersedia pada rilis mendatang."
- }
+ },
+  "Check Inputs": "Periksa masukan",
+  "Checking inputs…": "Memeriksa masukan…",
+  "Discard run": "Buang proses",
+  "Run cancelled": "Proses dibatalkan",
+  "Partly stale": "Sebagian kedaluwarsa",
+  "Stale": "Kedaluwarsa",
+  "Current": "Terkini",
+  "Last successful run · {{date}}": "Proses terakhir yang berhasil · {{date}}"
 }

@@ -20,6 +20,7 @@ import { StudyTables } from "./StudyTables";
 import { Summary } from "./Summary";
 import { TraceSection } from "./TraceView";
 import { UnitResultCards } from "./UnitResults";
+import { RunHistory } from "./RunHistory";
 
 const AdviceSection = lazy(() => import("@/advice/AdviceSection").then((m) => ({ default: m.AdviceSection })));
 const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m) => ({ default: m.EvidenceSection })));
@@ -49,12 +50,13 @@ function useSection() {
 export function ResultsPage() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { run, stale, lastSuccess } = useRun();
   const [wanted, go] = useSection();
 
   const done = run.state === "done" ? run : null;
-  const results = done?.results ?? null;
-  const current = done?.converged && !stale ? results : null; // solved, and the flowsheet has not changed since
+  const results = lastSuccess?.results ?? null;
+  const resultDoc = stale ? lastSuccess?.doc ?? doc : doc;
+  const current = !stale ? results : null;
   const loads = results && current ? processHeatLoads(doc, results) : [];
   const some = (record?: object) => !!record && Object.keys(record).length > 0;
 
@@ -62,18 +64,18 @@ export function ResultsPage() {
   if (results) {
     views.streams = (
       <div className="flex flex-col gap-2">
-        <StreamRowChoice results={results} doc={doc} />
-        <div className="overflow-x-auto rounded-md border border-border bg-surface"><StreamTable results={results} doc={doc} /></div>
+        <StreamRowChoice results={results} doc={resultDoc} />
+        <div className="overflow-x-auto rounded-md border border-border bg-surface"><StreamTable results={results} doc={resultDoc} /></div>
       </div>
     );
-    if (some(results.units)) views.units = <UnitResultCards results={results} doc={doc} />;
-    if (some(results.profiles)) views.profiles = Object.entries(results.profiles!).map(([id, profile]) => <ProfileCharts key={id} unitId={id} profile={profile} doc={doc} />);
-    if (results.balance) views.balance = <BalanceSection balance={results.balance} doc={doc} />;
-    if (some(results.traces) || some(done?.traces)) views.steps = <TraceSection traces={results.traces ?? {}} streams={done?.traces} doc={doc} />;
-    if (results.study && (results.study.adjustments.length || results.study.sensitivity)) views.studies = <StudyTables study={results.study} />;
+    if (some(results.units)) views.units = <UnitResultCards results={results} doc={resultDoc} />;
+    if (some(results.profiles)) views.profiles = Object.entries(results.profiles!).map(([id, profile]) => <ProfileCharts key={id} unitId={id} profile={profile} doc={resultDoc} />);
+    if (current?.balance) views.balance = <BalanceSection balance={current.balance} doc={doc} />;
+    if (some(results.traces) || some(lastSuccess?.traces)) views.steps = <TraceSection traces={results.traces ?? {}} streams={lastSuccess?.traces} doc={resultDoc} />;
+    if (current?.study && (current.study.adjustments.length || current.study.sensitivity)) views.studies = <StudyTables study={current.study} />;
     if (loads.length) views.heat = <PinchSection loads={loads} />;
-    if (doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={results} kind="equipment" />;
-    if (some(results.streams)) views.lines = <DocumentsSection doc={doc} results={results} kind="lines" />;
+    if (current && doc.units.some((u) => u.type !== "feed" && u.type !== "product")) views.equipment = <DocumentsSection doc={doc} results={current} kind="equipment" />;
+    if (current && some(current.streams)) views.lines = <DocumentsSection doc={doc} results={current} kind="lines" />;
   }
   if (!results && some(done?.traces)) views.steps = <TraceSection traces={done!.traces!} doc={doc} />;
   if (current && some(current.streams)) views.evidence = <Suspense fallback={null}><EvidenceSection doc={doc} results={current} go={go} /></Suspense>;
@@ -100,7 +102,7 @@ export function ResultsPage() {
         <h1 className="font-display text-2xl font-medium">{t(`results.sections.${active}.title`)}</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">{t(`results.sections.${active}.intro`)}</p>
         <div className="mt-5 flex max-w-6xl flex-col gap-5">
-          {done && stale && <p className="rounded-md border border-warn bg-surface px-3 py-2 text-sm text-warn-text">{t("results.stale")}</p>}
+          <RunHistory />
           {active === "summary" && doc.assignment && <AssignmentCheck doc={doc} results={done && !stale ? results : null} />}
           {views[active]}
         </div>

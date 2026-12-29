@@ -59,7 +59,7 @@ export function keepRevision(doc: Flowsheet, reason: Revision["reason"], note?: 
   const { results: _results, ...kept } = doc;
   const all = revisions(), own = all.filter((r) => r.doc.name === doc.name);
   // A run of inputs that are already kept adds nothing; a restore must also bring back a moved symbol.
-  if (reason === "run" && own.some((r) => runInput(r.doc) === runInput(kept))) return true;
+  if (reason === "run" && own.some((r) => r.doc.description === kept.description && runInput(r.doc) === runInput(kept))) return true;
   if (reason === "restore" && own.some((r) => JSON.stringify(r.doc) === JSON.stringify(kept))) return true;
   const entry: Revision = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, time: new Date().toISOString(), reason, ...(note ? { note } : {}), doc: kept };
   let automatic = 0;

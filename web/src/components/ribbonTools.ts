@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
+import { useEngine } from "@/engine/EngineProvider";
 import {
   ChartSpline, ClipboardList, ClipboardPaste, Copy, CopyPlus, Download, Expand, FileText, FileType,
   FlaskConical, Grid3x3, Layers, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft,
   PanelRight, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
-  Waves, type LucideIcon,
+  Waves, X, type LucideIcon,
 } from "lucide-react";
 import { commandButton, commands, existingObjects } from "@/lib/commands";
 import { pidOf } from "@/pid/model";
@@ -32,7 +33,10 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const { actions } = useCanvas();
   const { doc } = useFlowsheet();
   const { selection } = useSelection();
-  const { run, stale } = useRun();
+  const { run, stale, lastSuccess, checkInputs, cancel } = useRun();
+  const { status } = useEngine();
+  const ready = status.state === "ready";
+  const busy = run.state === "running";
   const workspace = useWorkspace();
   const output = useOutputCommands();
   const canvas = step === "flowsheet" ? actions : null;
@@ -41,11 +45,12 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const feedStream = object?.kind === "stream" && doc.units.some((u) => u.type === "feed"
     && doc.streams.some((s) => s.id === object.id && s.from.unit === u.id));
   const equipment = target.filter(({ kind }) => kind === "unit" || kind === "sub");
-  const results = run.state === "done" ? run.results : null;
+  const results = lastSuccess?.results ?? null;
   const pid = pidOf(doc);
   const routes = {
     results, current: !!results && run.state === "done" && run.converged && !stale,
-    traces: !!Object.keys(results?.traces ?? {}).length || (run.state === "done" && !!Object.keys(run.traces ?? {}).length),
+    traces: !!Object.keys(results?.traces ?? {}).length || !!Object.keys(lastSuccess?.traces ?? {}).length
+      || (run.state === "done" && !!Object.keys(run.traces ?? {}).length),
     instruments: !!(pid.instruments.length || pid.valves.length),
     equipment: doc.units.some((unit) => unit.type !== "feed" && unit.type !== "product"),
     assignment: !!doc.assignment,
@@ -108,6 +113,8 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const pages = [
     home,
     page("simulation", "ribbon_extra.simulation", [group("diagnostics", "studio.diagnostics", [
+      tool(ListChecks, commandButton(commands.checkInputs, { ready, busy, action: checkInputs }, undefined)),
+      ...(busy ? [tool(X, commandButton(commands.cancelRun, { ready, busy, action: cancel }, undefined))] : []),
       workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
     ])]),

@@ -5,11 +5,12 @@ import type { Flowsheet } from "@/opd/types";
 
 /** One engine check per document and engine, shared by the canvas, command bar and status bar. */
 const checks = new WeakMap<object, { client: object; result: Promise<EngineIssue[]> }>();
-function check(client: { validate(doc: unknown): Promise<EngineIssue[]> }, doc: Flowsheet): Promise<EngineIssue[]> {
+export function check(client: { validate(doc: unknown): Promise<EngineIssue[]> }, doc: Flowsheet): Promise<EngineIssue[]> {
   const known = checks.get(doc);
   if (known?.client === client) return known.result;
   const result = client.validate(doc);
   checks.set(doc, { client, result });
+  void result.catch(() => { if (checks.get(doc)?.result === result) checks.delete(doc); });
   return result;
 }
 

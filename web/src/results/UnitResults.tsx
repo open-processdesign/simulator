@@ -47,7 +47,7 @@ export function UnitResultList({ values, steps }: { values: Record<string, Quant
 export function UnitResultCards({ results, doc }: { results: RunResults; doc: Flowsheet }) {
   const { t, i18n } = useTranslation();
   const { setSelection } = useSelection();
-  const { run } = useRun();
+  const { run, stale, freshness, runStatus } = useRun();
   const units = useUnits();
   const issues = run.state === "done" ? run.issues : [];
   return (
@@ -57,7 +57,10 @@ export function UnitResultCards({ results, doc }: { results: RunResults; doc: Fl
           <h3 className="mb-1 text-sm font-semibold">
             <button type="button" className="num hover:text-accent-strong" onClick={() => showOnCanvas(setSelection, { kind: "unit", id })}>{id}</button>{" "}
             <span className="font-normal text-muted">{t(`units.${doc.units.find((u) => u.id === id)?.type ?? ""}`, { defaultValue: "" })}</span>
-            {doc.units.some((u) => u.id === id) && (
+            {runStatus === "partial" && freshness.units.has(id) && (
+              <span className="ml-1 text-xs text-warn-text">{t("run_identity.stale")}</span>
+            )}
+            {!stale && doc.units.some((u) => u.id === id) && (
               <button type="button" className="float-right text-xs font-normal text-muted hover:text-accent-strong" aria-label={t("datasheet.one_label", { id })}
                 onClick={() => void exportDatasheets(doc, results, issues, t, units, i18n.resolvedLanguage, id)}>{t("datasheet.one")}</button>
             )}

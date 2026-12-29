@@ -1,15 +1,25 @@
 import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet } from "@/opd/types";
 import { showOnCanvas, type Selection } from "@/state/SelectionProvider";
+import { findField } from "@/flowsheet/window/status";
 
-export type NextInput = { view: "components" } | { view: "flowsheet"; target: NonNullable<Selection>; /** The inputs that would do, as the engine names them. */ fields: string[] };
+export type NextInput = { view: "components" } | { view: "flowsheet"; target: NonNullable<Selection>; fields: string[]; port?: string };
+
+export function issueInput(issue: EngineIssue): NextInput | null {
+  if (issue.code === "no_components") return { view: "components" };
+  const { kind, id } = issue.target ?? {};
+  const { spec, option, port } = issue.params ?? {};
+  return issue.severity === "error" && id && (kind === "unit" || kind === "stream")
+    ? { view: "flowsheet", target: { kind, id }, fields: String(spec ?? option ?? "").split(" / "),
+      port: typeof port === "string" ? port : undefined } : null;
+}
 
 /** The next thing the user has to enter: components first, then the first incomplete unit or stream. */
 export function nextInput(doc: Flowsheet, issues: EngineIssue[] | null): NextInput | null {
   if (doc.components.length === 0) return { view: "components" };
   for (const issue of issues ?? []) {
-    const { kind, id } = issue.target ?? {};
-    if (issue.severity === "error" && id && (kind === "unit" || kind === "stream")) return { view: "flowsheet", target: { kind, id }, fields: String(issue.params?.spec ?? "").split(" / ") };
+    const next = issueInput(issue);
+    if (next) return next;
   }
   return null;
 }
@@ -18,20 +28,15 @@ export function goToNextInput(next: NextInput, setSelection: (s: Selection) => v
   if (next.view === "components") window.location.hash = "#/components";
   else {
     showOnCanvas(setSelection, next.target);
-    setTimeout(() => focusInput(next.fields), 80); // once the panel shows the unit
+    setTimeout(() => focusInput(next.fields, next.port), 80); // once the panel shows the unit
   }
 }
 
-/** The first empty visible field that satisfies one of the missing specifications. */
-export function emptyInput(places: Element[], fields: string[]): HTMLInputElement | undefined {
-  const all = (selector: string) => places.flatMap((place) => [...place.querySelectorAll<HTMLInputElement>(selector)]);
-  return all("input[data-field]:enabled").find((input) => fields.includes(input.dataset.field!) && input.value.trim() === "");
-}
-
 /** Puts the cursor into the first empty one of these inputs, in the settings window or the side panel; else shows what is missing. */
-function focusInput(fields: string[]) {
-  const places = [...document.querySelectorAll<HTMLElement>(".settings-window, [data-inspector]")];
-  const found = emptyInput(places, fields);
+function focusInput(fields: string[], port?: string) {
+  const places = [...document.querySelectorAll<HTMLElement>(".settings-window")];
+  if (!places.length) places.push(...document.querySelectorAll<HTMLElement>("[data-inspector]"));
+  const found = places.map((place) => findField(place, { fields, port, text: "" })).find(Boolean);
   const shown = found ?? places.flatMap((place) => [...place.querySelectorAll<HTMLElement>("[data-issues]")])[0] ?? places[0];
   shown?.scrollIntoView?.({ block: "center" });
   (found ?? places[0])?.focus({ preventScroll: true });

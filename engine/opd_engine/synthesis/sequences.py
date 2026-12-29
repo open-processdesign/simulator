@@ -5,6 +5,7 @@ vapor_fraction, pressure, molar_flow, mole_fractions), "targets": [{"component",
 "pressure"?: Pa of all columns (default: that of the feed), "reflux_ratio_factor"?: R/Rmin (default 1.2),
 "pressure_selection"?: {"decomposition_temperature"?: K} to select pressures during screening,
 "heat_integration"?: {"donor"?: "first" | "second"} for a rigorous ternary column pair}.
+Use "feed_flash": {} for a same-pressure adiabatic flash ahead of a direct ternary train (D985).
 Use `feeds` instead of `feed` to mix at the inlet, and `product_groups` instead of `targets`
 to split only between contiguous product groups (D984).
 `components` defaults to the order of the document. The order is taken as given; whether the volatilities
@@ -31,7 +32,7 @@ from ..adapter import Severity
 from ..diagrams import DiagramError, _issue, _number, _subset
 from ..models import FRACTION_TOLERANCE, Flowsheet, StreamState, load
 from .contract import (MAX_COMPONENTS, MIN_COMPONENTS, RIGOROUS_COMPONENTS, Candidate, Column,
-                       Comparison, HeatIntegration, PressureSelection, Problem, ProductGroup, Target)
+                       Comparison, FeedFlash, HeatIntegration, PressureSelection, Problem, ProductGroup, Target)
 
 Tree = Union[int, tuple["Tree", "Tree"]]  # a component, or (distillate, bottoms) of a column
 _LETTERS = "ABCDEF"
@@ -262,10 +263,12 @@ def _problem(doc: dict[str, Any], request: dict[str, Any]) -> tuple[Flowsheet, P
     factor = _number(request, "reflux_ratio_factor", 1.0) if request.get("reflux_ratio_factor") is not None else REFLUX_RATIO_FACTOR
     selection = request.get("pressure_selection")
     heat = request.get("heat_integration")
+    flash = request.get("feed_flash")
     return fs, Problem(components=ids, feed=feed, targets=targets, pressure=pressure, reflux_ratio_factor=factor,
                        pressure_selection=None if selection is None else PressureSelection.model_validate(selection),
                        heat_integration=None if heat is None else HeatIntegration.model_validate(heat),
-                       feeds=feeds, product_groups=groups)
+                       feeds=feeds, product_groups=groups,
+                       feed_flash=None if flash is None else FeedFlash.model_validate(flash))
 
 
 def generate(doc: dict[str, Any], request: dict[str, Any]) -> Comparison:
@@ -279,6 +282,7 @@ def generate(doc: dict[str, Any], request: dict[str, Any]) -> Comparison:
                                     validation="ternary" if n <= RIGOROUS_COMPONENTS
                                     and not problem.extended and problem.pressure_selection is None
                                     and problem.heat_integration is None
+                                    and problem.feed_flash is None
                                     else "not_validated"))
     return Comparison(problem=problem, candidates=candidates)
 

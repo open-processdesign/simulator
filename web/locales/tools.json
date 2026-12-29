@@ -4853,5 +4853,25 @@
     "select_candidate": ["Select for comparison", "Karşılaştırmak için seç"],
     "unvalidated": ["Not validated", "Doğrulanmadı"],
     "candidate_details": ["Sequence details", "Dizi ayrıntıları"]
+  },
+  "feed_window": {
+    "name": ["Feed name", "Besleme adı"],
+    "temperature_unit": ["Temperature unit", "Sıcaklık birimi"],
+    "pressure_unit": ["Pressure unit", "Basınç birimi"],
+    "flow": ["Total flow", "Toplam debi"],
+    "flow_unit": ["Flow unit", "Debi birimi"],
+    "composition_unit": ["Composition unit", "Bileşim birimi"],
+    "add_component": ["Add component", "Bileşen ekle"],
+    "sum": ["Sum", "Toplam"],
+    "thermal": ["temperature or vapour fraction", "sıcaklık veya buhar oranı"],
+    "fractions": ["component fractions summing to 1", "toplamı 1 olan bileşen kesirleri"],
+    "missing": ["Still needed: {{fields}}", "Eksik: {{fields}}"],
+    "connect": ["Connect the feed before running the flowsheet.", "Akım şemasını çalıştırmadan önce beslemeyi bağlayın."],
+    "calculated": ["calculated", "hesaplanan"],
+    "range": ["The value is outside the allowed range.", "Değer izin verilen aralığın dışında."],
+    "kept": ["{{name}} was removed from this feed and is still available in the process.", "{{name}} bu beslemeden çıkarıldı ve proseste kullanılabilir."],
+    "used_elsewhere": ["{{name}} was removed from this feed. It is used elsewhere in the process.", "{{name}} bu beslemeden çıkarıldı. Prosesin başka bir yerinde kullanılıyor."],
+    "flashing": ["Calculating feed…", "Besleme hesaplanıyor…"],
+    "flash_failed": ["The feed calculation failed with the current inputs and property method.", "Besleme hesabı mevcut girdiler ve özellik yöntemiyle başarısız oldu."]
   }
 }

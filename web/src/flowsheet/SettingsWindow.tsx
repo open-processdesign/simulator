@@ -11,6 +11,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import type { SettingsTab, SettingsTarget } from "@/state/SelectionProvider";
 import { UnitSymbol, symbolKey } from "./icons";
+import { FeedWindow } from "./FeedWindow";
 import { isCommonInput, missingInputs } from "./missingInputs";
 import { pictureOf } from "./pictures";
 import { StreamInputs, StreamResults, UnitInputs, UnitIssues, UnitSpecific, hasSpecific } from "./SidePanel";
@@ -61,9 +62,11 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
   if (!item) return null;
 
   const isFeed = !!stream && doc.units.find((u) => u.id === stream.from.unit)?.type === "feed";
+  const feedWindow = unit?.type === "feed" && !doc.assignment;
+  const feedLine = feedWindow ? doc.streams.find((s) => s.from.unit === unit.id) : undefined;
   const unitValues = unit && results?.units[unit.id];
   const state = stream && results?.streams[stream.id];
-  const tabs: SettingsTab[] = unit
+  const tabs: SettingsTab[] = feedWindow ? ["inputs", "drawing"] : unit
     ? ["inputs", ...(hasSpecific(unit.type) ? ["specific" as const] : []), "results", "drawing"]
     : [...(isFeed ? ["inputs" as const] : []), "results"];
   // What is special to the equipment comes first (T169), unless one of the common inputs is missing.
@@ -90,9 +93,9 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
       style={phone ? { inset: 0 } : { ...at, width: `min(${WIDTH}px, calc(100vw - 16px))` }}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
       className={cn("nokey settings-window fixed z-40 flex flex-col overflow-hidden bg-surface-muted text-text outline-none",
-        !phone && "max-h-[72vh] rounded-md border border-border-strong shadow-[var(--opd-shadow)]")}>
+        !phone && "rounded-md border border-border-strong shadow-[var(--opd-shadow)]", !phone && (feedWindow ? "max-h-[calc(100vh-9rem)]" : "max-h-[72vh]"))}>
       <header onPointerDown={phone ? undefined : drag} className="flex shrink-0 cursor-move touch-none select-none items-center gap-3 bg-chrome px-3 py-2 text-chrome-text">
-        {unit && <button type="button" aria-label={t("symbols.title")} title={t("symbols.title")} onClick={() => onTab("drawing")}
+        {unit && <button type="button" aria-label={t("symbols.title")} title={t("symbols.title")} onClick={() => onTab(feedWindow && tab === "drawing" ? "inputs" : "drawing")}
           className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-surface p-0.5 text-text">
           {picture ? <img src={picture} alt="" className="size-full object-contain" /> : <UnitSymbol type={symbolKey(unit, unitValues ?? undefined, doc.layout?.[unit.id]?.symbol)} color={doc.layout?.[unit.id]?.color} className="size-full" />}
         </button>}
@@ -106,15 +109,15 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
         <button type="button" aria-label={t("settings.close")} title={t("settings.close")} onClick={onClose}
           className="rounded-sm p-1 text-chrome-muted hover:bg-chrome-raised hover:text-chrome-text"><X aria-hidden className="size-4" /></button>
       </header>
-      <div role="tablist" aria-label={t("settings.tabs")} className="flex shrink-0 border-b border-border-strong bg-surface px-2">
+      {(!feedWindow || tab === "drawing") && <div role="tablist" aria-label={t("settings.tabs")} className="flex shrink-0 border-b border-border-strong bg-surface px-2">
         {tabs.map((key) => (
           <button key={key} type="button" role="tab" aria-selected={key === tab} onClick={() => onTab(key)}
             className={cn("-mb-px border-b-2 px-3 py-1.5 text-sm", key === tab ? "border-accent font-medium" : "border-transparent text-muted hover:text-text")}>
             {key === "inputs" || key === "results" ? t(`panel.${key}`) : key === "drawing" ? t("symbols.title") : t("settings.specific")}
           </button>
         ))}
-      </div>
-      <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4">
+      </div>}
+      <div role={feedWindow && tab === "inputs" ? undefined : "tabpanel"} className="min-h-0 flex-1 overflow-y-auto p-4">
         {tab === "results"
           ? unit ? (unitValues && Object.keys(unitValues).length > 0 ? <div className="rounded-md border border-border bg-surface p-3"><UnitResultList values={unitValues} steps={unitSteps(doc, results, unit.id)} /></div> : none)
             : state ? <StreamResults id={stream!.id} results={results!} doc={doc} /> : none
@@ -123,6 +126,7 @@ export function SettingsWindow({ target, issues, onClose, onTab }: {
               {stream ? <StreamInputs stream={stream} />
                 : tab === "drawing" ? <div className="rounded-md border border-border bg-surface"><SymbolChoice unit={unit!} /></div>
                 : tab === "specific" ? <UnitSpecific unit={unit!} />
+                : feedWindow ? <FeedWindow unit={unit} plantResult={feedLine && results?.streams[feedLine.id]} />
                 : <><UnitInputs unit={unit!} /><UnitIssues unit={unit!} issues={issues} /></>}
             </fieldset>
           )}

@@ -5,6 +5,7 @@ import { insertBlock } from "@/subflowsheets/blocks";
 import { pruneSubs, putInSheet, type Subflowsheet } from "@/subflowsheets/model";
 import { prunePid, type PidRecord } from "@/pid/model";
 import { pasteUnits, type Clip } from "./clipboard";
+import { detachedFeedState, filterFeedComponents, withDetachedFeedState } from "./feedState";
 import { makeId, type BinaryParameter, type Component, type CorrelatedProperty, type EconomicsInputs, type Flowsheet, type FlowsheetStudy, type PropertyCorrelation, type Quantity, type SolidFlow, type StreamState, type KValue, type Thermo, type ThermoPackage, type UnitLayout, type UserProperties } from "@/opd/types";
 import { retag } from "./tags";
 
@@ -76,6 +77,8 @@ export type FlowsheetAction =
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
   /** Conditions of several feeds at once, from a table (T1025); one step to undo. */
   | { type: "set_feeds"; states: Record<string, StreamState> }
+  | { type: "set_feed_state"; id: string; state: StreamState }
+  | { type: "add_feed_component"; id: string; component: { id: string } | { cas: string; name: string; formula?: string } }
   | { type: "set_composition"; id: string; fractions: Record<string, number> | null; molar_flow?: Quantity };
 
 /** Drops what the drawing keeps about units and streams that are gone. */
@@ -114,6 +117,33 @@ function mapUnit(doc: Flowsheet, id: string, f: (u: Flowsheet["units"][number]) 
 
 function mapStreamState(doc: Flowsheet, id: string, f: (s: StreamState) => StreamState): Flowsheet {
   return { ...doc, streams: doc.streams.map((s) => (s.id === id ? { ...s, state: f(s.state ?? {}) } : s)) };
+}
+
+function mapFeedState(doc: Flowsheet, id: string, update: (state: StreamState) => StreamState): Flowsheet {
+  const unit = doc.units.find((u) => u.id === id);
+  if (unit?.type !== "feed") return doc;
+  const stream = doc.streams.find((s) => s.from.unit === id);
+  if (stream) return mapStreamState(doc, stream.id, update);
+  return mapUnit(doc, id, (u) => withDetachedFeedState(u, update(detachedFeedState(u) ?? {})));
+}
+
+/** Move input state between a feed and its line in the same history step. */
+function connect(doc: Flowsheet, from: Endpoint, to: Endpoint): Flowsheet {
+  if (!canConnect(doc, from, to)) return doc;
+  const id = nextId("S", doc.streams.map((s) => s.id), "");
+  const unit = doc.units.find((u) => u.id === from.unit)!;
+  const state = detachedFeedState(unit);
+  const next = state ? mapUnit(doc, unit.id, (u) => withDetachedFeedState(u, undefined)) : doc;
+  return { ...next, streams: [...doc.streams, { id, from, to, ...(state ? { state } : {}) }] };
+}
+
+function dropStreams(doc: Flowsheet, drop: (stream: Flowsheet["streams"][number]) => boolean): Flowsheet {
+  const detached = new Map(doc.streams.filter(drop).map((s) => [s.from.unit, s.state]));
+  return {
+    ...doc,
+    units: doc.units.map((u) => detached.has(u.id) ? withDetachedFeedState(u, detached.get(u.id)) : u),
+    streams: doc.streams.filter((s) => !drop(s)),
+  };
 }
 
 const samePair = (p: BinaryParameter, i: string, j: string) =>
@@ -167,7 +197,12 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         ...doc,
         components: doc.components.filter((c) => c.id !== id),
         thermo: thermoWithout(doc.thermo, id),
-        ...(doc.units.some((u) => u.thermo) ? { units: doc.units.map((u) => (u.thermo ? { ...u, thermo: thermoWithout(u.thermo, id) } : u)) } : {}),
+        units: doc.units.map((u) => {
+          const state = detachedFeedState(u);
+          const filtered = filterFeedComponents(state, (key) => key !== id);
+          const next = state === filtered ? u : withDetachedFeedState(u, filtered);
+          return u.thermo ? { ...next, thermo: thermoWithout(u.thermo, id) } : next;
+        }),
         // Compositions that mention the component lose that entry; the engine then reports
         // fractions that no longer add up to 1 on the affected stream.
         streams: doc.streams.map((s) => {
@@ -262,7 +297,7 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       const line = nextId("S", doc.streams.map((s) => s.id), "");
       const [inlet, outlet] = [def.inlets[0], def.outlets[0]];
       if (action.after && inlet && canConnect(added, action.after, { unit: id, port: inlet })) {
-        return { ...added, streams: [...doc.streams, { id: line, from: action.after, to: { unit: id, port: inlet } }] };
+        return connect(added, action.after, { unit: id, port: inlet });
       }
       const cut = doc.streams.find((s) => s.id === action.into);
       if (cut && inlet && outlet) {
@@ -278,12 +313,11 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
       return pasteUnits(doc, action.clip, action.offset, action.sheet).doc;
     case "remove_unit": {
       const { [action.id]: _gone, ...layout } = doc.layout ?? {};
-      return pruned({
+      return pruned(dropStreams({
         ...doc,
         units: doc.units.filter((u) => u.id !== action.id),
-        streams: doc.streams.filter((s) => s.from.unit !== action.id && s.to.unit !== action.id),
         layout,
-      });
+      }, (s) => s.from.unit === action.id || s.to.unit === action.id));
     }
     case "move_unit":
       return { ...doc, layout: { ...doc.layout, [action.id]: { ...doc.layout?.[action.id], x: action.x, y: action.y } } };
@@ -324,13 +358,22 @@ export function flowsheetReducer(doc: Flowsheet, action: FlowsheetAction): Flows
         if (action.quantity) specs[action.name] = action.quantity;
         return { ...u, specs };
       });
-    case "connect": {
-      if (!canConnect(doc, action.from, action.to)) return doc;
-      const id = nextId("S", doc.streams.map((s) => s.id), "");
-      return { ...doc, streams: [...doc.streams, { id, from: action.from, to: action.to }] };
-    }
+    case "connect":
+      return connect(doc, action.from, action.to);
     case "remove_stream":
-      return pruned({ ...doc, streams: doc.streams.filter((s) => s.id !== action.id) });
+      return pruned(dropStreams(doc, (s) => s.id === action.id));
+    case "set_feed_state":
+      return mapFeedState(doc, action.id, () => action.state);
+    case "add_feed_component": {
+      if (!doc.units.some((u) => u.id === action.id && u.type === "feed")) return doc;
+      const entry = action.component;
+      const next = "cas" in entry ? flowsheetReducer(doc, { type: "add_component", ...entry }) : doc;
+      const component = next.components.find((c) => "cas" in entry ? c.cas === entry.cas : c.id === entry.id);
+      if (!component) return doc;
+      return mapFeedState(next, action.id, (st) => ({
+        ...st, mole_fractions: { [component.id]: 0, ...st.mole_fractions },
+      }));
+    }
     case "set_stream_state":
       return mapStreamState(doc, action.id, (st) => {
         const next = { ...st };

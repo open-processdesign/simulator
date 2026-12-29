@@ -3460,3 +3460,26 @@ template-based pilot conditional on matched references, with reliable rigorous
 solves and complete relevant cost coverage before extending the scope. Stop at
 template screening if the evidence or agreed runtime gate cannot be met. See
 [the study](docs/GENERAL_DESIGN.md).
+
+<a id="D996"></a>
+## D996 - Feed input window (T1552)
+
+Keep disconnected feed inputs in unit options and move them to the outlet
+stream when connected. Move them back on disconnection. The existing OPD
+schema and engine still receive SI stream state. The name edits the feed label.
+Components are shared across the process. Removing a row removes its amount
+from this feed and keeps the component available to the process.
+
+Accept one of temperature and vapour fraction. Temperature and absolute
+pressure must be positive in SI. Flow must be non-negative. Each fraction
+must be between 0 and 1. The sum must be within 0.000001 of 1, matching the
+engine. Normalisation is explicit. Mass units use the selected components'
+molar masses. Flash uses the existing engine and a temporary feed-to-product
+document with the current property method. Its result is local to the window.
+
+For the functional check, enter 25 °C, 1 atm, 1000 kmol/h, ethanol 0.1 and
+water 0.9 before connecting. The input state must survive connection and
+reopening. The solve must converge and return the specified temperature,
+pressure, flow and composition within the precision of the displayed digits.
+The case checks the workflow and unit conversions. No matched published
+thermodynamic output was supplied, so preview properties remain not validated.

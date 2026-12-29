@@ -3441,6 +3441,27 @@ A fold at every calculation step shows the range of use with its source, what el
   Sequences interface lacks multiple-feed and product-group controls and
   grouped results. See validation/t1515.
 
+## 2026-12-29 - T1518, two-pressure azeotropes - ChatGPT
+
+- Recorded D991 before calculating. The separate engine request reuses
+  T1372, requires a five percentage-point shift and builds two rigorous
+  OPD columns with a material-balance recycle estimate.
+- Acetone / methanol at 100 and 1,000 kPa shifts 43.776 percentage
+  points. Both engineering products reach 99.721% purity and recovery
+  with a 16.157 mol/s recycle and a maximum overall component residual
+  of 6.21e-8 mol/s. Ethanol / water shifts 0.324 percentage points and
+  is declined. The maximum-boiling case exercises screening and topology.
+- The Mtogo et al. endpoint comparison passes both temperature checks
+  and the low-pressure composition. The high-pressure composition and
+  shift miss D991 by differences of 0.03854 and 0.03024. The conditional
+  replay returns 77.680% purity and 2.608 MW against 99.5% and 8.875 MW.
+- All 27 focused pressure-swing and T1372 screening tests pass with two
+  workers. The engineering and conditional replay completed. No templates
+  changed.
+- Next / blockers - maintainer commit. The task stays partial and not
+  validated pending exact fresh-feed state, Aspen pair coefficients and
+  matched stream and block inputs. The site still lacks pressure-swing
+  request controls and recycle evidence. See validation/t1518.
 ## 2026-12-29 - T1520, sequence ranking robustness - ChatGPT
 
 - Recorded D988 before calculations. Added a separate robustness request

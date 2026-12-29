@@ -1359,6 +1359,13 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def pressure_swing(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Screen and solve a binary pressure swing with the reference engine (D991)."""
+    from .synthesis.pressure_swing import pressure_swing as design
+
+    return design(doc, request)
+
+
 def compare_absorber(request: dict[str, Any]) -> dict[str, Any]:
     """D990 opt-in comparison of a refrigerated binary column and solvent loop."""
     from .synthesis.absorber import compare

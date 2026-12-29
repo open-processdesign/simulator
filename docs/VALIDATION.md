@@ -1948,6 +1948,19 @@ largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
 
+### Binary pressure-swing distillation (T1518)
+
+D991 reuses the T1372 binary azeotrope and liquid-stability search and
+requires a five percentage-point composition shift. The acetone/methanol
+engineering run meets 99.5% purity and recovery in both products with a
+16.157 mol/s distillate recycle. Ethanol/water shifts only 0.324
+percentage points at the two selected pressures. The Mtogo et al.
+acetone/methanol comparison passes both temperature checks and the
+100 kPa composition check. The 1,000 kPa composition and shift exceed
+the 0.02 absolute limits. The conditional run with the printed reflux
+ratios misses purity and reboiler duty. Matched Aspen settings and
+stream data remain open. Results are partial and not validated.
+[Replay and comparisons](../validation/t1518/README.md)
 ### Sequence ranking robustness (T1520)
 
 D988 checks affine tariff and operating-hours equalities at fixed solved

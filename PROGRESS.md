@@ -3603,3 +3603,28 @@ A fold at every calculation step shows the range of use with its source, what el
   (`recycle_not_converged`), column solver at higher reflux, T1540.
   Partial and not validated pending matched published column and heat
   recovery data and full capital coverage. The browser has no form for it.
+
+## 2026-12-29 - T1519, extractive and decanter synthesis - ChatGPT
+
+- Recorded D994 before calculation. Added the separate engine request,
+  conservative residue and liquid-phase screens, two ordinary OPD
+  recycles and post-solve product and balance checks.
+- Ethanol/glycerol produced 0.993410 ethanol and 0.993338 water mole
+  fractions. Solvent loss was 0.001000001 mol/s with an illustrative
+  0.001 mol/s make-up. Butanol/water produced 0.999974 butanol and
+  0.999924 water and reproduced the saved example within 1.7e-8 mol/s.
+  The request refused a 380 K decanter before solving against a
+  366.873 K heterogeneous azeotrope.
+- The saved ethanol/ethylene glycol example gave 0.900941 ethanol
+  overhead at its separate conditions. Both isolated Benyahia glycerol
+  checks passed conditionally, with -0.001990 purity and -2.099% duty
+  deviations. The Patil cases are hydrocarbon scope controls.
+- All 59 focused tests and four replay commands passed. This includes
+  the decanter at twice the feed rate with reversed component order.
+  No saved templates were edited.
+- Next / blockers - maintainer commit. T1519 stays partial and not
+  validated pending published first-column distillate and solvent inlet
+  temperature, and matched recovery, make-up, loss and product data.
+  The browser lacks the request, decision display and candidate-opening
+  controls. See validation/t1519.
+

@@ -73,7 +73,7 @@ export function standardParts(m: ReportModel, figure: Figure): Part[] {
     { key: "flowsheet", title: m.labels.flowsheet, blocks: [{ kind: "figure", figure }] },
     { key: "streams", title: m.labels.streams, wide: streams > 5, blocks: tables(splitTable(m.streams, 2, streams > 5 ? 8 : 5)) },
     { key: "units", title: m.labels.units, blocks: m.units.flatMap((u): Block[] => [{ kind: "heading", text: u.id, note: u.type }, { kind: "table", table: u.table }]) },
-    ...(m.balance ? [{ key: "balance" as const, title: m.labels.balance, blocks: tables([m.balance]) }] : []),
+    ...(m.balance ? [{ key: "balance" as const, title: m.labels.balance, blocks: [...(m.balanceBasis ? [{ kind: "note" as const, text: m.balanceBasis }] : []), ...tables([m.balance])] }] : []),
     { key: "issues", title: m.labels.issues, blocks: [m.issues.length ? { kind: "list", items: m.issues } : { kind: "text", text: m.labels.no_issues }] },
   ];
 }

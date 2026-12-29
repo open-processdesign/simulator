@@ -33,7 +33,7 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const { actions } = useCanvas();
   const { doc } = useFlowsheet();
   const { selection } = useSelection();
-  const { run, stale, lastSuccess, previewUnit, checkInputs, cancel } = useRun();
+  const { run, snapshot, lastSuccess, previewUnit, checkInputs, cancel } = useRun();
   const { status } = useEngine();
   const ready = status.state === "ready";
   const busy = run.state === "running";
@@ -48,7 +48,7 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const results = lastSuccess?.results ?? null;
   const pid = pidOf(doc);
   const routes = {
-    results, current: !!results && run.state === "done" && run.converged && !stale,
+    results, current: !!snapshot.full,
     traces: !!Object.keys(results?.traces ?? {}).length || !!Object.keys(lastSuccess?.traces ?? {}).length
       || (run.state === "done" && !!Object.keys(run.traces ?? {}).length),
     instruments: !!(pid.instruments.length || pid.valves.length),

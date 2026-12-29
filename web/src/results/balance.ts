@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { formatNumber } from "@/lib/format";
 import type { Component } from "@/opd/types";
+import { balanceLimits } from "@/state/balanceLimits";
 import type { Balance } from "@/state/RunProvider";
 
 interface UnitFormat {
@@ -14,6 +15,23 @@ export interface BalanceTable {
   rows: string[][];
 }
 
+/** The engine supplies the signed relative error. A fallback zero from a
+ * zero-flow boundary is not evidence that it closes. */
+export function residual(e: Balance["overall"], kind: "mass" | "energy") {
+  const terms = kind === "mass" ? [e.mass_in, e.mass_out] : [e.enthalpy_in, e.enthalpy_out, e.heat, e.work];
+  if (terms.some(q => !Number.isFinite(q?.value))) return "missing";
+  const scale = kind === "mass" ? e.mass_in.value : Math.max(...terms.map(q => Math.abs(q.value)));
+  if (!scale) return "zero";
+  const value = e[kind + "_error"]?.value;
+  return Number.isFinite(value) ? value : "missing";
+}
+
+export function balanceBasis(balance: Balance, t: TFunction, lang?: string) {
+  const limit = (value?: number) => value === undefined ? t("balance_note.unknown") : formatNumber(100 * value, lang, 4) + "%";
+  const limits = balanceLimits.get(balance);
+  return t("balance_note.basis", { mass: limit(limits?.mass), energy: limit(limits?.energy) });
+}
+
 /** Round-off is shown as 0; an error is a percentage of the flow or of the largest energy term. */
 function percent(value: number | undefined, lang: string | undefined): string {
   if (value === undefined) return "–";
@@ -24,9 +42,13 @@ function percent(value: number | undefined, lang: string | undefined): string {
 /** The whole flowsheet first, then each unit; shared by Results and the report (T146). */
 export function balanceTable(balance: Balance, t: TFunction, units: UnitFormat, lang: string | undefined): BalanceTable {
   const flow = (name: string, v?: number) => (v === undefined ? "–" : formatNumber(units.toDisplay(name, v), lang, units.digits(name)));
+  const error = (e: Balance["overall"], kind: "mass" | "energy") => {
+    const value = residual(e, kind);
+    return typeof value === "number" ? percent(value, lang) : t("balance_note." + value);
+  };
   const row = (label: string, e: Balance["overall"]) => [label,
-    flow("mass_flow", e.mass_in?.value), flow("mass_flow", e.mass_out?.value), percent(e.mass_error?.value, lang),
-    flow("power", e.heat?.value), flow("power", e.work?.value), percent(e.energy_error?.value, lang)];
+    flow("mass_flow", e.mass_in?.value), flow("mass_flow", e.mass_out?.value), error(e, "mass"),
+    flow("power", e.heat?.value), flow("power", e.work?.value), error(e, "energy")];
   const mass = units.unit("mass_flow");
   const power = units.unit("power");
   return {

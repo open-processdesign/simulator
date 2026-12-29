@@ -8,7 +8,7 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import { issueText } from "@/flowsheet/SidePanel";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
-import { balanceTable } from "@/results/balance";
+import { balanceBasis, balanceTable } from "@/results/balance";
 import { propertyRows } from "@/results/streamProperties";
 import type { RunResults } from "@/state/RunProvider";
 
@@ -35,6 +35,7 @@ export interface ReportModel {
   streams: Table;
   units: { id: string; type: string; table: Table }[];
   balance?: Table;
+  balanceBasis?: string;
   issues: string[];
   labels: Record<"components" | "flowsheet" | "streams" | "units" | "balance" | "issues" | "no_issues", string>;
 }
@@ -84,6 +85,7 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
         rows: Object.entries(values).map(([name, v]) => [unitName(name), q(name, v.value), units.unit(name)]),
       },
     })),
+    balanceBasis: results.balance && balanceBasis(results.balance, t, lang),
     balance: results.balance && balanceTable(results.balance, t, units, lang),
     issues: issues.map((i) => issueText(t, i)),
     labels: {

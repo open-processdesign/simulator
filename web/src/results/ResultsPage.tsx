@@ -50,13 +50,12 @@ function useSection() {
 export function ResultsPage() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, stale, lastSuccess } = useRun();
+  const { run, lastSuccess, snapshot } = useRun();
   const [wanted, go] = useSection();
 
   const done = run.state === "done" ? run : null;
-  const results = lastSuccess?.results ?? null;
-  const resultDoc = stale ? lastSuccess?.doc ?? doc : doc;
-  const current = !stale ? results : null;
+  const { display: results, displayDoc: resultDoc } = snapshot;
+  const current = snapshot.full?.results ?? null;
   const loads = results && current ? processHeatLoads(doc, results) : [];
   const some = (record?: object) => !!record && Object.keys(record).length > 0;
 
@@ -103,7 +102,7 @@ export function ResultsPage() {
         <p className="mt-1 max-w-3xl text-sm text-muted">{t(`results.sections.${active}.intro`)}</p>
         <div className="mt-5 flex max-w-6xl flex-col gap-5">
           <RunHistory />
-          {active === "summary" && doc.assignment && <AssignmentCheck doc={doc} results={done && !stale ? results : null} />}
+          {active === "summary" && doc.assignment && <AssignmentCheck doc={doc} results={current} />}
           {views[active]}
         </div>
       </div>

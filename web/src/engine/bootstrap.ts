@@ -476,6 +476,7 @@ export interface EngineIssue {
 
 export interface EngineResult {
   executed?: string[];
+  balance_limits?: { mass: number; energy: number };
   converged: boolean;
   engine: string;
   engine_version: string;

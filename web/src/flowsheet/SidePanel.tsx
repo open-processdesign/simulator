@@ -59,8 +59,7 @@ export function SidePanel({ selection, issues, onDeleted }: {
   // One place to edit at a time: while its window is open, the panel only names the unit.
   const inWindow = !!settings && settings.kind === selection?.kind && settings.id === selection.id;
   const { sideTab } = useWorkspace();
-  const { run, stale } = useRun();
-  const results = run.state === "done" && !stale ? run.results : null;
+  const { snapshot: { objects: results } } = useRun();
   const hasResults = !!(unit && Object.keys(results?.units[unit.id] ?? {}).length > 0) || !!(stream && results?.streams[stream.id]);
   // A calculated stream has no inputs, so it goes straight to its results.
   const calculated = !!stream && doc.units.find((u) => u.id === stream.from.unit)?.type !== "feed";
@@ -158,7 +157,7 @@ export function StreamResults({ id, results, doc }: { id: string; results: RunRe
         {doc.components.map((c) => (
           <div key={c.id} className="contents">
             <dt className="text-muted">x {c.name}</dt>
-            <dd className="num text-right">{formatNumber(state.mole_fractions?.[c.id] ?? 0, i18n.resolvedLanguage, 4)}</dd>
+            <dd className="num text-right">{state.mole_fractions?.[c.id] === undefined ? "–" : formatNumber(state.mole_fractions[c.id], i18n.resolvedLanguage, 4)}</dd>
           </div>
         ))}
       </dl>

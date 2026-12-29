@@ -8,7 +8,7 @@ import { StepButton } from "./StepButton";
 import { propertyRows } from "./streamProperties";
 import { streamAsked, streamTraces } from "./streamSteps";
 import { cn } from "@/lib/utils";
-import { useWorkspace } from "@/state/workspace";
+import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { useUnits } from "@/units/UnitSetProvider";
 
 /** Rows the user can leave out, in table order: state, mole fractions, then the properties the results have. */
@@ -71,7 +71,7 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
             <th key={id} scope="col" className="num px-3 py-1.5 text-right font-medium">
               <button
                 type="button"
-                onClick={() => showOnCanvas(setSelection, { kind: "stream", id })}
+                onClick={() => { setWorkspace({ sideTab: "results" }); showOnCanvas(setSelection, { kind: "stream", id }); }}
                 className={cn("rounded-sm px-1 hover:text-accent-strong", selection?.kind === "stream" && selection.id === id && "bg-accent-soft text-accent-strong")}
               >
                 {id}

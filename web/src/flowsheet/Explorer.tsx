@@ -35,9 +35,9 @@ function Branch({ title, count, done, children }: { title: string; count?: numbe
 export function Explorer({ issues }: { issues: EngineIssue[] | null }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { snapshot, freshness } = useRun();
   const { selection, setSelection, setSettings } = useSelection();
-  const solved = run.state === "done" && !stale && run.converged;
+  const solved = !!snapshot.objects;
   const { sheet } = useCanvas();
   const row = "flex w-full items-center gap-2 rounded-sm px-2 py-0.5 text-left text-xs leading-5 hover:bg-surface-muted";
 
@@ -67,7 +67,7 @@ export function Explorer({ issues }: { issues: EngineIssue[] | null }) {
         done={doc.units.length > 0 && !!issues && !issues.some((i) => i.severity === "error")}>
         {doc.units.map((u) => {
           const input = unitStatus(u.id, doc, issues);
-          const status = solved && input === "ok" ? "solved" : input;
+          const status = solved && !freshness.units.has(u.id) && input === "ok" ? "solved" : input;
           return item({ kind: "unit", id: u.id }, u.label || t(`units.${u.type}`),
             <span role="img" aria-label={t(`flowsheet.status.${status}`)} title={t(`flowsheet.status.${status}`)}
               className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[status])} />);

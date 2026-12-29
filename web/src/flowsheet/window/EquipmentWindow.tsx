@@ -39,11 +39,11 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
 }) {
   const { t } = useTranslation();
   const { doc, readOnly } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { snapshot } = useRun();
   const phone = usePhone();
   const root = useRef<HTMLDivElement>(null);
   const drawing = useRef<HTMLDivElement>(null);
-  const results = run.state === "done" && !stale ? run.results : null;
+  const results = snapshot.objects;
   const values = results?.units[unit.id];
   const profile = results?.profiles?.[unit.id];
   const streamId = unit.type === "feed" ? doc.streams.find((s) => s.from.unit === unit.id)?.id
@@ -107,7 +107,7 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
           <TagField key={unit.id} unit={unit} />
           {hasSizing(unit.type) && <UnitSpecific unit={unit} section="sizing" />}
         </fieldset>
-        {equipment && <WindowCost key={unit.id} unitId={unit.id} results={results} />}
+        {equipment && <WindowCost key={unit.id} unitId={unit.id} results={snapshot.full?.results ?? null} />}
         <UnitHints type={unit.type} />
         <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
           <div ref={drawing} className="rounded-md border border-border bg-surface"><SymbolChoice unit={unit} /></div>

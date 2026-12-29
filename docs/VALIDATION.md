@@ -1981,3 +1981,13 @@ the pinch target. The maximum endpoint component-rate change is
 and energy limits. Independent matched HDA network duties, profiles, areas
 and cost data remain open. The result is not validated.
 See [the cost comparison, limits and replay](../validation/t1536/README.md).
+
+### Benzene design study (T1539)
+
+D992 compares physical HDA designs to Douglas Table 12.2-1 on a common
+fresh-toluene basis and checks selected ratios against the supplied
+CHEMCAD stream table. Douglas used sharp cuts and other feed, selectivity
+and purge settings. The Turton template supplies topology context and
+fresh-feed scale limits. Standalone column ladder results are feasibility
+checks before the coupled solve. The study stays partial and not validated.
+See [the comparison, limits and replay](../validation/t1539/README.md).

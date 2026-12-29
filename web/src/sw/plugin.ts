@@ -10,10 +10,11 @@ const PUBLIC = ["favicon.svg", "manifest.webmanifest", "icons/icon-192.png"];
 
 /**
  * A file of a font that only some languages need: the font, the sheet that names it, or the empty script that Vite leaves out at the
- * end. One file that does not exist would stop the whole service worker.
+ * end. One file that does not exist would stop the whole service worker. The sheet of the app names these fonts too, but does not
+ * declare them.
  */
 const isScriptFont = (file: { fileName: string; type: string; source?: unknown }) => /noto-sans-[^/]*\.(woff2?|js)$/.test(file.fileName)
-  || (file.type === "asset" && file.fileName.endsWith(".css") && String(file.source).includes("Noto Sans"));
+  || (file.type === "asset" && file.fileName.endsWith(".css") && /@font-face\s*\{[^}]*Noto Sans/.test(String(file.source)));
 
 /** Writes `sw.js` with the list of built files (T173). */
 export function serviceWorker(source: EngineSource): Plugin {
@@ -25,6 +26,9 @@ export function serviceWorker(source: EngineSource): Plugin {
       const listed = JSON.parse(readFileSync(`${dir}/sw.js`, "utf8").match(/const FILES = (\[.*?\]);/s)![1]) as string[];
       const absent = listed.filter((file) => file !== "./" && !existsSync(`${dir}/${file}`));
       if (absent.length) this.error(`sw.js lists files that the build has not written: ${absent.join(", ")}`);
+      const needed = [...readFileSync(`${dir}/index.html`, "utf8").matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map((m) => m[1]);
+      const missing = needed.filter((file) => !listed.includes(file));
+      if (missing.length) this.error(`sw.js leaves out files that the first page needs without a network: ${missing.join(", ")}`);
     },
     generateBundle(_, bundle) {
       const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html" && !file.startsWith("engine/")).sort();

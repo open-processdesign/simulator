@@ -177,8 +177,8 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
   );
 }
 
-/** Inputs shared by the inspector and the equipment window, which brings the tag, the hints and the connections itself (`row`). */
-export function UnitInputs({ unit, row = false }: { unit: Unit; row?: boolean }) {
+/** Inputs shared by the inspector and the equipment window, which brings the tag, the hints and the connections itself (`row`), and for some types a table of its own in place of the plain list (`own`). */
+export function UnitInputs({ unit, row = false, own }: { unit: Unit; row?: boolean; own?: ReactNode }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
   const assigned = !!doc.assignment;
@@ -195,7 +195,7 @@ export function UnitInputs({ unit, row = false }: { unit: Unit; row?: boolean })
       {unit.thermo && block(<p className="text-sm text-muted">{t("thermo.scope.unit", { method: t(`thermo.packages.${unit.thermo.package}.name`) })}</p>)}
       {!row && <UnitHints type={unit.type} />}
       {assigned && block(<p className="text-xs text-muted">{t("assignment.panel_note")}</p>)}
-      {(unit.type === "heater" ? [...specGroups(unit)].reverse() : specGroups(unit)).map((g) => <SpecGroupEditor key={g.key} unit={unit} group={g} row={row} />)}
+      {own ?? (unit.type === "heater" ? [...specGroups(unit)].reverse() : specGroups(unit)).map((g) => <SpecGroupEditor key={g.key} unit={unit} group={g} row={row} />)}
       {unit.type === "distillation_column" && ["in2", "in3"]
         .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
         .map((port) => {

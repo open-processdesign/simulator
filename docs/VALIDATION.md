@@ -1948,6 +1948,26 @@ largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
 
+### Sequence ranking robustness (T1520)
+
+D988 checks affine tariff and operating-hours equalities at fixed solved
+loads, and uses rigorous solves in a bounded feed-flow search. The
+engineering replay compares fixed-pressure pentane / hexane / heptane
+trains and checks trial costs and utility CO2. The predeclared tariff
+substitution limit is USD 1/year. Feed bisection uses a 0.01 mol/s bracket
+and USD 1/year gap tolerance. Apply the D772 scenario cost band before
+claiming any cost order. A matched published reference on the same
+product, utility and emissions basis remains open. Results are not
+validated. See [the replay and results](../validation/t1520/README.md).
+### Feed flash before a direct ternary train (T1516)
+
+D985 checks an adiabatic phase split and a finite-stage alternative with
+separate liquid and vapour feed trays. Both trains must pass the common
+product specifications and the unit and overall balances before comparing
+their utility bills. The pure-liquid engineering case is refused. A matched
+published case with feed state, stage placement, products and duties in both
+modes remains open. Results are not validated.
+See [the engineering replay and limits](../validation/t1516/README.md).
 ### Reaction recycle structure (T1535)
 
 The D986 direct HDA candidate matches the Douglas Fig. 12.2-5 separation and

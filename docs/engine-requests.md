@@ -394,6 +394,68 @@ The Sequences interface has no multiple-inlet controls, group and range
 editor, or grouped results view. See the
 [engineering replay and limits](../validation/t1515/README.md).
 
+### Sequence ranking robustness (T1520)
+
+Call `sequence_robustness(comparison, request)` in Python with the
+`comparison` returned by `evaluate_sequences` or `cost_sequences`.
+The call returns a separate D988 report. For example:
+
+```json
+{
+  "operating_hours": 8000,
+  "relative_uncertainty": 0.1,
+  "price_ranges": {"lp_steam": [0, 1e-7], "cooling_water": [0, 1e-7]},
+  "hours_range": [6000, 8784],
+  "feed_range": [90, 110],
+  "feed_pair": ["SEQ-1", "SEQ-2"],
+  "feed_budget": 24,
+  "methods": [{"package": "PR"}, {"package": "SRK"}]
+}
+```
+
+All request fields are optional. `prices` overrides base tariffs by utility
+service in USD/J. Sweep tariffs are absolute in USD/J and hold the base
+service assignments and duties fixed. Hours are in h/year. The operating
+time defaults to the saved basis or 8000 h/year. `include_capital: true`
+also includes the saved annual capital charge and requires a USD costing
+basis and total module cost for each eligible train. Rigorous trials on
+that basis recalculate the equipment cost. Feed range endpoints are in
+mol/s. Use `feed_pair` to select two eligible candidates when more than
+two are present. Feed and method trials require one fresh feed and
+stand-alone columns using the flowsheet's thermo settings.
+
+The base and scenario points include annual cost, operating utility CO2,
+and the non-dominated candidates among points with both values. Pair
+gaps are first candidate minus second. A null `lower_cost` means the cost
+difference is inside the inclusive D772 band. Affine sweeps return
+the verified equality when it lies in range, open intervals of
+distinguishable or indistinguishable cost, any interior band edges,
+and pointwise results at the submitted endpoints. The algebraic equality
+can lie outside the requested or physical range. A feed response contains
+all compared trials and the final bracket. `none_bracketed` describes
+the sampled signs, and `trial_unresolved` or `budget_exhausted` leaves
+the turning point unavailable. The methods list contains one snapshot per
+submitted thermo record. All results are marked `not_validated`.
+
+The Sequences interface lacks tariff, hours, feed and method sweep inputs,
+a turning-point and uncertainty view, and a cost versus CO2 frontier.
+See the [D988 replay and limits](../validation/t1520/README.md).
+### Feed flash before a direct ternary train (T1516)
+
+Add `"feed_flash": {}` to a `distillation_sequences_json` request with
+one ternary feed, three singleton products and fixed column pressure equal
+to the feed pressure. Pass the comparison through `screen_sequences_json`
+and `evaluate_sequences_json`. The usual candidates and product IDs are
+used. Their `feed_flash` field records the phase-gate result and the reason
+for refusal or a numerical failure. The direct candidate can have an
+alternate rigorous flowsheet in `feed_flash.rigorous.document`. The liquid
+enters the first column at its original feed tray, and the vapour enters
+one tray above it. The utility verdict requires both trains to meet the
+common purity and recovery checks. Module capital is reported separately
+when sizes and prices are available. Cost search keeps these paired designs
+fixed. The Sequences interface lacks the opt-in control, phase evidence,
+paired utility and capital results, and a way to open the alternate flowsheet
+from the comparison. See [D985 replay and limits](../validation/t1516/README.md).
 ### Reaction recycle candidates (T1535)
 
 Call `recycle_candidates_json(request_json)`. The Python entry point is

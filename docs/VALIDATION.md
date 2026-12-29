@@ -1947,3 +1947,15 @@ ranges. The largest overall component residual is 1.42e-14 mol/s and the
 largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
+
+### Design brief (T1538)
+
+The D987 replay checks five briefs against the route inventory and annual
+production arithmetic at a relative agreement limit of 1e-6. HDA and
+acetone each have one feed-compatible template. The contradictory,
+incomplete and outside-library briefs hand off zero routes. The focused
+tests also exercise a chemistry-only refusal and the economic input
+requirements. The template regression replay records 126 passes, 24
+existing gaps and eight open boundaries. Published outlet performance at
+the requested brief specifications and complete capital estimates remain
+open. Brief results are not validated. See [the replay and limits](../validation/t1538/README.md).

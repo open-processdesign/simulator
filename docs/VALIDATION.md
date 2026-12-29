@@ -1969,3 +1969,15 @@ requirements. The template regression replay records 126 passes, 24
 existing gaps and eight open boundaries. Published outlet performance at
 the requested brief specifications and complete capital estimates remain
 open. Brief results are not validated. See [the replay and limits](../validation/t1538/README.md).
+
+### Candidate heat recovery (T1536)
+
+The D989 direct HDA replay solves the original material recycles and a
+modified OPD flowsheet with one process exchanger. The 3.677 MW T253 match
+reaches 1.507 K internally and fails the 10 K requirement. The bounded
+search retains 3.591 MW at 10.062 K and leaves 86.19 kW on each side above
+the pinch target. The maximum endpoint component-rate change is
+5.88e-8 mol/s. The modified solve passes D989 temperature, phase, material
+and energy limits. Independent matched HDA network duties, profiles, areas
+and cost data remain open. The result is not validated.
+See [the cost comparison, limits and replay](../validation/t1536/README.md).

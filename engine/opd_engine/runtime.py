@@ -1373,3 +1373,14 @@ def design_brief_json(request_json: str) -> str:
     from .design.brief import design_brief
 
     return json.dumps(design_brief(json.loads(request_json)), allow_nan=False)
+
+
+def candidate_heat_recovery(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Build, solve and compare an OPD heat recovery network (T1536)."""
+    from .design.heat_recovery import recover_heat
+
+    return recover_heat(solved, request)
+
+
+def candidate_heat_recovery_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(candidate_heat_recovery(json.loads(solved_json), json.loads(request_json)), allow_nan=False)

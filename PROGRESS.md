@@ -3476,3 +3476,25 @@ A fold at every calculation step shows the range of use with its source, what el
   capacity and purity at the requested points and complete capital coverage
   remain open. Results are not validated. The browser has no brief form or
   coverage display.
+
+## 2026-12-29 - T1536, heat recovery for a candidate - ChatGPT
+
+- Recorded D989 before screening. Added the T253-to-OPD conversion, including
+  countercurrent exchangers, series and parallel banks, utility trims and a
+  bounded search for feasible retained duty. The reference solver checks the
+  full flowsheet after integration and the comparison uses a common cost basis.
+- The direct HDA trial rejects the 3.677 MW target at a 1.507 K internal
+  approach. It retains 3.591 MW, 237.76 m² and a 10.062 K minimum approach.
+  Heating and cooling are 280.40 and 475.69 kW. Maximum endpoint component
+  change is 5.88e-8 mol/s. The original material recycle takes 13 iterations
+  and the warm-started network takes one with the added thermal tear.
+- Annual utilities fall from USD 1.427 million to USD 0.280 million. Priced
+  capital falls from USD 1.808 million to USD 1.117 million. Partial annual
+  totals are USD 1.789 million and USD 0.503 million, with USD 0.186 million
+  per year combined uncertainty. All 75 focused tests passed with two
+  workers. The saved templates were unchanged.
+- Next / blockers - maintainer commit and T1539 handoff through
+  `candidate_heat_recovery`. T1536 stays partial pending matched published
+  HDA network data. The reactor, phase separator, stabilizer and liquid cuts
+  need capital estimates for a plant verdict. The web interface lacks a
+  recovery request, network import and comparison. See validation/t1536.

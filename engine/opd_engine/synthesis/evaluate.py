@@ -14,7 +14,7 @@ from ..runtime import _load_engine
 from ..utilities import default_utilities, utilities
 from .contract import (Basis, Candidate, Comparison, Cost, Figure, Problem, Product, Reason,
                        Rigorous, RIGOROUS_COMPONENTS, Search, Source, Verdict)
-from .sequences import key_losses
+from .sequences import planned_losses, product_flows
 from .pressure import has_selection, rigorous_limits
 
 
@@ -31,10 +31,9 @@ def _figure(name, value, measured_in="1", ref="synthesis.evaluate", **where):
 
 
 def _allocation(problem: Problem):
-    feed = problem.feed
-    flows = [feed.molar_flow.value * feed.mole_fractions[c] for c in problem.components]
+    flows = product_flows(problem)
     # Leave a small margin for closing a finite-precision column solve.
-    losses = [(down * 0.999, up * 0.999) for down, up in key_losses(flows, problem.targets)]
+    losses = [(down * 0.999, up * 0.999) for down, up in planned_losses(problem, flows)]
     pure = flows.copy()
     for i, (down, up) in enumerate(losses):
         pure[i] -= down
@@ -49,14 +48,16 @@ def _allocation(problem: Problem):
 def _plan(problem: Problem):
     """Allocate the same adjacent impurity transfers for every tree (D769, D977)."""
     rates, pure, _ = _allocation(problem)
-    return dict(zip(problem.components, rates)), dict(zip(problem.components, (x / f for x, f in zip(pure, rates))))
+    keys = [t.component for t in problem.product_targets]
+    return dict(zip(keys, rates)), dict(zip(keys, (x / f for x, f in zip(pure, rates))))
 
 
 def _design(candidate: Candidate, problem: Problem):
     doc = copy.deepcopy(candidate.document)
     rates, purity = _plan(problem)
     size = len(problem.components)
-    if size >= FOUR_COMPONENTS:
+    grouped = problem.product_groups is not None
+    if size >= FOUR_COMPONENTS and not grouped:
         _, pure, losses = _allocation(problem)
     units = {u["id"]: u for u in doc["units"]}
     for column in candidate.columns:
@@ -69,8 +70,10 @@ def _design(candidate: Candidate, problem: Problem):
         reflux = estimate.get("reflux_ratio", 2.0)
         top = column.distillate == problem.components[:1]
         component = problem.components[0 if top else -1]
+        if grouped:
+            component = column.keys[0 if top else 1]
         target = purity[component]
-        if size >= FOUR_COMPONENTS:
+        if size >= FOUR_COMPONENTS and not grouped:
             top = len(column.distillate) == 1 or len(column.bottoms) > 1
             component = column.keys[0 if top else 1]
             target = purity[component]
@@ -84,7 +87,8 @@ def _design(candidate: Candidate, problem: Problem):
             "pressure": {"value": pressure, "unit": "Pa"},
             "number_of_stages": {"value": stages, "unit": "1"},
             "feed_stage": {"value": (stages + 1) // 2, "unit": "1"},
-            "distillate_rate": {"value": sum(rates[c] for c in column.distillate), "unit": "mol/s"},
+            "distillate_rate": {"value": sum(rates[t.component] for t in problem.product_targets
+                                           if t.component in column.distillate), "unit": "mol/s"},
             "column_target_fraction": {"value": target, "unit": "1"},
             "target_reflux_min": {"value": reflux * 0.6, "unit": "1"},
             "target_reflux_max": {"value": reflux * 2.5, "unit": "1"},
@@ -96,6 +100,8 @@ def _design(candidate: Candidate, problem: Problem):
         doc["description"] = "Rigorous five-component sequence with a common product basis. Not validated."
     if problem.pressure_selection is not None:
         doc["description"] += " Utility-selected pressures. Not validated."
+    if problem.extended:
+        doc["description"] = "Rigorous sequence with an extended feed or product basis. Not validated."
     return doc
 
 
@@ -107,15 +113,15 @@ def _impossible(candidate, problem, doc):
         top = units[col.unit]["specs"]["distillate_rate"]["value"]
         rates[tuple(col.distillate)] = top
         rates[tuple(col.bottoms)] = rates[tuple(col.distillate + col.bottoms)] - top
-    for t in problem.targets:
-        rate = rates[t.component,]
-        fed = problem.feed.molar_flow.value * problem.feed.mole_fractions[t.component]
+    target_ref = "problem.targets." if problem.product_groups is None else "problem.product_groups."
+    for t, fed in zip(problem.product_targets, product_flows(problem)):
+        rate = rates[tuple(t.members)]
         if rate <= 0:
             continue  # leave malformed rates to OPD validation
         for name, required, bound in (("purity", t.purity, fed / rate), ("recovery", t.recovery, rate / fed)):
             if bound + 1e-12 < required:
                 return Reason(code=name + "_not_reached", params={"component": t.component}, figures=[
-                    Figure(quantity="required", value=required, unit="1", source=Source(kind="input", ref="problem.targets." + name)),
+                    Figure(quantity="required", value=required, unit="1", source=Source(kind="input", ref=target_ref + name)),
                     _figure("reached", bound, ref="synthesis.evaluate:_impossible (material upper bound)",
                             stream=candidate.products[t.component])])
     return None
@@ -130,12 +136,16 @@ def _component_balances(candidate, problem, doc):
         return state["molar_flow"]["value"] * state["mole_fractions"].get(component, 0.0)
 
     root = candidate.columns[0].unit
-    for uid in [None, *(col.unit for col in candidate.columns)]:
-        inlet = next(s["id"] for s in ports if s["to"]["unit"] == (uid or root))
+    feed_units = [u["id"] for u in doc["units"] if u["type"] == "feed"]
+    mixers = [u["id"] for u in doc["units"] if u["type"] == "mixer"]
+    for uid in [None, *mixers, *(col.unit for col in candidate.columns)]:
+        inlets = ([s["id"] for s in ports if s["from"]["unit"] in feed_units]
+                  if uid is None and problem.feeds is not None
+                  else [s["id"] for s in ports if s["to"]["unit"] == (uid or root)])
         outlets = ([s["id"] for s in ports if s["from"]["unit"] == uid]
                    if uid else list(candidate.products.values()))
         for component in problem.components:
-            entering = flow(inlet, component)
+            entering = sum(flow(inlet, component) for inlet in inlets)
             residual = abs(entering - sum(flow(s, component) for s in outlets))
             limit = max(1e-9, 1e-4 * entering)
             yield uid, component, residual, limit
@@ -163,21 +173,24 @@ def _assess(candidate, problem, doc):
                     figure.model_copy(update={"quantity": "error"}), _figure("tolerance", limit, ref="adapters.balance")]))
     rates, planned = _plan(problem)
     multicomponent = len(problem.components) >= FOUR_COMPONENTS
-    if multicomponent:
+    if multicomponent or problem.extended:
         for uid, component, residual, limit in _component_balances(candidate, problem, doc):
             figure = _figure("component_balance_error", residual, "mol/s", unit=uid)
             figures.append(figure)
             if residual > limit:
                 errors.append(Reason(code="balance_not_closed", params={"balance": component}, figures=[
                     figure.model_copy(update={"quantity": "error"}), _figure("tolerance", limit, "mol/s")]))
-    for t in problem.targets:
+    for t, fed in zip(problem.product_targets, product_flows(problem)):
         stream = candidate.products[t.component]
         state = results["streams"][stream]
-        x = state["mole_fractions"][t.component]
+        fractions = state["mole_fractions"]
+        x = sum(fractions.get(c, 0.0) for c in t.members)
         rate = state["molar_flow"]["value"]
-        fed = problem.feed.molar_flow.value * problem.feed.mole_fractions[t.component]
+        composition = ({c: _figure("mole_fraction", fractions.get(c, 0.0), stream=stream) for c in t.members}
+                       if problem.product_groups is not None else None)
         product = Product(component=t.component, stream=stream, purity=_figure("purity", x, stream=stream),
-                          recovery=_figure("recovery", x * rate / fed, stream=stream))
+                          recovery=_figure("recovery", x * rate / fed, stream=stream),
+                          components=t.members if composition is not None else None, composition=composition)
         products.append(product)
         goal = planned[t.component]
         figures.append(_figure("design_purity", goal, ref="synthesis.evaluate:_plan", stream=stream))
@@ -190,9 +203,19 @@ def _assess(candidate, problem, doc):
                        _figure("design_purity", goal, stream=stream),
                        _figure("design_recovery", planned_recovery, stream=stream),
                        _figure("minimum_purity", t.purity, stream=stream),
-                       _figure("minimum_recovery", t.recovery, stream=stream)] if multicomponent else []
+                       _figure("minimum_recovery", t.recovery, stream=stream)] if multicomponent or problem.extended else []
             errors.append(Reason(code="not_converged", params={"unit": uid, "issue": "column_target_unreachable"},
                                  figures=details))
+        if composition is not None:
+            for c, (low, high) in t.composition_ranges.items():
+                if not low <= composition[c].value <= high:
+                    uid = next(s["from"]["unit"] for s in doc["streams"] if s["id"] == stream)
+                    errors.append(Reason(code="not_converged", params={"unit": uid, "issue": "column_target_unreachable"},
+                                         figures=[_figure(f"mole_fraction_{c}", composition[c].value, stream=stream),
+                                                  Figure(quantity="composition_lower", value=low, unit="1",
+                                                         source=Source(kind="input", ref="problem.product_groups")),
+                                                  Figure(quantity="composition_upper", value=high, unit="1",
+                                                         source=Source(kind="input", ref="problem.product_groups"))]))
     if problem.pressure_selection is not None:
         figures.extend(_figure("pressure", u["specs"]["pressure"]["value"], "Pa",
                                "adapters.reference:distillation_column", unit=u["id"])
@@ -296,6 +319,12 @@ def _screening_priority(candidate):
     return 1, 0.0
 
 
+def _has_shortcut_design(candidate):
+    obtained = {(f.source.unit, f.quantity) for f in candidate.screening.figures}
+    return all((column.unit, quantity) in obtained for column in candidate.columns
+               for quantity in ("stages", "reflux_ratio"))
+
+
 def _evaluate_bounded(comparison):
     deadline = monotonic() + FOUR_SECONDS
     problem = comparison.problem
@@ -304,6 +333,11 @@ def _evaluate_bounded(comparison):
             for c in candidates]
     results = [Rigorous(status="not_solved", reasons=comparison.halted) if comparison.halted else Rigorous()
                for _ in candidates]
+    if problem.extended and not comparison.halted:
+        for i, candidate in enumerate(candidates):
+            if docs[i] is not None and not _has_shortcut_design(candidate):
+                docs[i] = None
+                results[i] = Rigorous(status="not_solved", reasons=candidate.screening.reasons)
     if problem.pressure_selection is not None and not comparison.halted:
         for i, candidate in enumerate(candidates):
             if docs[i] is not None and not has_selection(candidate):
@@ -354,6 +388,23 @@ def _evaluate_bounded(comparison):
 
 def evaluate(comparison: Comparison) -> Comparison:
     """Return a new comparison without dropping failed or screened-out candidates."""
+    problem = comparison.problem
+    if problem.product_groups is not None:
+        supported = len(problem.product_groups) == 2 and any(len(g.members) == 1 for g in problem.product_groups)
+        candidates = []
+        for c in comparison.candidates:
+            if comparison.halted:
+                result = Rigorous(status="not_solved", reasons=comparison.halted)
+            elif not supported:
+                result = Rigorous(status="not_solved", reasons=[Reason(code="outside_rigorous_scope")])
+            elif c.screening.status == "not_run":
+                result = Rigorous()
+            elif not _has_shortcut_design(c):
+                result = Rigorous(status="not_solved", reasons=c.screening.reasons)
+            else:
+                result = _solve(c, problem, _design(c, problem))
+            candidates.append(c.model_copy(update={"rigorous": result, "cost": Cost(), "verdict": Verdict()}))
+        return comparison.model_copy(update={"candidates": candidates, "basis": None, "search": None})
     if len(comparison.problem.components) == FIVE_COMPONENTS:
         from ..adapters.reference import reuse_column_targets
 
@@ -363,7 +414,6 @@ def evaluate(comparison: Comparison) -> Comparison:
         return _evaluate_bounded(comparison)
     if comparison.halted:
         return comparison.model_copy(deep=True)
-    problem = comparison.problem
     integrate = problem.heat_integration is not None
     evaluated = []
     for c in comparison.candidates:
@@ -373,6 +423,8 @@ def evaluate(comparison: Comparison) -> Comparison:
             result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         elif c.screening.status == "not_run":
             result = Rigorous()
+        elif problem.extended and not _has_shortcut_design(c):
+            result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         elif problem.pressure_selection is not None and not has_selection(c):
             result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         else:
@@ -485,7 +537,7 @@ def cost_and_search(comparison: Comparison, *, operating_hours: float, capital_c
             for c in comparison.candidates]
     trials = [(i, _neighbours(c)) for i, c in enumerate(best)
               if c.cost.status == "costed" and len(comparison.problem.components) == RIGOROUS_COMPONENTS
-              and comparison.problem.heat_integration is None]
+              and comparison.problem.heat_integration is None and comparison.problem.product_groups is None]
     used = 0
     failed = [0] * len(best)
 

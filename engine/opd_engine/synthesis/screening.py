@@ -39,6 +39,7 @@ from ..models import Flowsheet, load
 from ..runtime import _load_engine
 from ..utilities import utilities
 from .contract import Candidate, Comparison, Cost, Figure, Reason, Rigorous, Screening, Source, Verdict
+from .sequences import product_flows
 
 SCREENING_ERROR = 0.30  # of the lowest measure (D770, D771)
 VOLATILITY_RANGE = 1.5  # highest over lowest volatility of the keys in one column
@@ -157,7 +158,7 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=N
         return [], Reason(code="shortcut_failed", params={"unit": unit, "issue": issue.code})
     results = result.document["results"]
     plan = utilities(result.document, {})
-    if not plan["complete"] and len(comparison.problem.components) not in (4, 5):
+    if not plan["complete"] and len(comparison.problem.components) not in (4, 5) and not comparison.problem.extended:
         return [], Reason(code="screening_not_possible", params={"issue": plan["issues"][0].code})
     figures = []
     for column in candidate.columns:
@@ -186,11 +187,9 @@ def _estimate(candidate: Candidate, comparison: Comparison, th: _Thermo, store=N
         assumption = "key_volatility" if low < LOWEST_VOLATILITY else "constant_volatility" if high > VOLATILITY_RANGE * low else None
         if assumption and doubt is None:
             doubt = Reason(code="assumption_not_met", params={"unit": column.unit, "assumption": assumption}, figures=numbers)
-    feed = comparison.problem.feed
-    for target in comparison.problem.targets:
+    for target, fed in zip(comparison.problem.product_targets, product_flows(comparison.problem)):
         state = results["streams"][candidate.products[target.component]]
-        x = state["mole_fractions"][target.component]
-        fed = feed.molar_flow.value * feed.mole_fractions[target.component]  # type: ignore[union-attr, index]
+        x = sum(state["mole_fractions"].get(c, 0.0) for c in target.members)
         recovery = x * state["molar_flow"]["value"] / fed
         if doubt is None and (x < target.purity - PRODUCT_TOLERANCE or recovery < target.recovery - PRODUCT_TOLERANCE):
             stream = candidate.products[target.component]
@@ -247,11 +246,15 @@ def screen(comparison: Comparison) -> Comparison:
                     for _ in comparison.candidates]
     else:
         th = _Thermo(fs)  # the same in every candidate
-        store = SeparationStore(fs, problem, th) if len(problem.components) in (4, 5) else None
+        store = SeparationStore(fs, problem, th) if len(problem.components) in (4, 5) and not problem.extended else None
         estimates = [_estimate(c, comparison, th, store) for c in comparison.candidates]
         sure = [(figures[0], c.id) for (figures, doubt), c in zip(estimates, comparison.candidates) if doubt is None]
         best, best_id = min(sure, key=lambda entry: entry[0].value) if sure else (None, "")
         for (figures, doubt), candidate in zip(estimates, comparison.candidates):
+            if problem.extended:
+                reason = doubt or Reason(code="screening_not_possible", params={"issue": "not_validated"})
+                screened.append(Screening(status="kept", reasons=[reason], figures=figures))
+                continue
             if doubt is not None or best is None:
                 screened.append(Screening(status="kept", reasons=[doubt] if doubt else [], figures=figures))
                 continue

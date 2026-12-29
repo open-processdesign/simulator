@@ -350,3 +350,46 @@ capital. This paired study has its own fixed 8000 h/year cost basis.
 The Sequences interface lacks the heat recovery controls, cost comparison,
 and a flowsheet representation of the thermal link. See the engine
 [replay and partial published comparison](../validation/t1514/README.md).
+
+### Several feeds and mixed products (T1515)
+
+In a `distillation_sequences_json` request, replace `feed` with `feeds` to
+submit a list of feed states. A one-entry list produces the original request
+basis. For two or more entries the OPD flowsheet contains every inlet and an
+adiabatic mixer at the lowest feed pressure. Supply each inlet's pressure
+in Pa, flow in mol/s, mole fractions and either temperature in K or vapour
+fraction. The lowest inlet pressure also defaults the column pressure.
+
+Replace `targets` with `product_groups` to request mixed products. This example
+uses the light-to-heavy order pentane, hexane, heptane.
+
+```json
+{
+  "product_groups": [
+    {"components": ["pentane"], "purity": 0.98, "recovery": 0.98},
+    {
+      "components": ["hexane", "heptane"],
+      "purity": 0.98,
+      "recovery": 0.98,
+      "composition_ranges": {"hexane": [0.45, 0.55], "heptane": [0.45, 0.55]}
+    }
+  ]
+}
+```
+
+The ordered groups must cover every component once. Purity is the sum of
+the members' mole fractions in the entire product. Recovery uses all
+members' molar flows across all submitted feeds. Each optional inclusive
+range checks a member's mole fraction in the entire product. Candidates
+split only between groups. The lightest member identifies each stream in
+`candidate.products`. Rigorous product records also provide `components`
+and the measured member `composition` on grouped requests.
+
+Pass the comparison through `screen_sequences_json` and
+`evaluate_sequences_json` as usual. The new options use fixed pressures
+and keep eligible candidates through shortcut screening. Rigorous grouped
+evaluation supports two products when one is a singleton. It checks the
+requested ranges on the solved product. Other groupings stay at screening.
+The Sequences interface has no multiple-inlet controls, group and range
+editor, or grouped results view. See the
+[engineering replay and limits](../validation/t1515/README.md).

@@ -3421,3 +3421,22 @@ A fold at every calculation step shows the range of use with its source, what el
   D983 limits. Matched Aspen inputs and individual exchange duties remain
   open. The Sequences interface has no link controls or linked-cost
   display. See validation/t1514.
+
+## 2026-12-29 - T1515, several feeds and mixed products - ChatGPT
+
+- Recorded D984 before calculation. Added optional adiabatic inlet mixing,
+  ordered product groups, and range checks on the finite-stage products.
+  Generated cuts stop at group boundaries. Both two-feed trains and the
+  single blend cut pass their product specifications. The largest overall
+  component and energy residuals are 1.42e-14 mol/s and 6.98e-9 W.
+- Compared the legacy request with the parent commit in fresh processes.
+  Generation, screening and the full SEQ-1 rigorous result matched exactly.
+  The focused tests exercise the one-feed and singleton aliases, candidate
+  cuts, composition misses and component imbalance.
+- The four-worker sequence suite passed all 166 tests. The template replay
+  passed with 126 measurements within tolerance, 24 recorded gaps and eight
+  open boundaries. The engineering replay took about 57 seconds.
+- Next / blockers - maintainer commit. T1515 remains partial and the results
+  are not validated. A matched independent reference remains open, and the
+  Sequences interface lacks multiple-feed and product-group controls and
+  grouped results. See validation/t1515.

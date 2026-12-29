@@ -115,6 +115,35 @@ class Target(_Part):
     purity: Share
     recovery: Share
 
+    @property
+    def members(self) -> list[str]:
+        return [self.component]
+
+
+class ProductGroup(_Part):
+    """An ordered product group. Range bounds are mole fractions of the full product."""
+
+    components: list[Id] = Field(min_length=1)
+    purity: Share
+    recovery: Share
+    composition_ranges: dict[Id, tuple[FiniteFloat, FiniteFloat]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _check_ranges(self) -> "ProductGroup":
+        if any(c not in self.components or not 0 <= low <= high <= 1
+               for c, (low, high) in self.composition_ranges.items()):
+            raise ValueError("composition ranges require group members and ordered bounds in [0, 1]")
+        return self
+
+    @property
+    def component(self) -> str:
+        """The lightest member identifies this product stream in the comparison."""
+        return self.components[0]
+
+    @property
+    def members(self) -> list[str]:
+        return self.components
+
 
 class PressureSelection(_Part):
     """Opt in to utility-selected pressures (D982). Temperatures are in K."""
@@ -138,13 +167,27 @@ class Problem(_Part):
     reflux_ratio_factor: FiniteFloat = Field(gt=1)  # R/Rmin of the shortcut columns as generated
     pressure_selection: PressureSelection | None = None
     heat_integration: HeatIntegration | None = None
+    feeds: list[StreamState] | None = Field(default=None, min_length=2)
+    product_groups: list[ProductGroup] | None = Field(default=None, min_length=2)
+
+    @property
+    def product_targets(self) -> list[Target] | list[ProductGroup]:
+        return self.targets if self.product_groups is None else self.product_groups
+
+    @property
+    def extended(self) -> bool:
+        return self.feeds is not None or self.product_groups is not None
 
     @model_validator(mode="after")
     def _one_target_each(self) -> "Problem":
         if len(set(self.components)) != len(self.components):
             raise ValueError("a component is listed twice")
-        if [t.component for t in self.targets] != self.components:
+        if self.product_groups is not None and self.targets:
+            raise ValueError("use targets or product_groups")
+        if [c for t in self.product_targets for c in t.members] != self.components:
             raise ValueError("targets must follow the components")
+        if self.extended and (self.pressure_selection is not None or self.heat_integration is not None):
+            raise ValueError("several feeds and product groups require fixed pressures without heat integration")
         if self.heat_integration is not None and len(self.components) != RIGOROUS_COMPONENTS:
             raise ValueError("heat integration requires a three-component sequence")
         return self
@@ -169,6 +212,8 @@ class Product(_Part):
     stream: Id
     purity: Figure
     recovery: Figure
+    components: list[Id] | None = None
+    composition: dict[Id, Figure] | None = None
 
 
 class Screening(_Part):

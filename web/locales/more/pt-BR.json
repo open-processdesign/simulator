@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "O objeto selecionado não está mais neste documento.",
+  "This document is read-only.": "Este documento é somente leitura.",
+  "The flowsheet clipboard is empty.": "A área de transferência do fluxograma está vazia.",
+  "There is no edit in that direction.": "Não há nenhuma edição nessa direção.",
+  "No current results are available.": "Não há resultados atuais disponíveis.",
+  "There is no missing input to open.": "Não há nenhuma entrada ausente para abrir.",
   "Choose automatically": "Escolher automaticamente",
   "Enter only one of the following.": "Insira apenas um dos valores a seguir.",
   "Sizing and rating": "Dimensionamento e avaliação de desempenho",

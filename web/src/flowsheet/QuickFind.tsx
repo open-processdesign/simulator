@@ -2,29 +2,33 @@ import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-export type Command = { label: string; run: () => void };
+import { commands as workspaceCommands, executeCommand } from "@/lib/commands";
+import { matchesCommandKey } from "@/lib/shortcuts";
 
-export function QuickFind({ commands, label }: { commands: Command[]; label?: string }) {
+type FindItem = { label: string; run: () => void };
+
+export function QuickFind({ commands, label }: { commands: FindItem[]; label?: string }) {
   const { t, i18n } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const open = () => { setQuery(""); dialog.current?.showModal(); };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (matchesCommandKey(workspaceCommands.find, e, true)) {
         e.preventDefault();
-        open();
+        executeCommand(workspaceCommands.find, open, undefined);
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  const keys = workspaceCommands.find.keys[0];
   const normalize = (s: string) => s.toLocaleLowerCase(i18n.resolvedLanguage);
   const matches = commands.filter(c => normalize(c.label).includes(normalize(query.trim())));
-  const execute = (command: Command) => { dialog.current?.close(); command.run(); };
+  const execute = (command: FindItem) => { dialog.current?.close(); command.run(); };
   return <>
-    <button type="button" title={t("studio.find") + " (Ctrl+K)"} aria-label={label ?? `${t("studio.find")} Ctrl K`} onClick={open}>
-      {label ? <><Search size={20} /><span>{label}</span></> : <><Search size={16} /><kbd>Ctrl K</kbd></>}
+    <button type="button" title={t("studio.find") + ` (${keys})`} aria-label={label ?? `${t("studio.find")} ${keys.replace("+", " ")}`} onClick={() => executeCommand(workspaceCommands.find, open, undefined)}>
+      {label ? <><Search size={20} /><span>{label}</span></> : <><Search size={16} /><kbd>{keys.replace("+", " ")}</kbd></>}
     </button>
     <dialog ref={dialog} aria-label={t("studio.find")} className="quick-find" onClick={e => {
       if (e.target === dialog.current) dialog.current.close();

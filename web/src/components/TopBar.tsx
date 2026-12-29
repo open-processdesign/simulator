@@ -3,11 +3,11 @@ import { Redo2, Save, Undo2, type LucideIcon } from "lucide-react";
 import { LanguageSelect, UnitSetSelect } from "@/components/Preferences";
 import { ProcessName } from "@/components/FileMenu";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { downloadDocument } from "@/state/persistence";
+import { commandButton, commands } from "@/lib/commands";
 
-function Quick({ icon: Icon, label, keys, disabled, onClick }: { icon: LucideIcon; label: string; keys?: string; disabled?: boolean; onClick: () => void }) {
+function Quick({ icon: Icon, label, keys, disabled, onClick, "aria-description": reason }: { icon: LucideIcon; label: string; keys?: string; disabled?: boolean; "aria-description"?: string; onClick: () => void }) {
   return (
-    <button type="button" aria-label={label} title={keys ? `${label} (${keys})` : label} disabled={disabled} onClick={onClick}
+    <button type="button" aria-label={label} aria-description={reason} title={keys ? `${label} (${keys})` : label} disabled={disabled} onClick={onClick}
       className="rounded-sm p-1.5 text-chrome-text hover:bg-chrome-raised disabled:opacity-35">
       <Icon aria-hidden className="size-4" />
     </button>
@@ -17,16 +17,16 @@ function Quick({ icon: Icon, label, keys, disabled, onClick }: { icon: LucideIco
 /** Title strip (T170): logo · quick access (save, undo, redo) · process name · unit set · language. */
 export function TopBar() {
   const { t } = useTranslation();
-  const { doc, undo, redo, canUndo, canRedo, readOnly } = useFlowsheet();
+  const doc = useFlowsheet();
 
   return (
     <header className="flex h-topbar min-w-0 shrink-0 items-center gap-2 bg-chrome px-3 text-chrome-text">
       <img src="./favicon.svg" alt="" className="size-5 shrink-0" />
       <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">{t("app.name")}</span>
       <div role="group" aria-label={t("ribbon.quick")} className="flex shrink-0 items-center border-l border-chrome-raised pl-1.5 lg:ml-1">
-        <Quick icon={Save} label={t("file.save")} onClick={() => downloadDocument(doc)} />
-        <Quick icon={Undo2} label={t("studio.undo")} keys="Ctrl+Z" disabled={readOnly || !canUndo} onClick={undo} />
-        <Quick icon={Redo2} label={t("studio.redo")} keys="Ctrl+Y" disabled={readOnly || !canRedo} onClick={redo} />
+        <Quick icon={Save} {...commandButton(commands.save, doc, undefined)} />
+        <Quick icon={Undo2} {...commandButton(commands.undo, doc, undefined)} keys={commands.undo.keys[0]} />
+        <Quick icon={Redo2} {...commandButton(commands.redo, doc, undefined)} keys={commands.redo.keys[0]} />
       </div>
       <div className="flex min-w-0 flex-1 justify-center"><ProcessName /></div>
 

@@ -5,7 +5,8 @@ import { OPEN_TYPES, useDocuments } from "@/state/Documents";
 import { EXAMPLES } from "@/examples";
 import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { downloadDocument, parseDocument } from "@/state/persistence";
+import { commandButton, commands } from "@/lib/commands";
+import { parseDocument } from "@/state/persistence";
 import { useSelection } from "@/state/SelectionProvider";
 import { usePhone } from "@/lib/useCompact";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,9 @@ export function FileMenu() {
   const { t } = useTranslation();
   const phone = usePhone();
   const documents = useDocuments();
-  const { doc, dispatch } = useFlowsheet();
+  const documentState = useFlowsheet();
+  const { doc, dispatch } = documentState;
+  const save = commandButton(commands.save, documentState, undefined);
   const { setSelection } = useSelection();
   const [open, setOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -96,7 +99,7 @@ export function FileMenu() {
         <div role="menu" aria-label={t("file.menu")} className="absolute left-0 top-full z-50 max-h-[80vh] w-72 overflow-y-auto rounded-md border border-border bg-surface p-1 text-text shadow-[var(--opd-shadow)]">
           <button role="menuitem" type="button" className={item} onClick={() => replace(newFlowsheet(t("file.untitled")))}>{t("file.new")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
-          <button role="menuitem" type="button" className={item} onClick={() => { downloadDocument(doc); setOpen(false); }}>{t("file.save")}</button>
+          <button role="menuitem" type="button" className={item} onClick={() => { save.onClick(); setOpen(false); }}>{save.label}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); openFeedImport(); }}>{t("feeds.menu")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); setSharing(true); }}>{t("share.menu")}</button>
           <div role="group" aria-label={t("file.drawing")} className="flex items-center gap-1 px-3 py-1 text-sm">

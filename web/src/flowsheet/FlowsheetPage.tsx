@@ -16,14 +16,15 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
 import { nextId } from "@/state/flowsheet";
-import { commandKey } from "@/lib/shortcuts";
+import { commandButton, commands, executeCommand, type AddTarget, type CanvasContext, type Command, type ObjectRef, type Objects } from "@/lib/commands";
+import { matchesCommandKey } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { DRAG_TYPE } from "./Palette";
 import { Dock } from "./Dock";
-import { ContextMenu, type MenuItem, type MenuState } from "./ContextMenu";
+import { ContextMenu, type MenuItem, type MenuState, type PickFilter } from "./ContextMenu";
 import { Explorer } from "./Explorer";
 import { RightPanel, type RightTab } from "./RightPanel";
-import { setCanvas, useCanvas, type CanvasActions } from "@/state/canvas";
+import { setCanvas, useCanvas } from "@/state/canvas";
 import { useCompact, usePhone } from "@/lib/useCompact";
 import { SettingsWindow } from "@/views";
 import { symbolDef, symbolKey } from "./icons";
@@ -74,8 +75,10 @@ let pastes = 0;
 const PASTE_STEP = 40;
 /** A block is larger than a unit, so its copy goes further. */
 const BLOCK_STEP = 150;
-/** One array for every render: with a new one React Flow loses track of the keys that are down. */
-const DELETE_KEYS = ["Delete", "Backspace"];
+const objectsOf = (ids: string[], subs: string[] = []): Objects => [
+  ...ids.map((id): ObjectRef => ({ kind: "unit", id })),
+  ...subs.map((id): ObjectRef => ({ kind: "sub", id })),
+];
 
 /** Step 3: palette | canvas | side panel (DESIGN_SYSTEM.md → Layout). State = OPD document. */
 export function FlowsheetPage() {
@@ -120,7 +123,10 @@ function FlowsheetEditor() {
   }, [compact]);
   const units = useUnits();
   const lang = i18n.resolvedLanguage;
-  const { doc, dispatch, undo, redo, readOnly: shared } = useFlowsheet();
+  const documentState = useFlowsheet();
+  const { doc, dispatch, readOnly: shared } = documentState;
+  const latestDocument = useRef(documentState);
+  latestDocument.current = documentState;
   const readOnly = shared || !!doc.assignment; // structure is fixed in a shared view and in an assignment
   const issues = useIssues(doc);
   // The open subflowsheet (T275); one that is gone leaves the main sheet.
@@ -487,23 +493,6 @@ function FlowsheetEditor() {
   const duplicate = useCallback((ids: string[], subs: string[] = []) => paste(copyUnits(doc, ids, subs), subs.length ? BLOCK_STEP : PASTE_STEP), [doc, paste]);
   const pasteClipboard = useCallback(() => paste(clipboard, (clipboard?.subflowsheets ? BLOCK_STEP : PASTE_STEP) * ++pastes), [paste]);
 
-  useEffect(() => {
-    if (readOnly) return;
-    const onKey = (e: KeyboardEvent) => {
-      const key = commandKey(e);
-      if (e.shiftKey || (key !== "c" && key !== "v" && key !== "d")) return;
-      const chosen = nodes.filter((n) => n.selected).map((n) => n.id);
-      if (key === "v" ? !clipboard : !chosen.length && !blocks.length) return;
-      if (key === "c" && window.getSelection()?.toString()) return; // text on the page is copied as usual
-      e.preventDefault();
-      if (key === "c") copy(chosen, blocks);
-      else if (key === "d") duplicate(chosen, blocks);
-      else pasteClipboard();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [readOnly, nodes, blocks, copy, duplicate, pasteClipboard]);
-
   // ---- right-click menus (T169) ----
   /** The nearest spot at or below `at` that no other unit covers. */
   const freeSpot = (at: { x: number; y: number }) => {
@@ -518,10 +507,34 @@ function FlowsheetEditor() {
     const box = e.clientX || e.clientY ? null : (e.target as Element).getBoundingClientRect();
     setMenu({ x: box ? box.left : e.clientX, y: box ? box.bottom : e.clientY, title, items });
   };
-  const remove = (ids: string[]) => {
-    if (fixed.equipment) return;
-    ids.forEach((id) => dispatch({ type: "remove_unit", id }));
-    select([]);
+  const remove = (objects: Objects) => {
+    const units = new Set(objects.flatMap(({ kind, id }) => kind === "unit" ? [id] : kind === "sub" ? [...unitsInside(doc, id)] : []));
+    const noteIds = objects.filter(({ kind }) => kind === "note");
+    if (noteIds.length) {
+      dispatch({ type: "set_drawing", drawing: noteIds.reduce((drawing, { id }) => removeNote(drawing, id), drawingRecord) });
+      setNoted(null);
+    }
+    const instruments = objects.filter(({ kind }) => kind === "instrument");
+    if (instruments.length) {
+      dispatch({ type: "set_pid", pid: instruments.reduce((pid, { id }) => removeItem(pid, id), pidOf(doc)) });
+      setPicked(null);
+    }
+    for (const { kind, id } of objects) {
+      if (kind === "stream" && doc.streams.some((s) => s.id === id && !units.has(s.from.unit) && !units.has(s.to.unit)))
+        dispatch({ type: "remove_stream", id });
+    }
+    units.forEach((id) => dispatch({ type: "remove_unit", id }));
+    if (objects.some(({ kind }) => kind === "unit" || kind === "stream" || kind === "sub")) select([]);
+  };
+
+  const menuItem = <T,>(command: Command<CanvasContext, T>, target: T, icon: Exclude<MenuItem, "separator">["icon"],
+    extra?: Partial<Exclude<MenuItem, "separator">>): MenuItem => {
+    const { onClick, ...props } = bind(command, target);
+    return { ...props, icon, keys: command.keys[0], onSelect: onClick, ...extra };
+  };
+  const historyItem = (command: typeof commands.undo, icon: typeof Undo2, label: string): MenuItem => {
+    const { onClick, ...props } = commandButton(command, documentState, undefined, () => latestDocument.current);
+    return { ...props, label, icon, keys: command.keys[0], onSelect: onClick };
   };
 
   // ---- subflowsheets ----
@@ -545,16 +558,16 @@ function FlowsheetEditor() {
     if (!many) select([], [id]);
     show(e, many ? t("sub.chosen", { n: ids.length + subs.length }) : `${id} · ${sub.name}`, [
       ...(many ? [] : [
-        { label: t("sub.open"), icon: FolderOpen, keys: t("menu.double_click"), onSelect: () => enter(id) },
-        { label: t("sub.keep"), icon: BookmarkPlus, onSelect: () => keep(id) },
-        { label: t("sub.dissolve"), icon: Ungroup, disabled: readOnly || fixed.equipment, onSelect: () => dissolve(id) },
+        menuItem(commands.openBlock, objectsOf([], [id]), FolderOpen, { keys: t("menu.double_click") }),
+        menuItem(commands.keepBlock, objectsOf([], [id]), BookmarkPlus),
+        menuItem(commands.dissolveBlock, objectsOf([], [id]), Ungroup),
       ]),
-      { label: t("sub.make"), icon: Group, disabled: readOnly || fixed.equipment, onSelect: () => makeBlock(ids, subs) },
+      menuItem(commands.makeBlock, objectsOf(ids, subs), Group),
       "separator",
-      { label: t("menu.copy"), icon: Copy, keys: "Ctrl+C", disabled: readOnly, onSelect: () => copy(ids, subs) },
-      { label: t("menu.duplicate"), icon: CopyPlus, keys: "Ctrl+D", disabled: readOnly, onSelect: () => duplicate(ids, subs) },
+      menuItem(commands.copy, objectsOf(ids, subs), Copy),
+      menuItem(commands.duplicate, objectsOf(ids, subs), CopyPlus),
       "separator",
-      { label: t("sub.delete"), icon: Trash2, danger: true, disabled: readOnly || fixed.equipment, onSelect: () => remove([...ids, ...subs.flatMap((s) => [...unitsInside(doc, s)])]) },
+      menuItem(commands.remove, objectsOf(ids, subs), Trash2, { label: t("sub.delete"), keys: undefined, danger: true }),
     ]);
   };
 
@@ -565,6 +578,12 @@ function FlowsheetEditor() {
 
   /** The pane with the instruments; a phone has it closed until it is asked for. */
   const instruments: MenuItem[] = pidMode ? [{ label: t("pid.panel"), icon: Gauge, onSelect: () => { setZen(false); showRight(true); } }] : [];
+  const addMenuItem = (command: typeof commands.add, to: AddTarget, filter: PickFilter, label?: string): MenuItem =>
+    menuItem(command, { to }, Plus, {
+      label: label ?? t(command.name), filter,
+      onPick: (type) => executeCommand(command, latest.current, { to, type }),
+    });
+
   const unitMenu = (e: MouseEvent, id: string) => {
     const unit = doc.units.find((u) => u.id === id);
     if (!unit) return;
@@ -574,34 +593,24 @@ function FlowsheetEditor() {
     // Blocks chosen with the unit go with it.
     const subs = ids.length + blocks.length > 1 && chosen.includes(id) ? blocks : [];
     const edit: MenuItem[] = [
-      { label: t("sub.make"), icon: Group, disabled: readOnly || fixed.equipment, onSelect: () => makeBlock(ids, subs) },
-      { label: t("menu.copy"), icon: Copy, keys: "Ctrl+C", disabled: readOnly, onSelect: () => copy(ids, subs) },
-      { label: t("menu.duplicate"), icon: CopyPlus, keys: "Ctrl+D", disabled: readOnly, onSelect: () => duplicate(ids, subs) },
+      menuItem(commands.makeBlock, objectsOf(ids, subs), Group),
+      menuItem(commands.copy, objectsOf(ids, subs), Copy),
+      menuItem(commands.duplicate, objectsOf(ids, subs), CopyPlus),
       "separator",
-      { label: t("menu.delete"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly || fixed.equipment, onSelect: () => remove(ids) },
+      menuItem(commands.remove, objectsOf(ids), Trash2, { danger: true }),
     ];
     if (ids.length + subs.length > 1) return show(e, t(subs.length ? "sub.chosen" : "menu.units", { n: ids.length + subs.length }), edit);
     const outlets = unitDef(unit.type)?.outlets ?? [];
-    const ports = symbolDef(symbolKey(unit, undefined, doc.layout?.[id]?.symbol))?.ports;
-    const after = outlets.map((port): MenuItem => {
+    const after = outlets.map((port) => {
       // An outlet in use keeps its target: the new unit goes in between.
       const used = doc.streams.find((s) => s.from.unit === id && s.from.port === port);
-      return {
-        label: outlets.length > 1 ? t("menu.add_to_port", { port: t(`flowsheet.ports.${port}`) }) : t("menu.add_after"),
-        icon: Plus, disabled: readOnly, filter: used ? "through" : "inlet",
-        onPick: (type) => {
-          if (used) return insert(type, used);
-          const side = ports?.[port]?.[0];
-          const from = place(id);
-          const at = freeSpot({ x: from.x + 160, y: from.y + (side === "top" ? -120 : side === "bottom" ? 120 : 0) });
-          select([addUnit(type, at, { after: { unit: id, port } })]);
-        },
-      };
+      return addMenuItem(commands.addAfter, used ? { stream: used.id } : { unit: id, port }, used ? "through" : "inlet",
+        outlets.length > 1 ? t("menu.add_to_port", { port: t(`flowsheet.ports.${port}`) }) : undefined);
     });
     show(e, [id, unit.label || t(`units.${unit.type}`)].join(" · "), [
-      { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("unit", id) },
-      { label: t("menu.results"), icon: ListChecks, disabled: !unitHasResults(id), onSelect: () => open("unit", id, "results") },
-      { label: t("menu.drawing"), icon: Shapes, onSelect: () => open("unit", id, "drawing") },
+      menuItem(commands.settings, objectsOf([id]), Settings2, { keys: t("menu.double_click") }),
+      menuItem(commands.results, objectsOf([id]), ListChecks),
+      menuItem(commands.drawing, objectsOf([id]), Shapes),
       ...instruments,
       "separator",
       ...(after.length ? [...after, "separator" as const] : []),
@@ -614,35 +623,31 @@ function FlowsheetEditor() {
     if (!stream) return;
     setSelection({ kind: "stream", id });
     show(e, `${id} · ${stream.from.unit} → ${stream.to.unit}`, [
-      { label: t("menu.settings"), icon: Settings2, keys: t("menu.double_click"), onSelect: () => open("stream", id) },
-      { label: t("menu.results"), icon: ListChecks, disabled: !results?.streams[id], onSelect: () => open("stream", id, "results") },
+      menuItem(commands.settings, [{ kind: "stream", id }], Settings2, { keys: t("menu.double_click") }),
+      menuItem(commands.results, [{ kind: "stream", id }], ListChecks),
       ...instruments,
       "separator",
-      {
-        label: t("menu.insert"), icon: Plus, disabled: readOnly, filter: "through",
-        onPick: (type) => insert(type, stream),
-      },
+      addMenuItem(commands.insert, { stream: id }, "through"),
       "separator",
-      { label: t("menu.delete_stream"), icon: Trash2, keys: "Delete", danger: true, disabled: readOnly || fixed.pipes,
-        onSelect: () => { dispatch({ type: "remove_stream", id }); setSelection(null); } },
+      menuItem(commands.remove, [{ kind: "stream", id }], Trash2, { label: t("menu.delete_stream"), danger: true }),
     ]);
   };
 
   const canvasMenu = (e: MouseEvent) => {
     const at = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
     show(e, t("pages.flowsheet.title"), [
-      { label: t("menu.add"), icon: Plus, disabled: readOnly, onPick: (type) => select([addUnit(type, { x: at.x - 48, y: at.y - 32 })]) },
-      { label: t("drawing.add_note"), icon: StickyNote, disabled: readOnly || fixed.notes, onSelect: () => createNote("note", at) },
-      { label: t("menu.paste"), icon: ClipboardPaste, keys: "Ctrl+V", disabled: readOnly || !clipboard, onSelect: pasteClipboard },
-      { label: t("menu.select_all"), icon: SquareDashedMousePointer, disabled: !doc.units.length, onSelect: () => select(view.units.map((u) => u.id), view.subs.map((s) => s.id)) },
+      addMenuItem(commands.add, { at }, "any"),
+      menuItem(commands.note, at, StickyNote),
+      menuItem(commands.paste, undefined, ClipboardPaste),
+      menuItem(commands.selectAll, undefined, SquareDashedMousePointer),
       "separator",
-      { label: t("menu.undo"), icon: Undo2, keys: "Ctrl+Z", disabled: shared, onSelect: undo },
-      { label: t("menu.redo"), icon: Redo2, keys: "Ctrl+Y", disabled: shared, onSelect: redo },
+      historyItem(commands.undo, Undo2, t("menu.undo")),
+      historyItem(commands.redo, Redo2, t("menu.redo")),
       "separator",
-      { label: t("menu.fit"), icon: Maximize, onSelect: () => void flow.fitView({ maxZoom: 1, padding: 0.12 }) },
-      { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), icon: Gauge, onSelect: () => setWorkspace({ drawing: pidMode ? "pfd" : "pid" }) },
-      { label: t("drawing.panel"), icon: Layers, onSelect: () => openLayers() },
-      { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: () => setWorkspace({ grid: !grid }) },
+      menuItem(commands.fit, true, Maximize, { label: t("menu.fit") }),
+      { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), icon: Gauge, onSelect: commandButton(pidMode ? commands.pfd : commands.pid, undefined, undefined).onClick },
+      menuItem(commands.layers, undefined, Layers),
+      { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: commandButton(commands.grid, undefined, undefined).onClick },
     ]);
   };
 
@@ -707,45 +712,86 @@ function FlowsheetEditor() {
   const toggleRight = () => { setZen(false); showRight(!right || zen); showLeft(false); };
   const empty = useMemo(() => doc.units.length === 0, [doc.units.length]);
 
-  // The ribbon sits above every view, so it reaches the drawing through this record.
-  const selected = selection?.kind === "unit" ? [selection.id] : group;
-  const openSelected = (tab?: SettingsTab) => { if (selection) open(selection.kind, selection.id, tab); };
-  const latest = useRef<CanvasActions>(null!);
-  latest.current = {
-    selected: [...selected, ...blocks], canPaste: !!clipboard, sideOpen: right,
-    settings: () => openSelected(), results: () => openSelected("results"), drawing: () => openSelected("drawing"),
-    copy: () => { copy(selected, blocks); publish(); }, paste: pasteClipboard, duplicate: () => duplicate(selected, blocks),
-    remove: () => {
-      if (selection?.kind === "stream") { if (!fixed.pipes) dispatch({ type: "remove_stream", id: selection.id }); setSelection(null); } else remove([...selected, ...blocks.flatMap((id) => [...unitsInside(doc, id)])]);
+  // Menus retain the object IDs they opened for; execution reads the current canvas.
+  const selected = objectsOf(selection?.kind === "unit" ? [selection.id] : group, blocks);
+  const target: Objects = selection?.kind === "stream" ? [selection] : selected;
+  const splitObjects = (objects: Objects): [string[], string[]] => [
+    objects.filter(({ kind }) => kind === "unit").map(({ id }) => id),
+    objects.filter(({ kind }) => kind === "sub").map(({ id }) => id),
+  ];
+  const context: CanvasContext = {
+    doc, readOnly, canPaste: !!clipboard,
+    hasResults: ({ kind, id }) => kind === "unit" ? unitHasResults(id) : !!results?.streams[id],
+    open: ({ kind, id }, tab) => { if (kind === "unit" || kind === "stream") open(kind, id, tab); },
+    copy: (objects) => { if (copy(...splitObjects(objects))) { latest.current.canPaste = true; publish(); } },
+    duplicate: (objects) => duplicate(...splitObjects(objects)),
+    addUnit: (to, type) => {
+      if ("at" in to) return select([addUnit(type, { x: to.at.x - 48, y: to.at.y - 32 })]);
+      if ("stream" in to) return insert(type, doc.streams.find((s) => s.id === to.stream)!);
+      const unit = doc.units.find((u) => u.id === to.unit)!;
+      const ports = symbolDef(symbolKey(unit, undefined, doc.layout?.[unit.id]?.symbol))?.ports;
+      const side = ports?.[to.port]?.[0];
+      const from = place(to.unit);
+      const at = freeSpot({ x: from.x + 160, y: from.y + (side === "top" ? -120 : side === "bottom" ? 120 : 0) });
+      select([addUnit(type, at, { after: { unit: to.unit, port: to.port } })]);
     },
-    arrange: autoLayout, fit, toggleSide: toggleRight, toggleFocus: () => setZen(!zen),
+    addNote: (at) => createNote("note", at),
+    selectAll: () => select(view.units.map((u) => u.id), view.subs.map((s) => s.id)),
+    makeBlock: (objects) => makeBlock(...splitObjects(objects)),
+    enter, keep, dissolve,
+    remove, paste: pasteClipboard, arrange: autoLayout,
+    fit: (fromMenu) => { if (fromMenu) void flow.fitView({ maxZoom: 1, padding: 0.12 }); else fit(); },
+    toggleSide: toggleRight, toggleFocus: () => setZen(!zen), toggleLeft, layers: openLayers,
+    reset: () => {
+      const { colors, symbolStyle, margins, hiddenParts, hiddenRules, ...layout } = DEFAULT_WORKSPACE;
+      setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
+    },
   };
-  const publish = () => {
-    const call = (name: Exclude<keyof CanvasActions, "selected" | "canPaste" | "sideOpen">) => () => latest.current[name]();
-    setCanvas({ actions: {
-      selected: latest.current.selected, canPaste: !!clipboard, sideOpen: latest.current.sideOpen,
-      settings: call("settings"), results: call("results"), drawing: call("drawing"), copy: call("copy"), paste: call("paste"),
-      duplicate: call("duplicate"), remove: call("remove"), arrange: call("arrange"), fit: call("fit"),
-      toggleSide: call("toggleSide"), toggleFocus: call("toggleFocus"),
-    } });
-  };
-  useEffect(publish, [selected.join(), blocks.join(), right]);
+  const latest = useRef(context);
+  latest.current = context;
+  const bind = <T,>(command: Command<CanvasContext, T>, to: T) => commandButton(command, latest.current, to, () => latest.current);
+  const publish = () => setCanvas({ actions: { selected, sideOpen: right, bind } });
+  useEffect(publish, [doc, readOnly, selection, group, blocks, right, results]);
   useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
 
-  const switchDrawing = () => setWorkspace({ drawing: pidMode ? "pfd" : "pid" });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (matchesCommandKey(commands.paste, event)) {
+        if (!clipboard) return;
+        event.preventDefault();
+        executeCommand(commands.paste, latest.current, undefined);
+        return;
+      }
+      const command = [commands.copy, commands.duplicate, commands.remove].find((candidate) => matchesCommandKey(candidate, event));
+      if (!command || (command === commands.copy && window.getSelection()?.toString())) return;
+      if (command === commands.remove && event.target instanceof Element && event.target.closest(".nokey, [role=menu]")) return;
+      const objects = command === commands.remove ? [
+        ...objectsOf(nodes.filter((n) => n.selected).map((n) => n.id)),
+        ...edges.filter((edge) => edge.selected).map(({ id }): ObjectRef => ({ kind: "stream", id })),
+        ...marks.filter((n) => n.selected).map((n): ObjectRef => ({ kind: "instrument", id: n.data.instrument.id })),
+        ...notes.filter((n) => n.selected && n.data.end !== "to").map((n): ObjectRef => ({ kind: "note", id: n.data.note.id })),
+      ] : objectsOf(nodes.filter((n) => n.selected).map((n) => n.id), blocks);
+      if (!objects.length) return;
+      event.preventDefault();
+      executeCommand(command, latest.current, objects);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [nodes, edges, marks, notes, blocks]);
+
+  const invoke = <T,>(command: Command<CanvasContext, T>, to: T) => bind(command, to).onClick;
+  const switchDrawing = pidMode ? commands.pfd : commands.pid;
+  const findCommand = (command: Command<CanvasContext, undefined>) => ({ label: t(command.name), run: invoke(command, undefined) });
   const find = (label?: string) => (
     <QuickFind label={label} commands={[
-      { label: t("studio.fit"), run: fit },
-      { label: t("studio.focus"), run: () => setZen(!zen) },
-      { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), run: switchDrawing },
-      ...(phone ? [] : [{ label: t("studio.left"), run: toggleLeft }]),
-      { label: t("studio.right"), run: toggleRight },
-      { label: t("drawing.panel"), run: openLayers },
-      ...(!readOnly && !empty && !fixed.equipment ? [{ label: t("studio.arrange"), run: autoLayout }] : []),
-      { label: t("studio.reset"), run: () => {
-        const { colors, symbolStyle, margins, hiddenParts, hiddenRules, ...layout } = DEFAULT_WORKSPACE;
-        setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
-      } },
+      findCommand(commands.fit),
+      findCommand(commands.focus),
+      { label: t(switchDrawing.name), run: commandButton(switchDrawing, undefined, undefined).onClick },
+      ...(phone ? [] : [findCommand(commands.left)]),
+      findCommand(commands.side),
+      findCommand(commands.layers),
+      ...(!readOnly && !empty && !fixed.equipment ? [findCommand(commands.arrange)] : []),
+      findCommand(commands.reset),
       ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
       ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
         inspect(u.id);
@@ -769,24 +815,24 @@ function FlowsheetEditor() {
       )}
       <div className="relative flex min-w-0 flex-1 flex-col">
       {!phone && <div className="drawing-bar" role="group" aria-label={t("studio.tools")}>
-        {compact && <button aria-label={t("studio.left")} title={t("studio.left")} aria-pressed={left && !zen} onClick={toggleLeft}><PanelLeft size={16} /></button>}
+        {compact && <button aria-label={t("studio.left")} title={t("studio.left")} aria-pressed={left && !zen} onClick={invoke(commands.left, undefined)}><PanelLeft size={16} /></button>}
         {find()}
         <div role="group" aria-label={t("pid.mode")} style={{ containerType: "normal" }} className="ml-1 flex shrink-0 overflow-hidden rounded-[5px] border border-border">
           {(["pfd", "pid"] as const).map((mode) => (
-            <button key={mode} type="button" aria-pressed={drawing === mode} title={t(`pid.${mode}_long`)} onClick={() => setWorkspace({ drawing: mode })}
+            <button key={mode} type="button" aria-pressed={drawing === mode} title={t(`pid.${mode}_long`)} onClick={commandButton(commands[mode], undefined, undefined).onClick}
               className={cn("h-[25px] px-2", drawing === mode ? "bg-accent-soft font-medium text-accent-strong" : "text-muted hover:bg-surface-muted")}>{t(`pid.${mode}`)}</button>
           ))}
         </div>
         <div className="min-w-0 flex-1 overflow-hidden">
           <span className="truncate px-2 text-xs text-muted">{t(pidMode ? "pid.hint" : "equipmentActions.hint")}</span>
         </div>
-        {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t(fixed.equipment ? "drawing.locked" : "studio.arrange")} disabled={fixed.equipment} onClick={autoLayout}><Network size={16} /></button>}
+        {!readOnly && !empty && <button aria-label={t("studio.arrange")} title={t(fixed.equipment ? "drawing.locked" : "studio.arrange")} disabled={fixed.equipment} onClick={invoke(commands.arrange, undefined)}><Network size={16} /></button>}
         <button aria-label={t("drawing.panel")} title={t("drawing.panel")} aria-pressed={layersOpen && right && !zen} onClick={() => (layersOpen && right && !zen ? setLayersOpen(false) : openLayers())}><Layers size={16} /></button>
-        <button className="num" aria-label={`${t("studio.fit")} ${Math.round(zoom * 100)}%`} title={t("studio.fit")} onClick={fit}>{Math.round(zoom * 100)}%</button>
-        <button title={t("studio.focus")} aria-label={t("studio.focus")} aria-pressed={zen} onClick={() => setZen(!zen)}>
+        <button className="num" aria-label={`${t("studio.fit")} ${Math.round(zoom * 100)}%`} title={t("studio.fit")} onClick={invoke(commands.fit, undefined)}>{Math.round(zoom * 100)}%</button>
+        <button title={t("studio.focus")} aria-label={t("studio.focus")} aria-pressed={zen} onClick={invoke(commands.focus, undefined)}>
           {zen ? <X size={16} /> : <Maximize2 size={16} />}
         </button>
-        <button title={t("studio.right")} aria-label={t("studio.right")} aria-pressed={right && !zen} onClick={toggleRight}><PanelRight size={16} /></button>
+        <button title={t("studio.right")} aria-label={t("studio.right")} aria-pressed={right && !zen} onClick={invoke(commands.side, undefined)}><PanelRight size={16} /></button>
       </div>}
       {sheet && (
         <nav aria-label={t("sub.path")} className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border bg-surface-muted px-3 py-1 text-xs">
@@ -835,15 +881,6 @@ function FlowsheetEditor() {
           }}
           onConnect={(c) => dispatch({ type: "connect", ...toEndpoints(c) })}
           isValidConnection={isValidConnection}
-          onNodesDelete={(deleted) => deleted.forEach((n) => {
-            if (n.type === "note") {
-              // Both ends of a dimension line are deleted together.
-              if (n.data.end !== "to") dispatch({ type: "set_drawing", drawing: removeNote(drawingRecord, n.data.note.id) });
-              setNoted(null);
-            } else if (n.type === "unit") dispatch({ type: "remove_unit", id: n.id });
-            else if (n.type === "instrument") { dispatch({ type: "set_pid", pid: removeItem(pidOf(doc), n.data.instrument.id) }); setPicked(null); }
-          })}
-          onEdgesDelete={(deleted) => deleted.forEach((e) => dispatch({ type: "remove_stream", id: e.id }))}
           onKeyDown={(e) => {
             // Enter does what a click does, and on something already chosen what a double click does (T1022).
             const item = e.target as Element;
@@ -867,8 +904,8 @@ function FlowsheetEditor() {
             select(!(e.ctrlKey || e.metaKey) ? [node.id]
               : before.includes(node.id) ? before.filter((id) => id !== node.id) : [...before, node.id], e.ctrlKey || e.metaKey ? blocks : []);
           }}
-          onNodeDoubleClick={(_, node) => { if (node.type === "unit") open("unit", node.id); else if (node.type === "sub") enter(node.data.sub.id); else if (node.type === "outside") setSelection({ kind: "unit", id: node.data.unit }); }}
-          onEdgeDoubleClick={(_, edge) => open("stream", edge.id)}
+          onNodeDoubleClick={(_, node) => { if (node.type === "unit") invoke(commands.settings, objectsOf([node.id]))(); else if (node.type === "sub") invoke(commands.openBlock, objectsOf([], [node.data.sub.id]))(); else if (node.type === "outside") setSelection({ kind: "unit", id: node.data.unit }); }}
+          onEdgeDoubleClick={(_, edge) => invoke(commands.settings, [{ kind: "stream", id: edge.id }])()}
           onNodeContextMenu={(e, node) => { if (node.type === "unit") unitMenu(e, node.id); else if (node.type === "sub") subMenu(e, node.data.sub.id); else e.preventDefault(); }}
           onEdgeContextMenu={(e, edge) => streamMenu(e, edge.id)}
           onPaneContextMenu={(e) => canvasMenu(e as MouseEvent)}
@@ -883,7 +920,7 @@ function FlowsheetEditor() {
           onMoveStart={(event) => { if (event) moved.current = true; }}
           onViewportChange={viewport => setZoom(viewport.zoom)}
           onPaneClick={() => { select([]); setPicked(null); setNoted(null); }}
-          deleteKeyCode={readOnly ? null : DELETE_KEYS}
+          deleteKeyCode={null}
           nodesDraggable={!shared}
           nodesConnectable={!readOnly && !fixed.pipes}
           connectionRadius={phone ? 40 : 20}
@@ -920,11 +957,10 @@ function FlowsheetEditor() {
         )}
       </div>
       {!zen && !empty && (!phone || dockOpen) && <Dock issues={issues} />}
-      {phone && <PhoneTools selection={selection} actions={() => latest.current} readOnly={readOnly} focus={zen}
-        results={!!selection && (selection.kind === "unit" ? unitHasResults(selection.id) : !!results?.streams[selection.id])}
+      {phone && <PhoneTools selection={selection} bind={bind} target={target} readOnly={readOnly} focus={zen}
         table={dockOpen} goal={!!goal} find={find(t("phone.find"))}
         onAdd={() => { setTab("palette"); showRight(true); }}
-        onTable={() => setWorkspace({ dockOpen: !dockOpen })}
+        onTable={commandButton(commands.dock, undefined, undefined).onClick}
         onGoal={() => { setTab("properties"); showRight(true); }}
         onMenu={(e) => selection && (selection.kind === "unit" ? unitMenu : streamMenu)(e, selection.id)}
         onClear={() => select([])} />}

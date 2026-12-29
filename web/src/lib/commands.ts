@@ -1,0 +1,187 @@
+import i18n from "@/i18n";
+import type { Flowsheet } from "@/opd/types";
+import { drawingOf, layerOf, type Layer } from "@/drawing/model";
+import { pidOf } from "@/pid/model";
+import { subOf } from "@/subflowsheets/model";
+import { unitDef } from "@/flowsheet/catalog";
+import { downloadDocument } from "@/state/persistence";
+import { getWorkspace, setWorkspace, OVERLAYS, type Overlay } from "@/state/workspace";
+import type { SettingsTab } from "@/state/SelectionProvider";
+import type { useFlowsheet } from "@/state/FlowsheetProvider";
+import type { useExports } from "@/components/useExports";
+
+type ObjectKind = "unit" | "stream" | "sub" | "note" | "instrument";
+export type ObjectRef = { kind: ObjectKind; id: string };
+export type Objects = readonly ObjectRef[];
+export type Point = { x: number; y: number };
+export type AddTarget = { at: Point } | { stream: string } | { unit: string; port: string };
+type AddUnit = { to: AddTarget; type?: string };
+
+export interface CanvasContext {
+  doc: Flowsheet;
+  readOnly: boolean;
+  canPaste: boolean;
+  hasResults: (object: ObjectRef) => boolean;
+  open: (object: ObjectRef, tab?: SettingsTab) => void;
+  copy: (objects: Objects) => void;
+  duplicate: (objects: Objects) => void;
+  remove: (objects: Objects) => void;
+  paste: () => void;
+  addUnit: (target: AddTarget, type: string) => void;
+  addNote: (at: Point) => void;
+  selectAll: () => void;
+  makeBlock: (objects: Objects) => void;
+  enter: (id: string) => void;
+  keep: (id: string) => void;
+  dissolve: (id: string) => void;
+  arrange: () => void;
+  fit: (fromMenu?: boolean) => void;
+  toggleSide: () => void;
+  toggleFocus: () => void;
+  toggleLeft: () => void;
+  layers: () => void;
+  reset: () => void;
+}
+
+type DocumentContext = ReturnType<typeof useFlowsheet>;
+export interface OutputContext {
+  exports: ReturnType<typeof useExports>;
+  next: (() => void) | null;
+}
+
+type Guard<C, T> = (context: C, target: T) => string | undefined;
+
+export interface Command<C, T> {
+  name: string;
+  targetKind: "objects" | "document" | "workspace";
+  keys: readonly string[];
+  available: Guard<C, T>;
+  run: (context: C, target: T) => void;
+}
+
+function define<C, T>(name: string, targetKind: Command<C, T>["targetKind"],
+  run: Command<C, T>["run"], available: Guard<C, T> = () => undefined, keys: readonly string[] = []): Command<C, T> {
+  return { name, targetKind, keys, available, run };
+}
+
+const layers = { unit: "equipment", stream: "pipes", sub: "equipment", note: "notes", instrument: "instruments" } as const;
+const layerReason = (doc: Flowsheet, layer: Layer) => {
+  const state = layerOf(doc, layer);
+  return state.locked ? "drawing.locked" : state.hidden ? "drawing.hidden" : undefined;
+};
+const exists = (doc: Flowsheet, { kind, id }: ObjectRef) => {
+  switch (kind) {
+    case "unit": return doc.units.some((u) => u.id === id);
+    case "stream": return doc.streams.some((s) => s.id === id);
+    case "sub": return !!subOf(doc, id);
+    case "note": return drawingOf(doc).notes.some((n) => n.id === id);
+    case "instrument": return pidOf(doc).instruments.some((i) => i.id === id);
+  }
+};
+const readOnly = (locked: boolean) => locked ? "command_status.read_only" : undefined;
+const objectAvailable: Guard<CanvasContext, Objects> = ({ doc }, objects) =>
+  !objects.length ? "studio.pick" : objects.some((object) => !exists(doc, object)) ? "command_status.gone" : undefined;
+const writableObjects: Guard<CanvasContext, Objects> = (ctx, objects) => objectAvailable(ctx, objects) ?? readOnly(ctx.readOnly);
+const unlockedObjects: Guard<CanvasContext, Objects> = (ctx, objects) =>
+  writableObjects(ctx, objects) ?? objects.map(({ kind }) => layerReason(ctx.doc, layers[kind])).find(Boolean);
+const equipmentAvailable = ({ doc, readOnly: locked }: CanvasContext) =>
+  readOnly(locked) ?? layerReason(doc, "equipment");
+const addAvailable: Guard<CanvasContext, AddUnit> = (ctx, { to }) => {
+  const guard = equipmentAvailable(ctx);
+  if (guard || "at" in to) return guard;
+  const objects: Objects = "unit" in to ? [{ kind: "unit", id: to.unit }] : [{ kind: "stream", id: to.stream }];
+  const unavailable = unlockedObjects(ctx, objects);
+  if (unavailable) return unavailable;
+  const pipes = layerReason(ctx.doc, "pipes");
+  if (pipes) return pipes;
+  if ("unit" in to) {
+    const unit = ctx.doc.units.find((u) => u.id === to.unit)!;
+    if (!unitDef(unit.type)?.outlets.includes(to.port) ||
+      ctx.doc.streams.some((s) => s.from.unit === to.unit && s.from.port === to.port)) return "command_status.gone";
+  }
+};
+const add = (name: string, targetKind: Command<CanvasContext, AddUnit>["targetKind"]) =>
+  define<CanvasContext, AddUnit>(name, targetKind, (ctx, { to, type }) => { if (type) ctx.addUnit(to, type); }, addAvailable);
+const outputsAvailable = ({ exports }: OutputContext) => exports ? undefined : "command_status.results";
+
+const toggle = (key: "grid" | "names" | "snap" | "map" | "navOpen" | "dockOpen", name: string) =>
+  define(name, "workspace", () => setWorkspace({ [key]: !getWorkspace()[key] }));
+
+/** Stable IDs are the keys. Name keys are translated by each surface. */
+export const commands = {
+  copy: define<CanvasContext, Objects>("menu.copy", "objects", (ctx, objects) => ctx.copy(objects), writableObjects, ["Ctrl+C"]),
+  duplicate: define<CanvasContext, Objects>("menu.duplicate", "objects", (ctx, objects) => ctx.duplicate(objects), unlockedObjects, ["Ctrl+D"]),
+  remove: define<CanvasContext, Objects>("menu.delete", "objects", (ctx, objects) => ctx.remove(objects), unlockedObjects, ["Delete", "Backspace"]),
+  add: add("menu.add", "document"),
+  addAfter: add("menu.add_after", "objects"),
+  insert: add("menu.insert", "objects"),
+  note: define<CanvasContext, Point>("drawing.add_note", "document", (ctx, at) => ctx.addNote(at),
+    (ctx) => readOnly(ctx.readOnly) ?? layerReason(ctx.doc, "notes")),
+  selectAll: define<CanvasContext, undefined>("menu.select_all", "document", (ctx) => ctx.selectAll(),
+    (ctx) => ctx.doc.units.length ? undefined : "studio.pick"),
+  makeBlock: define<CanvasContext, Objects>("sub.make", "objects", (ctx, objects) => ctx.makeBlock(objects), unlockedObjects),
+  openBlock: define<CanvasContext, Objects>("sub.open", "objects", (ctx, [object]) => ctx.enter(object.id), objectAvailable),
+  keepBlock: define<CanvasContext, Objects>("sub.keep", "objects", (ctx, [object]) => ctx.keep(object.id), objectAvailable),
+  dissolveBlock: define<CanvasContext, Objects>("sub.dissolve", "objects", (ctx, [object]) => ctx.dissolve(object.id), unlockedObjects),
+  settings: define<CanvasContext, Objects>("menu.settings", "objects", (ctx, [object]) => ctx.open(object), objectAvailable),
+  results: define<CanvasContext, Objects>("menu.results", "objects", (ctx, [object]) => ctx.open(object, "results"),
+    (ctx, objects) => objectAvailable(ctx, objects) ?? (ctx.hasResults(objects[0]) ? undefined : "command_status.results")),
+  drawing: define<CanvasContext, Objects>("menu.drawing", "objects", (ctx, [object]) => ctx.open(object, "drawing"), objectAvailable),
+  paste: define<CanvasContext, undefined>("menu.paste", "document", (ctx) => ctx.paste(),
+    (ctx) => equipmentAvailable(ctx) ?? (ctx.canPaste ? undefined : "command_status.clipboard"), ["Ctrl+V"]),
+  arrange: define<CanvasContext, undefined>("studio.arrange", "document", (ctx) => ctx.arrange(),
+    (ctx) => equipmentAvailable(ctx) ?? (ctx.doc.units.length ? undefined : "studio.pick")),
+  fit: define<CanvasContext, boolean | undefined>("studio.fit", "workspace", (ctx, fromMenu) => ctx.fit(fromMenu)),
+  side: define<CanvasContext, undefined>("studio.right", "workspace", (ctx) => ctx.toggleSide()),
+  focus: define<CanvasContext, undefined>("studio.focus", "workspace", (ctx) => ctx.toggleFocus()),
+  left: define<CanvasContext, undefined>("studio.left", "workspace", (ctx) => ctx.toggleLeft()),
+  layers: define<CanvasContext, undefined>("drawing.panel", "workspace", (ctx) => ctx.layers()),
+  reset: define<CanvasContext, undefined>("studio.reset", "workspace", (ctx) => ctx.reset()),
+  find: define<() => void, undefined>("studio.find", "workspace", (open) => open(), undefined, ["Ctrl+K"]),
+  save: define<DocumentContext, undefined>("file.save", "document", ({ doc }) => downloadDocument(doc)),
+  undo: define<DocumentContext, undefined>("studio.undo", "document", (ctx) => ctx.undo(),
+    (ctx) => readOnly(ctx.readOnly) ?? (ctx.canUndo ? undefined : "command_status.history"), ["Ctrl+Z"]),
+  redo: define<DocumentContext, undefined>("studio.redo", "document", (ctx) => ctx.redo(),
+    (ctx) => readOnly(ctx.readOnly) ?? (ctx.canRedo ? undefined : "command_status.history"), ["Ctrl+Y", "Ctrl+Shift+Z", "Ctrl+Shift+Y"]),
+  next: define<OutputContext, undefined>("command.next", "document", ({ next }) => next?.(),
+    ({ next }) => next ? undefined : "command_status.input"),
+  csv: define<OutputContext, undefined>("csv.export", "document", ({ exports }) => exports?.csv(), outputsAvailable),
+  pdf: define<OutputContext, undefined>("report.pdf", "document", ({ exports }) => exports?.report("pdf"), outputsAvailable),
+  word: define<OutputContext, undefined>("report.docx", "document", ({ exports }) => exports?.report("docx"), outputsAvailable),
+  datasheets: define<OutputContext, undefined>("datasheet.button", "document", ({ exports }) => exports?.datasheets(), outputsAvailable),
+  streams: define("dock.streams", "workspace", () => setWorkspace({ dockTab: "streams", dockOpen: true })),
+  units: define("dock.units", "workspace", () => setWorkspace({ dockTab: "units", dockOpen: true })),
+  messages: define("dock.messages", "workspace", () => setWorkspace({ dockTab: "messages", dockOpen: true })),
+  grid: toggle("grid", "command.grid"),
+  names: toggle("names", "command.names"),
+  snap: toggle("snap", "studio.snap"),
+  map: toggle("map", "studio.map"),
+  explorer: toggle("navOpen", "explorer.title"),
+  dock: toggle("dockOpen", "dock.label"),
+  overlay: define<undefined, Overlay>("command.show", "workspace", (_, overlay) => {
+    const { overlays } = getWorkspace();
+    setWorkspace({ overlays: OVERLAYS.filter((x) => overlays.includes(x) !== (x === overlay)) });
+  }),
+  pfd: define("pid.pfd_long", "workspace", () => setWorkspace({ drawing: "pfd" })),
+  pid: define("pid.pid_long", "workspace", () => setWorkspace({ drawing: "pid" })),
+};
+
+export function executeCommand<C, T>(command: Command<C, T>, context: C, target: T): boolean {
+  const reason = command.available(context, target);
+  if (!reason) {
+    command.run(context, target);
+    return true;
+  }
+  window.dispatchEvent(new CustomEvent("opd-command-refused", { detail: i18n.t(reason) }));
+  return false;
+}
+
+export function commandButton<C, T>(command: Command<C, T>, context: C, target: T, current = () => context) {
+  const reason = command.available(context, target);
+  const description = reason ? i18n.t(reason) : undefined;
+  const label = i18n.t(command.name);
+  return {
+    label, disabled: !!reason, "aria-description": description, title: description ?? command.keys[0] ?? label,
+    onClick: () => executeCommand(command, current(), target),
+  };
+}

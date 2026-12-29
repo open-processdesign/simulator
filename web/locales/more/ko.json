@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "선택한 개체가 이 문서에 더 이상 없습니다.",
+  "This document is read-only.": "이 문서는 읽기 전용입니다.",
+  "The flowsheet clipboard is empty.": "흐름도 클립보드가 비어 있습니다.",
+  "There is no edit in that direction.": "해당 방향에 편집 기록이 없습니다.",
+  "No current results are available.": "사용할 수 있는 최신 결과가 없습니다.",
+  "There is no missing input to open.": "열 수 있는 누락된 입력이 없습니다.",
   "Choose automatically": "자동으로 선택",
   "Enter only one of the following.": "다음 항목 중 하나에만 값을 입력하세요.",
   "Sizing and rating": "크기 산정 및 성능 평가",

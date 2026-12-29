@@ -7849,5 +7849,13 @@
   "ribbon_extra.selected_run": "Esegui selezione",
   "ribbon_extra.chart": "Crea grafico",
   "ribbon_extra.pending": "Disponibile in una versione successiva."
- }
+ },
+  "Check Inputs": "Controlla gli input",
+  "Checking inputs…": "Controllo degli input…",
+  "Discard run": "Scarta il calcolo",
+  "Run cancelled": "Calcolo annullato",
+  "Partly stale": "Parzialmente obsoleto",
+  "Stale": "Obsoleto",
+  "Current": "Aggiornato",
+  "Last successful run · {{date}}": "Ultimo calcolo riuscito · {{date}}"
 }

@@ -7802,5 +7802,13 @@
   "ribbon_extra.selected_run": "运行所选项",
   "ribbon_extra.chart": "创建图表",
   "ribbon_extra.pending": "将在后续版本中提供。"
- }
+ },
+  "Check Inputs": "检查输入",
+  "Checking inputs…": "正在检查输入…",
+  "Discard run": "放弃运行",
+  "Run cancelled": "运行已取消",
+  "Partly stale": "部分过时",
+  "Stale": "已过时",
+  "Current": "最新",
+  "Last successful run · {{date}}": "上次成功运行 · {{date}}"
 }

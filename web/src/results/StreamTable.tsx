@@ -31,7 +31,8 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
 
   const { hiddenRows } = useWorkspace();
 
-  const traces = streamTraces(useRun().run);
+  const { run, lastSuccess, freshness, runStatus } = useRun();
+  const traces = streamTraces(lastSuccess?.results === results ? lastSuccess : run);
   const ask = (name: string, value: (id: string) => number | undefined, component?: string) => () => ids.filter((id) => value(id) !== undefined)
     .map((id) => streamAsked(t, doc, results, traces, id, name, value(id), component));
   const state = (name: "temperature" | "pressure" | "molar_flow" | "vapor_fraction") => ask(name, (id) => results.streams[id][name]?.value);
@@ -75,6 +76,9 @@ export function StreamTable({ results, doc, compact = false }: { results: RunRes
               >
                 {id}
               </button>
+              {runStatus === "partial" && freshness.streams.has(id) && (
+                <span className="ml-1 text-xs text-warn-text">{t("run_identity.stale")}</span>
+              )}
             </th>
           ))}
         </tr>

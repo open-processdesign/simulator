@@ -1,15 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CircleX, Info } from "lucide-react";
 import type { EngineIssue } from "@/engine/bootstrap";
+import { goToNextInput, issueInput } from "@/components/nextInput";
 import { issueText } from "@/flowsheet/SidePanel";
 import type { RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection, type Selection } from "@/state/SelectionProvider";
 import { useExplanation } from "./useExplanation";
 
 /** Issues with a link to the unit or stream they concern (DESIGN_SYSTEM.md → Messages). */
-export function IssueList({ issues, checks }: { issues: EngineIssue[]; /** Things to look at, for each issue. */ checks?: string[][] }) {
+export function IssueList({ issues, checks, inputs = false }: { issues: EngineIssue[]; checks?: string[][]; inputs?: boolean }) {
   const { t } = useTranslation();
-  const { setSelection } = useSelection();
+  const { setSelection, setSettings } = useSelection();
   return (
     <ul className="flex flex-col gap-1.5">
       {issues.map((issue, k) => {
@@ -17,6 +18,7 @@ export function IssueList({ issues, checks }: { issues: EngineIssue[]; /** Thing
         const color = issue.severity === "error" ? "text-error" : issue.severity === "warning" ? "text-warn-text" : "text-info";
         const kind = issue.target?.kind;
         const target: Selection = issue.target?.id && (kind === "unit" || kind === "stream") ? { kind, id: issue.target.id } : null;
+        const input = inputs ? issueInput(issue) : null;
         return (
           <li key={k} className="flex items-start gap-2 text-sm">
             <Icon aria-label={t(`results.severity.${issue.severity}`)} className={`mt-0.5 size-4 shrink-0 ${color}`} />
@@ -29,9 +31,13 @@ export function IssueList({ issues, checks }: { issues: EngineIssue[]; /** Thing
                 </details>
               ) : null}
             </div>
-            {target && (
-              <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => showOnCanvas(setSelection, target)}>
-                {t("results.show_on_canvas", { id: target.id })}
+            {(target || input) && (
+              <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => {
+                if (input?.view === "flowsheet") setSettings({ ...input.target, tab: "inputs" });
+                if (input) goToNextInput(input, setSelection);
+                else showOnCanvas(setSelection, target);
+              }}>
+                {target ? t("results.show_on_canvas", { id: target.id }) : t("steps.components")}
               </button>
             )}
           </li>

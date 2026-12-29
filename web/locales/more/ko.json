@@ -7832,5 +7832,13 @@
   "ribbon_extra.selected_run": "선택 항목 실행",
   "ribbon_extra.chart": "그래프 만들기",
   "ribbon_extra.pending": "후속 릴리스에서 제공됩니다."
- }
+ },
+  "Check Inputs": "입력 확인",
+  "Checking inputs…": "입력 확인 중…",
+  "Discard run": "실행 폐기",
+  "Run cancelled": "실행이 취소됨",
+  "Partly stale": "일부 오래됨",
+  "Stale": "오래됨",
+  "Current": "최신",
+  "Last successful run · {{date}}": "마지막 성공 실행 · {{date}}"
 }

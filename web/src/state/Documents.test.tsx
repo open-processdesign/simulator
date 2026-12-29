@@ -4,12 +4,15 @@ import { Documents, BOOK_KEY, DocumentTabs, useDocuments } from "./Documents";
 import { useFlowsheet } from "./FlowsheetProvider";
 import { useRun } from "./RunProvider";
 import { EngineProvider } from "@/engine/EngineProvider";
+import type { EngineClient } from "@/engine/client";
 import { fakeEngine } from "@/test/render";
 import { emptyFlowsheet as blank, type Flowsheet } from "@/opd/types";
 import i18n from "@/i18n";
 
 // A process with content; blank ones close without a question and make way for others.
-const emptyFlowsheet = (name: string): Flowsheet => ({ ...blank(name), components: [{ id: "water", name: "water", cas: "7732-18-5" }] });
+const emptyFlowsheet = (name: string): Flowsheet => ({
+  ...blank(name), components: [{ id: "water", name: "water", cas: "7732-18-5" }], units: [{ id: "Feed", type: "feed" }],
+});
 
 function Fixture() {
   const { doc, dispatch, undo, readOnly } = useFlowsheet();
@@ -25,7 +28,8 @@ function Fixture() {
   </>;
 }
 const mount = () => render(<EngineProvider create={() => ({
-  ...fakeEngine(), simulate: async () => ({ result: { converged: true, engine: "test", engine_version: "test", issues: [], document: {} }, ms: 1 }),
+  ...fakeEngine(), simulate: async () => ({ result: { converged: true, engine: "test", engine_version: "test", issues: [],
+    document: { results: { engine: "test", engine_version: "test", converged: true, units: {}, streams: {} } } }, ms: 1 }),
 })}><Documents><Fixture /></Documents></EngineProvider>);
 
 beforeEach(async () => {
@@ -50,6 +54,26 @@ it("isolates undo and run results and restores all drafts after reload", async (
   mount();
   expect(screen.getByText("Alpha/idle/false")).toBeInTheDocument();
   expect(screen.getAllByRole("tab")).toHaveLength(3);
+});
+
+it("accepts a background reply only in the tab that started it (V05)", async () => {
+  let complete: (value: Awaited<ReturnType<EngineClient["simulate"]>>) => void = () => undefined;
+  const simulate = vi.fn(() => new Promise<Awaited<ReturnType<EngineClient["simulate"]>>>((resolve) => { complete = resolve; }));
+  render(<EngineProvider create={() => ({ ...fakeEngine(), simulate })}>
+    <Documents><Fixture /></Documents>
+  </EngineProvider>);
+  await waitFor(() => expect(screen.getByText("Alpha/idle/false")).toBeInTheDocument());
+  await waitFor(() => {
+    if (!simulate.mock.calls.length) fireEvent.click(screen.getByText("Start run"));
+    expect(simulate).toHaveBeenCalledTimes(1);
+  });
+  fireEvent.click(screen.getByText("Batch"));
+  complete({ ms: 1, result: { converged: true, engine: "test", engine_version: "test", issues: [],
+    document: { results: { engine: "test", engine_version: "test", converged: true, units: {}, streams: {} } } } });
+  await waitFor(() => expect(screen.getByRole("tab", { name: "Alpha" })).toHaveAttribute("title", "Alpha · Current"));
+  expect(screen.getByText("Gamma/idle/false")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Alpha" }));
+  expect(screen.getByText("Alpha/done/false")).toBeInTheDocument();
 });
 it("respects close cancellation and restores the last closed draft", () => {
   mount();

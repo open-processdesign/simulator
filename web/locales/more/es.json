@@ -7858,5 +7858,13 @@
   "ribbon_extra.selected_run": "Ejecutar selección",
   "ribbon_extra.chart": "Crear gráfico",
   "ribbon_extra.pending": "Disponible en una versión posterior."
- }
+ },
+  "Check Inputs": "Comprobar entradas",
+  "Checking inputs…": "Comprobando entradas…",
+  "Discard run": "Descartar ejecución",
+  "Run cancelled": "Ejecución cancelada",
+  "Partly stale": "Parcialmente desactualizado",
+  "Stale": "Desactualizado",
+  "Current": "Actual",
+  "Last successful run · {{date}}": "Última ejecución correcta · {{date}}"
 }

@@ -7861,5 +7861,13 @@
   "ribbon_extra.selected_run": "Uruchom zaznaczenie",
   "ribbon_extra.chart": "Utwórz wykres",
   "ribbon_extra.pending": "Dostępne w późniejszej wersji."
- }
+ },
+  "Check Inputs": "Sprawdź dane wejściowe",
+  "Checking inputs…": "Sprawdzanie danych wejściowych…",
+  "Discard run": "Odrzuć obliczenia",
+  "Run cancelled": "Anulowano obliczenia",
+  "Partly stale": "Częściowo nieaktualne",
+  "Stale": "Nieaktualne",
+  "Current": "Aktualne",
+  "Last successful run · {{date}}": "Ostatnie udane obliczenia · {{date}}"
 }

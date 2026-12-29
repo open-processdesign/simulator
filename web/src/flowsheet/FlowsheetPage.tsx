@@ -147,7 +147,7 @@ function FlowsheetEditor() {
     setBlocks(subs);
     setSelection(one ? { kind: "unit", id: ids[0] } : null);
   }, [setSelection]);
-  const { run, stale } = useRun();
+  const { run, stale, inputCheck } = useRun();
   const results = run.state === "done" && !stale ? run.results : null;
 
   const unitHasResults = (id: string) => !!Object.keys(results?.units[id] ?? {}).length
@@ -958,7 +958,7 @@ function FlowsheetEditor() {
           </div>
         )}
       </div>
-      {!zen && !empty && (!phone || dockOpen) && <Dock issues={issues} />}
+      {!zen && (!empty || inputCheck || (run.state === "done" && run.preflight)) && (!phone || dockOpen) && <Dock issues={issues} />}
       {phone && <PhoneTools selection={selection} bind={bind} target={target} readOnly={readOnly} focus={zen}
         table={dockOpen} goal={!!goal} find={find(t("phone.find"))}
         onAdd={() => { setTab("palette"); showRight(true); }}

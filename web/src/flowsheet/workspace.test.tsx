@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadContextMenu, loadSettingsWindow } from "@/views";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -95,7 +95,7 @@ describe("workspace (T161–T165)", () => {
     await user.click(screen.getByRole("button", { name: "Run" }));
     expect(await screen.findByRole("table", { name: "Stream table" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Flowsheet");
-    expect(screen.getByTestId("run-state")).toHaveTextContent("Converged");
+    expect(screen.getByTestId("run-state")).toHaveTextContent("Current");
 
     const dock = screen.getByRole("region", { name: "Case data" });
     await user.click(within(dock).getByRole("tab", { name: "Unit results" }));
@@ -130,14 +130,21 @@ describe("workspace (T161–T165)", () => {
     await waitFor(() => expect(field).toHaveFocus());
   });
 
-  it("says that inputs are missing, not that the run did not converge", async () => {
+  it("checks and focuses the missing field and refuses to send an incomplete full solve", async () => {
     const user = userEvent.setup();
-    const refused: EngineResult = { ...solved, converged: false, document: {}, issues: [missing] };
-    renderWithApp(<App />, doc, () => ({ ...fakeEngine(() => [missing]), simulate: async () => ({ result: refused, ms: 5 }) }));
+    const simulate = vi.fn(async () => ({ result: solved, ms: 5 }));
+    renderWithApp(<App />, doc, () => ({ ...fakeEngine(() => [missing]), simulate }));
     const run = screen.getByRole("button", { name: "Run" });
     await waitFor(() => expect(run).toBeEnabled());
+    await user.click(screen.getByRole("tab", { name: "Simulation" }));
+    await user.click(screen.getByRole("button", { name: "Check Inputs" }));
+    const dock = screen.getByRole("region", { name: "Case data" });
+    await user.click(await within(dock).findByRole("button", { name: "Show F-1" }));
+    const settings = screen.getByRole("dialog", { name: "Settings of F-1" });
+    await waitFor(() => expect(settings.querySelector('input[data-field="pressure"]')).toHaveFocus());
     await user.click(run);
-    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("Inputs missing"));
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("Failed"));
+    expect(simulate).not.toHaveBeenCalled();
   });
 
   it("lists the missing inputs under Messages before a run", async () => {

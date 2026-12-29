@@ -7913,5 +7913,13 @@
   "ribbon_extra.selected_run": "تشغيل المحدد",
   "ribbon_extra.chart": "إنشاء مخطط",
   "ribbon_extra.pending": "متاح في إصدار لاحق."
- }
+ },
+  "Check Inputs": "تحقق من المدخلات",
+  "Checking inputs…": "جارٍ التحقق من المدخلات…",
+  "Discard run": "إلغاء التشغيل",
+  "Run cancelled": "أُلغي التشغيل",
+  "Partly stale": "قديمة جزئيًا",
+  "Stale": "قديمة",
+  "Current": "حالية",
+  "Last successful run · {{date}}": "آخر تشغيل ناجح · {{date}}"
 }

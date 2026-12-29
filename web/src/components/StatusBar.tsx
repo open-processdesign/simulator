@@ -35,11 +35,11 @@ export function StatusBar() {
       </Cell>
       {doc.units.length > 0 && issues && (
         <Cell>
-          {missing > 0 && next ? (
+          {missing > 0 ? next ? (
             <button type="button" className="text-accent-strong hover:underline" onClick={() => goToNextInput(next, setSelection)}>
               {t("status_bar.missing", { count: missing })}
             </button>
-          ) : t("status_bar.complete")}
+          ) : t("status_bar.missing", { count: missing }) : t("status_bar.complete")}
         </Cell>
       )}
       <Cell className="hidden md:flex">

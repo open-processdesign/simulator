@@ -14,8 +14,8 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R02 | done for the existing workspace shell | `web/src/lib/commands.ts`, `flowsheet/commands.test.tsx` | The ribbon, context menus, phone tools and keyboard use the same executors and live guards. A refusal is announced in the workspace live region. | T1560 |
 | R03 | partial | T170/T172/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `MoreSheet.tsx`, `ribbon.test.tsx`, `e2e/ribbon.spec.ts` | Fixed Run and Next Input, ordered workspace tabs, measured group folding and the phone More sheet. Browser replay and further width and accessibility checks remain. | T1561, T1574 |
 | R04 | partial | T161/T170/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `results/RunButton.tsx` | Home shows the seven wide shortcuts. Run, Streams, Unit results and Report have working destinations. Run selected, Create chart and Excel show availability reasons. | T1561, T1563, T1566, T1567 |
-| R05 | partial | `state/RunProvider.tsx`, `state/Documents.tsx`; `web/e2e/simulation.spec.ts`, `state/Documents.test.tsx` | Whole-document input fingerprint with one live run per mounted document. Add run identity, dependency-based invalidation and revision-checked publication, keeping the previous success available as history on failure. | T1562 |
-| R06 | partial | T07/T161/T1309/T1333; `flowsheet/useIssues.ts`, `components/nextInput.ts`, `results/RunButton.tsx`; `workspace.test.tsx` | Live input checks, missing-field focus and full-run routing exist. Expose Check Inputs and preflight Run All, with single-flight execution and explicit status. T1552/T1553 own the fields the commands focus. | T1562 |
+| R05 | exists | `state/runIdentity.ts`, `state/RunProvider.tsx`; run identity and document tests | Full-run records bind replies to the document and physical revision. Dependency marks preserve unaffected branches. A dated last success remains visible when the current attempt fails. | T1562 |
+| R06 | exists | `flowsheet/useIssues.ts`, `components/nextInput.ts`, `results/RunButton.tsx`; `workspace.test.tsx`, `web/e2e/simulation.spec.ts` | Check Inputs and Run share preflight. Messages open the affected editor, a valid full run opens Streams, and status reflects the active attempt and the freshness of the result. | T1562 |
 | R07 | missing | `engine/opd_engine/adapters/reference.py` has internal block/unit execution; `runtime.py` and `engine/protocol.ts` expose whole simulation | Add true selected-unit execution with boundary and indivisible-loop checks. A filtered full-run result cannot satisfy the contract. | T1563 |
 | R08 | partial | T163/T165/T166; `flowsheet/Dock.tsx`, `SidePanel.tsx`, `SettingsWindow.tsx`, `results/ResultsPage.tsx`; `results/results.test.tsx` | Views reuse table/cards in places, with different freshness gates. Use one eligible source and shared object links for drawer, inspector and Results. The existing input/result surfaces and T1552/T1553 are destinations. | T1564 |
 | R09 | partial | T140B; `results/StreamRowChoice.tsx`, `StreamTable.tsx`, `UnitResults.tsx`; `results/streamProperties.test.tsx` | Row visibility and unit conversion exist. Add scoped object/property selection, order, saved layout, basis and precision controls, transpose, filtering and selection-to-output. | T1565 |
@@ -36,7 +36,7 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R24 | partial | T316/T317; `state/revisions.ts`, `analysis/Revisions.tsx`, `ProcessComparison.tsx`; `analysis/revisions.test.tsx`, `compare.test.tsx` | Input revisions are keyed by process name and strip results. Add document-scoped run history and pins with stable identity, compatible A/B and delta/percent differences, and zero-reference handling. | T1573 |
 | R25 | partial | T1017/T1022–T1024/T1029; `web/e2e/accessibility.spec.ts`, `large.spec.ts`, `views.spec.ts`, `web/src/opd/upgrade.test.ts` | Add the ribbon-specific release matrix and same-device performance measurements, with independent use recorded or pending. Keep feature checks with their owning tasks. | T1574 and V owners below |
 
-Totals for R01–R25 in state order are **1 exists / 21 partial / 0 in progress / 3 missing / 0 blocked / 0 out of scope**. T1552/T1553 advance the input portions of R06/R08/R14, leaving the ribbon packages partial.
+Totals for R01-R25 in state order are **3 exists / 19 partial / 0 in progress / 3 missing / 0 blocked / 0 out of scope**.
 
 ## Section 4 commands
 
@@ -50,14 +50,13 @@ document at execution.
 
 T1561 adds the following groups. The phone's More sheet shares the supported
 routes. Its drawing bar retains direct selection controls. Run and Next Input
-are fixed across desktop tabs. Run keeps its existing full-flowsheet executor
-until T1562 adds preflight.
+are fixed across desktop tabs. Run checks inputs before starting the full flowsheet.
 
 | Tab | Groups and commands wired in T1561 |
 | --- | --- |
 | File | Existing file, feed import, drawing export, examples, share and support menu. |
 | Home | Quick access has Run selected, Streams, Unit results, Create chart, Excel and Report alongside the fixed Run control. Edit has Copy, Paste, Duplicate and Delete on the canvas. CSV, PDF, Word and Datasheets also remain directly reachable from Home away from the canvas. |
-| Simulation | Diagnostics, calculation steps and canvas Messages. Diagnostics opens the existing independent Analysis tool. |
+| Simulation | Check Inputs and Discard run during an active request, plus Diagnostics, calculation steps and canvas Messages. Diagnostics opens the existing independent Analysis tool. |
 | Flowsheet | PFD, P&ID, Arrange equipment and Select all units on the canvas. From another view the group opens the flowsheet. |
 | Properties | Components, Thermodynamics, Property data and Phase diagram. |
 | Results | Summary, Streams, Unit results, Balance, Equipment list, Economics and canvas Messages. The shortcut pair opens the dock on the drawing and the existing full sections elsewhere. |
@@ -72,7 +71,7 @@ until T1562 adds preflight.
 The design report shortcut opens the existing designer when the full run is
 current and converged. Pending wide shortcuts are Run selected (T1563), Excel
 (T1566) and Create chart (T1567). These three have no executor yet. Later
-commands land with Check Inputs and run identity (T1562), shared eligible
+commands land with shared eligible
 result sources and balances (T1564), selectable tables (T1565), group and
 directional solves (T1568), active solver controls (T1569), editable and saved
 plots (T1570), scoped report preview and publication (T1571), file and drawing
@@ -108,14 +107,14 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Home | Create plot | missing | Existing profile views and dedicated analysis charts have no general creation action (T1567). |
 | Home | Excel | missing | Feed workbook import only (T1566). |
 | Home | Report | exists | CommandBar PDF/Word and Results report. |
-| Simulation | Check Inputs | partial | `useIssues` invokes worker validation for live messages. Add explicit action and reuse its issues for preflight (T1562). |
-| Simulation | Run All | exists | RunButton → RunProvider → worker simulate. Preflight gap in R06. |
+| Simulation | Check Inputs | exists | Opens the Messages dock with the existing validation results and links to the affected editor (T1562). |
+| Simulation | Run All | exists | Shared preflight, single-flight execution and revision-checked publication (T1562). |
 | Simulation | Run selected unit | missing | Internal solver call only (T1563). |
 | Simulation | Run group | missing | No scoped simulation request (T1568). |
 | Simulation | Run upstream | missing | No upstream plan or execution entry (T1568). |
 | Simulation | Run downstream | missing | No downstream plan or execution entry (T1568). |
 | Simulation | Step / resume | blocked | Next Input and calculation explanation are separate actions. Wait for validated checkpoint semantics in a suspendable solver (T1569 capability gate). |
-| Simulation | Stop | missing | Stop signals exist for supported analysis calls only (T1569). |
+| Simulation | Stop | partial | Discard revokes publication immediately (T1562). Interrupting an in-flight solver remains in T1569. |
 | Simulation | Restart | missing | Run can start again after completion. Stop-aware restart is in T1569. |
 | Simulation | Clear results | missing | No explicit action independent of clearing inputs or resetting guesses (T1569). |
 | Simulation | Solve order | missing | Order is internal to the reference adapter (T1569). |

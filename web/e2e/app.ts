@@ -19,7 +19,7 @@ export async function openExample(page: Page, title: string) {
 /** Runs the flowsheet and waits for convergence. The first run also waits for the engine to load. */
 export async function run(page: Page) {
   await page.getByRole("button", { name: "Run", exact: true }).click({ timeout: 120_000 });
-  await expect(page.getByRole("contentinfo").getByText("Converged", { exact: true })).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId("run-state")).toHaveText("Current", { timeout: 120_000 });
 }
 
 /** Numbers of one row of the stream table, in the order of the streams. */

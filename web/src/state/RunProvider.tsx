@@ -1,7 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { check } from "@/flowsheet/useIssues";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import type { Flowsheet, StreamResult, Quantity, StudyVariable } from "@/opd/types";
+import { fresh, freshness, runInput, type RunIdentity, type RunStatus } from "./runIdentity";
+export { runInput } from "./runIdentity";
 
 export interface StudyResults {
   adjustments: { input: StudyVariable; output: StudyVariable; value: Quantity; observed: Quantity }[];
@@ -62,53 +65,138 @@ export interface Profile {
 }
 
 export type RunState =
-  | { state: "idle" }
-  | { state: "running" }
-  | { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; input: string; /** Steps that are not saved: of the streams (T1409) or, without results, of the solvers (T1408). */ traces?: Record<string, Trace> }
+  | { state: "idle" | "running" | "cancelled" }
+  | Done
   | { state: "failed"; error: string };
 
-/** Process data used to identify the input to a simulation run. */
-export function runInput(doc: Flowsheet): string {
-  const { results: _r, layout: _l, economics: _e, safety: _s, pid: _p, drawing: _d, subflowsheets: _b, ...rest } = doc;
-  return JSON.stringify(rest);
-}
+type Done = { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; preflight?: boolean; traces?: Record<string, Trace> };
+type Success = Done & { results: RunResults; doc: Flowsheet; identity: RunIdentity };
+type Attempt = { identity: RunIdentity; run: RunState };
+type InputCheck = { state: "checking" } | { state: "checked"; issues: EngineIssue[] } | { state: "failed"; error: string };
+const idle: RunState = { state: "idle" };
 
-export type RunOutcome = "solved" | "failed";
+export type RunOutcome = "solved" | "failed" | "discarded";
 
 interface RunContextValue {
   run: RunState;
-  /** True when the document changed since the last run. */
+  identity: RunIdentity | null;
+  runStatus: RunStatus;
   stale: boolean;
+  freshness: ReturnType<typeof freshness>;
+  lastSuccess: Success | null;
+  inputCheck: InputCheck | null;
+  checkInputs: () => void;
   start: () => Promise<RunOutcome>;
+  cancel: () => void;
 }
 
 const RunContext = createContext<RunContextValue | null>(null);
 
-/** Runs the flowsheet in the engine and keeps the last result (DECISIONS.md D017). */
+async function preflight(client: Parameters<typeof check>[0], doc: Flowsheet) {
+  const issues = await check(client, doc);
+  // An empty draft is legal while editing. A full run requires both.
+  const missing = [
+    !doc.components.length && ["no_components", "component"],
+    !doc.units.length && ["no_units", "unit"],
+  ].flatMap((item): EngineIssue[] => item ? [{
+    severity: "error", code: item[0], message_key: "issues." + item[0],
+    target: { kind: item[1], id: null }, params: {},
+  }] : []);
+  return [...missing.filter(({ code }) => !issues.some((issue) => issue.code === code)), ...issues];
+}
+
+/** Only the matching live request, document and revision can publish. */
 export function RunProvider({ children }: { children: ReactNode }) {
-  const { doc } = useFlowsheet();
+  const { doc, generation } = useFlowsheet();
+  const document = useId() + "/" + generation;
   const { client, status } = useEngine();
-  const [run, setRun] = useState<RunState>({ state: "idle" });
+  const input = useMemo(() => runInput(doc), [doc]);
+  const latest = useRef({ document, input, doc, revision: 0 });
+  const pending = useRef<RunIdentity | null>(null);
+  const nextId = useRef(0);
+  const checkId = useRef(0);
+  const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [success, setSuccess] = useState<Success | null>(null);
+  const [inputCheck, setInputCheck] = useState<InputCheck | null>(null);
 
-  const start = useCallback(async (): Promise<RunOutcome> => {
-    if (!client || status.state !== "ready") return "failed";
-    const input = runInput(doc);
-    setRun({ state: "running" });
-    try {
-      const { result, ms } = await client.simulate(doc);
-      const results = result.converged ? (result.document.results as RunResults) : null;
-      setRun({ state: "done", converged: result.converged, results, issues: result.issues, ms, input, traces: result.traces });
-      return result.converged ? "solved" : "failed";
-    } catch (error) {
-      setRun({ state: "failed", error: String(error) });
-      return "failed";
+  const cancel = useCallback(() => {
+    const identity = pending.current;
+    if (!identity) return;
+    pending.current = null;
+    setAttempt({ identity: { ...identity, state: "cancelled", finishedAt: new Date().toISOString() }, run: { state: "cancelled" } });
+  }, []);
+
+  useLayoutEffect(() => {
+    const prior = latest.current;
+    const changed = prior.document !== document || prior.input !== input;
+    latest.current = { document, input, doc, revision: prior.revision + Number(changed) };
+    if (changed) {
+      cancel();
+      checkId.current++;
+      setInputCheck(null);
+      if (prior.document !== document) setSuccess(null);
     }
-  }, [client, status.state, doc]);
+  }, [document, input, doc, cancel]);
+  useLayoutEffect(() => () => { pending.current = null; checkId.current++; }, []);
 
-  const currentInput = useMemo(() => runInput(doc), [doc]);
-  const stale = run.state === "done" && run.input !== currentInput;
+  const checkInputs = async () => {
+    if (!client || status.state !== "ready") return;
+    const id = ++checkId.current;
+    setInputCheck({ state: "checking" });
+    try {
+      const issues = await preflight(client, latest.current.doc);
+      if (id === checkId.current) setInputCheck({ state: "checked", issues });
+    } catch (error) {
+      if (id === checkId.current) setInputCheck({ state: "failed", error: String(error) });
+    }
+  };
 
-  return <RunContext.Provider value={{ run, stale, start }}>{children}</RunContext.Provider>;
+  const start = async (): Promise<RunOutcome> => {
+    if (!client || status.state !== "ready" || pending.current) return "discarded";
+    const initial = latest.current;
+    const identity: RunIdentity = {
+      id: ++nextId.current, document: initial.document, revision: initial.revision,
+      scope: "full", method: initial.doc.thermo.package, basis: "SI",
+      startedAt: new Date().toISOString(), state: "running",
+    };
+    pending.current = identity;
+    checkId.current++;
+    setInputCheck(null);
+    setAttempt({ identity, run: { state: "running" } });
+    const valid = () => pending.current === identity && latest.current.document === identity.document
+      && latest.current.revision === identity.revision;
+    const finish = (run: Done | { state: "failed"; error: string }): RunOutcome => {
+      if (!valid()) return "discarded";
+      pending.current = null;
+      const results = run.state === "done" && run.converged ? run.results : null;
+      const record: RunIdentity = { ...identity, finishedAt: new Date().toISOString(), state: results ? "succeeded" : "failed" };
+      setAttempt({ identity: record, run });
+      if (results && run.state === "done") setSuccess({ ...run, results, doc: initial.doc, identity: record });
+      return results ? "solved" : "failed";
+    };
+    try {
+      const issues = await preflight(client, initial.doc);
+      if (!valid()) return "discarded";
+      if (issues.some((issue) => issue.severity === "error")) {
+        return finish({ state: "done", converged: false, results: null, issues, ms: 0, preflight: true });
+      }
+      const { result, ms } = await client.simulate(initial.doc);
+      const results = result.converged ? result.document.results as RunResults | undefined : undefined;
+      if (result.converged && !results) return finish({ state: "failed", error: "Missing results in simulation response" });
+      return finish({ state: "done", converged: !!results, results: results ?? null, issues: result.issues, ms, traces: result.traces });
+    } catch (error) {
+      return finish({ state: "failed", error: String(error) });
+    }
+  };
+
+  const current = attempt?.identity.document === document ? attempt : null;
+  const lastSuccess = success?.identity.document === document ? success : null;
+  const marks = useMemo(() => lastSuccess ? freshness(lastSuccess.doc, doc) : fresh, [doc, lastSuccess]);
+  const runStatus = current?.identity.state === "succeeded" ? marks.status : current?.identity.state ?? "idle";
+  return <RunContext.Provider value={{
+    run: current?.run ?? idle, identity: current?.identity ?? null, runStatus, stale: !!lastSuccess && runStatus !== "solved",
+    freshness: marks, lastSuccess, inputCheck, checkInputs, start, cancel,
+  }}>{children}</RunContext.Provider>;
 }
 
 export function useRun() {

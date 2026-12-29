@@ -33,6 +33,7 @@ const solved: EngineResult = {
         vapor_fraction: { value: 1, unit: "1" }, mole_fractions: { benzene: 0.6211, toluene: 0.3789 } },
     },
     units: { "F-1": { duty: { value: 1653369, unit: "W" }, vapor_fraction: { value: 0.4376, unit: "1" } } },
+    balance: { overall: {}, components: {}, units: {} },
   } },
   issues: [{ severity: "warning", code: "missing_binary_parameter", message_key: "issues.missing_binary_parameter",
     target: { kind: "thermo", id: null }, params: { i: "benzene", j: "toluene" } }],
@@ -46,7 +47,7 @@ function Probe() {
   return (
     <>
       <span data-testid="selection">{selection ? `${selection.kind}:${selection.id}` : ""}</span>
-      <button onClick={() => dispatch({ type: "set_label", id: "F-1", label: "changed" })}>edit</button>
+      <button onClick={() => dispatch({ type: "set_spec", id: "F-1", name: "pressure", quantity: { value: 200000, unit: "Pa" } })}>edit</button>
     </>
   );
 }
@@ -80,7 +81,11 @@ describe("run and results", () => {
     expect(within(row("x benzene")).getAllByRole("cell").map((c) => c.textContent)).toEqual(["–", "0.5000", "0.6211"]);
 
     await user.click(screen.getByRole("button", { name: "edit" }));
-    expect(screen.getByText(/The flowsheet changed after this run/)).toBeInTheDocument();
+    expect(screen.getByText(/Last successful run/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Balance check" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Design report" })).not.toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "S2 Stale" })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "S1" })).toBeInTheDocument();
 
     await user.click(within(table).getByRole("button", { name: "S2" }));
     expect(screen.getByTestId("selection")).toHaveTextContent("stream:S2");

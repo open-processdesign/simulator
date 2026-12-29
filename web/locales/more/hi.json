@@ -7796,5 +7796,13 @@
   "ribbon_extra.selected_run": "चयन चलाएँ",
   "ribbon_extra.chart": "चार्ट बनाएँ",
   "ribbon_extra.pending": "बाद के संस्करण में उपलब्ध होगा।"
- }
+ },
+  "Check Inputs": "इनपुट जाँचें",
+  "Checking inputs…": "इनपुट की जाँच हो रही है…",
+  "Discard run": "रन छोड़ें",
+  "Run cancelled": "रन रद्द हुआ",
+  "Partly stale": "आंशिक रूप से पुराना",
+  "Stale": "पुराना",
+  "Current": "वर्तमान",
+  "Last successful run · {{date}}": "पिछला सफल रन · {{date}}"
 }

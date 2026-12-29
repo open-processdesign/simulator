@@ -11,7 +11,8 @@ import { RunButton } from "./RunButton";
 import { TraceView } from "./TraceView";
 
 const q = (value: number, unit: string) => ({ value, unit });
-const doc: Flowsheet = { ...emptyFlowsheet("t"), thermo: { package: "WILSON" }, units: [{ id: "F-1", type: "flash" }, { id: "F-2", type: "flash", thermo: { package: "GERG2008" } }] };
+const doc: Flowsheet = { ...emptyFlowsheet("t"), components: [{ id: "water", name: "Water" }],
+  thermo: { package: "WILSON" }, units: [{ id: "F-1", type: "flash" }, { id: "F-2", type: "flash", thermo: { package: "GERG2008" } }] };
 const show = async (step: TraceStep, id = "F-1") => {
   renderWithApp(<TraceView id={id} trace={{ steps: [step] }} />, doc);
   await userEvent.setup().click(screen.getByText("Range of use, other ways and evidence"));

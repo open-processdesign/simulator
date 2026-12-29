@@ -7835,5 +7835,13 @@
   "ribbon_extra.selected_run": "選択対象を実行",
   "ribbon_extra.chart": "グラフを作成",
   "ribbon_extra.pending": "後のリリースで利用できます。"
- }
+ },
+  "Check Inputs": "入力を確認",
+  "Checking inputs…": "入力を確認中…",
+  "Discard run": "実行を破棄",
+  "Run cancelled": "実行をキャンセルしました",
+  "Partly stale": "一部が古い",
+  "Stale": "古い",
+  "Current": "最新",
+  "Last successful run · {{date}}": "前回成功した実行 · {{date}}"
 }

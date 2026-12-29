@@ -7793,5 +7793,13 @@
   "ribbon_extra.selected_run": "Auswahl berechnen",
   "ribbon_extra.chart": "Diagramm erstellen",
   "ribbon_extra.pending": "In einer späteren Version verfügbar."
- }
+ },
+  "Check Inputs": "Eingaben prüfen",
+  "Checking inputs…": "Eingaben werden geprüft…",
+  "Discard run": "Lauf verwerfen",
+  "Run cancelled": "Lauf abgebrochen",
+  "Partly stale": "Teilweise veraltet",
+  "Stale": "Veraltet",
+  "Current": "Aktuell",
+  "Last successful run · {{date}}": "Letzter erfolgreicher Lauf · {{date}}"
 }

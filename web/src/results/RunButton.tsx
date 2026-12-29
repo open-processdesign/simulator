@@ -7,6 +7,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { setWorkspace } from "@/state/workspace";
 import { stepFromHash } from "@/steps";
+import { commandButton, commands } from "@/lib/commands";
 
 /**
  * Primary action: run the flowsheet. On the canvas the results open in the bottom panel, so the
@@ -23,21 +24,24 @@ export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm"
     return () => { mounted.current = false; };
   }, []);
   const busy = run.state === "running";
+  const button = commandButton(commands.run, { ready: status.state === "ready", busy, action: async () => {
+    const outcome = await start();
+    if (!mounted.current || outcome === "discarded") return;
+    const step = stepFromHash(window.location.hash);
+    if (step === "flowsheet" && !doc.assignment) {
+      setWorkspace({ dockOpen: true, dockTab: outcome === "solved" ? "streams" : "messages" });
+    } else if (step !== "results") {
+      window.location.hash = outcome === "solved" && !doc.assignment ? "#/results/streams" : "#/results";
+    }
+  } }, undefined);
   return (
     <Button
       size={size}
       data-tour={tour}
       className={iconOnly ? "size-10 rounded-md p-0 [&_svg]:size-5" : undefined}
       aria-label={iconOnly ? (busy ? t("run.running") : t("actions.run")) : undefined}
-      disabled={status.state !== "ready" || busy}
-      onClick={async () => {
-        const outcome = await start();
-        if (!mounted.current) return;
-        const step = stepFromHash(window.location.hash);
-        if (step === "flowsheet" && !doc.assignment) {
-          setWorkspace({ dockOpen: true, dockTab: outcome === "solved" ? "streams" : "messages" });
-        } else if (step !== "results") window.location.hash = "#/results"; // an open section stays open
-      }}
+      disabled={button.disabled}
+      onClick={button.onClick}
     >
       {busy ? <Loader2 aria-hidden className="animate-spin" /> : <Play aria-hidden />}
       {!iconOnly && (busy ? t("run.running") : t("actions.run"))}

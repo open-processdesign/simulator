@@ -8,7 +8,8 @@ import { fakeEngine, renderWithApp } from "@/test/render";
 import { AnalysisPage } from "./AnalysisPage";
 
 const q = (value: number, unit: string) => ({ value, unit });
-const doc: Flowsheet = { ...emptyFlowsheet("t"), units: [{ id: "H-1", type: "heater", specs: {} }, { id: "C-1", type: "heater", specs: {} }] };
+const doc: Flowsheet = { ...emptyFlowsheet("t"), components: [{ id: "water", name: "Water" }],
+  units: [{ id: "H-1", type: "heater", specs: {} }, { id: "C-1", type: "heater", specs: {} }] };
 
 async function solved(tool: string, result: AnalysisResult) {
   const calculate = vi.fn(async (..._: unknown[]) => result);

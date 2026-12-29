@@ -7797,5 +7797,13 @@
   "ribbon_extra.selected_run": "Exécuter la sélection",
   "ribbon_extra.chart": "Créer un graphique",
   "ribbon_extra.pending": "Disponible dans une version ultérieure."
- }
+ },
+  "Check Inputs": "Vérifier les entrées",
+  "Checking inputs…": "Vérification des entrées…",
+  "Discard run": "Abandonner le calcul",
+  "Run cancelled": "Calcul annulé",
+  "Partly stale": "Partiellement périmé",
+  "Stale": "Périmé",
+  "Current": "À jour",
+  "Last successful run · {{date}}": "Dernier calcul réussi · {{date}}"
 }

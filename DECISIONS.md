@@ -3009,3 +3009,47 @@ objective and ceiling permit it. Unknown products, chemistry-only processes,
 unavailable templates, incompatible feeds and blocked economic requirements
 refuse handoff. A downstream design may proceed only after it passes the
 template limits and outlet targets, plus any required price and capital checks.
+
+## D989 - Solved heat recovery for a candidate (T1536)
+
+- Start from a converged reference OPD candidate after the material recycles.
+  Connected fixed-temperature heater blocks, including cooling with a negative
+  duty, supply the process loads above 1 W. Use their solved temperature spans and
+  enthalpy duties for the T253 secant heat-capacity screen. A phase change over
+  a temperature span is included in the duty. The exchanger solve uses P-H
+  flashes and phase boundaries. Report nonzero isothermal loads as outside
+  this screen because a temperature trim cannot restore vapor quality there.
+  Reactor, column and other heat duties stay external. Preserve the original
+  heater pressure change at the trim and assume zero exchanger pressure drop.
+- Use 10 K by default for countercurrent process exchange, the existing T253
+  screening default. This is a design assumption subject to sensitivity.
+  Verify at both ends, along a duty grid and at bubble and dew boundaries with
+  the reference exchanger's zoned profile. Require at least the requested
+  approach to within 0.01 K. The grid is a numerical check.
+- Write matches as fixed-duty, two-sided OPD heat exchangers in stream order.
+  Parallel matches over a common temperature interval use flow fractions
+  from the constant-CP path and recombine at that interval's outlet. Keep
+  utility legs and the original terminal temperature trim. Refuse overlapping
+  partial spans that cannot be represented as consecutive series or parallel
+  banks and report all omitted matches. Try the whole network first, then
+  subsets in descending recovered duty within the six-match exhaustive
+  search limit. For a single infeasible match, also screen successively halved
+  duties through one eighth of the proposal. Refine the first passing duty
+  against the nearest failed duty with up to eight bisections. Report the
+  unconverted duty. This is a bounded search on the proposed topology.
+- Seed new recycles from the converged candidate. Recalculate the entire
+  flowsheet and compare original heater outlets and all product streams.
+  Require temperature within 0.05 K, pressure within 1 Pa, phase fraction
+  within 1e-5 and component rates within 1e-5 mol/s plus 1e-6 relative.
+  Require relative mass and energy residuals no greater than 1e-4 and 1e-3
+  per unit and overall, and each overall reaction-adjusted component residual
+  no greater than 1e-5 mol/s. Refuse failed solves, reversed utility trims
+  above 1 W, missing required states, open balances and changed products.
+- Use a common utility catalogue and operating time, CEPCI, material basis
+  and assumed U for both sides of the comparison. Area is zoned UA/U.
+  Report utility bills, installed bare-module capital and utility plus
+  annualized bare-module capital. Show partial totals and equipment gaps
+  where capital is missing. The caller supplies operating time, capital
+  charge and relative annual cost uncertainty. Use D772's root-sum-square
+  uncertainty of the difference. An incomplete plant basis gives no cost
+  verdict. Independent matched network data are required for validation.

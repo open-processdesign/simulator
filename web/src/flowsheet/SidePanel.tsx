@@ -240,7 +240,8 @@ export function UnitSpecific({ unit, section, row = false }: { unit: Unit; secti
   const { doc, dispatch, readOnly } = useFlowsheet();
   const locked = readOnly || !!doc.assignment;
   const group = (content: ReactNode) => <fieldset disabled={locked} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">{content}</fieldset>;
-  const block = (content: ReactNode) => row ? <InputBlock>{group(content)}</InputBlock> : content;
+  // `holds` names what the engine asks for, so that the line at the bottom of the window finds the editor.
+  const block = (content: ReactNode, holds = "reactions") => row ? <InputBlock><div data-holds={holds}>{group(content)}</div></InputBlock> : content;
   const select = (key: string, labels: string, values: string[]) => {
     const label = t(`flowsheet.${labels}.label`);
     const current = String(unit.options?.[key] ?? "");
@@ -257,8 +258,8 @@ export function UnitSpecific({ unit, section, row = false }: { unit: Unit; secti
   return <>
     {section !== "sizing" && <>
       {unit.type === "conversion_reactor" && block(<ReactionsEditor unit={unit} />)}
-      {(unit.type === "component_splitter" || unit.type === "yield_reactor") && block(<SharesEditor key={unit.id} unit={unit} />)}
-      {unit.type === "shortcut_column" && block(<KeysEditor unit={unit} />)}
+      {(unit.type === "component_splitter" || unit.type === "yield_reactor") && block(<SharesEditor key={unit.id} unit={unit} />, "recoveries yields")}
+      {unit.type === "shortcut_column" && block(<KeysEditor unit={unit} />, "light_key heavy_key")}
       {unit.type === "distillation_column" && <>
         {select("condenser_type", "condenser_type", ["total", "partial"])}
         {select("reboiler_type", "reboiler_type", ["kettle", "thermosiphon"])}
@@ -268,14 +269,14 @@ export function UnitSpecific({ unit, section, row = false }: { unit: Unit; secti
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
               quantity: value === null ? null : { value, unit: "1" } })} />
         )}
-        {block(<ColumnTargetEditor unit={unit} />)}
+        {block(<ColumnTargetEditor unit={unit} />, "column_target_component column_target_product")}
       </>}
       {(unit.type === "cstr" || unit.type === "pfr") && block(<KineticsEditor unit={unit} />)}
       {unit.type === "equilibrium_reactor" && block(<EquilibriumEditor unit={unit} />)}
       {unit.type === "heat_exchanger" && select("flow", "flow_direction", ["counter_current", "co_current"])}
       {unitModel(unit.type) && <ModelSettings unit={unit} row={row} />}
       {unitModel(unit.type)?.kinetics && block(<KineticsEditor unit={unit} />)}
-      {unit.type === "air_cooler" && block(<AirSideEditor unit={unit} />)}
+      {unit.type === "air_cooler" && block(<AirSideEditor unit={unit} />, "")}
     </>}
     {section !== "solve" && group(<>
       {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
@@ -420,30 +421,30 @@ function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; r
   </fieldset>;
 }
 
+/** A value for every outlet; the one left empty takes the rest, so exactly one stays without a value. */
 function SplitterEditor({ unit, row }: { unit: Unit; row: boolean }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
-  const connected = doc.streams.filter((s) => s.from.unit === unit.id).map((s) => s.from.port).sort();
-  if (connected.length < 2) {
+  const outlets = doc.streams.filter((s) => s.from.unit === unit.id).sort((a, b) => a.from.port.localeCompare(b.from.port));
+  if (outlets.length < 2) {
     const hint = <p className="text-sm text-muted">{t("flowsheet.split_connect")}</p>;
     return row ? <InputBlock>{hint}</InputBlock> : hint;
   }
-  const rest = connected[connected.length - 1];
-  const fields = <>
-      {connected.slice(0, -1).map((port) => (
-        <QuantityField
-          key={port}
-          label={t("flowsheet.split_to", { port: t(`flowsheet.ports.${port}`) })}
-          name="fraction" row={row}
-          field={`split_${port}`}
-          value={unit.specs?.[`split_${port}`]?.value}
-          disabled={readOnly || !isOpen(doc, "unit", unit.id, `split_${port}`)}
-          onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name: `split_${port}`, quantity: v === null ? null : { value: v, unit: "1" } })}
-        />
-      ))}
-    </>;
-  const hint = <p className="text-xs text-muted">{t("flowsheet.split_rest", { port: t(`flowsheet.ports.${rest}`) })}</p>;
-  return row ? <>{fields}<InputBlock>{hint}</InputBlock></>
+  const names = outlets.map((s) => `split_${s.from.port}`);
+  const share = (name: string) => unit.specs?.[name]?.value;
+  const empty = names.filter((name) => share(name) === undefined);
+  const rest = 1 - names.reduce((sum, name) => sum + (share(name) ?? 0), 0);
+  const fields = outlets.map((s, k) => {
+    const name = names[k];
+    // A value for the last open outlet opens another one: the last of the others.
+    const opens = empty.length === 1 && empty[0] === name ? names.filter((n) => n !== name).slice(-1) : [];
+    return <QuantityField key={name} label={`${t("flowsheet.split_to", { port: t(`flowsheet.ports.${s.from.port}`) })} · ${s.id}`} name="fraction" row={row} field={name} value={share(name)}
+      calculated={empty.length === 1 && rest >= 0 ? rest : undefined}
+      disabled={readOnly || !isOpen(doc, "unit", unit.id, name) || opens.some((n) => !isOpen(doc, "unit", unit.id, n))}
+      onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name, quantity: v === null ? null : { value: v, unit: "1" }, exclusive: v === null ? undefined : opens })} />;
+  });
+  const hint = <p className="text-xs text-muted">{t("equipment_window.split_hint")}</p>;
+  return row ? <><InputBlock><p className="font-semibold">{t("equipment_window.split_basis")}</p>{hint}</InputBlock>{fields}</>
     : <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">{fields}{hint}</fieldset>;
 }
 

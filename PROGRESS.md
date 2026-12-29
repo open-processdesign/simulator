@@ -3747,5 +3747,4 @@ A fold at every calculation step shows the range of use with its source, what el
   build and budget passed. The gzip budget was 414/420 kB at startup and
   177/180 kB for the measured locale texts. Saved templates and existing
   PR expectations required no changes.
-- Next / blockers - The maintainer runs `npx playwright test e2e/feed-window.spec.ts`
-  and handles Git and GitHub. Playwright discovered the save-and-reopen test.
+- Claude ran ten browser tests with the real engine, with save and reopen: passed.

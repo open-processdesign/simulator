@@ -3638,3 +3638,19 @@ A fold at every calculation step shows the range of use with its source, what el
   on matched published data, with higher-reflux and purge convergence, full
   relevant cost coverage and browser brief, progress, comparison and project
   controls still open. See docs/GENERAL_DESIGN.md.
+
+## 2026-12-29 - Ribbon specification first pass - ChatGPT
+
+- Mapped the spec at `e0bf854` in docs/RIBBON_MAP.md. Across 25 packages,
+  1 exists, 21 are partial and 3 are missing. No package is wholly in
+  progress, blocked or out of scope. T1552/T1553 own input work that
+  contributes to R06/R08/R14.
+- Added 15 follow-up rows, T1560–T1574, behind the input windows. D997
+  records scope, ordering, validation rules and maintainer choices.
+- Inspected all 13 V cases against the test sources: 9 have partial
+  coverage and 4 have no direct test. Verified the Python import points
+  to this worktree. No application code, templates or tests changed.
+  No simulations, pytest or browser tests ran in this document pass.
+- Next / blockers - Land T1552 and T1553, then start T1560. Step/Resume
+  needs true solver checkpoints, and V13 needs an independent trial.
+  The maintainer handles Git and GitHub operations.

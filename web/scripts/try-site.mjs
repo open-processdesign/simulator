@@ -103,7 +103,9 @@ function watch(page, site) {
     console.error(`  ${site.name}, ${at.name}: ${text.slice(0, 600)}`);
   };
   page.on("pageerror", (error) => add(`uncaught: ${error.message}`));
-  page.on("console", (message) => message.type() === "error" && add(`console: ${message.text()}`));
+  // Without a network the drawing in three dimensions is missing on purpose until it was opened once (T1542, sw/plugin.ts).
+  const leftOut = (url = "") => at.offline && /\/assets\/PlantSection-[^/]*\.js$/.test(url);
+  page.on("console", (message) => message.type() === "error" && !leftOut(message.location().url) && add(`console: ${message.text()} ${message.location().url ?? ""}`));
   page.on("requestfailed", (request) => !at.offline && request.failure()?.errorText !== "net::ERR_ABORTED" && add(`request failed: ${request.url()} ${request.failure()?.errorText}`));
   page.on("response", (response) => response.status() >= 400 && add(`HTTP ${response.status()}: ${response.url()}`));
   return { at, add };
@@ -596,10 +598,12 @@ TRY.beginner = async (browser, site) => {
     await page.getByRole("combobox").filter({ has: page.getByRole("option", { name: "Türkçe" }) }).selectOption("tr");
     await engineReady(page);
     await open(page, example("flash-drum").title, "tr");
-    // Another way to specify the drum, without a value.
+    // Clear the operating condition while leaving every alternative available.
     await page.getByRole("complementary", { name: tr("explorer.title") }).getByRole("button", { name: /F-101 Flash drum$/ }).click();
     const panel = page.getByRole("complementary", { name: `${tr("flowsheet.unit")} F-101` });
-    await panel.getByRole("radio", { name: tr("flowsheet.specs.duty"), exact: true }).check();
+    const temperature = panel.getByRole("textbox", { name: tr("flowsheet.specs.temperature"), exact: true });
+    await temperature.fill("");
+    await temperature.press("Enter");
     const state = page.getByTestId("run-state");
     await page.getByRole("button", { name: tr("actions.run"), exact: true }).click();
     await page.waitForFunction(() => window.trial.answers.some((a) => a.name === "simulate"));
@@ -611,7 +615,7 @@ TRY.beginner = async (browser, site) => {
     await page.getByRole("button", { name: tr("command.next"), exact: true }).click();
     await page.waitForTimeout(400);
     const focused = await page.evaluate(() => document.activeElement?.getAttribute("data-field"));
-    if (focused !== "duty") add(`the cursor is in “${focused}”, not in the missing duty`);
+    if (focused !== "temperature") add(`the cursor is in “${focused}”, not in the first way to give the missing condition`);
     // Units added by click on an empty sheet.
     await page.getByRole("button", { name: tr("documents.new"), exact: true }).click();
     const palette = page.getByRole("complementary", { name: tr("flowsheet.palette") });

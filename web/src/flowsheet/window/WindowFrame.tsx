@@ -2,6 +2,7 @@ import { useState, type PointerEvent, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
+import { advanceInput } from "@/components/InputTable";
 import { cn } from "@/lib/utils";
 import { usePhone } from "@/lib/useCompact";
 
@@ -33,7 +34,7 @@ export function WindowFrame({ label, title, subtitle, tabs, bar, onClose, ref, c
   };
 
   return createPortal(
-    <div ref={ref} role="dialog" aria-label={label} tabIndex={-1} onKeyDown={(e) => e.key === "Escape" && onClose()}
+    <div ref={ref} role="dialog" aria-label={label} tabIndex={-1} onKeyDown={(e) => { if (e.key === "Escape") onClose(); else advanceInput(e); }}
       // The browser writes the size that the user drags into the same style; React leaves it, as the width given here stays the same.
       style={phone ? { inset: 0 } : { ...at, width: `min(${WIDTH}px, calc(100vw - 16px))`, resize: "both" }}
       className={cn("nokey settings-window fixed z-40 flex flex-col overflow-hidden bg-surface-muted text-text outline-none",

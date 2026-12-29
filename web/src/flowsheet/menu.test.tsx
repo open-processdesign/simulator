@@ -78,13 +78,13 @@ describe("right-click menu and settings window (T169)", () => {
     await waitFor(() => expect(document.querySelectorAll(".react-flow__node")).toHaveLength(4));
   });
 
-  it("opens the special settings with a double click and closes with Escape", async () => {
+  it("opens the first tab with a double click and closes with Escape", async () => {
     const user = userEvent.setup();
     renderWithApp(<App />, complete);
     fireEvent.doubleClick(await node("F-1"));
     const window_ = screen.getByRole("dialog", { name: "Settings of F-1" });
-    expect(within(window_).getByRole("tab", { name: "Special settings" })).toHaveAttribute("aria-selected", "true");
-    await user.click(within(window_).getByRole("tab", { name: "Inputs" }));
+    expect(within(window_).getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
+    expect(within(window_).getByRole("tab", { name: "Sizing and more" })).toBeVisible();
     expect(within(window_).getByDisplayValue("Drum")).toBeInTheDocument();
     expect(screen.getByText("The settings are open in the window.")).toBeInTheDocument();
     await user.keyboard("{Escape}");
@@ -95,7 +95,7 @@ describe("right-click menu and settings window (T169)", () => {
     renderWithApp(<App />, doc);
     fireEvent.doubleClick(await node("M-1"));
     const window_ = screen.getByRole("dialog", { name: "Settings of M-1" });
-    expect(within(window_).queryByRole("tab", { name: "Special settings" })).toBeNull();
+    expect(within(window_).getByRole("table", { name: "Inputs" })).toBeVisible();
     expect(within(window_).getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
   });
 });
@@ -143,17 +143,19 @@ describe("settings window of a unit with missing inputs (T1309)", () => {
     expect(document.activeElement).toHaveAttribute("data-field", "pressure");
   });
 
-  it("opens as before when no input is missing", async () => {
+  it("opens on the inputs when no input is missing", async () => {
     const window_ = await open(complete, "F-1", [error("unconnected_port", "F-1", ""), error("missing_spec", "M-1", "pressure")]);
-    expect(selected(window_)).toBe("Special settings");
+    expect(selected(window_)).toBe("Inputs");
     expect(screen.getByRole("dialog", { name: "Settings of F-1" })).toHaveFocus();
   });
 
-  it("stays on the special settings when only one of those is missing", async () => {
+  it("keeps sizing in its own tab when a sizing input is missing", async () => {
     const drum = { ...complete, units: complete.units.map((u) => (u.id === "F-1" ? { ...u, options: { vessel_sizing: true } } : u)) };
     const window_ = await open(drum, "F-1", [error("missing_spec", "F-1", "vessel_k_factor")]);
-    expect(selected(window_)).toBe("Special settings");
-    expect(document.activeElement).toHaveAttribute("data-field", "vessel_k_factor");
+    expect(selected(window_)).toBe("Inputs");
+    expect(window_.queryByRole("textbox", { name: /K factor/i })).toBeNull();
+    fireEvent.click(window_.getByRole("tab", { name: "Sizing and more" }));
+    expect(window_.getByRole("tabpanel").querySelector('input[data-field="vessel_k_factor"]')).toBeVisible();
   });
 
   it("puts the cursor into the conditions of a feed", async () => {
@@ -161,11 +163,11 @@ describe("settings window of a unit with missing inputs (T1309)", () => {
     expect(document.activeElement).toHaveAttribute("data-field", "pressure");
   });
 
-  it("goes to the choice where the form shows no field yet", async () => {
+  it("focuses the first available alternative", async () => {
     const exchanger: Flowsheet = { ...doc, units: [...doc.units, { id: "E-1", type: "heat_exchanger" }] };
     const window_ = await open(exchanger, "E-1", [error("missing_spec", "E-1", "hot_outlet_temperature / cold_outlet_temperature / duty / ua")]);
     expect(selected(window_)).toBe("Inputs");
-    expect(document.activeElement).toHaveAttribute("data-choice", "hot_outlet_temperature");
+    expect(document.activeElement).toHaveAttribute("data-field", "hot_outlet_temperature");
     expect(missingInputs(exchanger.units.at(-1)!, exchanger, null)).toContain("duty"); // the same before the engine is ready
     expect(missingInputs({ ...exchanger.units.at(-1)!, specs: { ua: quantity(1000, "W/K") } }, exchanger, null)).toEqual([]);
   });

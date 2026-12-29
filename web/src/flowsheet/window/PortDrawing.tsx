@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { fixedLayer } from "@/drawing/model";
 import { cn } from "@/lib/utils";
 import type { Unit } from "@/opd/types";
 import { canConnect, type Endpoint } from "@/state/flowsheet";
@@ -29,7 +30,7 @@ export function PortDrawing({ unit, symbol, onDrawing }: { unit: Unit; symbol: s
   const { setSelection, setSettings } = useSelection();
   const def = unitDef(unit.type);
   if (!def) return null;
-  const locked = readOnly || !!doc.assignment;
+  const locked = readOnly || !!doc.assignment || fixedLayer(doc, "pipes");
   const picture = pictureOf(unit.type, currentSubtype(unit, doc.layout?.[unit.id]?.symbol));
   const others = doc.units.filter((u) => u.id !== unit.id);
 
@@ -37,7 +38,7 @@ export function PortDrawing({ unit, symbol, onDrawing }: { unit: Unit; symbol: s
     const mine: Endpoint = { unit: unit.id, port: name };
     const ends = (other: Endpoint) => (out ? { from: mine, to: other } : { from: other, to: mine });
     const streams = doc.streams.filter((s) => { const e = out ? s.from : s.to; return e.unit === unit.id && e.port === name; });
-    const free = locked || streams.length ? [] : others.flatMap((u) => (out ? unitDef(u.type)?.inlets : unitDef(u.type)?.outlets)?.map((p) => ({ unit: u.id, port: p })) ?? [])
+    const free = locked ? [] : others.flatMap((u) => (out ? unitDef(u.type)?.inlets : unitDef(u.type)?.outlets)?.map((p) => ({ unit: u.id, port: p })) ?? [])
       .filter((other) => { const { from, to } = ends(other); return canConnect(doc, from, to); });
     const text = t(`flowsheet.ports.${name}`);
     return (

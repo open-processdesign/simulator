@@ -1,10 +1,13 @@
-import { lazy, Suspense, useState } from "react";
+import { ComponentPicker } from "./ComponentPicker";
+import { lazy, Suspense, useState, Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { fixedLayer } from "@/drawing/model";
 import type { TFunction } from "i18next";
 import { Trash2, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InputBlock, InputRow, InputTable, tableInput } from "@/components/InputTable";
+import { useDraftText } from "@/components/useDraftText";
 import { QuantityField } from "@/components/QuantityField";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { formatNumber } from "@/lib/format";
@@ -19,10 +22,11 @@ import { Connections } from "./Connections";
 import { openFeedImport } from "@/feeds/FeedImport";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, type SpecGroup } from "./catalog";
-import { specGroups } from "./missingInputs";
+import { groupRequired, specGroups } from "./missingInputs";
 import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
+import { calculatedValue } from "./window/calculated";
 import { RateLawTerms, type RateLaw } from "./RateLawTerms";
 import { AirSideEditor } from "./AirSideEditor";
 import { GeometryTypes, geometryType } from "./GeometryTypes";
@@ -162,142 +166,127 @@ export function StreamResults({ id, results, doc }: { id: string; results: RunRe
 }
 
 function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null }) {
+  const { doc } = useFlowsheet();
   return (
     <>
       <SymbolPicker key={`${unit.id}-symbol`} unit={unit} />
       <UnitInputs unit={unit} />
-      {hasSpecific(unit.type) && <UnitSpecific unit={unit} />}
+      {(hasSolveSettings(unit.type) || hasSizing(unit.type)) && <fieldset disabled={!!doc.assignment} className="contents"><UnitSpecific unit={unit} /></fieldset>}
       <UnitIssues unit={unit} issues={issues} />
     </>
   );
 }
 
-/** Inputs every unit has: label, specifications, feed or split. */
-export function UnitInputs({ unit }: { unit: Unit }) {
+/** Inputs shared by the inspector and the equipment window, which brings the tag, the hints and the connections itself (`row`). */
+export function UnitInputs({ unit, row = false }: { unit: Unit; row?: boolean }) {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+  const { doc, dispatch, readOnly } = useFlowsheet();
   const assigned = !!doc.assignment;
+  const block = (content: ReactNode) => row ? <InputBlock>{content}</InputBlock> : content;
+  const label = t("flowsheet.label");
+  const [name, setName] = useDraftText(unit.label ?? "");
+  const field = <input aria-label={row ? label : undefined} disabled={readOnly} value={name} onChange={(e) => setName(e.target.value)}
+    onBlur={() => { if (name !== (unit.label ?? "")) dispatch({ type: "set_label", id: unit.id, label: name }); }}
+    className={row ? tableInput : "h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"} />;
 
-  return (
-    <>
-
-      <TagField unit={unit} />
-      <label className="flex items-center justify-between gap-2 text-sm text-muted">
-        {t("flowsheet.label")}
-        <input
-          key={unit.id}
-          defaultValue={unit.label ?? ""}
-          onBlur={(e) => dispatch({ type: "set_label", id: unit.id, label: e.target.value })}
-          className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"
-        />
-      </label>
-
-      {unit.thermo && <p className="text-sm text-muted">{t("thermo.scope.unit", { method: t(`thermo.packages.${unit.thermo.package}.name`) })}</p>}
-      <UnitHints type={unit.type} />
-      {assigned && <p className="rounded-md border border-border bg-surface px-3 py-2 text-xs text-muted">{t("assignment.panel_note")}</p>}
-
-      {specGroups(unit).map((g) => <SpecGroupEditor key={`${unit.id}-${g.key}-${!!g.optional}`} unit={unit} group={g}
-        locked={assigned && !g.options.some((o) => isOpen(doc, "unit", unit.id, o))} />)}
+  const inputs = <>
+      {!row && <TagField unit={unit} />}
+      {row ? <InputRow label={label}>{field}</InputRow> : <label className="flex items-center justify-between gap-2 text-sm text-muted">{label}{field}</label>}
+      {unit.thermo && block(<p className="text-sm text-muted">{t("thermo.scope.unit", { method: t(`thermo.packages.${unit.thermo.package}.name`) })}</p>)}
+      {!row && <UnitHints type={unit.type} />}
+      {assigned && block(<p className="text-xs text-muted">{t("assignment.panel_note")}</p>)}
+      {(unit.type === "heater" ? [...specGroups(unit)].reverse() : specGroups(unit)).map((g) => <SpecGroupEditor key={g.key} unit={unit} group={g} row={row} />)}
       {unit.type === "distillation_column" && ["in2", "in3"]
         .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
         .map((port) => {
           const name = `feed_stage_${port}`;
-          return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name="feed_stage" field={name}
-            value={unit.specs?.[name]?.value} disabled={assigned && !isOpen(doc, "unit", unit.id, name)}
+          return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name="feed_stage" field={name} row={row}
+            value={unit.specs?.[name]?.value} disabled={readOnly || !isOpen(doc, "unit", unit.id, name)}
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
               quantity: value === null ? null : { value, unit: "1" } })} />;
         })}
       {unit.type === "distillation_column" && ["liquid_side_draw", "vapor_side_draw"]
         .filter((port) => doc.streams.some((stream) => stream.from.unit === unit.id && stream.from.port === port))
         .map((port) => (
-          <fieldset key={port} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
-            <legend className="px-1 text-sm font-semibold">{t(`flowsheet.ports.${port}`)}</legend>
+          <Fragment key={port}>
             {(["stage", "rate"] as const).map((field) => {
               const name = `${port}_${field}`;
               return <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)}
-                name={field === "stage" ? "feed_stage" : "molar_flow"} field={name}
-                value={unit.specs?.[name]?.value} disabled={assigned && !isOpen(doc, "unit", unit.id, name)}
+                name={field === "stage" ? "feed_stage" : "molar_flow"} field={name} row={row}
+                value={unit.specs?.[name]?.value} disabled={readOnly || !isOpen(doc, "unit", unit.id, name)}
                 onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
                   quantity: value === null ? null : { value, unit: field === "stage" ? "1" : "mol/s" } })} />;
             })}
-          </fieldset>
+          </Fragment>
         ))}
-      {unit.type === "splitter" && <SplitterEditor unit={unit} />}
-      {unit.type === "feed" && <FeedEditor unit={unit} />}
-      <Connections unit={unit} />
-    </>
-  );
+      {unit.type === "splitter" && <SplitterEditor unit={unit} row={row} />}
+      {unit.type === "feed" && block(<fieldset disabled={readOnly} className="min-w-0"><FeedEditor unit={unit} /></fieldset>)}
+      {row && hasSolveSettings(unit.type) && <UnitSpecific unit={unit} section="solve" row />}
+      {!row && <Connections unit={unit} />}
+    </>;
+  return row ? <InputTable label={t("panel.inputs")}>{inputs}</InputTable> : inputs;
 }
 
-/** Unit types with settings of their own: reactions, kinetics, geometry, sizing, column design. */
-const SPECIFIC = new Set(["conversion_reactor", "equilibrium_reactor", "cstr", "pfr", "shortcut_column", "distillation_column",
-  "component_splitter", "yield_reactor", "heat_exchanger", "air_cooler", "flash", "valve", "pump", "compressor", "polytropic_compressor", "multistage_compressor"]);
-export const hasSpecific = (type: string) => SPECIFIC.has(type) || !!unitModel(type)?.settings.length;
+const DRIVERS = ["pump", "compressor", "polytropic_compressor", "multistage_compressor"];
+const SIZING = new Set(["distillation_column", "heat_exchanger", "flash", "valve", ...DRIVERS]);
+const SOLVE_SETTINGS = new Set(["conversion_reactor", "equilibrium_reactor", "cstr", "pfr", "shortcut_column", "distillation_column",
+  "component_splitter", "yield_reactor", "heat_exchanger", "air_cooler"]);
+export const hasSizing = (type: string) => SIZING.has(type);
+const hasSolveSettings = (type: string) => SOLVE_SETTINGS.has(type) || !!unitModel(type)?.settings.length;
 
 /** Settings only this kind of equipment has. */
-export function UnitSpecific({ unit }: { unit: Unit }) {
+export function UnitSpecific({ unit, section, row = false }: { unit: Unit; section?: "solve" | "sizing"; row?: boolean }) {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
-  return (
-    <fieldset disabled={!!doc.assignment} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-    {unit.type === "conversion_reactor" && <ReactionsEditor unit={unit} />}
-    {(unit.type === "component_splitter" || unit.type === "yield_reactor") && <SharesEditor key={unit.id} unit={unit} />}
-    {unit.type === "shortcut_column" && <KeysEditor unit={unit} />}
-    {unit.type === "distillation_column" && (
-      <>
-        <label className="flex items-center justify-between gap-2 text-sm text-muted">
-          {t("flowsheet.condenser_type.label")}
-          <select value={unit.options?.condenser_type === "partial" ? "partial" : "total"}
-            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { condenser_type: e.target.value } })}
-            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-            <option value="total">{t("flowsheet.condenser_type.total")}</option>
-            <option value="partial">{t("flowsheet.condenser_type.partial")}</option>
-          </select>
-        </label>
-        <label className="flex items-center justify-between gap-2 text-sm text-muted">
-          {t("flowsheet.reboiler_type.label")}
-          <select value={unit.options?.reboiler_type === "thermosiphon" ? "thermosiphon" : "kettle"}
-            onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { reboiler_type: e.target.value } })}
-            className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-            <option value="kettle">{t("flowsheet.reboiler_type.kettle")}</option>
-            <option value="thermosiphon">{t("flowsheet.reboiler_type.thermosiphon")}</option>
-          </select>
-        </label>
+  const { doc, dispatch, readOnly } = useFlowsheet();
+  const locked = readOnly || !!doc.assignment;
+  const group = (content: ReactNode) => <fieldset disabled={locked} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">{content}</fieldset>;
+  const block = (content: ReactNode) => row ? <InputBlock>{group(content)}</InputBlock> : content;
+  const select = (key: string, labels: string, values: string[]) => {
+    const label = t(`flowsheet.${labels}.label`);
+    const current = String(unit.options?.[key] ?? "");
+    const control = <select aria-label={row ? label : undefined} disabled={locked}
+      value={values.includes(current) ? current : values[0]}
+      onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { [key]: e.target.value } })}
+      className={row ? tableInput : "rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text"}>
+      {values.map((value) => <option key={value} value={value}>{t(`flowsheet.${labels}.${value}`)}</option>)}
+    </select>;
+    return row ? <InputRow label={label}>{control}</InputRow>
+      : <label className="flex items-center justify-between gap-2 text-sm text-muted">{label}{control}</label>;
+  };
+
+  return <>
+    {section !== "sizing" && <>
+      {unit.type === "conversion_reactor" && block(<ReactionsEditor unit={unit} />)}
+      {(unit.type === "component_splitter" || unit.type === "yield_reactor") && block(<SharesEditor key={unit.id} unit={unit} />)}
+      {unit.type === "shortcut_column" && block(<KeysEditor unit={unit} />)}
+      {unit.type === "distillation_column" && <>
+        {select("condenser_type", "condenser_type", ["total", "partial"])}
+        {select("reboiler_type", "reboiler_type", ["kettle", "thermosiphon"])}
         {unit.options?.reboiler_type === "thermosiphon" && (
           <QuantityField label={t("flowsheet.specs.reboiler_vapor_fraction")} name="vapor_fraction" field="reboiler_vapor_fraction"
-            value={unit.specs?.reboiler_vapor_fraction?.value}
+            value={unit.specs?.reboiler_vapor_fraction?.value} row={row} disabled={locked}
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name: "reboiler_vapor_fraction",
               quantity: value === null ? null : { value, unit: "1" } })} />
         )}
-      </>
-    )}
-    {unit.type === "distillation_column" && <ColumnTargetEditor unit={unit} />}
-    {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
-    {(unit.type === "cstr" || unit.type === "pfr") && <KineticsEditor unit={unit} />}
-    {unit.type === "equilibrium_reactor" && <EquilibriumEditor unit={unit} />}
-    {unit.type === "heat_exchanger" && (
-      <label className="flex items-center justify-between gap-2 text-sm text-muted">
-        {t("flowsheet.flow_direction.label")}
-        <select value={unit.options?.flow === "co_current" ? "co_current" : "counter_current"}
-          onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { flow: e.target.value } })}
-          className="rounded-sm border border-border-strong bg-surface px-2 py-1 text-sm text-text">
-          <option value="counter_current">{t("flowsheet.flow_direction.counter_current")}</option>
-          <option value="co_current">{t("flowsheet.flow_direction.co_current")}</option>
-        </select>
-      </label>
-    )}
-    {unitModel(unit.type) && <ModelSettings unit={unit} />}
-    {unitModel(unit.type)?.kinetics && <KineticsEditor unit={unit} />}
-    {unit.type === "air_cooler" && <AirSideEditor unit={unit} />}
-    {unit.type === "heat_exchanger" && !geometryType(unit) && <GeometryEditor unit={unit} />}
-    {unit.type === "heat_exchanger" && <GeometryTypes unit={unit} />}
-    {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
-    {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
-    {unit.type === "valve" && <ValveSizingEditor unit={unit} />}
-    {["pump", "compressor", "polytropic_compressor", "multistage_compressor"].includes(unit.type)
-      && <DriverSizingEditor unit={unit} />}
-    </fieldset>
-  );
+        {block(<ColumnTargetEditor unit={unit} />)}
+      </>}
+      {(unit.type === "cstr" || unit.type === "pfr") && block(<KineticsEditor unit={unit} />)}
+      {unit.type === "equilibrium_reactor" && block(<EquilibriumEditor unit={unit} />)}
+      {unit.type === "heat_exchanger" && select("flow", "flow_direction", ["counter_current", "co_current"])}
+      {unitModel(unit.type) && <ModelSettings unit={unit} row={row} />}
+      {unitModel(unit.type)?.kinetics && block(<KineticsEditor unit={unit} />)}
+      {unit.type === "air_cooler" && block(<AirSideEditor unit={unit} />)}
+    </>}
+    {section !== "solve" && group(<>
+      {unit.type === "distillation_column" && <ColumnSizingEditor unit={unit} />}
+      {unit.type === "heat_exchanger" && !geometryType(unit) && <GeometryEditor unit={unit} />}
+      {unit.type === "heat_exchanger" && <GeometryTypes unit={unit} />}
+      {unit.type === "heat_exchanger" && <ZonesEditor unit={unit} />}
+      {unit.type === "flash" && <VesselSizingEditor unit={unit} />}
+      {unit.type === "valve" && <ValveSizingEditor unit={unit} />}
+      {DRIVERS.includes(unit.type) && <DriverSizingEditor unit={unit} />}
+    </>)}
+  </>;
 }
 
 /** What the engine still misses, or reports, about a unit. */
@@ -380,6 +369,7 @@ function ColumnTargetEditor({ unit }: { unit: Unit }) {
               <option value="bottoms">{t("flowsheet.ports.bottoms")}</option>
             </select>
           </label>
+          <ComponentPicker />
           {["column_target_fraction", ...bounds].map((name) => (
             <QuantityField key={`${unit.id}-${name}`} label={t(`flowsheet.specs.${name}`)} name={name}
               value={unit.specs?.[name]?.value}
@@ -392,83 +382,69 @@ function ColumnTargetEditor({ unit }: { unit: Unit }) {
   );
 }
 
-/** The way to specify that was chosen last for a group without a value yet; the document has no place for it. */
-const chosenLast = new Map<string, string>();
-
-function SpecGroupEditor({ unit, group, locked }: { unit: Unit; group: SpecGroup; locked: boolean }) {
+function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; row: boolean }) {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
-  const given = group.options.find((o) => unit.specs?.[o] !== undefined);
-  const place = `${doc.name}/${unit.id}/${unit.type}/${group.key}`;
-  const [choice, choose] = useState<string>(given ?? chosenLast.get(place) ?? (group.optional ? "" : group.options[0]));
-  const setChoice = (next: string) => { chosenLast.set(place, next); choose(next); };
-  const active = given ?? choice;
-  const single = group.options.length === 1;
-
-  return (
-    <fieldset disabled={locked} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
-      <legend className="px-1 text-sm font-semibold">{t(`flowsheet.groups.${group.key}`)}</legend>
-      {!(single && !group.optional) && (
-        <div role="radiogroup" className="flex flex-wrap gap-x-3 gap-y-1">
-          {group.optional && (
-            <label className="flex items-center gap-1 text-sm">
-              <input type="radio" checked={active === ""} className="accent-[var(--opd-accent)]"
-                onChange={() => { setChoice(""); if (given) dispatch({ type: "set_spec", id: unit.id, name: given, quantity: null }); }} />
-              {t(`flowsheet.none_label.${group.key}`, { defaultValue: t("flowsheet.none") })}
-            </label>
-          )}
-          {group.options.map((o) => (
-            <label key={o} className="flex items-center gap-1 text-sm">
-              <input type="radio" data-choice={o} checked={active === o} className="accent-[var(--opd-accent)]"
-                onChange={() => {
-                  setChoice(o);
-                  if (given && given !== o) dispatch({ type: "set_spec", id: unit.id, name: given, quantity: null });
-                }} />
-              {t(`flowsheet.specs.${o}`)}
-            </label>
-          ))}
-        </div>
-      )}
-      {active && (
-        <QuantityField
-          label={t(`flowsheet.specs.${active}`)}
-          name={active}
-          value={unit.specs?.[active]?.value}
-          onCommit={(v) =>
-            dispatch({
-              type: "set_spec", id: unit.id, name: active,
-              quantity: v === null ? null : { value: v, unit: specUnit(active) },
-              exclusive: group.options.filter((o) => o !== active),
-            })
-          }
-        />
-      )}
-    </fieldset>
-  );
+  const { run, stale } = useRun();
+  const results = run.state === "done" && !stale ? run.results : null;
+  const { doc, dispatch, readOnly } = useFlowsheet();
+  const name = t(`flowsheet.groups.${group.key}`);
+  const open = (spec: string) => isOpen(doc, "unit", unit.id, spec);
+  const alternatives = group.options.length > 1;
+  const missing = groupRequired(unit, group) && group.options.every((spec) => unit.specs?.[spec] === undefined);
+  // In the window the line at the bottom says what is missing.
+  const heading = alternatives && <p><span className="font-semibold">{name}</span> <span className="text-xs text-muted">{t(groupRequired(unit, group) ? "equipment_window.one_of" : "equipment_window.at_most_one")}</span></p>;
+  const hint = (alternatives || missing) && <p className="text-xs text-muted">
+    {alternatives && t("equipment_window.one_spec")}{alternatives && missing && " "}
+    {missing && <span role="status" className="text-warn-text">{t("feed_window.missing", { fields: name })}</span>}
+  </p>;
+  const pair = group.key === "hx_spec" ? ["u_overall", "area"] : [];
+  const fields = [...group.options, ...pair].map((spec) => {
+    const exclusive = [...group.options.filter((other) => other !== spec), ...(pair.includes(spec) ? [] : pair)];
+    return <QuantityField key={spec} row={row} label={t(`flowsheet.specs.${spec}`)} name={spec}
+      value={unit.specs?.[spec]?.value} calculated={row ? calculatedValue(unit, spec, doc, results) : undefined}
+      disabled={readOnly || !open(spec) || (unit.specs?.[spec] === undefined && exclusive.some((other) => unit.specs?.[other] && !open(other)))}
+      onCommit={(v) => dispatch({
+        type: "set_spec", id: unit.id, name: spec,
+        quantity: v === null ? null : { value: v, unit: specUnit(spec) },
+        exclusive: v === null ? undefined : exclusive.filter(open),
+      })} />;
+  });
+  const paired = pair.length > 0 && <p className="text-xs text-muted">
+    {t("flowsheet.specs.u_overall")} × {t("flowsheet.specs.area")}
+  </p>;
+  if (row) return <>{heading && <InputBlock>{heading}</InputBlock>}{fields.slice(0, group.options.length)}
+    {paired && <InputBlock>{paired}</InputBlock>}{fields.slice(group.options.length)}</>;
+  return <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+    <legend className="px-1 text-sm font-semibold">{name}</legend>
+    {hint}{fields.slice(0, group.options.length)}{paired}{fields.slice(group.options.length)}
+  </fieldset>;
 }
 
-function SplitterEditor({ unit }: { unit: Unit }) {
+function SplitterEditor({ unit, row }: { unit: Unit; row: boolean }) {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+  const { doc, dispatch, readOnly } = useFlowsheet();
   const connected = doc.streams.filter((s) => s.from.unit === unit.id).map((s) => s.from.port).sort();
-  if (connected.length < 2) return <p className="text-sm text-muted">{t("flowsheet.split_connect")}</p>;
+  if (connected.length < 2) {
+    const hint = <p className="text-sm text-muted">{t("flowsheet.split_connect")}</p>;
+    return row ? <InputBlock>{hint}</InputBlock> : hint;
+  }
   const rest = connected[connected.length - 1];
-  return (
-    <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
+  const fields = <>
       {connected.slice(0, -1).map((port) => (
         <QuantityField
           key={port}
           label={t("flowsheet.split_to", { port: t(`flowsheet.ports.${port}`) })}
-          name="fraction"
+          name="fraction" row={row}
           field={`split_${port}`}
           value={unit.specs?.[`split_${port}`]?.value}
-          disabled={!isOpen(doc, "unit", unit.id, `split_${port}`)}
+          disabled={readOnly || !isOpen(doc, "unit", unit.id, `split_${port}`)}
           onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name: `split_${port}`, quantity: v === null ? null : { value: v, unit: "1" } })}
         />
       ))}
-      <p className="text-xs text-muted">{t("flowsheet.split_rest", { port: t(`flowsheet.ports.${rest}`) })}</p>
-    </fieldset>
-  );
+    </>;
+  const hint = <p className="text-xs text-muted">{t("flowsheet.split_rest", { port: t(`flowsheet.ports.${rest}`) })}</p>;
+  return row ? <>{fields}<InputBlock>{hint}</InputBlock></>
+    : <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">{fields}{hint}</fieldset>;
 }
 
 function FeedEditor({ unit }: { unit: Unit }) {
@@ -528,20 +504,16 @@ function FeedStreamEditor({ stream, doc }: { stream: Stream; doc: Flowsheet }) {
 
       <h4 className="mt-2 text-sm font-semibold">{t(mass ? "flowsheet.composition_mass" : "flowsheet.composition")}</h4>
       {doc.components.length > 0 && (
-        <div role="radiogroup" aria-label={t("flowsheet.basis.label")} className="flex gap-3">
-          {(["mole", "mass"] as const).map((o) => (
-            <label key={o} className="flex items-center gap-1 text-sm">
-              <input type="radio" checked={(mass ? "mass" : "mole") === o} className="accent-[var(--opd-accent)]" disabled={o === "mass" && unknown.length > 0}
-                onChange={() => setWorkspace({ feedBasis: o })} />
-              {t(`flowsheet.basis.${o}`)}
-            </label>
-          ))}
-        </div>
+        <select aria-label={t("flowsheet.basis.label")} value={mass ? "mass" : "mole"} className={tableInput}
+          onChange={(e) => setWorkspace({ feedBasis: e.target.value === "mass" ? "mass" : "mole" })}>
+          <option value="mole">{t("flowsheet.basis.mole")}</option>
+          <option value="mass" disabled={unknown.length > 0}>{t("flowsheet.basis.mass")}</option>
+        </select>
       )}
       {mass && !mean && <p className="text-xs text-muted">{t("flowsheet.basis.composition_first")}</p>}
       {unknown.length > 0 && <p className="text-xs text-muted">{t("flowsheet.basis.no_molar_mass", { names: unknown.map((c) => c.name).join(", ") })}</p>}
       {doc.components.length === 0 ? (
-        <p className="text-sm text-muted">{t("flowsheet.no_components")}</p>
+        <ComponentPicker />
       ) : (
         <>
           {doc.components.map((c) => (
@@ -591,7 +563,7 @@ function ReactionsEditor({ unit }: { unit: Unit }) {
   const save = (next: Reaction[]) => dispatch({ type: "set_options", id: unit.id, options: { reactions: next } });
   const update = (k: number, patch: Partial<Reaction>) => save(reactions.map((r, i) => (i === k ? { ...r, ...patch } : r)));
 
-  if (doc.components.length === 0) return <p className="text-sm text-muted">{t("flowsheet.no_components")}</p>;
+  if (doc.components.length === 0) return <ComponentPicker />;
   return (
     <fieldset className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
       <legend className="px-1 text-sm font-semibold">{t("flowsheet.specs.reactions")}</legend>
@@ -629,6 +601,7 @@ function ReactionsEditor({ unit }: { unit: Unit }) {
       <Button variant="secondary" size="sm" onClick={() => save([...reactions, { stoichiometry: {}, key: "", conversion: 0.5 }])}>
         {t("flowsheet.add_reaction")}
       </Button>
+      <ComponentPicker />
     </fieldset>
   );
 }
@@ -636,7 +609,7 @@ function ReactionsEditor({ unit }: { unit: Unit }) {
 function KeysEditor({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch } = useFlowsheet();
-  if (doc.components.length === 0) return <p className="text-sm text-muted">{t("flowsheet.no_components")}</p>;
+  if (doc.components.length === 0) return <ComponentPicker />;
   return (
     <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
       <legend className="px-1 text-sm font-semibold">{t("flowsheet.keys")}</legend>
@@ -652,6 +625,7 @@ function KeysEditor({ unit }: { unit: Unit }) {
         </label>
       ))}
       <p className="text-xs text-muted">{t("flowsheet.column_note")}</p>
+      <ComponentPicker />
     </fieldset>
   );
 }
@@ -673,7 +647,7 @@ function KineticsEditor({ unit }: { unit: Unit }) {
     update(k, { [key]: map } as Partial<RateLaw>);
   };
 
-  if (doc.components.length === 0) return <p className="text-sm text-muted">{t("flowsheet.no_components")}</p>;
+  if (doc.components.length === 0) return <ComponentPicker />;
   return (
     <fieldset className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
       <legend className="px-1 text-sm font-semibold">{t("flowsheet.kinetics")}</legend>
@@ -737,6 +711,7 @@ function KineticsEditor({ unit }: { unit: Unit }) {
           </Suspense>}
         </div>
       </details>
+      <ComponentPicker />
     </fieldset>
   );
 }
@@ -750,7 +725,7 @@ function EquilibriumEditor({ unit }: { unit: Unit }) {
   const phase = (unit.options?.phase as string | undefined) ?? "gas";
   const save = (next: EqReaction[]) => dispatch({ type: "set_options", id: unit.id, options: { reactions: next } });
   const update = (k: number, r: EqReaction) => save(reactions.map((x, i) => (i === k ? r : x)));
-  if (doc.components.length === 0) return <p className="text-sm text-muted">{t("flowsheet.no_components")}</p>;
+  if (doc.components.length === 0) return <ComponentPicker />;
   return (
     <fieldset className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
       <legend className="px-1 text-sm font-semibold">{t("flowsheet.specs.reactions")}</legend>
@@ -813,6 +788,7 @@ function EquilibriumEditor({ unit }: { unit: Unit }) {
       <Button variant="secondary" size="sm" onClick={() => save([...reactions, { stoichiometry: {} }])}>
         {t("flowsheet.add_reaction")}
       </Button>
+      <ComponentPicker />
     </fieldset>
   );
 }
@@ -1030,10 +1006,10 @@ function GeometryEditor({ unit }: { unit: Unit }) {
 }
 
 /** The unit's tag (its id); a change renames it everywhere (T273). */
-function TagField({ unit }: { unit: Unit }) {
+export function TagField({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
-  const { setSelection } = useSelection();
+  const { setSelection, settings, setSettings } = useSelection();
   const [problem, setProblem] = useState<string | null>(null);
   const commit = (value: string) => {
     const next = value.trim();
@@ -1043,16 +1019,17 @@ function TagField({ unit }: { unit: Unit }) {
     if (found) return;
     dispatch({ type: "retag", mapping: { [unit.id]: next } });
     setSelection({ kind: "unit", id: next });
+    if (settings?.kind === "unit" && settings.id === unit.id) setSettings({ ...settings, id: next });
   };
-  return (
-    <div className="flex flex-col gap-1">
-      <label className="flex items-center justify-between gap-2 text-sm text-muted">
-        {t("tags.tag")}
-        <input key={unit.id} defaultValue={unit.id} disabled={readOnly || !!doc.assignment} aria-invalid={!!problem}
-          onBlur={(e) => commit(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") commit(e.currentTarget.value); }}
-          className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text" />
-      </label>
-      {problem && <p role="alert" className="text-xs text-error">{t(`tags.problems.${problem}`)}</p>}
-    </div>
-  );
+  const [tag, setTag] = useDraftText(unit.id);
+  const label = t("tags.tag");
+  const field = <input value={tag} onChange={(e) => setTag(e.target.value)}
+    disabled={readOnly || !!doc.assignment} aria-invalid={!!problem} onBlur={() => commit(tag)}
+    onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+    className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text" />;
+  const error = problem && <p role="alert" className="text-xs text-error">{t(`tags.problems.${problem}`)}</p>;
+  return <div className="flex flex-col gap-1">
+    <label className="flex items-center justify-between gap-2 text-sm text-muted">{label}{field}</label>
+    {error}
+  </div>;
 }

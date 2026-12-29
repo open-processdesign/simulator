@@ -8,7 +8,7 @@ Tokens live in [`design/tokens.css`](../design/tokens.css); components must use 
 2. **One accent.** Orange marks the primary action, the selection and the current workflow step. Never decoration.
 3. **Meaningful colour only:** equipment families (symbols), stream phases (canvas lines), status dots, temperature heat-map after a run.
 4. **Numbers are first-class.** Tabular, monospaced, right-aligned, units always visible.
-5. **CHEMCAD habits.** Unit palette on the left, canvas in the centre, settings and results in a **side panel** on the right (no pop-up windows), case data in a panel below. The reasons are in [`UI_STUDY.md`](UI_STUDY.md).
+5. **CHEMCAD habits.** Unit palette on the left, canvas in the centre, a **side panel** on the right, movable equipment windows, and case data in a panel below. The reasons are in [`UI_STUDY.md`](UI_STUDY.md).
 
 ## Colour
 | Role | Token | Value |
@@ -71,6 +71,7 @@ Wide windows (from 1080 px), T170:
 - **Run** keeps the flowsheet open and shows the results in the bottom panel (T161); in an assignment it opens Results, where the answers are checked.
 - Double click opens the settings window, right click a menu (T169). Both follow the soft-black header and orange accent. The window never blocks the flowsheet and applies changes at once.
 - The feed window (T1552) opens directly to one table. Row headers name each input, compact unit selectors sit beside quantities, and calculated values use muted grey. The component search occupies the last row. The table scrolls within the window on a phone.
+- Equipment windows (T1553) open on **Inputs**. Put solve specifications first, below the drawing with its streams (`flowsheet/window/`, D1005), and the main results in muted grey below them. The line at the bottom names what is missing, with a sign beside the colour. Give each mutually exclusive specification its own field. Use a full-width row for compound controls, such as reaction and performance data. All results and profiles are the second section; optional sizing, cost, tag, hints and drawing the third. No window has more than three.
 - Phones (below 640 px wide, or on their side below 480 px high; T172): one top bar (file, name and state, undo, run, More), the
   views at the foot, and the drawing tools above them. A selected unit or stream replaces those tools with its own: settings,
   results, delete, menu. Settings fill the screen; what the ribbon holds is in More. Limits: `usePhone` and `studio.css`.

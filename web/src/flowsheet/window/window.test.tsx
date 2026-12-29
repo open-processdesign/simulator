@@ -7,33 +7,29 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { SettingsTab } from "@/state/SelectionProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { renderWithApp } from "@/test/render";
-import { specGroups } from "../missingInputs";
 import { EquipmentWindow } from "./EquipmentWindow";
-import { OneOf } from "./OneOf";
 
 const doc: Flowsheet = { ...emptyFlowsheet("Window test"),
-  units: [{ id: "FEED-1", type: "feed" }, { id: "H-1", type: "heater", label: "Preheater" }, { id: "PROD-1", type: "product" }],
+  units: [{ id: "FEED-1", type: "feed" }, { id: "H-1", type: "heater", label: "Preheater" }, { id: "PROD-1", type: "product" }, { id: "P-1", type: "pump" }],
   streams: [{ id: "S1", from: { unit: "FEED-1", port: "out" }, to: { unit: "H-1", port: "in" } }] };
 
 const close = vi.fn();
-function Open({ issues }: { issues: EngineIssue[] | null }) {
+function Open({ issues, id = "H-1" }: { issues: EngineIssue[] | null; id?: string }) {
   const { doc } = useFlowsheet();
   const { settings } = useSelection();
   const [tab, setTab] = useState<SettingsTab>();
-  const unit = doc.units.find((u) => u.id === "H-1") as Unit;
+  const unit = doc.units.find((u) => u.id === id) as Unit;
   return <>
-    <EquipmentWindow unit={unit} issues={issues} tab={tab} onTab={setTab} onClose={close}
-      inputs={specGroups(unit).map((g) => <OneOf key={g.key} unit={unit} group={g} results={null} />)}
-      more={<label>Extra<input data-field="extra" /></label>} />
+    <EquipmentWindow unit={unit} issues={issues} tab={tab} onTab={setTab} onClose={close} />
     <pre data-testid="probe">{JSON.stringify({ specs: unit.specs, streams: doc.streams, settings })}</pre>
   </>;
 }
 const observed = () => JSON.parse(screen.getByTestId("probe").textContent!);
-const dialog = () => within(screen.getByRole("dialog", { name: "Settings of H-1" }));
+const dialog = () => within(screen.getByRole("dialog"));
 const field = (name: string) => dialog().getByRole("textbox", { name });
 const enter = (name: string, value: string) => { fireEvent.change(field(name), { target: { value } }); fireEvent.blur(field(name)); };
-const error = (code: string, params: Record<string, unknown>): EngineIssue =>
-  ({ code, severity: "error", target: { kind: "unit", id: "H-1" }, message_key: `issues.${code}`, params } as unknown as EngineIssue);
+const error = (code: string, params: Record<string, unknown>, id = "H-1"): EngineIssue =>
+  ({ code, severity: "error", target: { kind: "unit", id }, message_key: `issues.${code}`, params } as unknown as EngineIssue);
 
 describe("frame of the input windows (T1454)", () => {
   it("names the unit and its type and says in words what is missing", () => {
@@ -67,10 +63,10 @@ describe("frame of the input windows (T1454)", () => {
     fireEvent.click(within(dialog().getByRole("status")).getByRole("button"));
     expect(field("Temperature")).toHaveFocus();
     view.unmount();
-    renderWithApp(<Open issues={[error("missing_spec", { spec: "extra" })]} />, doc);
+    renderWithApp(<Open id="P-1" issues={[error("missing_spec", { spec: "shaft_design_factor" }, "P-1")]} />, doc);
     fireEvent.click(within(dialog().getByRole("status")).getByRole("button"));
     expect(dialog().getByRole("tab", { selected: true })).toHaveTextContent("Sizing and more");
-    expect(field("Extra")).toHaveFocus();
+    expect(document.activeElement).toHaveAttribute("data-field", "shaft_design_factor");
   });
 
   it("names a free port, turns pages with the arrow keys and closes with Escape", () => {

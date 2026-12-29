@@ -3082,8 +3082,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers: none in Module 9.
 
 ## 2026-12-29 · T1454 · Claude (Duet)
-- Common frame of the input windows in `web/src/flowsheet/window/` (D1005), with tests: what is missing in words, one of several inputs, streams on the drawing, going from the line to the field. No calculation changed.
-- Next / blockers: connect it in `SettingsWindow.tsx` when T1553 (ChatGPT) is on `main`; until then no user sees it.
+- Common frame of the input windows in `web/src/flowsheet/window/` (D1005), with tests: what is missing in words, one of several inputs, streams on the drawing, going from the line to the field. No calculation changed. Every unit, feeds and products included, opens in it.
+- Next / blockers: T1455, the fluid equipment.
 
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
@@ -3667,6 +3667,21 @@ A fold at every calculation step shows the range of use with its source, what el
   relevant cost coverage and browser brief, progress, comparison and project
   controls still open. See docs/GENERAL_DESIGN.md.
 
+## 2026-12-29 - Ribbon specification first pass - ChatGPT
+
+- Mapped the spec at `e0bf854` in docs/RIBBON_MAP.md. Across 25 packages,
+  1 exists, 21 are partial and 3 are missing. No package is wholly in
+  progress, blocked or out of scope. T1552/T1553 own input work that
+  contributes to R06/R08/R14.
+- Added 15 follow-up rows, T1560–T1574, behind the input windows. D997
+  records scope, ordering, validation rules and maintainer choices.
+- Inspected all 13 V cases against the test sources: 9 have partial
+  coverage and 4 have no direct test. Verified the Python import points
+  to this worktree. No application code, templates or tests changed.
+  No simulations, pytest or browser tests ran in this document pass.
+- Next / blockers - Land T1552 and T1553, then start T1560. Step/Resume
+  needs true solver checkpoints, and V13 needs an independent trial.
+  The maintainer handles Git and GitHub operations.
 ## 2026-12-29 - T1552, feed input window - ChatGPT
 
 - D996 records the stream-state transfer, explicit normalisation, numeric
@@ -3687,3 +3702,34 @@ A fold at every calculation step shows the range of use with its source, what el
   window in Turkish, and adjusted its height, the calculated figures, the
   position of the search results and the units of the English set.
 - Next / blockers - the windows of the other equipment (T1553).
+
+## 2026-12-29 - T1553, equipment input windows - ChatGPT
+
+- D998 puts solve inputs on the first tab, open connection rows below them,
+  and current results last. Entering an alternative replaces the old value in
+  one edit. Required blanks show what is missing. Sizing and rating holds the
+  optional design editors, available profiles and engine equipment cost.
+  Equipment drawing retains the symbol controls.
+- Exercised all 64 catalogue types across pressure, mixing, thermal, separation,
+  reaction, solids and the remaining models. Conditional model specifications
+  stay with their modes. Rated machines and other models whose curves are
+  solve inputs retain those data on the first tab. Heat exchanger geometry is
+  under Sizing and rating. The operating U and area pair is editable on Inputs.
+  Component search is available in the equipment that needs components.
+- The local ethanol–water shortcut case converged in under 2 s with a
+  111457.5 Pa pump discharge and a 343.15 K heater outlet. Molar flow closed
+  to 277.77778 mol/s.
+  The engine warned about missing binary parameters, the liquid-water heat
+  correction and two liquid phases. The more demanding 12-stage trial ran
+  beyond two minutes and was stopped. The workflow result is not validated.
+- TypeScript, 156 focused Vitest tests, production build and budget passed.
+  Gzipped startup and largest measured locale were 418/420 kB and 177/180 kB.
+  Playwright discovered the browser test. Saved templates were not edited.
+- Claude ran the browser tests with the real engine (11 passed) and gave the
+  condenser temperature of a column its unit. The distillate of the test case
+  is purer than the azeotrope, which the shortcut method does not see. With a
+  water recovery of 0.98 the method finds no minimum reflux (Peng-Robinson
+  without a binary parameter).
+- Next / blockers - the second round belongs to Claude Duet (T1454 on).
+  T1554 records the missing specification modes from the supplied examples
+  and the remaining comparison work.

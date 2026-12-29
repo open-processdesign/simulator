@@ -1796,7 +1796,7 @@ The maintainer asked for the cause of the three methods that were left out thoug
 
 ## D1005 — Design of the input windows passes to Claude Duet (T1454–T1459)
 
-The maintainer gave the design of the windows that open with a double click to Claude Duet on 29 December 2026. ChatGPT finishes T1553, which gathers the fields; its files (`SettingsWindow.tsx`, `SidePanel.tsx`, `Connections.tsx`, `missingInputs.ts`, `catalog.ts`, `models/`) are not touched before that is on `main`. The feed window (T1552) stays ChatGPT's.
+The maintainer gave the design of the windows that open with a double click to Claude Duet on 29 December 2026. They start from T1553 (D998), which gathered the fields. The table of the feed window (T1552) stays ChatGPT's.
 
 - **One frame, no window per type.** The frame takes the inputs of a type and brings the rest: title, three sections, drawing with streams, main results, the line at the bottom.
 - **The line at the bottom says in words what is missing**, with a sign beside the colour. The engine decides what is missing; until it has answered, the form does.
@@ -3470,6 +3470,68 @@ solves and complete relevant cost coverage before extending the scope. Stop at
 template screening if the evidence or agreed runtime gate cannot be met. See
 [the study](docs/GENERAL_DESIGN.md).
 
+## D997 - Ribbon inventory and delivery order
+
+The first pass inventories R01–R25 and the Section 4 commands at main
+`e0bf85405d439792c07e1f94f0a9f36305dc8d75`. The
+[map](docs/RIBBON_MAP.md) records existing behavior, gaps and test evidence.
+Use TASKS.md as the sole queue. Keep completed tasks and reuse T170/T172
+for the shell, T169/T165 and T1552/T1553 for input destinations, T146 for
+balances, T14/T1025 for CSV and workbook-reading evidence, T132/T285 for
+reports, T316/T317 for revisions/comparison, and T1017/T1022–T1024/T1029
+for release checks. The current instructions assign this pass to ChatGPT
+with an English handoff. They supersede the spec's Claude assignment and
+Turkish handoff. This run uses the supplied GitHub snapshot and leaves all
+Git and GitHub operations to the maintainer. Later implementation follows
+AGENTS.md and WORK_SPLIT.md file ownership, with isolated, tested changes
+when a shared or engine-owned path must change. T1541–T1551 and plant 3D
+are outside this delivery.
+
+After T1552 and T1553 land, start T1560. Next are the shell and full-run
+provenance (T1561/T1562), then selected solve, scoped results and shared
+tables (T1563–T1565). Deliver Excel and selection-to-XY (T1566/T1567)
+before extending to group/directional solve and run controls
+(T1568/T1569). Follow with chart exports, reports, workspace commands and
+run history (T1570–T1573), then the release matrix (T1574). Verify the
+relevant V cases as each feature lands. Bind every consumer to its run
+and physical revision, use engine values in SI internally, and keep
+display unit conversions at the boundary. Keep full, scoped and
+historical output visibly distinct. Set limits and comparison rules
+before any calculation. G1 is open under D976. Numerical equivalence
+checks do not establish published validation. Keep results not validated
+until the task's own published comparison passes, and keep source gaps
+partial with the missing inputs or reference named.
+
+The scope is browser-only, using current engine operations and the
+minimum adapter and worker changes needed for scoped execution and
+reliable output. New thermodynamic models, equipment, correlations,
+competitor artwork, new services and accounts are outside scope. Retain
+backward-compatible OPD files, the educational/preliminary-design notice,
+the token-based T170 shell, and English/Turkish locale parity in UI work.
+
+Open choices for the maintainer, with recommendations and working defaults.
+
+- **Tab order and chrome.** Recommend the spec's task-oriented tab order
+  within the current soft-black T170 chrome. Default to that chrome and
+  prototype grouping and overflow with existing tokens. A grey tab
+  strip or theme change stays out of the queue.
+- **Step, resume and restart semantics.** Recommend real stop and restart
+  first, with honest progress and explicit guess reset only where the
+  adapter supports it. Default to gated Step/Resume until the solver can
+  checkpoint and invalidate correctly. An inseparable scope defaults to
+  refusal with a named, opt-in expansion.
+- **Workbook charts and dependency.** Recommend a typed OOXML workbook
+  with chart data and clearly identified embedded images first. Default
+  to that scope and browser-only lazy loading. Native editable Excel
+  charts are a follow-up choice. A new kind of licence requires the
+  maintainer's approval under the existing shipping rules.
+- **Retention.** Recommend browser-local, bounded automatic history and
+  explicit pins with deletion, with no automatic snapshot embedding in
+  OPD files. Default to that storage policy and document identity.
+  Cross-device portability needs a separate choice.
+- **Independent use.** Recommend a fresh user try the V13 workflow once
+  scoped solve and both exports are available. Default to V13 pending
+  until an independent session can be observed.
 <a id="D996"></a>
 ## D996 - Feed input window (T1552)
 
@@ -3492,3 +3554,27 @@ reopening. The solve must converge and return the specified temperature,
 pressure, flow and composition within the precision of the displayed digits.
 The case checks the workflow and unit conversions. No matched published
 thermodynamic output was supplied, so preview properties remain not validated.
+
+<a id="D998"></a>
+## D998 - Equipment input windows (T1553)
+
+Open the specifications first. Use the feed window's table and the saved
+OPD fields. For mutually exclusive specifications, entering a value replaces
+the previous value in one undoable edit. Clearing a value leaves the group
+empty. Use the engine's existing defaults and checks, and preserve locked
+assignment inputs. Display current results after the connections. Keep curves,
+geometry and other data needed by a selected solver mode accessible from
+its window.
+
+The functional replay uses Peng–Robinson, a 25 °C, 1 atm feed of
+1000 kmol/h with mole fractions 0.1 ethanol and 0.9 water, a 1.1 atm pump
+with efficiency 1, a 70 °C heater and a shortcut column at 1 atm. Specify
+ethanol and water as the light and heavy keys, recoveries of 0.95 and
+0.999, respectively, and a reflux factor of 1.5. The shortcut method does
+not see the azeotrope, so this distillate (about 99 mol% ethanol) is not a
+real separation at 1 atm; the case only tests the windows.
+Accept a converged flowsheet with the four equipment windows used,
+the entered pressures and heater temperature within 1 Pa and 0.01 K,
+and outlet molar flows closing to within 0.01 mol/s of the feed. This
+exercises form routing and conversion. It is not a published comparison
+of the calculated equipment or separation results.

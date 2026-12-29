@@ -6,6 +6,7 @@
     "or": ["or", "ya da"],
     "unconnected": ["Not connected: {{port}}", "Bağlı değil: {{port}}"],
     "more": ["and {{count}} more", "ve {{count}} eksik daha"],
+    "one_spec": ["Enter only one of the following.", "Aşağıdakilerden yalnızca birini girin."],
     "one_of": ["enter only one", "yalnız birini girin"],
     "at_most_one": ["enter only one, or none", "yalnız birini girin ya da boş bırakın"],
     "calculated": ["Calculated", "Hesaplanan"],
@@ -3604,9 +3605,6 @@
       "water_permeability": ["Membrane", "Membran"],
       "adsorption_end": ["End of adsorption", "Adsorpsiyonun sonu"],
       "adsorbent_mass": ["Bed", "Yatak"]
-    },
-    "none_label": {
-      "bed_thermal": ["Adiabatic", "Adyabatik"]
     },
     "categories": {
       "solids": ["Solids", "Katılar"]

@@ -1,15 +1,16 @@
 import type { MouseEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { EllipsisVertical, ListChecks, Maximize, Maximize2, Plus, Settings2, TableProperties, Target, Trash2, X, type LucideIcon } from "lucide-react";
+import { commands, type Objects } from "@/lib/commands";
 import type { CanvasActions } from "@/state/canvas";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { Selection } from "@/state/SelectionProvider";
 
-function Tool({ icon: Icon, label, pressed, disabled, onClick }: {
-  icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; onClick: (e: MouseEvent) => void;
+function Tool({ icon: Icon, label, pressed, disabled, onClick, title, "aria-description": reason }: {
+  icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; title?: string; "aria-description"?: string; onClick: (e: MouseEvent) => void;
 }) {
   return (
-    <button type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
+    <button type="button" aria-pressed={pressed} aria-description={reason} disabled={disabled} title={title} onClick={onClick}>
       <Icon aria-hidden className="size-5" /><span>{label}</span>
     </button>
   );
@@ -19,10 +20,10 @@ function Tool({ icon: Icon, label, pressed, disabled, onClick }: {
  * Tools under the drawing on a phone (T172). While a unit or a stream is selected they are the ones for it,
  * since a finger has neither a double click nor a right button.
  */
-export function PhoneTools({ selection, actions, results, readOnly, table, goal, focus, find, onAdd, onTable, onGoal, onMenu, onClear }: {
+export function PhoneTools({ selection, bind, target, readOnly, table, goal, focus, find, onAdd, onTable, onGoal, onMenu, onClear }: {
   selection: Selection;
-  actions: () => CanvasActions;
-  results: boolean;
+  bind: CanvasActions["bind"];
+  target: Objects;
   readOnly: boolean;
   table: boolean;
   goal: boolean;
@@ -46,9 +47,9 @@ export function PhoneTools({ selection, actions, results, readOnly, table, goal,
           <strong className="num block truncate text-sm">{selection.id}</strong>
           <span className="block truncate text-[11px] text-muted">{unit ? unit.label || t(`units.${unit.type}`) : t("phone.stream")}</span>
         </p>
-        <Tool icon={Settings2} label={t("phone.settings")} onClick={() => actions().settings()} />
-        <Tool icon={ListChecks} label={t("steps.results")} disabled={!results} onClick={() => actions().results()} />
-        <Tool icon={Trash2} label={t("menu.delete")} disabled={readOnly} onClick={() => actions().remove()} />
+        <Tool icon={Settings2} {...bind(commands.settings, target)} label={t("phone.settings")} />
+        <Tool icon={ListChecks} {...bind(commands.results, target)} label={t("steps.results")} />
+        <Tool icon={Trash2} {...bind(commands.remove, target)} />
         <Tool icon={EllipsisVertical} label={t("phone.more")} onClick={onMenu} />
       </div>
     );
@@ -59,8 +60,8 @@ export function PhoneTools({ selection, actions, results, readOnly, table, goal,
       {!focus && goal && <Tool icon={Target} label={t("phone.goal")} onClick={onGoal} />}
       {!focus && doc.units.length > 0 && <Tool icon={TableProperties} label={t("phone.table")} pressed={table} onClick={onTable} />}
       {!focus && find}
-      <Tool icon={Maximize} label={t("phone.fit")} onClick={() => actions().fit()} />
-      <Tool icon={focus ? X : Maximize2} label={focus ? t("studio.close") : t("phone.focus")} pressed={focus} onClick={() => actions().toggleFocus()} />
+      <Tool icon={Maximize} {...bind(commands.fit, undefined)} label={t("phone.fit")} />
+      <Tool icon={focus ? X : Maximize2} {...bind(commands.focus, undefined)} label={focus ? t("studio.close") : t("phone.focus")} pressed={focus} />
     </div>
   );
 }

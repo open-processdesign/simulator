@@ -20,13 +20,16 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useCanvas } from "@/state/canvas";
 import { WorkflowNav } from "@/components/WorkflowNav";
 import { useCompact, usePhone } from "@/lib/useCompact";
-import { commandKey } from "@/lib/shortcuts";
+import { commands, executeCommand } from "@/lib/commands";
+import { matchesCommandKey } from "@/lib/shortcuts";
+import { CommandStatus } from "@/components/CommandStatus";
 import { ViewGuard } from "@/components/CrashScreen";
 
 export function App() {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
-  const { readOnly: shared, doc, undo, redo } = useFlowsheet();
+  const documentState = useFlowsheet();
+  const { readOnly: shared, doc } = documentState;
   const compact = useCompact();
   const phone = usePhone();
   const { focus } = useCanvas();
@@ -44,19 +47,19 @@ export function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const key = commandKey(e);
-      const step = key === "y" || (key === "z" && e.shiftKey) ? redo : key === "z" ? undo : null;
-      if (!step) return;
+      const command = [commands.undo, commands.redo].find((candidate) => matchesCommandKey(candidate, e));
+      if (!command) return;
       e.preventDefault();
-      step();
+      executeCommand(command, documentState, undefined);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  }, [documentState]);
 
   return (
     <div className="app-shell flex h-full flex-col" data-view={step} data-phone={phone}>
       {phone ? !focus && <PhoneBar step={step} /> : <><TopBar /><CommandBar step={step} onStepChange={setStep} /></>}
+      <CommandStatus />
       <ShareBanner />
       <AssignmentBanner />
       <div className="app-body flex min-h-0 flex-1">

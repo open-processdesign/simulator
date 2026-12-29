@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "选中的对象已不在此文档中。",
+  "This document is read-only.": "此文档为只读。",
+  "The flowsheet clipboard is empty.": "流程图剪贴板为空。",
+  "There is no edit in that direction.": "该方向没有可用的编辑记录。",
+  "No current results are available.": "没有可用的当前结果。",
+  "There is no missing input to open.": "没有可打开的缺失输入。",
   "Choose automatically": "自动选择",
   "Enter only one of the following.": "请只填写以下一项。",
   "Sizing and rating": "尺寸设计与性能校核",

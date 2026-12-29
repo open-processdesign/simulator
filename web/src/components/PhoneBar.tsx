@@ -4,26 +4,24 @@ import { useTranslation } from "react-i18next";
 import { ClipboardList, ClipboardPaste, Download, EllipsisVertical, FileText, FileType, Grid3x3, Network, Redo2, StepForward, Tag, Undo2, X, type LucideIcon } from "lucide-react";
 import { useEngine } from "@/engine/EngineProvider";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
-import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
 import { RunButton } from "@/results/RunButton";
 import { useCanvas } from "@/state/canvas";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { useSelection } from "@/state/SelectionProvider";
-import { OVERLAYS, setWorkspace, useWorkspace } from "@/state/workspace";
+import { OVERLAYS, useWorkspace } from "@/state/workspace";
+import { commandButton, commands } from "@/lib/commands";
+import { useOutputCommands } from "./useOutputCommands";
 import type { Step } from "@/steps";
 import { FileMenu, ProcessName } from "./FileMenu";
 import { OVERLAY_ICON } from "./overlayIcons";
-import { goToNextInput, nextInput } from "./nextInput";
 import { OfflineInfo } from "./OfflineInfo";
 import { LanguageSelect, UnitSetSelect } from "./Preferences";
-import { useExports } from "./useExports";
 import { useRunState } from "./useRunState";
 
 /** Top bar of a phone (T172): file · name and state · undo · run · everything else. */
 export function PhoneBar({ step }: { step: Step }) {
   const { t } = useTranslation();
-  const { undo, canUndo, readOnly } = useFlowsheet();
+  const undo = commandButton(commands.undo, useFlowsheet(), undefined);
   const { status } = useEngine();
   const state = useRunState();
   const [more, setMore] = useState(false);
@@ -40,7 +38,7 @@ export function PhoneBar({ step }: { step: Step }) {
           </span>
         </p>
       </div>
-      <button type="button" className={button} aria-label={t("studio.undo")} disabled={readOnly || !canUndo} onClick={undo}><Undo2 aria-hidden className="size-5" /></button>
+      <button type="button" className={button} aria-label={undo.label} aria-description={undo["aria-description"]} disabled={undo.disabled} title={undo.title} onClick={undo.onClick}><Undo2 aria-hidden className="size-5" /></button>
       <RunButton iconOnly tour="run" />
       <button type="button" className={button} aria-label={t("phone.more")} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}>
         <EllipsisVertical aria-hidden className="size-5" />
@@ -50,11 +48,11 @@ export function PhoneBar({ step }: { step: Step }) {
   );
 }
 
-function Row({ icon: Icon, label, pressed, disabled, onClick }: {
-  icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; onClick: () => void;
+function Row({ icon: Icon, label, pressed, disabled, title, onClick, "aria-description": reason }: {
+  icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; title?: string; "aria-description"?: string; onClick: () => void;
 }) {
   return (
-    <button type="button" aria-pressed={pressed} disabled={disabled} onClick={onClick}
+    <button type="button" aria-pressed={pressed} aria-description={reason} disabled={disabled} title={disabled ? title : undefined} onClick={onClick}
       className={cn("flex min-h-11 items-center gap-2.5 rounded-md border px-3 text-left text-sm disabled:opacity-45",
         pressed ? "border-accent bg-accent-soft" : "border-border")}>
       <Icon aria-hidden className={cn("size-[18px] shrink-0", pressed ? "text-accent-strong" : "text-muted")} />{label}
@@ -74,16 +72,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** What the ribbon and the title bar hold on a larger screen. */
 function MoreSheet({ step, onClose }: { step: Step; onClose: () => void }) {
   const { t } = useTranslation();
-  const { doc, redo, canRedo, readOnly: shared } = useFlowsheet();
-  const readOnly = shared || !!doc.assignment;
-  const { setSelection } = useSelection();
+  const redo = commandButton(commands.redo, useFlowsheet(), undefined);
   const { actions } = useCanvas();
   const workspace = useWorkspace();
-  const exports = useExports();
-  const next = nextInput(doc, useIssues(doc));
+  const output = useOutputCommands();
   const root = useRef<HTMLDivElement>(null);
   const canvas = step === "flowsheet" ? actions : null;
-  const act = (run?: () => void) => () => { onClose(); run?.(); };
+  const act = (button: ReturnType<typeof commandButton>) => ({ ...button, onClick: () => { onClose(); button.onClick(); } });
 
   useEffect(() => { root.current?.focus(); }, []);
 
@@ -98,28 +93,28 @@ function MoreSheet({ step, onClose }: { step: Step; onClose: () => void }) {
         </header>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
           <Section title={t("studio.edit")}>
-            <Row icon={StepForward} label={t("command.next")} disabled={!next} onClick={act(() => next && goToNextInput(next, setSelection))} />
-            <Row icon={Redo2} label={t("studio.redo")} disabled={shared || !canRedo} onClick={act(redo)} />
+            <Row icon={StepForward} {...act(output(commands.next))} />
+            <Row icon={Redo2} {...act(redo)} />
             {canvas && <>
-              <Row icon={ClipboardPaste} label={t("menu.paste")} disabled={readOnly || !canvas.canPaste} onClick={act(canvas.paste)} />
-              <Row icon={Network} label={t("studio.arrange")} disabled={readOnly || !doc.units.length} onClick={act(canvas.arrange)} />
+              <Row icon={ClipboardPaste} {...act(canvas.bind(commands.paste, undefined))} />
+              <Row icon={Network} {...act(canvas.bind(commands.arrange, undefined))} />
             </>}
           </Section>
           {canvas && <Section title={t("command.show")}>
             {OVERLAYS.map((o) => {
               const on = workspace.overlays.includes(o);
               return <Row key={o} icon={OVERLAY_ICON[o]} label={t(`flowsheet.specs.${o}`)} pressed={on}
-                onClick={() => setWorkspace({ overlays: OVERLAYS.filter((x) => (x === o ? !on : workspace.overlays.includes(x))) })} />;
+                onClick={commandButton(commands.overlay, undefined, o).onClick} />;
             })}
-            <Row icon={Tag} label={t("command.names")} pressed={workspace.names} onClick={() => setWorkspace({ names: !workspace.names })} />
-            <Row icon={Grid3x3} label={t("command.grid")} pressed={workspace.grid} onClick={() => setWorkspace({ grid: !workspace.grid })} />
+            <Row icon={Tag} {...commandButton(commands.names, undefined, undefined)} pressed={workspace.names} />
+            <Row icon={Grid3x3} {...commandButton(commands.grid, undefined, undefined)} pressed={workspace.grid} />
             <div className="flex min-h-11 items-center rounded-md border border-border px-1"><SymbolMenu /></div>
           </Section>}
           <Section title={t("command.report")}>
-            <Row icon={FileText} label="PDF" disabled={!exports} onClick={act(() => exports?.report("pdf"))} />
-            <Row icon={FileType} label="Word" disabled={!exports} onClick={act(() => exports?.report("docx"))} />
-            <Row icon={ClipboardList} label={t("datasheet.button")} disabled={!exports} onClick={act(() => exports?.datasheets())} />
-            <Row icon={Download} label="CSV" disabled={!exports} onClick={act(() => exports?.csv())} />
+            <Row icon={FileText} {...act(output(commands.pdf))} label="PDF" />
+            <Row icon={FileType} {...act(output(commands.word))} label="Word" />
+            <Row icon={ClipboardList} {...act(output(commands.datasheets))} />
+            <Row icon={Download} {...act(output(commands.csv))} label="CSV" />
           </Section>
           <Section title={t("phone.preferences")}>
             <label className="flex flex-col gap-1 text-xs text-muted">{t("shell.units")}

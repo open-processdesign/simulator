@@ -11,7 +11,7 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | ID | State | Evidence at base | Remaining difference | Task |
 | --- | --- | --- | --- | --- |
 | R01 | exists | This inventory, baseline code and tests | Inventory delivered by this pass. | D997 |
-| R02 | partial | `components/CommandBar.tsx`, `flowsheet/FlowsheetPage.tsx`, `components/PhoneBar.tsx`; `flowsheet/workspace.test.tsx` | Canvas callbacks are shared in places. Unify IDs, executors, availability, disabled reasons and target revalidation across all surfaces. | T1560 |
+| R02 | done for the existing workspace shell | `web/src/lib/commands.ts`, `flowsheet/commands.test.tsx` | The ribbon, context menus, phone tools and keyboard use the same executors and live guards. A refusal is announced in the workspace live region. | T1560 |
 | R03 | partial | T170/T172; `CommandBar.tsx`, `PhoneBar.tsx`, `web/src/studio.css`; `flowsheet/phone.test.tsx` | Home/View/selection on canvas, Home elsewhere, a scroll arrow on desktop and More on phones. Add workspace-wide tabs, group overflow and fixed access to Run and Next Input across widths. | T1561 |
 | R04 | partial | T161/T170; `CommandBar.tsx`, `results/RunButton.tsx`; `workspace.test.tsx` | Streams, Units and Messages open the dock, and report formats have shortcuts. Add the seven-action wide route with Selected Run, Chart and Excel wired when ready, with reasons when unavailable. | T1561, T1563, T1566, T1567 |
 | R05 | partial | `state/RunProvider.tsx`, `state/Documents.tsx`; `web/e2e/simulation.spec.ts`, `state/Documents.test.tsx` | Whole-document input fingerprint with one live run per mounted document. Add run identity, dependency-based invalidation and revision-checked publication, keeping the previous success available as history on failure. | T1562 |
@@ -32,13 +32,28 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R20 | partial | T285; `results/DesignReport.tsx`, `report/parts.ts`; `report/report.test.ts` | Available sections can be toggled in fixed order. Add reorderable templates and preview bound to a selected revision, with refresh when it changes. | T1571 |
 | R21 | partial | T132/T281–T285; `report/export.ts`, `report/render.ts`, `results/DocumentsSection.tsx`; `report/report.test.ts`, `report/datasheet.test.ts` | PDF via print, Word, drawing and datasheets already work. Bind preview/print/files/sheets to shared selection and charts, with pagination and wide-table verification. | T1571 |
 | R22 | partial | T169/T170/T171/T271/T280/T1020/T1021; `components/FileMenu.tsx`, `NavPane.tsx`, `analysis/AnalysisPage.tsx` | Reuse current destinations. Fill concrete file/drawing/layout and help gaps listed below while keeping links available across views. | T1561, T1572 |
-| R23 | partial | T169/T170; `flowsheet/QuickFind.tsx`, `FlowsheetPage.tsx`, `components/TopBar.tsx`; `flowsheet/workspace.test.tsx` | Canvas find, context menus and fixed quick access exist. Share registry guards, add bilingual command search and pin/unpin/reset preferences and reconcile keys. | T1560, T1572 |
+| R23 | partial | T169/T170; `flowsheet/QuickFind.tsx`, `components/TopBar.tsx`, `web/src/lib/commands.ts` | Canvas find and fixed quick access use the shared command keys and executors. Bilingual workspace search and pin/unpin/reset preferences remain in T1572. | T1560, T1572 |
 | R24 | partial | T316/T317; `state/revisions.ts`, `analysis/Revisions.tsx`, `ProcessComparison.tsx`; `analysis/revisions.test.tsx`, `compare.test.tsx` | Input revisions are keyed by process name and strip results. Add document-scoped run history and pins with stable identity, compatible A/B and delta/percent differences, and zero-reference handling. | T1573 |
 | R25 | partial | T1017/T1022–T1024/T1029; `web/e2e/accessibility.spec.ts`, `large.spec.ts`, `views.spec.ts`, `web/src/opd/upgrade.test.ts` | Add the ribbon-specific release matrix and same-device performance measurements, with independent use recorded or pending. Keep feature checks with their owning tasks. | T1574 and V owners below |
 
 Totals for R01–R25 in state order are **1 exists / 21 partial / 0 in progress / 3 missing / 0 blocked / 0 out of scope**. T1552/T1553 advance the input portions of R06/R08/R14, leaving the ribbon packages partial.
 
 ## Section 4 commands
+
+T1560 registers the existing shell routes with stable IDs in
+`web/src/lib/commands.ts`. It covers edit and history actions, selection
+windows, grouping, canvas menu insertion and notes, view controls, Quick Find,
+Save, Next Input, the result dock and quick report exports. The existing shortcut hints
+and keyboard bindings use the same entries.
+The object reference captured at menu opening is resolved against the current
+document at execution.
+
+T1561 can use the registry to add routes to the existing editors and results
+when their capabilities are available. The existing Run control lives in the
+Results module and retains its current entry point until T1562 adds preflight.
+File lifecycle, remaining discovery and editor-internal actions retain their
+existing controls. T1572 owns the file and workspace command expansion.
+The report preview and other result routes land with their own tasks.
 
 An existing destination can satisfy a command even when it lives outside the ribbon. T1561 covers routing to existing destinations. IDs in this table identify additional behavior.
 

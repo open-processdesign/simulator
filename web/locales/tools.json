@@ -4913,5 +4913,13 @@
   "automatic_method": {
     "label": ["Automatic", "Otomatik"],
     "choose": ["Choose automatically", "Otomatik seç"]
+  },
+  "command_status": {
+    "gone": ["The selected object is no longer in this document.", "Seçilen nesne artık bu belgede yok."],
+    "read_only": ["This document is read-only.", "Bu belge salt okunur."],
+    "clipboard": ["The flowsheet clipboard is empty.", "Akım şeması panosu boş."],
+    "history": ["There is no edit in that direction.", "Bu yönde düzenleme yok."],
+    "results": ["No current results are available.", "Güncel sonuç yok."],
+    "input": ["There is no missing input to open.", "Açılacak eksik girdi yok."]
   }
 }

@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "Objek yang dipilih sudah tidak ada dalam dokumen ini.",
+  "This document is read-only.": "Dokumen ini hanya dapat dibaca.",
+  "The flowsheet clipboard is empty.": "Papan klip diagram alir kosong.",
+  "There is no edit in that direction.": "Tidak ada suntingan ke arah itu.",
+  "No current results are available.": "Tidak ada hasil terkini.",
+  "There is no missing input to open.": "Tidak ada masukan yang belum diisi untuk dibuka.",
   "Choose automatically": "Pilih secara otomatis",
   "Enter only one of the following.": "Masukkan hanya satu nilai berikut.",
   "Sizing and rating": "Penentuan ukuran dan evaluasi kinerja",

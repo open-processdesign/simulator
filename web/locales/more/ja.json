@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "選択したオブジェクトはこの文書に存在しません。",
+  "This document is read-only.": "この文書は読み取り専用です。",
+  "The flowsheet clipboard is empty.": "フローシートのクリップボードは空です。",
+  "There is no edit in that direction.": "その方向に移動できる編集履歴はありません。",
+  "No current results are available.": "現在の結果はありません。",
+  "There is no missing input to open.": "開くべき未入力項目はありません。",
   "Choose automatically": "自動で選択",
   "Enter only one of the following.": "次の項目のうち1つだけ入力してください。",
   "Sizing and rating": "寸法設計と性能評価",

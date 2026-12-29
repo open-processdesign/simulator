@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "Wybranego obiektu nie ma już w tym dokumencie.",
+  "This document is read-only.": "Ten dokument jest tylko do odczytu.",
+  "The flowsheet clipboard is empty.": "Schowek schematu przepływowego jest pusty.",
+  "There is no edit in that direction.": "Brak zmian w tym kierunku.",
+  "No current results are available.": "Brak aktualnych wyników.",
+  "There is no missing input to open.": "Nie ma brakujących danych do otwarcia.",
   "Choose automatically": "Wybierz automatycznie",
   "Enter only one of the following.": "Wprowadź tylko jedną z poniższych wartości.",
   "Sizing and rating": "Dobór wymiarów i ocena wydajności",

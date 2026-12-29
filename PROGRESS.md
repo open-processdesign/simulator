@@ -3779,3 +3779,21 @@ A fold at every calculation step shows the range of use with its source, what el
   177/180 kB for the measured locale texts. Saved templates and existing
   PR expectations required no changes.
 - Claude ran ten browser tests with the real engine, with save and reopen: passed.
+
+## 2026-12-29 - T1560, shared workspace commands - ChatGPT
+
+- D1051 puts clipboard, deletion, object windows, grouping, context-menu
+  insertion and notes, Save, history, Next Input, view controls, result
+  dock and quick exports through one command executor. Menu targets are
+  checked against the current document. The registry supplies shortcut
+  hints, and the live region announces refused actions. Six new messages
+  are available in all 15 languages.
+- TypeScript and 137 focused Vitest tests passed. Coverage includes one
+  Delete execution per surface, removal after menu open, a layer lock,
+  a read-only document and native editing keys. Production build and
+  gzip budgets passed at 417/420 kB startup and 177/180 kB locale texts.
+- Claude ran the browser tests: 45 of 46 passed, the font test in print fails
+  on the maintainer's PC without this change as well. Ctrl+K works from an
+  input again.
+- Next / blockers - T1561 adds ribbon
+  routes, T1562 owns Run and T1572 expands file and discovery commands.

@@ -3607,3 +3607,19 @@ stream with the entered 298.15 K, 101,325 Pa, 1,000 kmol/h and mole
 fractions 0.1 and 0.9 to the displayed precision. These checks verify
 selection, editing and file compatibility. Calculated properties are
 not validated against a published reference by this task.
+
+## D1051 - Shared workspace command execution
+
+Use stable IDs and translated names in the workspace command registry.
+Each entry declares its shortcut keys, target kind, availability reason
+and executor. The controls retain their existing layout and hand the
+executor target IDs. The canvas keeps the current document and handlers
+available so an open menu can check its original targets again. Execute
+only after the availability check and announce refusals in a polite
+live region. Keep native editing keys in text fields and dialogs.
+Derive existing shortcut hints from the same bindings.
+
+Reuse the current clipboard, history, object windows, view controls and
+export paths. T1561 owns new routes and context capabilities. T1562 owns
+Run preflight and the shared Run route. T1572 owns file lifecycle and
+workspace discovery expansion.

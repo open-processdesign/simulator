@@ -82,7 +82,7 @@ describe("right-click menu and settings window (T169)", () => {
     const user = userEvent.setup();
     renderWithApp(<App />, complete);
     fireEvent.doubleClick(await node("F-1"));
-    const window_ = screen.getByRole("dialog", { name: "Settings of F-1" });
+    const window_ = await screen.findByRole("dialog", { name: "Settings of F-1" });
     expect(within(window_).getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
     expect(within(window_).getByRole("tab", { name: "Sizing and more" })).toBeVisible();
     expect(within(window_).getByDisplayValue("Drum")).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("right-click menu and settings window (T169)", () => {
   it("opens on the inputs when the unit has nothing special", async () => {
     renderWithApp(<App />, doc);
     fireEvent.doubleClick(await node("M-1"));
-    const window_ = screen.getByRole("dialog", { name: "Settings of M-1" });
+    const window_ = await screen.findByRole("dialog", { name: "Settings of M-1" });
     expect(within(window_).getByRole("table", { name: "Inputs" })).toBeVisible();
     expect(within(window_).getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
   });

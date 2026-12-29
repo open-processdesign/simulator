@@ -2,20 +2,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
-import { useIssues } from "@/flowsheet/useIssues";
 import { cn } from "@/lib/utils";
 import { RunButton } from "@/results/RunButton";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
-import { OVERLAYS, type DockTab, setWorkspace, useWorkspace } from "@/state/workspace";
+import { OVERLAYS, useWorkspace } from "@/state/workspace";
 import type { Step } from "@/steps";
 import { useCanvas } from "@/state/canvas";
 import { useCompact } from "@/lib/useCompact";
 import { FileMenu } from "./FileMenu";
 import { WorkflowNav } from "./WorkflowNav";
 import { OVERLAY_ICON } from "./overlayIcons";
-import { useExports } from "./useExports";
-import { goToNextInput, nextInput } from "./nextInput";
+import { useOutputCommands } from "./useOutputCommands";
+import { commandButton, commands } from "@/lib/commands";
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -27,7 +26,7 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Tool({ icon: Icon, label, pressed, iconOnly, ...rest }: {
-  icon: LucideIcon; label: string; iconOnly?: boolean; pressed?: boolean; disabled?: boolean; onClick: () => void; title?: string;
+  icon: LucideIcon; label: string; iconOnly?: boolean; pressed?: boolean; disabled?: boolean; onClick: () => void; title?: string; "aria-description"?: string;
 }) {
   return (
     <button
@@ -57,8 +56,9 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
   const { t, i18n } = useTranslation();
   const { doc, readOnly: shared } = useFlowsheet();
   const readOnly = shared || !!doc.assignment;
-  const { selection, setSelection } = useSelection();
-  const exports = useExports();
+  const { selection } = useSelection();
+  const output = useOutputCommands();
+  const next = output(commands.next);
   const workspace = useWorkspace();
   const compact = useCompact();
   const { actions, focus } = useCanvas();
@@ -87,8 +87,7 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
     return () => { observer.disconnect(); el.removeEventListener("scroll", measure); };
   }, [step, tab, lang, readOnly, focus]);
 
-  const next = nextInput(doc, useIssues(doc));
-  const dock = (dockTab: DockTab) => setWorkspace({ dockTab, dockOpen: true });
+  const target = selection?.kind === "stream" ? [selection] : canvas?.selected ?? [];
   if (focus) return null;
 
   return (
@@ -114,21 +113,20 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
         className="flex h-commandbar shrink-0 items-stretch overflow-x-auto border-b border-border bg-surface [scrollbar-width:none]">
         <Group label={t("command.solve")}>
           <RunButton size="sm" tour="run" />
-          <Tool icon={StepForward} label={t("command.next")} title={t("command.next_help")} disabled={!next}
-            onClick={() => next && goToNextInput(next, setSelection)} />
+          <Tool icon={StepForward} {...next} title={next.disabled ? next.title : t("command.next_help")} />
         </Group>
         {canvas && tab === "home" && (
           <>
             <Group label={t("studio.edit")}>
-              <Tool icon={Copy} label={t("menu.copy")} title="Ctrl+C" disabled={readOnly || !canvas.selected.length} onClick={canvas.copy} />
-              <Tool icon={ClipboardPaste} label={t("menu.paste")} title="Ctrl+V" disabled={readOnly || !canvas.canPaste} onClick={canvas.paste} />
-              <Tool icon={CopyPlus} label={t("menu.duplicate")} title="Ctrl+D" disabled={readOnly || !canvas.selected.length} onClick={canvas.duplicate} />
-              <Tool icon={Trash2} label={t("menu.delete")} title="Delete" disabled={readOnly || (!canvas.selected.length && !selection)} onClick={canvas.remove} />
+              <Tool icon={Copy} {...canvas.bind(commands.copy, canvas.selected)} />
+              <Tool icon={ClipboardPaste} {...canvas.bind(commands.paste, undefined)} />
+              <Tool icon={CopyPlus} {...canvas.bind(commands.duplicate, canvas.selected)} />
+              <Tool icon={Trash2} {...canvas.bind(commands.remove, target)} />
             </Group>
             <Group label={t("steps.results")}>
-              <Tool icon={Waves} label={t("dock.streams")} onClick={() => dock("streams")} />
-              <Tool icon={ListChecks} label={t("dock.units")} onClick={() => dock("units")} />
-              <Tool icon={TriangleAlert} label={t("dock.messages")} onClick={() => dock("messages")} />
+              <Tool icon={Waves} {...commandButton(commands.streams, undefined, undefined)} />
+              <Tool icon={ListChecks} {...commandButton(commands.units, undefined, undefined)} />
+              <Tool icon={TriangleAlert} {...commandButton(commands.messages, undefined, undefined)} />
             </Group>
           </>
         )}
@@ -139,49 +137,49 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
                 const on = workspace.overlays.includes(o);
                 return (
                   <Tool key={o} icon={OVERLAY_ICON[o]} label={t(`flowsheet.specs.${o}`)} pressed={on}
-                    onClick={() => setWorkspace({ overlays: OVERLAYS.filter((x) => (x === o ? !on : workspace.overlays.includes(x))) })} />
+                    onClick={commandButton(commands.overlay, undefined, o).onClick} />
                 );
               })}
-              <Tool icon={Tag} label={t("command.names")} pressed={workspace.names} onClick={() => setWorkspace({ names: !workspace.names })} />
+              <Tool icon={Tag} {...commandButton(commands.names, undefined, undefined)} pressed={workspace.names} />
               <SymbolMenu />
             </Group>
             <Group label={t("ribbon.drawing")}>
-              <Tool icon={Grid3x3} label={t("command.grid")} pressed={workspace.grid} onClick={() => setWorkspace({ grid: !workspace.grid })} />
-              <Tool icon={Magnet} iconOnly label={t("studio.snap")} pressed={workspace.snap} onClick={() => setWorkspace({ snap: !workspace.snap })} />
-              <Tool icon={Map} iconOnly label={t("studio.map")} pressed={workspace.map} onClick={() => setWorkspace({ map: !workspace.map })} />
-              <Tool icon={Network} iconOnly label={t("studio.arrange")} disabled={readOnly || !doc.units.length} onClick={canvas.arrange} />
-              <Tool icon={Expand} iconOnly label={t("studio.fit")} onClick={canvas.fit} />
+              <Tool icon={Grid3x3} {...commandButton(commands.grid, undefined, undefined)} pressed={workspace.grid} />
+              <Tool icon={Magnet} iconOnly {...commandButton(commands.snap, undefined, undefined)} pressed={workspace.snap} />
+              <Tool icon={Map} iconOnly {...commandButton(commands.map, undefined, undefined)} pressed={workspace.map} />
+              <Tool icon={Network} iconOnly {...canvas.bind(commands.arrange, undefined)} />
+              <Tool icon={Expand} iconOnly {...canvas.bind(commands.fit, undefined)} />
             </Group>
             <Group label={t("ribbon.panels")}>
-              {!compact && <Tool icon={PanelLeft} iconOnly label={t("explorer.title")} pressed={workspace.navOpen} onClick={() => setWorkspace({ navOpen: !workspace.navOpen })} />}
-              <Tool icon={PanelBottom} iconOnly label={t("dock.label")} pressed={workspace.dockOpen} onClick={() => setWorkspace({ dockOpen: !workspace.dockOpen })} />
-              <Tool icon={PanelRight} iconOnly label={t("ribbon.right")} pressed={canvas.sideOpen} onClick={canvas.toggleSide} />
-              <Tool icon={Maximize2} iconOnly label={t("studio.focus")} onClick={canvas.toggleFocus} />
+              {!compact && <Tool icon={PanelLeft} iconOnly {...commandButton(commands.explorer, undefined, undefined)} pressed={workspace.navOpen} />}
+              <Tool icon={PanelBottom} iconOnly {...commandButton(commands.dock, undefined, undefined)} pressed={workspace.dockOpen} />
+              <Tool icon={PanelRight} iconOnly pressed={canvas.sideOpen} {...canvas.bind(commands.side, undefined)} label={t("ribbon.right")} />
+              <Tool icon={Maximize2} iconOnly {...canvas.bind(commands.focus, undefined)} />
             </Group>
           </>
         )}
         {canvas && tab === "context" && (
           <>
             <Group label={t("ribbon.open")}>
-              <Tool icon={Settings2} label={t("menu.settings")} onClick={canvas.settings} />
-              <Tool icon={ListChecks} label={t("menu.results")} disabled={!exports} onClick={canvas.results} />
-              {selection?.kind === "unit" && <Tool icon={Shapes} label={t("menu.drawing")} onClick={canvas.drawing} />}
+              <Tool icon={Settings2} {...canvas.bind(commands.settings, target)} />
+              <Tool icon={ListChecks} {...canvas.bind(commands.results, target)} />
+              {selection?.kind === "unit" && <Tool icon={Shapes} {...canvas.bind(commands.drawing, target)} />}
             </Group>
             <Group label={t("studio.edit")}>
               {selection?.kind === "unit" && <>
-                <Tool icon={Copy} label={t("menu.copy")} title="Ctrl+C" disabled={readOnly} onClick={canvas.copy} />
-                <Tool icon={CopyPlus} label={t("menu.duplicate")} title="Ctrl+D" disabled={readOnly} onClick={canvas.duplicate} />
+                <Tool icon={Copy} {...canvas.bind(commands.copy, canvas.selected)} />
+                <Tool icon={CopyPlus} {...canvas.bind(commands.duplicate, canvas.selected)} />
               </>}
-              <Tool icon={Trash2} label={t("menu.delete")} title="Delete" disabled={readOnly} onClick={canvas.remove} />
+              <Tool icon={Trash2} {...canvas.bind(commands.remove, target)} />
             </Group>
           </>
         )}
         {tab === "home" && (
           <Group label={t("command.report")}>
-            <Tool icon={Download} label="CSV" title={t("csv.export")} disabled={!exports} onClick={() => exports?.csv()} />
-            <Tool icon={FileText} label="PDF" title={t("report.pdf")} disabled={!exports} onClick={() => exports?.report("pdf")} />
-            <Tool icon={FileType} label="Word" title={t("report.docx")} disabled={!exports} onClick={() => exports?.report("docx")} />
-            <Tool icon={ClipboardList} label={t("datasheet.button")} title={t("datasheet.all")} disabled={!exports} onClick={() => exports?.datasheets()} />
+            <Tool icon={Download} {...output(commands.csv)} label="CSV" />
+            <Tool icon={FileText} {...output(commands.pdf)} label="PDF" />
+            <Tool icon={FileType} {...output(commands.word)} label="Word" />
+            <Tool icon={ClipboardList} {...output(commands.datasheets)} />
           </Group>
         )}
         {overflow && <button type="button" className="ribbon-more" aria-label={t("studio.scroll")}

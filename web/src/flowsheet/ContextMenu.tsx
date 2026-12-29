@@ -12,6 +12,8 @@ export type MenuItem = "separator" | {
   /** Shortcut shown at the right. */
   keys?: string;
   disabled?: boolean;
+  title?: string;
+  "aria-description"?: string;
   danger?: boolean;
   /** Either an action, or a choice of unit types that opens in the same menu. */
   onSelect?: () => void;
@@ -104,7 +106,8 @@ export function ContextMenu({ menu, onClose }: {
     body = menu.items.map((item, i) => item === "separator"
       ? <div key={i} role="separator" className="my-1 border-t border-border" />
       : (
-        <button key={i} type="button" role="menuitem" disabled={item.disabled} aria-haspopup={item.onPick ? "menu" : undefined}
+        <button key={i} type="button" role="menuitem" disabled={item.disabled} aria-description={item["aria-description"]} title={item.disabled ? item.title : undefined}
+          aria-haspopup={item.onPick ? "menu" : undefined}
           onClick={() => (item.onPick ? setPicking(item) : choose(item.onSelect))}
           className={cn("flex h-7 w-full items-center gap-2 rounded-sm px-2 text-left text-sm focus:bg-accent-soft focus:outline-none disabled:opacity-45 enabled:hover:bg-accent-soft",
             item.danger && "text-error")}>

@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "चुनी गई वस्तु अब इस दस्तावेज़ में नहीं है।",
+  "This document is read-only.": "यह दस्तावेज़ केवल पढ़ने के लिए है।",
+  "The flowsheet clipboard is empty.": "फ़्लोशीट का क्लिपबोर्ड खाली है।",
+  "There is no edit in that direction.": "इस दिशा में कोई संपादन नहीं है।",
+  "No current results are available.": "कोई वर्तमान परिणाम उपलब्ध नहीं है।",
+  "There is no missing input to open.": "खोलने के लिए कोई अनुपलब्ध इनपुट नहीं है।",
   "Choose automatically": "अपने आप चुनें",
   "Enter only one of the following.": "नीचे दिए गए विकल्पों में से केवल एक मान दर्ज करें।",
   "Sizing and rating": "आकार निर्धारण और प्रदर्शन मूल्यांकन",

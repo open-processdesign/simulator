@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "The selected object is no longer in this document.": "العنصر المحدد لم يعد موجودًا في هذا المستند.",
+  "This document is read-only.": "هذا المستند للقراءة فقط.",
+  "The flowsheet clipboard is empty.": "حافظة مخطط التدفق فارغة.",
+  "There is no edit in that direction.": "لا يوجد تعديل في هذا الاتجاه.",
+  "No current results are available.": "لا توجد نتائج حالية.",
+  "There is no missing input to open.": "لا يوجد إدخال ناقص لفتحه.",
   "Choose automatically": "اختر تلقائيًا",
   "Enter only one of the following.": "أدخل قيمة واحدة فقط مما يلي.",
   "Sizing and rating": "تحديد الأبعاد وتقييم الأداء",

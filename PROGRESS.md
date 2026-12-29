@@ -3440,3 +3440,21 @@ A fold at every calculation step shows the range of use with its source, what el
   are not validated. A matched independent reference remains open, and the
   Sequences interface lacks multiple-feed and product-group controls and
   grouped results. See validation/t1515.
+
+## 2026-12-29 - T1535, reaction recycle structure - ChatGPT
+
+- Recorded D986 before calculation. Douglas's textbook was readable through
+  a copy found online. Wiley's abstract was
+  readable and its paper PDF was inaccessible.
+- Added an engine request for two-recycle reaction structures with a vapor
+  purge, explicit by-product exit and boiling-ordered liquid cuts. The
+  direct physical HDA structure matches Fig. 12.2-5 at screening scope
+  using T1534. Its 13-iteration solve returns 90.02047 mol/s gas and
+  2.65629 mol/s liquid. The maximum component residual is 5.88e−8 mol/s.
+- The separate sharp replay passes the Table 12.2-1 comparison. Its maximum
+  boundary difference is 0.034 against the 0.15 table-unit limit. All 107
+  focused tests passed with two workers. The saved templates were unchanged.
+- Next / blockers - maintainer commit. T1536 can use the generated OPD
+  documents. Quantitative physical separation performance remains not
+  validated. The web interface lacks request, comparison and candidate
+  import controls. See validation/t1535.

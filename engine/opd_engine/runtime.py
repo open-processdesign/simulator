@@ -1357,3 +1357,13 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     from .design.equipment import compare
 
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def recycle_candidates(request: dict[str, Any]) -> dict[str, Any]:
+    from .design.recycle import generate_recycle_candidates
+
+    return generate_recycle_candidates(request)
+
+
+def recycle_candidates_json(request_json: str) -> str:
+    return json.dumps(recycle_candidates(json.loads(request_json)), allow_nan=False)

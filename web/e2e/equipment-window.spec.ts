@@ -9,7 +9,7 @@ async function enter(window: Locator, fields: Record<string, string>) {
   }
 }
 
-test("specifies and connects a feed, pump, heater and column from their windows", async ({ page }) => {
+test("specifies and connects a feed, pump, mixer, heater and column from their windows", async ({ page }) => {
   await page.goto("./");
   const skip = page.getByRole("button", { name: "Skip", exact: true });
   if (await skip.isVisible()) await skip.click();
@@ -24,7 +24,7 @@ test("specifies and connects a feed, pump, heater and column from their windows"
   const connect = (window: Locator, port: string, unit: string, otherPort: string) =>
     window.getByRole("combobox", { name: `Connect ${port} to`, exact: true }).selectOption(JSON.stringify([unit, otherPort]));
 
-  for (const unit of ["Feed", "Pump", "Heater / Cooler", "Shortcut column", "Product", "Product"]) {
+  for (const unit of ["Feed", "Pump", "Mixer", "Heater / Cooler", "Shortcut column", "Product", "Product"]) {
     await palette.getByRole("button", { name: unit, exact: true }).click();
   }
   await page.getByRole("button", { name: /^Fit drawing \d+%$/ }).click();
@@ -41,10 +41,16 @@ test("specifies and connects a feed, pump, heater and column from their windows"
   const pump = await open("P-1");
   await expect(pump.getByRole("tab", { name: "Inputs", selected: true })).toBeVisible();
   await enter(pump, { Pressure: "111457.5", Efficiency: "1" });
-  await connect(pump, "out", "H-1", "in");
+  await connect(pump, "out", "M-1", "in1");
+  await expect(pump.locator("footer").getByRole("status")).toHaveText("Ready");
   await close(pump);
 
+  const mixer = await open("M-1");
+  await connect(mixer, "out", "H-1", "in");
+  await close(mixer);
+
   const heater = await open("H-1");
+  await expect(heater.locator("footer").getByRole("status")).toContainText("is missing");
   await enter(heater, { Temperature: "343.15" });
   await connect(heater, "out", "T-1", "in");
   await close(heater);
@@ -59,8 +65,9 @@ test("specifies and connects a feed, pump, heater and column from their windows"
   }
   await connect(column, "distillate", "PROD-1", "in");
   await connect(column, "bottoms", "PROD-2", "in");
+  await expect(column.locator("footer").getByRole("status")).toHaveText("Ready");
   await close(column);
-  await expect(page.locator(".react-flow__edge")).toHaveCount(5);
+  await expect(page.locator(".react-flow__edge")).toHaveCount(6);
 
   await run(page);
   const product = await open("PROD-1");
@@ -68,11 +75,11 @@ test("specifies and connects a feed, pump, heater and column from their windows"
   const productFlow = product.getByRole("rowheader", { name: "Molar flow", exact: true });
   await expect(productFlow).toBeVisible();
   await product.getByRole("tab", { name: "Inputs" }).click();
-  await product.getByRole("button", { name: "S4", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Settings of S4" }).getByRole("rowheader", { name: "Molar flow" })).toBeVisible();
+  await product.getByRole("button", { name: "S5", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Settings of S5" }).getByRole("rowheader", { name: "Molar flow" })).toBeVisible();
   await page.goto("./#/results/streams");
   expect(Math.abs((await streamRow(page, "Pressure"))[1] - 111457.5)).toBeLessThanOrEqual(1);
-  expect((await streamRow(page, "Temperature"))[2]).toBeCloseTo(343.15, 2);
+  expect((await streamRow(page, "Temperature"))[3]).toBeCloseTo(343.15, 2);
   const flow = await streamRow(page, "Molar flow");
-  expect(flow[3] + flow[4]).toBeCloseTo(1000 / 3.6, 2);
+  expect(flow[4] + flow[5]).toBeCloseTo(1000 / 3.6, 2);
 });

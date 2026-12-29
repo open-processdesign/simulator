@@ -58,6 +58,7 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
   const [wanted, setWanted] = useState<Todo | null>(null);
   // The section with the field is turned to first; the field takes the cursor once it can be seen.
   const go = (item: Todo) => {
+    if (item.method) { window.location.hash = "#/thermo"; return; }
     const found = root.current && findField(root.current, item);
     const section = found?.closest<HTMLElement>("[data-section]")?.dataset.section as SettingsTab | undefined;
     if (section && section !== shown) onTab(section);

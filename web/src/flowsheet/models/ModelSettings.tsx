@@ -38,12 +38,12 @@ export function ModelSettings({ unit, row = false }: { unit: Unit; row?: boolean
                 onChange={(rows) => dispatch({ type: "set_options", id: unit.id, options: { [s.table]: rows.length ? rows : undefined } })} />
             : (!row || doc.components.length) ? <ComponentEditor setting={s} components={doc.components} options={unit.options ?? {}}
                 onChange={(options) => dispatch({ type: "set_options", id: unit.id, options })} /> : null;
-          const content = <fieldset disabled={locked} className="min-w-0">{editor}</fieldset>;
+          const content = <fieldset data-holds={"table" in s ? s.table : [s.perComponent, ...s.columns.map((c) => c.key)].join(" ")} disabled={locked} className="min-w-0">{editor}</fieldset>;
           return row && editor ? <InputBlock key={key}>{content}</InputBlock> : editor && <div key={key}>{content}</div>;
         }
         const name = "option" in s ? s.option : s.component;
         const label = t(`unit_models.${name}`);
-        const control = <select aria-label={row ? label : undefined} value={option(name, "option" in s ? s.values[0] : "")}
+        const control = <select data-field={name} aria-label={row ? label : undefined} value={option(name, "option" in s ? s.values[0] : "")}
           disabled={locked} onChange={(e) => setOption(name, e.target.value)} className={row ? tableInput : SELECT}>
           {"option" in s ? s.values.map((v) => <option key={v} value={v}>{t(`unit_models.${name}_${v}`)}</option>)
             : [<option key="" value="">{t("unit_models.choose")}</option>, ...doc.components.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)]}

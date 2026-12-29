@@ -1,0 +1,1728 @@
+{
+ "types": {
+  "feed": {
+   "inlets": [],
+   "outlets": [
+    "out"
+   ],
+   "asks": []
+  },
+  "product": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [],
+   "asks": []
+  },
+  "mixer": {
+   "inlets": [
+    "in1",
+    "in2",
+    "in3"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": []
+  },
+  "splitter": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out1",
+    "out2",
+    "out3"
+   ],
+   "asks": [
+    {
+     "code": "split_needs_one_open_outlet",
+     "params": {
+      "target": "U"
+     }
+    }
+   ]
+  },
+  "flash": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "vapor",
+    "liquid"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_drop"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty / vapor_fraction"
+     }
+    }
+   ]
+  },
+  "decanter": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "light_liquid",
+    "heavy_liquid"
+   ],
+   "asks": []
+  },
+  "three_phase_flash": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "vapor",
+    "light_liquid",
+    "heavy_liquid"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_drop"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "duty / temperature / vapor_fraction"
+     }
+    }
+   ]
+  },
+  "component_splitter": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "top",
+    "bottom"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "recoveries"
+     }
+    }
+   ]
+  },
+  "filter": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "filtrate",
+    "cake"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "solids_recovery"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "cake_liquid_fraction"
+     }
+    }
+   ]
+  },
+  "absorber": {
+   "inlets": [
+    "liquid_in",
+    "gas_in"
+   ],
+   "outlets": [
+    "vapor",
+    "liquid"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    }
+   ]
+  },
+  "stripper": {
+   "inlets": [
+    "liquid_in",
+    "gas_in"
+   ],
+   "outlets": [
+    "vapor",
+    "liquid"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    }
+   ]
+  },
+  "liquid_liquid_extractor": {
+   "inlets": [
+    "heavy_liquid_in",
+    "light_liquid_in"
+   ],
+   "outlets": [
+    "light_liquid",
+    "heavy_liquid"
+   ],
+   "asks": [
+    {
+     "code": "multiphase_package",
+     "params": {
+      "target": "U"
+     }
+    }
+   ]
+  },
+  "heater": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty / vapor_fraction"
+     }
+    }
+   ]
+  },
+  "air_cooler": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty / bundle_width"
+     }
+    }
+   ]
+  },
+  "valve": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_drop"
+     }
+    }
+   ]
+  },
+  "heat_exchanger": {
+   "inlets": [
+    "hot_in",
+    "cold_in"
+   ],
+   "outlets": [
+    "hot_out",
+    "cold_out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "hot_outlet_temperature / cold_outlet_temperature / duty / ua"
+     }
+    }
+   ]
+  },
+  "pump": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_increase"
+     }
+    }
+   ]
+  },
+  "compressor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_increase"
+     }
+    }
+   ]
+  },
+  "expander": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_drop"
+     }
+    }
+   ]
+  },
+  "polytropic_compressor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_increase"
+     }
+    }
+   ]
+  },
+  "multistage_compressor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pressure / pressure_increase"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "intercool_temperature"
+     }
+    }
+   ]
+  },
+  "pipe": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pipe_length"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "pipe_diameter"
+     }
+    }
+   ]
+  },
+  "conversion_reactor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "reactions"
+     }
+    }
+   ]
+  },
+  "shortcut_column": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "distillate",
+    "bottoms"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "lk_recovery"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "hk_recovery"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "reflux_ratio_factor"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "light_key"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "heavy_key"
+     }
+    }
+   ]
+  },
+  "cstr": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "volume"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "reactions"
+     }
+    }
+   ]
+  },
+  "pfr": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "volume"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "reactions"
+     }
+    }
+   ]
+  },
+  "equilibrium_reactor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "reactions"
+     }
+    }
+   ]
+  },
+  "yield_reactor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "yields"
+     }
+    }
+   ]
+  },
+  "gibbs_reactor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "gibbs_requires_ideal",
+     "params": {
+      "target": "U"
+     }
+    }
+   ]
+  },
+  "distillation_column": {
+   "inlets": [
+    "in",
+    "in2",
+    "in3"
+   ],
+   "outlets": [
+    "distillate",
+    "bottoms",
+    "liquid_side_draw",
+    "vapor_side_draw"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "reflux_ratio"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "distillate_rate"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "feed_stage"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "feed_stage_in2"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "feed_stage_in3"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "liquid_side_draw_stage"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "vapor_side_draw_stage"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "liquid_side_draw_rate"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "vapor_side_draw_rate"
+     }
+    }
+   ]
+  },
+  "fired_heater": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    }
+   ]
+  },
+  "multistream_exchanger": {
+   "inlets": [
+    "hot_1",
+    "hot_2",
+    "hot_3",
+    "cold_1",
+    "cold_2",
+    "cold_3"
+   ],
+   "outlets": [
+    "hot_1_out",
+    "hot_2_out",
+    "hot_3_out",
+    "cold_1_out",
+    "cold_2_out",
+    "cold_3_out"
+   ],
+   "asks": [
+    {
+     "code": "multistream_open",
+     "params": {
+      "target": "U",
+      "open": 6,
+      "needed": 1
+     }
+    }
+   ]
+  },
+  "multi_effect_evaporator": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "vapor",
+    "condensate",
+    "concentrate"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "product_fraction / effect_area"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "solvent"
+     }
+    }
+   ]
+  },
+  "packed_bed_reactor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bed_length"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bed_diameter"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "particle_diameter"
+     }
+    }
+   ]
+  },
+  "fluidised_bed_reactor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bed_height"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bed_diameter"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "particle_diameter"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "particle_density"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bubble_diameter"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "gas_diffusivity"
+     }
+    }
+   ]
+  },
+  "trickle_bed_reactor": {
+   "inlets": [
+    "liquid_in",
+    "gas_in"
+   ],
+   "outlets": [
+    "vapor",
+    "liquid"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bed_length"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "bed_diameter"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "catalyst_density"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "gas_liquid_transfer"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "liquid_solid_transfer"
+     }
+    }
+   ]
+  },
+  "gas_liquid_reactor": {
+   "inlets": [
+    "liquid_in",
+    "gas_in"
+   ],
+   "outlets": [
+    "vapor",
+    "liquid"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "liquid_volume"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "gas_liquid_transfer"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "interfacial_area"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "gas_reactant_diffusivity"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "liquid_reactant_diffusivity"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "gas_reactant"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "liquid_reactant"
+     }
+    }
+   ]
+  },
+  "rated_pump": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": []
+  },
+  "rated_compressor": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "speed / pressure"
+     }
+    }
+   ]
+  },
+  "rated_valve": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "opening / pressure / pressure_drop"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "valve_kv_full"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "valve_size"
+     }
+    }
+   ]
+  },
+  "line_manifold": {
+   "inlets": [
+    "in1",
+    "in2",
+    "in3"
+   ],
+   "outlets": [
+    "out1",
+    "out2",
+    "out3"
+   ],
+   "asks": []
+  },
+  "stage_column": {
+   "inlets": [
+    "in",
+    "in2",
+    "in3"
+   ],
+   "outlets": [
+    "top",
+    "bottom"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    }
+   ]
+  },
+  "rate_based_column": {
+   "inlets": [
+    "in",
+    "in2",
+    "in3"
+   ],
+   "outlets": [
+    "top",
+    "bottom"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "column_diameter"
+     }
+    }
+   ]
+  },
+  "reactive_column": {
+   "inlets": [
+    "in",
+    "in2",
+    "in3"
+   ],
+   "outlets": [
+    "top",
+    "bottom"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "number_of_stages"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "first_reactive_stage"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "last_reactive_stage"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "stage_holdup"
+     }
+    }
+   ]
+  },
+  "gas_cyclone": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "gas",
+    "dust"
+   ],
+   "asks": []
+  },
+  "bag_filter": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "gas",
+    "dust"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "cloth_velocity / cloth_area"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "fabric_drag / pulse_pressure"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "dust_cake_resistance"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "cleaning_interval"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "dust_efficiency"
+     }
+    }
+   ]
+  },
+  "electrostatic_precipitator": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "gas",
+    "dust"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "dust_efficiency / collecting_area"
+     }
+    }
+   ]
+  },
+  "hydrocyclone": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "overflow",
+    "underflow"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "cyclone_diameter"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "feed_opening"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "overflow_opening"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "underflow_opening"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "vortex_height"
+     }
+    }
+   ]
+  },
+  "sedimenting_centrifuge": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "centrate",
+    "cake"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "rotation_speed"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "inner_radius"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "outer_radius"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "cake_liquid_ratio"
+     }
+    }
+   ]
+  },
+  "thickener": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "overflow",
+    "underflow"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "underflow_concentration"
+     }
+    }
+   ]
+  },
+  "washing_thickeners": {
+   "inlets": [
+    "in",
+    "wash_in"
+   ],
+   "outlets": [
+    "overflow",
+    "underflow"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "underflow_liquid_ratio"
+     }
+    }
+   ]
+  },
+  "crusher": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "product_size"
+     }
+    }
+   ]
+  },
+  "ball_mill": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "residence_time / mill_holdup"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "work_index"
+     }
+    }
+   ]
+  },
+  "screen": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "oversize",
+    "undersize"
+   ],
+   "asks": []
+  },
+  "solution_crystallizer": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "vapor",
+    "slurry"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "growth_rate"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "residence_time"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "crystal_density"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "solute"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "crystal_solvent"
+     }
+    }
+   ]
+  },
+  "rotary_dryer": {
+   "inlets": [
+    "in",
+    "gas_in"
+   ],
+   "outlets": [
+    "solid",
+    "gas"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "outlet_moisture / dryer_length"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "gas_mass_velocity / dryer_diameter"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "moisture"
+     }
+    }
+   ]
+  },
+  "tunnel_dryer": {
+   "inlets": [
+    "in",
+    "gas_in"
+   ],
+   "outlets": [
+    "solid",
+    "gas"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "outlet_moisture"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "film_coefficient"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "critical_moisture"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "solids_loading"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "moisture"
+     }
+    }
+   ]
+  },
+  "batch_dryer": {
+   "inlets": [
+    "in",
+    "gas_in"
+   ],
+   "outlets": [
+    "solid",
+    "gas"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "outlet_moisture"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "film_coefficient"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "critical_moisture"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "solids_loading"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "batch_mass"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "moisture"
+     }
+    }
+   ]
+  },
+  "evaporator": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "vapor",
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "brine_method",
+     "params": {
+      "target": "U"
+     }
+    }
+   ]
+  },
+  "crystallizer": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "out"
+   ],
+   "asks": [
+    {
+     "code": "brine_method",
+     "params": {
+      "target": "U"
+     }
+    }
+   ]
+  },
+  "gas_membrane": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "retentate",
+    "permeate"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "membrane_area / stage_cut"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "permeate_pressure"
+     }
+    },
+    {
+     "code": "component_value",
+     "params": {
+      "target": "U",
+      "option": "permeances",
+      "component": "ethanol"
+     }
+    },
+    {
+     "code": "component_value",
+     "params": {
+      "target": "U",
+      "option": "permeances",
+      "component": "water"
+     }
+    }
+   ]
+  },
+  "reverse_osmosis": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "concentrate",
+    "permeate"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "membrane_area / recovery"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "water_permeability"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "solvent"
+     }
+    }
+   ]
+  },
+  "adsorption_beds": {
+   "inlets": [
+    "in",
+    "regeneration_in"
+   ],
+   "outlets": [
+    "treated",
+    "regeneration_out"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "adsorption_time / outlet_limit"
+     }
+    },
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "adsorbent_mass"
+     }
+    },
+    {
+     "code": "choose_component",
+     "params": {
+      "target": "U",
+      "option": "key_component"
+     }
+    }
+   ]
+  },
+  "freeze_out_drum": {
+   "inlets": [
+    "in"
+   ],
+   "outlets": [
+    "vapor",
+    "liquid",
+    "frozen"
+   ],
+   "asks": [
+    {
+     "code": "missing_spec",
+     "params": {
+      "target": "U",
+      "spec": "temperature / duty"
+     }
+    }
+   ]
+  }
+ }
+}

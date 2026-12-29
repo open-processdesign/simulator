@@ -3101,6 +3101,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Reactors: coefficients (and orders, where there is a rate) in one table with a row for each component, and the reaction written out below it. "Adiabatic" beside temperature and duty; for the engine it is a duty of zero. A temperature profile and a utility with U along a PFR are not in the engine and not offered.
 - Next / blockers: T1459, all other types and the last check.
 
+## 2026-12-29 · T1459 · Claude (Duet)
+- One test opens the window of all 64 types with the errors that the engine gives for an empty unit: each has its field in the first section, the line at the bottom names it, and a click leads there. The engine keeps that list true with a test of its own. Three types need another property method first; there the line opens that page. The browser test builds feed, pump, mixer, heater and column for ethanol and water from the windows and solves it.
+- Next / blockers: none in the window tasks; T1554 lists what the engine would need for the choices of CHEMCAD that are not offered.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

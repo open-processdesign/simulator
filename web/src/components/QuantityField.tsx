@@ -74,7 +74,7 @@ export function QuantityField({ label, name, field = name, value, calculated, on
           onKeyDown={(e) => e.key === "Enter" && !e.currentTarget.closest(".settings-window") && e.currentTarget.blur()}
           className={cn("num bg-transparent px-2 text-right text-sm outline-none placeholder:italic placeholder:text-muted focus-visible:shadow-none", row || bare ? "w-full min-w-0" : "w-28")}
         />
-        <span className="num min-w-12 whitespace-nowrap border-l border-border px-1.5 text-xs text-muted">{unit}</span>
+        {(unit || !bare) && <span className="num min-w-12 whitespace-nowrap border-l border-border px-1.5 text-xs text-muted">{unit}</span>}
         <NumberReading typed={typed} />
       </div>
   );

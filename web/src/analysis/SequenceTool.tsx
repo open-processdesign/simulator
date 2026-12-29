@@ -163,9 +163,9 @@ export function SequenceTool() {
           <Button type="submit" disabled={status.state !== "ready" || running || !!blocked}>{name("compare")}</Button>
         </div>
       </form>
-      <section aria-live="polite" className="flex w-full min-w-0 flex-1 flex-col gap-4">
+      <section className="flex w-full min-w-0 flex-1 flex-col gap-4">
         {session.state === "idle" && <p className="max-w-prose text-sm text-muted">{name("idle")}</p>}
-        {session.state !== "idle" && <StepList session={session} />}
+        {session.state !== "idle" && <div aria-live="polite"><StepList session={session} /></div>}
         {session.state === "failed" && <p role="alert" className="text-sm text-error">{t("results.engine_error", { error: session.error })}</p>}
         {session.issues.length > 0 && <IssueList issues={session.issues} />}
         {session.comparison && session.report && <SequenceComparison comparison={session.comparison} report={session.report} />}

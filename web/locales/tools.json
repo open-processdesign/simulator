@@ -4836,5 +4836,22 @@
       "reflux_ratio": ["Reflux ratio", "Geri akış oranı"],
       "split_out1": ["First outlet fraction", "İlk çıkış kesri"]
     }
+  },
+  "sequence_picker": {
+    "filter_status": ["Verdict", "Karar"],
+    "filter_split": ["First split", "İlk ayrım"],
+    "filter_evidence": ["Result filter", "Sonuç filtresi"],
+    "filter_all": ["All", "Tümü"],
+    "filter_solved": ["Rigorously solved only", "Yalnızca ayrıntılı çözümü olanlar"],
+    "filter_validated": ["Validated only", "Yalnızca doğrulanmış olanlar"],
+    "filter_reason": ["Search reasons", "Gerekçelerde ara"],
+    "filter_option": ["{{label}} ({{number}})", "{{label}} ({{number}})"],
+    "filter_matches": ["Showing {{shown}} of {{total}} sequences", "{{total}} diziden {{shown}} tanesi gösteriliyor"],
+    "selected": ["{{selected}} of {{limit}} selected", "{{limit}} seçimden {{selected}} tanesi yapıldı"],
+    "compare_selected": ["Compare selected", "Seçilenleri karşılaştır"],
+    "clear_selection": ["Clear selection", "Seçimi temizle"],
+    "select_candidate": ["Select for comparison", "Karşılaştırmak için seç"],
+    "unvalidated": ["Not validated", "Doğrulanmadı"],
+    "candidate_details": ["Sequence details", "Dizi ayrıntıları"]
   }
 }

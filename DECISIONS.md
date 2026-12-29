@@ -2803,6 +2803,62 @@ and (n-hexane, n-heptane), each of the blend's members between 0.45 and
 specified engineering cases. No matched independent reference is supplied.
 Keep validation partial and all new results marked not validated.
 
+## D988 - Turning points and cost versus utility CO2 (T1520)
+
+Prospective rules, recorded before calculation. Use a separate request on a
+solved comparison of stand-alone trains at common product specifications.
+Keep the original comparison and verdicts. Report annual utility cost by
+default, or add the saved annual capital charge on a costed comparison with
+its common USD sizing basis. Use the WVU ethylbenzene utility schedule
+from `utilities.default_utilities` (USD, source year unstated). The dated
+stream price tool ships no prices. Scenario overrides share the WVU basis.
+
+Vary one delivered service tariff at a time in USD/J, from zero up to
+1e-6 USD/J, at fixed solved duties and base service assignments. Solve the
+difference of the affine bills for equality and substitute back into both
+bills. For hours use the same affine method with fixed capital, from zero
+to 8784 h/year. Use 8000 h/year unless specified or inherited. Report
+coincident bills, constant differences or equality outside the range
+explicitly. An equality outside the physical range is diagnostic only.
+
+For one fresh feed, vary molar flow and keep composition, inlet state
+specification, stages, feed stages and pressures. Scale the saved distillate
+rates by the flow ratio. Solve rigorously at every trial with the existing
+common purity, recovery and balance limits. Reassign utilities at the
+trial temperatures using base catalogue prices. Bisect a sign-changing
+endpoint bracket with at most 24 trial comparisons, counting endpoints,
+a 0.01 mol/s bracket tolerance and a 1 USD/year gap tolerance. Same-sign
+endpoints mean no bracketed crossing over the sampled range. Paired or
+tangent crossings can be missed. A failed trial, exhausted budget or
+discontinuity without a small gap leaves the search unresolved. Test
+discrete property methods at the saved design and feed with explicit OPD
+thermo records. Report point results without a method turning point.
+
+Use D772 pointwise with D777's 10% per bill unless explicitly changed.
+A gap within or equal to the root-sum-square band is indistinguishable.
+Show the band intervals for affine sweeps and band values at feed and
+method trials. A cost equality alone does not establish a distinguishable
+reversal. A candidate is dominated only if another costs distinguishably
+less and emits no more. Show unresolved coverage and omit candidates with
+missing cost or emissions from the frontier.
+
+Count utility CO2 in kg/year with the factors in
+`engine/opd_engine/utilities.py`: IPCC 2006 Guidelines, vol. 2, table 2.2
+natural gas on LHV (85% boiler, 90% fired heater), Ember Global Electricity
+Review 2025 world 2024 electricity, and the existing refrigeration model
+(40 C rejection, 60% of Carnot). Cooling-water pumps and fans are omitted
+under the catalogue's zero-factor assumption. A missing required factor
+leaves emissions unavailable. No regional grid, lifecycle or process
+emissions are inferred.
+
+Replay D982 fixed-pressure pentane/hexane/heptane at 100 mol/s with PR
+and SRK and a feed bracket of 90 to 110 mol/s. Check LP steam and cooling
+water separately over 0 to 100 USD/GJ on WVU tariffs and with an explicitly
+hypothetical cooling-water tariff of 20 USD/GJ. Use a 1 USD/year residual
+limit for the independent fixed-service utility bill substitution. These
+are engineering scenarios. A matched published comparison of turning
+prices, flow and emissions is missing. Keep the task partial and the
+results marked not validated.
 ## D985 - Adiabatic feed flash before a direct ternary train (T1516)
 
 Prospective engineering rule. Opt in with "feed_flash": {} for one feed,
@@ -3009,3 +3065,148 @@ objective and ceiling permit it. Unknown products, chemistry-only processes,
 unavailable templates, incompatible feeds and blocked economic requirements
 refuse handoff. A downstream design may proceed only after it passes the
 template limits and outlet targets, plus any required price and capital checks.
+
+## D989 - Solved heat recovery for a candidate (T1536)
+
+- Start from a converged reference OPD candidate after the material recycles.
+  Connected fixed-temperature heater blocks, including cooling with a negative
+  duty, supply the process loads above 1 W. Use their solved temperature spans and
+  enthalpy duties for the T253 secant heat-capacity screen. A phase change over
+  a temperature span is included in the duty. The exchanger solve uses P-H
+  flashes and phase boundaries. Report nonzero isothermal loads as outside
+  this screen because a temperature trim cannot restore vapor quality there.
+  Reactor, column and other heat duties stay external. Preserve the original
+  heater pressure change at the trim and assume zero exchanger pressure drop.
+- Use 10 K by default for countercurrent process exchange, the existing T253
+  screening default. This is a design assumption subject to sensitivity.
+  Verify at both ends, along a duty grid and at bubble and dew boundaries with
+  the reference exchanger's zoned profile. Require at least the requested
+  approach to within 0.01 K. The grid is a numerical check.
+- Write matches as fixed-duty, two-sided OPD heat exchangers in stream order.
+  Parallel matches over a common temperature interval use flow fractions
+  from the constant-CP path and recombine at that interval's outlet. Keep
+  utility legs and the original terminal temperature trim. Refuse overlapping
+  partial spans that cannot be represented as consecutive series or parallel
+  banks and report all omitted matches. Try the whole network first, then
+  subsets in descending recovered duty within the six-match exhaustive
+  search limit. For a single infeasible match, also screen successively halved
+  duties through one eighth of the proposal. Refine the first passing duty
+  against the nearest failed duty with up to eight bisections. Report the
+  unconverted duty. This is a bounded search on the proposed topology.
+- Seed new recycles from the converged candidate. Recalculate the entire
+  flowsheet and compare original heater outlets and all product streams.
+  Require temperature within 0.05 K, pressure within 1 Pa, phase fraction
+  within 1e-5 and component rates within 1e-5 mol/s plus 1e-6 relative.
+  Require relative mass and energy residuals no greater than 1e-4 and 1e-3
+  per unit and overall, and each overall reaction-adjusted component residual
+  no greater than 1e-5 mol/s. Refuse failed solves, reversed utility trims
+  above 1 W, missing required states, open balances and changed products.
+- Use a common utility catalogue and operating time, CEPCI, material basis
+  and assumed U for both sides of the comparison. Area is zoned UA/U.
+  Report utility bills, installed bare-module capital and utility plus
+  annualized bare-module capital. Show partial totals and equipment gaps
+  where capital is missing. The caller supplies operating time, capital
+  charge and relative annual cost uncertainty. Use D772's root-sum-square
+  uncertainty of the difference. An incomplete plant basis gives no cost
+  verdict. Independent matched network data are required for validation.
+
+## D992 - Bounded benzene design study (T1539)
+
+HDA only. Validate the brief with D987, generate both D986 recycle orders
+using the saved CHEMCAD fresh grades, SRK, conversions, pressures and
+temperatures, then solve each order. Keep the ideal stabilizer and state
+its missing duty and capital. Replace each sharp aromatic cut at 2 bar,
+with the saved CHEMCAD 0.1 bar drop for Fenske–Underwood–Gilliland and
+99.5% key recoveries as design assumptions. Use the FUG reflux,
+distillate rate and rounded stage design to seed constant-pressure MESH
+at 2 bar. Use hydraulic tray sizing when a MESH column converges. If a
+replacement fails, retain the last solved project and identify the
+remaining sharp or shortcut cut, missing shell and tray costs and any
+missing thermal costs. Retain each failed trial with its OPD input and reason.
+
+Scale both fresh streams together, preserving compositions and their
+ratio. The capacity target is benzene component mol/s within 0.5% of
+the brief. Minimum purity applies to the whole outlet and must be met
+as entered. Correct the feed scale once using the solved outlet rate,
+then recheck after a cut or network change. Limit the scaled feeds
+to the Turton template's recorded upper limits for each grade. Use a
+1e-5 relative material and energy closure limit for eligible trials.
+
+Try D989 heat recovery on fixed-temperature conditioning legs. Use a
+10 K requested approach, the existing 0.01 K numerical allowance and
+D989 endpoint checks. Retain utilities on a failed network. Try the
+full pinch match and, for a single match, 95% and 50% of its duty in
+that order. The Study optimiser varies gas purge from 0.13 to 0.17 for
+each eligible order, with the flow correction and outlet checks above.
+The demonstrated brief asks to meet specifications. Its secondary
+objective is partial annual utility cost plus a 0.20/year charge on
+priced bare-module capital, at 8,000 h/year in the replay, with the
+default USD utility catalogue, CEPCI 397 and U = 500 W/(m² K).
+Use brief operating hours if supplied. Refuse custom prices, investment
+ceilings and operating/capital objectives in this version rather than
+substituting the screening basis for them.
+
+Default budget is 24 reference adapter calls and 100 seconds across
+all orders and stages, including failed calls. Check the time and stop
+callback before each solve and between stages. An in-flight solve may
+finish, with its result retained. Report counts and elapsed wall time
+per step and candidate, preserving the feasible incumbent on stop.
+Projects are ordinary OPD documents. Every attempted or skipped order
+has a reason. Apply D772 to each order with combined uncertainty
+sqrt(u² + u_best²), using 10% of annual cost as the screening input.
+Unsolved or incomplete cost means undecided even when a lowest partial
+estimate can be shown. Equal uncertainty groups have no cost ranking.
+
+Compare with Douglas Fig. 12.2-5 and Table 12.2-1 on the fresh-toluene
+basis, preserving the printed table basis and the T1535 limit of 0.15
+printed flow units per outlet component and total. Explain physical
+versus sharp splits, conversion/selectivity, and fresh gas and purge
+differences. Compare with the supplied CHEMCAD SRK table at the same
+fresh-feed basis using flow ratios, holding the recorded 0.5% flow and
+5e-4 absolute product purity limits. Turton chapter 1 provides topology
+context because its adiabatic single reaction and fresh-feed basis differ.
+Keep the study not validated pending a matched published physical design
+with independent column, heat recovery, equipment and cost data.
+
+Replay implementation notes. Warm-start heat recovery from the latest
+solved states. Cap each warm-started MESH recycle trial at four recycle
+iterations. Reserve up to three solves per order for heat recovery and
+split the remaining search allowance between feasible orders. Run the
+purge search before heat integration and recheck the retained flowsheet
+when the heat network is installed.
+
+T1539 correction. Before coupling the columns, solve each MESH column
+with its own converged shortcut inlet at 2 bar. Try reflux ratios
+1.25, 1.10, 1.00, 1.50 and 2.50, in that order, at the rounded FUG
+stage count, limited to 40, less five stages, with the feed stage scaled
+proportionally and clamped to the internal stages. If none qualifies,
+try the full bounded stage count. The practical reflux floor is 1.0. Use the first
+converged seed meeting the brief purity at the benzene-producing cut.
+Require at least 0.98 light-key mole fraction in other distillates
+when they are the toluene return. For intermediate overheads carrying
+both benzene and toluene require 0.98 combined mole fraction.
+Standalone solves have a ten-attempt cap per cut and count against the
+common solve and wall-time budget, with their own counters and stop
+checks. Warm-start the coupled loop from the seed outlets and allow
+up to twelve recycle iterations for rigorous projects. Check the
+coupled product against the original brief, then size and price,
+search purge, and integrate heat on the retained design. Keep the
+last feasible shortcut project and exact rejection reason when
+a rigorous trial fails. Reserve time for subsequent stages by
+checking the common deadline before every solve and between recycle
+passes. Use the existing Wegstein recycle method for a rigorous project
+with a 1e-7 recycle tolerance and the
+original D992 closure criteria still apply. Run heat recovery before
+the local purge trial on rigorous projects so the verified network
+survives a budget stop during that trial.
+Complete each order's purge and heat checks before starting the next
+order's column ladder. On rigorous projects budget one local purge
+trial first, 0.0005 below the incumbent within the original limits.
+The indirect order uses the same ladder and refinement rules.
+Use the benzene seed's product flow for the initial capacity scale
+correction when it predicts a miss. The coupled simulation still
+checks the brief on its own product stream. Prefer a representative
+with more hydraulically sized columns, then a lower partial cost.
+Keep the converged shortcut tear guesses for initial conditioning.
+For one match on a rigorous project, try 95% first to reserve time
+for the purge check. The same D989 approach and endpoint checks apply.

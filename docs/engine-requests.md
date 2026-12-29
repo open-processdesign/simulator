@@ -394,6 +394,52 @@ The Sequences interface has no multiple-inlet controls, group and range
 editor, or grouped results view. See the
 [engineering replay and limits](../validation/t1515/README.md).
 
+### Sequence ranking robustness (T1520)
+
+Call `sequence_robustness(comparison, request)` in Python with the
+`comparison` returned by `evaluate_sequences` or `cost_sequences`.
+The call returns a separate D988 report. For example:
+
+```json
+{
+  "operating_hours": 8000,
+  "relative_uncertainty": 0.1,
+  "price_ranges": {"lp_steam": [0, 1e-7], "cooling_water": [0, 1e-7]},
+  "hours_range": [6000, 8784],
+  "feed_range": [90, 110],
+  "feed_pair": ["SEQ-1", "SEQ-2"],
+  "feed_budget": 24,
+  "methods": [{"package": "PR"}, {"package": "SRK"}]
+}
+```
+
+All request fields are optional. `prices` overrides base tariffs by utility
+service in USD/J. Sweep tariffs are absolute in USD/J and hold the base
+service assignments and duties fixed. Hours are in h/year. The operating
+time defaults to the saved basis or 8000 h/year. `include_capital: true`
+also includes the saved annual capital charge and requires a USD costing
+basis and total module cost for each eligible train. Rigorous trials on
+that basis recalculate the equipment cost. Feed range endpoints are in
+mol/s. Use `feed_pair` to select two eligible candidates when more than
+two are present. Feed and method trials require one fresh feed and
+stand-alone columns using the flowsheet's thermo settings.
+
+The base and scenario points include annual cost, operating utility CO2,
+and the non-dominated candidates among points with both values. Pair
+gaps are first candidate minus second. A null `lower_cost` means the cost
+difference is inside the inclusive D772 band. Affine sweeps return
+the verified equality when it lies in range, open intervals of
+distinguishable or indistinguishable cost, any interior band edges,
+and pointwise results at the submitted endpoints. The algebraic equality
+can lie outside the requested or physical range. A feed response contains
+all compared trials and the final bracket. `none_bracketed` describes
+the sampled signs, and `trial_unresolved` or `budget_exhausted` leaves
+the turning point unavailable. The methods list contains one snapshot per
+submitted thermo record. All results are marked `not_validated`.
+
+The Sequences interface lacks tariff, hours, feed and method sweep inputs,
+a turning-point and uncertainty view, and a cost versus CO2 frontier.
+See the [D988 replay and limits](../validation/t1520/README.md).
 ### Feed flash before a direct ternary train (T1516)
 
 Add `"feed_flash": {}` to a `distillation_sequences_json` request with
@@ -455,3 +501,48 @@ The full answer includes accepted fields and all three benzene route rows.
 Use the next-step route IDs to check the template limits and solved outlet
 targets. The interface has no brief form or coverage view.
 See [the request fields and handoff contract](DESIGN_BRIEF.md).
+
+### Candidate heat recovery (T1536)
+
+Pass a converged reference OPD document and a request to
+`candidate_heat_recovery_json(solved_json, request_json)`. The Python
+entry point is `opd_engine.runtime.candidate_heat_recovery(solved, request)`.
+
+```json
+{"operating_hours":8000,"capital_charge":0.2,"relative_uncertainty":0.1}
+```
+
+The required fields specify hours per year, the annual fraction of bare-module
+capital and the relative uncertainty of the annual estimate. Optional fields
+are `approach` (process K, default 10), `cepci` (default 397) and
+`heat_transfer_coefficient` (W/m²/K, default 500). The result includes a
+solved `document`, `matches` with W, K and m², `omissions`,
+`excluded_loads`, `pinch_targets`, `utility_excess` and recycle
+iterations for the modified document. `before` and `after` provide loads
+in W, capital in USD and annual costs in USD/year. `endpoint_changes`
+reports maximum temperature, pressure, vapor fraction and component rate
+differences. Compare recycle iterations with the original simulation's
+`recycle_converged` issues. An `ok: false` response supplies issues or
+failed trial details. See [scope and checks](HEAT_RECOVERY.md).
+
+### Benzene design study (T1539)
+
+Pass one request to `design_study_json(request_json, stop=None)`.
+The optional stop callback returns true to stop at the next checkpoint.
+Python callers may use `opd_engine.design.study.design_study(request, stop=...)`.
+
+```json
+{"brief":{"version":"1","product":"benzene","capacity":7.85,"purity":0.994,"raw_materials":["hda-toluene-feed","hda-hydrogen-feed"],"objective":"meet_specifications","investment_limit":null},"max_solves":24,"max_seconds":100}
+```
+
+Read `termination`, `solves`, `seconds`, `steps` and `best_so_far` at
+the top level. Each `steps` value contains `solves` and elapsed wall-clock
+`seconds`, with sizing and pricing attributed to their own step.
+`candidates` contains both cut orders, each with its status, reason,
+ordinary OPD `document`, achieved product, cost coverage, D772 verdict
+and its step counters. The trial history includes failed and interrupted
+OPD inputs. `column_seeds` measures standalone solves, which share the
+request budget with the coupled loop. Sizes are under `cost.column_sizes`.
+When a solve finishes after the time limit its result can
+still be used. A stopped request may return `ok: true` when it retains a
+feasible project. See [study scope and interface gaps](DESIGN_STUDY.md).

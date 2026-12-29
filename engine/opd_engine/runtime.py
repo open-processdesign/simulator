@@ -1359,6 +1359,13 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
 
 
+def sequence_robustness(comparison: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """D988 tariff, hours, feed and thermo scenarios for a solved sequence comparison."""
+    from .synthesis.robustness import sequence_robustness as run
+
+    return run(comparison, request)
+
+
 def recycle_candidates(request: dict[str, Any]) -> dict[str, Any]:
     from .design.recycle import generate_recycle_candidates
 
@@ -1373,3 +1380,21 @@ def design_brief_json(request_json: str) -> str:
     from .design.brief import design_brief
 
     return json.dumps(design_brief(json.loads(request_json)), allow_nan=False)
+
+
+def candidate_heat_recovery(solved: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Build, solve and compare an OPD heat recovery network (T1536)."""
+    from .design.heat_recovery import recover_heat
+
+    return recover_heat(solved, request)
+
+
+def candidate_heat_recovery_json(solved_json: str, request_json: str) -> str:
+    return json.dumps(candidate_heat_recovery(json.loads(solved_json), json.loads(request_json)), allow_nan=False)
+
+
+def design_study_json(request_json: str, stop: Any = None) -> str:
+    """Return the bounded HDA design study and its ordinary OPD projects."""
+    from .design.study import design_study
+
+    return json.dumps(design_study(json.loads(request_json), stop=stop), allow_nan=False)

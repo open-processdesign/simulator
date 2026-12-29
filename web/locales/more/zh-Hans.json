@@ -7793,6 +7793,14 @@
   "datasheet.inlet": "进口",
   "datasheet.outlet": "出口",
   "flowsheet.specs.screen_opening": "筛孔尺寸",
-  "unit_models.bowl_disc": "碟片式"
+  "unit_models.bowl_disc": "碟片式",
+  "ribbon_extra.simulation": "模拟",
+  "ribbon_extra.plots": "图表",
+  "ribbon_extra.reports": "报告",
+  "ribbon_extra.tools": "工具",
+  "ribbon_extra.help": "帮助",
+  "ribbon_extra.selected_run": "运行所选项",
+  "ribbon_extra.chart": "创建图表",
+  "ribbon_extra.pending": "将在后续版本中提供。"
  }
 }

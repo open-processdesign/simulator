@@ -7797,6 +7797,14 @@
   "analysis.blowdown.outlet_vapour": "Dari uap",
   "trace.rows.run": "Perhitungan",
   "trace.values.start_pressure": "Tekanan awal",
-  "flowsheet.specs.screen_opening": "Bukaan ayakan"
+  "flowsheet.specs.screen_opening": "Bukaan ayakan",
+  "ribbon_extra.simulation": "Simulasi",
+  "ribbon_extra.plots": "Grafik",
+  "ribbon_extra.reports": "Laporan",
+  "ribbon_extra.tools": "Alat",
+  "ribbon_extra.help": "Bantuan",
+  "ribbon_extra.selected_run": "Jalankan pilihan",
+  "ribbon_extra.chart": "Buat grafik",
+  "ribbon_extra.pending": "Tersedia pada rilis mendatang."
  }
 }

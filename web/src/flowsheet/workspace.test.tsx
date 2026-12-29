@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { loadSettingsWindow } from "@/views";
+import { loadContextMenu, loadSettingsWindow } from "@/views";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "@/App";
@@ -33,7 +33,7 @@ const engine = (issues: EngineIssue[] = []): (() => EngineClient) => () =>
   ({ ...fakeEngine(() => issues), simulate: async () => ({ result: solved, ms: 5 }) });
 
 describe("workspace (T161–T165)", () => {
-  beforeAll(async () => { await loadSettingsWindow(); });
+  beforeAll(async () => { await Promise.all([loadContextMenu(), loadSettingsWindow()]); });
   beforeEach(async () => {
     setWorkspace(DEFAULT_WORKSPACE);
     window.location.hash = "";

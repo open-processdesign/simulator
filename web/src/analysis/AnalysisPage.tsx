@@ -1,6 +1,7 @@
 import { FilmCoefficients, TrayEquations } from "./TransferTools";
 import { DataLibrary } from "./DataLibrary";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { sectionFromHash, stepFromHash } from "@/steps";
 import { useTranslation } from "react-i18next";
 import { ViewGuard } from "@/components/CrashScreen";
 import { SectionNav } from "@/components/SectionNav";
@@ -93,11 +94,23 @@ const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROU
 
 export function AnalysisPage() {
   const { t } = useTranslation();
-  const [tool, setTool] = useState("phase");
+  const fromHash = () => {
+    const section = sectionFromHash(window.location.hash);
+    return Object.hasOwn(TOOLS, section) ? section : "phase";
+  };
+  const [tool, setTool] = useState(fromHash);
+  useEffect(() => {
+    const update = () => { if (stepFromHash(window.location.hash) === "analysis") setTool(fromHash()); };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
   const Tool = TOOLS[tool];
   return (
     <div className="flex h-full min-h-0 flex-col md:flex-row">
-      <SectionNav label={t("analysis.tools_label")} active={tool} onSelect={setTool}
+      <SectionNav label={t("analysis.tools_label")} active={tool} onSelect={(key) => {
+        setTool(key);
+        window.location.hash = `#/analysis/${key}`;
+      }}
         groups={GROUPS.map((g) => ({ key: g.key, title: t(`analysis.groups.${g.key}`), items: Object.keys(g.tools).map((key) => ({ key, label: t(`analysis.${key}.title`) })) }))} />
       <div className="min-w-0 flex-1 overflow-auto px-6 py-6">
         <h1 className="font-display text-2xl font-medium">{t(`analysis.${tool}.title`)}</h1>

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { loadSettingsWindow } from "@/views";
+import { loadContextMenu, loadMoreSheet, loadSettingsWindow } from "@/views";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { App } from "@/App";
 import { EXAMPLES } from "@/examples";
@@ -9,7 +9,7 @@ import { renderWithApp } from "@/test/render";
 const flash = () => structuredClone(EXAMPLES.find((e) => e.file === "flash-drum.opd.json")!.doc);
 
 describe("phone layout (T172)", () => {
-  beforeAll(async () => { await loadSettingsWindow(); });
+  beforeAll(async () => { await Promise.all([loadContextMenu(), loadMoreSheet(), loadSettingsWindow()]); });
   beforeEach(async () => {
     await i18n.changeLanguage("en");
     window.localStorage.clear();

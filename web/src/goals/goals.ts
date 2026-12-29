@@ -4,8 +4,18 @@
  * `web/locales` under `goals.items.<id>`; spec values are read live from the document,
  * never written here. Reference numbers in the checks come from docs/VALIDATION.md.
  */
-import { EXAMPLES } from "@/examples";
 import type { Flowsheet } from "@/opd/types";
+import binary from "../../../examples/benzene-toluene-column.opd.json";
+import cumene from "../../../examples/cumene-unit-800-validation.opd.json";
+import dme from "../../../examples/dme-unit-200-validation.opd.json";
+import hda from "../../../examples/hda-benzene-plant-template.opd.json";
+
+const goalExamples: Record<string, Flowsheet> = {
+  "benzene-toluene-column.opd.json": binary as Flowsheet,
+  "cumene-unit-800-validation.opd.json": cumene as Flowsheet,
+  "dme-unit-200-validation.opd.json": dme as Flowsheet,
+  "hda-benzene-plant-template.opd.json": hda as Flowsheet,
+};
 
 /** A key specification: a unit spec, or the conversion of the n-th reaction of a reactor. */
 export type GoalSpec = { unit: string; spec: string } | { unit: string; reaction: number };
@@ -61,14 +71,14 @@ export const GOALS: DesignGoal[] = [
 ];
 
 export function goalDocument(goal: DesignGoal): Flowsheet {
-  const ex = EXAMPLES.find((e) => e.file === goal.file);
+  const ex = goalExamples[goal.file];
   if (!ex) throw new Error(`example ${goal.file} missing`);
-  return structuredClone(ex.doc);
+  return structuredClone(ex);
 }
 
 /** The goal whose example this document was opened from (matched by process name). */
 export function goalFor(doc: Flowsheet): DesignGoal | undefined {
-  return GOALS.find((g) => EXAMPLES.find((e) => e.file === g.file)?.doc.name === doc.name);
+  return GOALS.find((g) => goalExamples[g.file]?.name === doc.name);
 }
 
 /** SI value of a key specification in the document, if set. */

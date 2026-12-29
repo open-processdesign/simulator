@@ -1,0 +1,180 @@
+import { useTranslation } from "react-i18next";
+import {
+  ChartSpline, ClipboardList, ClipboardPaste, Copy, CopyPlus, Download, Expand, FileText, FileType,
+  FlaskConical, Grid3x3, Layers, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft,
+  PanelRight, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
+  Waves, type LucideIcon,
+} from "lucide-react";
+import { commandButton, commands, existingObjects } from "@/lib/commands";
+import { pidOf } from "@/pid/model";
+import { useCanvas } from "@/state/canvas";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { useRun } from "@/state/RunProvider";
+import { useSelection } from "@/state/SelectionProvider";
+import { OVERLAYS, useWorkspace } from "@/state/workspace";
+import type { Step } from "@/steps";
+import { OVERLAY_ICON } from "./overlayIcons";
+import { useOutputCommands } from "./useOutputCommands";
+
+type Button = ReturnType<typeof commandButton>;
+export type RibbonTool = Omit<Button, "onClick"> & { onClick?: Button["onClick"]; icon: LucideIcon; pressed?: boolean; code?: string };
+type ToolOptions = Partial<Pick<RibbonTool, "label" | "pressed" | "code">>;
+export type RibbonGroup = { id: string; label: string; tools: RibbonTool[]; symbols?: boolean };
+export type RibbonPage = { id: string; label: string; groups: RibbonGroup[] };
+
+const tool = (icon: LucideIcon, button: Button, options?: ToolOptions): RibbonTool => ({ icon, ...button, ...options });
+const workspaceTool = (icon: LucideIcon, command: Parameters<typeof commandButton<undefined, undefined>>[0],
+  options?: ToolOptions) => tool(icon, commandButton(command, undefined, undefined), options);
+
+/** Desktop and phone use the same destinations and live command guards. */
+export function useRibbonTools(step: Step, compact: boolean) {
+  const { t } = useTranslation();
+  const { actions } = useCanvas();
+  const { doc } = useFlowsheet();
+  const { selection } = useSelection();
+  const { run, stale } = useRun();
+  const workspace = useWorkspace();
+  const output = useOutputCommands();
+  const canvas = step === "flowsheet" ? actions : null;
+  const target = existingObjects(doc, selection ? [selection] : canvas?.selected ?? []);
+  const object = target.length === 1 ? target[0] : undefined;
+  const feedStream = object?.kind === "stream" && doc.units.some((u) => u.type === "feed"
+    && doc.streams.some((s) => s.id === object.id && s.from.unit === u.id));
+  const equipment = target.filter(({ kind }) => kind === "unit" || kind === "sub");
+  const results = run.state === "done" ? run.results : null;
+  const pid = pidOf(doc);
+  const routes = {
+    results, current: !!results && run.state === "done" && run.converged && !stale,
+    traces: !!Object.keys(results?.traces ?? {}).length || (run.state === "done" && !!Object.keys(run.traces ?? {}).length),
+    instruments: !!(pid.instruments.length || pid.valves.length),
+    equipment: doc.units.some((unit) => unit.type !== "feed" && unit.type !== "product"),
+    assignment: !!doc.assignment,
+  };
+  const resultTool = (icon: LucideIcon, command: typeof commands.report, options?: ToolOptions) =>
+    tool(icon, commandButton(command, routes, undefined), options);
+  const group = (id: string, label: string, tools: RibbonTool[]): RibbonGroup => ({ id, label: t(label), tools });
+  const page = (id: string, label: string, groups: RibbonGroup[]): RibbonPage => ({ id, label: t(label), groups });
+  const pending = (icon: LucideIcon, label: string, reason = "ribbon_extra.pending"): RibbonTool => ({
+    icon, label, title: t(reason), "aria-description": t(reason), disabled: true,
+  });
+  const streams = step === "flowsheet" ? workspaceTool(Waves, commands.streams) : resultTool(Waves, commands.resultsStreams, { label: t("dock.streams") });
+  const units = step === "flowsheet" ? workspaceTool(ListChecks, commands.units) : resultTool(ListChecks, commands.resultsUnits, { label: t("dock.units") });
+  const report = resultTool(FileText, commands.report, { label: t("command.report") });
+  const exports = group("formats", "command.report", [
+    tool(Download, output(commands.csv), { label: "CSV" }),
+    tool(FileText, output(commands.pdf), { label: "PDF" }),
+    tool(FileType, output(commands.word), { label: "Word" }),
+    tool(ClipboardList, output(commands.datasheets)),
+  ]);
+  const home = page("home", "ribbon.home", [
+    group("shortcuts", "ribbon.quick", [
+      pending(StepForward, t("ribbon_extra.selected_run"), target.length ? undefined : "studio.pick"),
+      streams, units, pending(ChartSpline, t("ribbon_extra.chart")), pending(TableProperties, "Excel"), report,
+    ]),
+    ...(canvas ? [group("edit", "studio.edit", [
+      tool(Copy, canvas.bind(commands.copy, equipment)),
+      tool(ClipboardPaste, canvas.bind(commands.paste, undefined)),
+      tool(CopyPlus, canvas.bind(commands.duplicate, equipment)),
+      tool(Trash2, canvas.bind(commands.remove, target)),
+    ])] : [exports]),
+  ]);
+  const view = [
+    ...(canvas ? [
+      { ...group("overlays", "command.show", [
+        ...OVERLAYS.map((overlay) => tool(OVERLAY_ICON[overlay], commandButton(commands.overlay, undefined, overlay), {
+          label: t(`flowsheet.specs.${overlay}`), pressed: workspace.overlays.includes(overlay),
+        })),
+        workspaceTool(Tag, commands.names, { pressed: workspace.names }),
+      ]), symbols: true },
+      group("layout", "ribbon.drawing", [
+        workspaceTool(Grid3x3, commands.grid, { pressed: workspace.grid }),
+        workspaceTool(Magnet, commands.snap, { pressed: workspace.snap }),
+        workspaceTool(Map, commands.map, { pressed: workspace.map }),
+        tool(Expand, canvas.bind(commands.fit, undefined)),
+        tool(Layers, canvas.bind(commands.layers, undefined)),
+        tool(Settings2, canvas.bind(commands.reset, undefined)),
+      ]),
+    ] : []),
+    ...(!compact || canvas ? [group("panels", "ribbon.panels", [
+      ...(!compact ? [workspaceTool(PanelLeft, commands.explorer, { pressed: workspace.navOpen })]
+        : canvas ? [tool(PanelLeft, canvas.bind(commands.left, undefined), { label: t("explorer.title") })] : []),
+      ...(canvas ? [
+        workspaceTool(PanelBottom, commands.dock, { pressed: workspace.dockOpen }),
+        tool(PanelRight, canvas.bind(commands.side, undefined), { pressed: canvas.sideOpen, label: t("ribbon.right") }),
+        tool(Maximize2, canvas.bind(commands.focus, undefined)),
+      ] : []),
+    ])] : []),
+  ];
+  const pages = [
+    home,
+    page("simulation", "ribbon_extra.simulation", [group("diagnostics", "studio.diagnostics", [
+      workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
+      ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
+    ])]),
+    page("flowsheet", "steps.flowsheet", [group("drawing", "ribbon.drawing", canvas ? [
+      workspaceTool(Network, commands.pfd, { code: t("pid.pfd"), pressed: workspace.drawing === "pfd" }),
+      workspaceTool(Network, commands.pid, { code: t("pid.pid"), pressed: workspace.drawing === "pid" }),
+      tool(Network, canvas.bind(commands.arrange, undefined)),
+      tool(Shapes, canvas.bind(commands.selectAll, undefined)),
+    ] : [workspaceTool(Network, commands.canvas)])]),
+    page("properties", "studio.right", [group("properties", "studio.right", [
+      workspaceTool(FlaskConical, commands.components), workspaceTool(Thermometer, commands.thermo),
+      workspaceTool(FlaskConical, commands.propertyData), workspaceTool(ChartSpline, commands.phase),
+    ])]),
+    page("results", "steps.results", [group("results", "steps.results", [
+      workspaceTool(TableProperties, commands.summary), streams, units,
+      resultTool(ListChecks, commands.balance),
+      ...(routes.equipment ? [resultTool(ClipboardList, commands.equipment)] : []),
+      ...(!routes.assignment ? [resultTool(ChartSpline, commands.economics)] : []),
+      ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
+    ])]),
+    page("plots", "ribbon_extra.plots", [group("plots", "ribbon_extra.plots", [
+      resultTool(ChartSpline, commands.profiles), workspaceTool(ChartSpline, commands.phase), workspaceTool(ChartSpline, commands.pumpCurve),
+    ])]),
+    page("analysis", "steps.analysis", [
+      group("studies", "analysis.groups.study", [commands.sensitivity, commands.targets, commands.optimiser, commands.uncertainty, commands.dynamics]
+        .map((command) => workspaceTool(ChartSpline, command))),
+      group("comparison", "analysis.groups.mixture", [commands.compare, commands.processes, commands.regression]
+        .map((command) => workspaceTool(FlaskConical, command))),
+      group("costs", "analysis.groups.costs", [commands.exchangerNetwork, commands.cashFlow].map((command) => workspaceTool(ChartSpline, command))),
+    ]),
+    page("reports", "ribbon_extra.reports", [group("documents", "results.groups.documents", [
+      resultTool(FileText, commands.report), ...(routes.instruments ? [resultTool(ClipboardList, commands.instruments)] : []),
+    ]), exports]),
+    page("view", "ribbon.view", view),
+    page("tools", "ribbon_extra.tools", [group("tools", "ribbon_extra.tools", [
+      ...(canvas ? [workspaceTool(Map, commands.search)] : []),
+      workspaceTool(ClipboardList, commands.library), workspaceTool(ListChecks, commands.validation),
+    ])]),
+    page("help", "ribbon_extra.help", [group("help", "ribbon_extra.help", [
+      workspaceTool(ListChecks, commands.lessons), workspaceTool(Network, commands.tour), workspaceTool(TriangleAlert, commands.reportIssue),
+    ])]),
+  ];
+  if (canvas && target.length) {
+    const open = [
+      ...(object?.kind === "unit" || feedStream ? [tool(Settings2, canvas.bind(commands.settings, target))] : []),
+      ...(object?.kind === "unit" || object?.kind === "stream" ? [tool(ListChecks, canvas.bind(commands.results, target))] : []),
+      ...(object?.kind === "unit" ? [tool(Shapes, canvas.bind(commands.drawing, target))] : []),
+      ...(object?.kind === "sub" ? [tool(Network, canvas.bind(commands.openBlock, target))] : []),
+      ...(object?.kind === "instrument" ? [tool(Settings2, canvas.bind(commands.instrument, target))] : []),
+    ];
+    pages.push({
+      id: "context",
+      label: object ? (object.kind === "unit" || object.kind === "stream" ? t(`ribbon.${object.kind}`, { id: object.id }) : object.id)
+        : t("menu.units", { n: target.length }),
+      groups: [
+        ...(open.length ? [group("open", "ribbon.open", open)] : []),
+        group("edit", "studio.edit", [
+          ...(equipment.length === target.length ? [
+            ...(target.length > 1 ? [tool(Shapes, canvas.bind(commands.makeBlock, target))] : []),
+            tool(Copy, canvas.bind(commands.copy, target)),
+            tool(CopyPlus, canvas.bind(commands.duplicate, target)),
+          ] : []),
+          tool(Trash2, canvas.bind(commands.remove, target)),
+        ]),
+      ],
+    });
+  }
+  const next = output(commands.next);
+  return { pages: pages.filter(({ groups }) => groups.length), next: tool(StepForward, next, { label: next.label }) };
+}

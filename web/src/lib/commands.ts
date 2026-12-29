@@ -9,6 +9,11 @@ import { getWorkspace, setWorkspace, OVERLAYS, type Overlay } from "@/state/work
 import type { SettingsTab } from "@/state/SelectionProvider";
 import type { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { useExports } from "@/components/useExports";
+import { openReport } from "@/reportIssue/openReport";
+import type { RunResults } from "@/state/RunProvider";
+
+export const OPEN_FIND = "opd:open-find";
+export const START_TOUR = "opd:start-tour";
 
 type ObjectKind = "unit" | "stream" | "sub" | "note" | "instrument";
 export type ObjectRef = { kind: ObjectKind; id: string };
@@ -41,6 +46,7 @@ export interface CanvasContext {
   toggleLeft: () => void;
   layers: () => void;
   reset: () => void;
+  inspectInstrument?: (id: string) => void;
 }
 
 type DocumentContext = ReturnType<typeof useFlowsheet>;
@@ -75,9 +81,13 @@ const exists = (doc: Flowsheet, { kind, id }: ObjectRef) => {
     case "stream": return doc.streams.some((s) => s.id === id);
     case "sub": return !!subOf(doc, id);
     case "note": return drawingOf(doc).notes.some((n) => n.id === id);
-    case "instrument": return pidOf(doc).instruments.some((i) => i.id === id);
+    case "instrument": {
+      const { instruments, valves } = pidOf(doc);
+      return instruments.some((i) => i.id === id) || valves.some((v) => v.id === id);
+    }
   }
 };
+export const existingObjects = (doc: Flowsheet, objects: Objects) => objects.filter((object) => exists(doc, object));
 const readOnly = (locked: boolean) => locked ? "command_status.read_only" : undefined;
 const objectAvailable: Guard<CanvasContext, Objects> = ({ doc }, objects) =>
   !objects.length ? "studio.pick" : objects.some((object) => !exists(doc, object)) ? "command_status.gone" : undefined;
@@ -103,6 +113,15 @@ const addAvailable: Guard<CanvasContext, AddUnit> = (ctx, { to }) => {
 const add = (name: string, targetKind: Command<CanvasContext, AddUnit>["targetKind"]) =>
   define<CanvasContext, AddUnit>(name, targetKind, (ctx, { to, type }) => { if (type) ctx.addUnit(to, type); }, addAvailable);
 const outputsAvailable = ({ exports }: OutputContext) => exports ? undefined : "command_status.results";
+export type ResultRoutes = {
+  results: RunResults | null; current: boolean; traces: boolean; instruments: boolean; equipment: boolean; assignment: boolean;
+};
+const route = (name: string, path: string) => define<undefined, undefined>(
+  name, "workspace", () => { window.location.hash = path; });
+const analysis = (tool: string) => route(`analysis.${tool}.title`, `#/analysis/${tool}`);
+const result = (section: string, eligible: (ctx: ResultRoutes) => boolean) => define<ResultRoutes, undefined>(
+  `results.sections.${section}.title`, "workspace", () => { window.location.hash = `#/results/${section}`; },
+  (ctx) => eligible(ctx) ? undefined : "command_status.results");
 
 const toggle = (key: "grid" | "names" | "snap" | "map" | "navOpen" | "dockOpen", name: string) =>
   define(name, "workspace", () => setWorkspace({ [key]: !getWorkspace()[key] }));
@@ -127,6 +146,8 @@ export const commands = {
   results: define<CanvasContext, Objects>("menu.results", "objects", (ctx, [object]) => ctx.open(object, "results"),
     (ctx, objects) => objectAvailable(ctx, objects) ?? (ctx.hasResults(objects[0]) ? undefined : "command_status.results")),
   drawing: define<CanvasContext, Objects>("menu.drawing", "objects", (ctx, [object]) => ctx.open(object, "drawing"), objectAvailable),
+  instrument: define<CanvasContext, Objects>("phone.settings", "objects",
+    (ctx, [object]) => ctx.inspectInstrument?.(object.id), objectAvailable),
   paste: define<CanvasContext, undefined>("menu.paste", "document", (ctx) => ctx.paste(),
     (ctx) => equipmentAvailable(ctx) ?? (ctx.canPaste ? undefined : "command_status.clipboard"), ["Ctrl+V"]),
   arrange: define<CanvasContext, undefined>("studio.arrange", "document", (ctx) => ctx.arrange(),
@@ -164,6 +185,39 @@ export const commands = {
   }),
   pfd: define("pid.pfd_long", "workspace", () => setWorkspace({ drawing: "pfd" })),
   pid: define("pid.pid_long", "workspace", () => setWorkspace({ drawing: "pid" })),
+  canvas: route("steps.flowsheet", "#/flowsheet"),
+  components: route("steps.components", "#/components"),
+  thermo: route("steps.thermo", "#/thermo"),
+  summary: route("results.sections.summary.title", "#/results/summary"),
+  resultsStreams: result("streams", ({ results }) => !!results),
+  resultsUnits: result("units", ({ results }) => !!Object.keys(results?.units ?? {}).length),
+  balance: result("balance", ({ results }) => !!results?.balance),
+  profiles: result("profiles", ({ results }) => !!Object.keys(results?.profiles ?? {}).length),
+  steps: result("steps", ({ traces }) => traces),
+  equipment: result("equipment", ({ equipment, results }) => equipment && !!results),
+  economics: result("economics", ({ assignment }) => !assignment),
+  report: result("report", ({ current }) => current),
+  instruments: result("instruments", ({ instruments }) => instruments),
+  sensitivity: analysis("sensitivity"),
+  targets: analysis("targets"),
+  optimiser: analysis("optimiser"),
+  compare: analysis("compare"),
+  processes: analysis("processes"),
+  regression: analysis("regression"),
+  uncertainty: analysis("uncertainty"),
+  dynamics: analysis("dynamics"),
+  exchangerNetwork: analysis("exchanger_network"),
+  cashFlow: analysis("cash_flow"),
+  diagnostics: analysis("diagnostics"),
+  phase: analysis("phase"),
+  propertyData: analysis("properties"),
+  pumpCurve: analysis("pump"),
+  library: analysis("data_library"),
+  validation: analysis("validation"),
+  lessons: analysis("lessons"),
+  search: define("studio.find", "workspace", () => window.dispatchEvent(new Event(OPEN_FIND))),
+  tour: define("tour.menu", "workspace", () => window.dispatchEvent(new Event(START_TOUR))),
+  reportIssue: define("report_issue.menu", "workspace", () => openReport()),
 };
 
 export function executeCommand<C, T>(command: Command<C, T>, context: C, target: T): boolean {

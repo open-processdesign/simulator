@@ -7904,6 +7904,14 @@
   "sequence_report.part_statuses.not_solved": "لم يُحل",
   "trace.values.start_pressure": "الضغط في البداية",
   "flowsheet.specs.screen_opening": "فتحة الغربال",
-  "unit_models.bowl_disc": "بأقراص"
+  "unit_models.bowl_disc": "بأقراص",
+  "ribbon_extra.simulation": "المحاكاة",
+  "ribbon_extra.plots": "المخططات",
+  "ribbon_extra.reports": "التقارير",
+  "ribbon_extra.tools": "الأدوات",
+  "ribbon_extra.help": "المساعدة",
+  "ribbon_extra.selected_run": "تشغيل المحدد",
+  "ribbon_extra.chart": "إنشاء مخطط",
+  "ribbon_extra.pending": "متاح في إصدار لاحق."
  }
 }

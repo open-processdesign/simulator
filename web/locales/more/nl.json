@@ -7785,6 +7785,14 @@
   "analysis.double_pipe.tube_inner_diameter": "Binnendiameter binnenpijp",
   "trace.values.minimum_approach": "Kleinste temperatuurverschil",
   "trace.rows.run": "Uitvoering",
-  "flowsheet.specs.screen_opening": "Zeefopening"
+  "flowsheet.specs.screen_opening": "Zeefopening",
+  "ribbon_extra.simulation": "Simulatie",
+  "ribbon_extra.plots": "Grafieken",
+  "ribbon_extra.reports": "Rapporten",
+  "ribbon_extra.tools": "Hulpmiddelen",
+  "ribbon_extra.help": "Help",
+  "ribbon_extra.selected_run": "Selectie uitvoeren",
+  "ribbon_extra.chart": "Grafiek maken",
+  "ribbon_extra.pending": "Beschikbaar in een latere versie."
  }
 }

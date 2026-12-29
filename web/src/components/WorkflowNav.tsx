@@ -40,7 +40,7 @@ export function WorkflowNav({ current, onChange, layout }: {
   }
 
   return (
-    <nav aria-label={t("shell.steps_label")} className={cn("shrink-0", row ? "h-full" : "border-t border-border-strong bg-surface-muted")}>
+    <nav aria-label={t("shell.steps_label")} className={cn("shrink-0", row ? "ribbon-workflow h-full" : "border-t border-border-strong bg-surface-muted")}>
       <ol className={cn("flex", row ? "h-full items-stretch" : "flex-col py-1")}>
         {STEPS.map((step) => {
           const Icon = ICON[step];
@@ -52,7 +52,7 @@ export function WorkflowNav({ current, onChange, layout }: {
                 data-tour={step}
                 aria-current={active ? "page" : undefined}
                 aria-label={layout === "rail" ? t(`steps.${step}`) : undefined}
-                title={layout === "rail" ? t(`steps.${step}`) : undefined}
+                title={layout === "rail" || row ? t(`steps.${step}`) : undefined}
                 onClick={() => onChange(step)}
                 className={cn("flex items-center gap-2 whitespace-nowrap text-sm no-underline",
                   row ? "h-full border-b-2 px-2.5" : "h-8 border-l-[3px]", layout === "list" && "px-3", layout === "rail" && "justify-center pr-[3px]",
@@ -61,7 +61,7 @@ export function WorkflowNav({ current, onChange, layout }: {
                     : active ? "border-accent bg-accent-soft font-medium text-text" : "border-transparent text-text hover:bg-surface")}
               >
                 <Icon aria-hidden className={cn("size-4 shrink-0", !row && (active ? "text-accent-strong" : "text-muted"))} />
-                {layout !== "rail" && t(`steps.${step}`)}
+                {row ? <span>{t(`steps.${step}`)}</span> : layout !== "rail" && t(`steps.${step}`)}
                 {layout === "list" && badge[step] && <span className="num ml-auto text-xs text-muted">{badge[step]}</span>}
               </a>
             </li>

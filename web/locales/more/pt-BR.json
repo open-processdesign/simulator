@@ -7785,6 +7785,14 @@
   "trace.rows.run": "Execução",
   "datasheet.inlet": "Entrada",
   "datasheet.outlet": "Saída",
-  "flowsheet.specs.screen_opening": "Abertura da peneira"
+  "flowsheet.specs.screen_opening": "Abertura da peneira",
+  "ribbon_extra.simulation": "Simulação",
+  "ribbon_extra.plots": "Gráficos",
+  "ribbon_extra.reports": "Relatórios",
+  "ribbon_extra.tools": "Ferramentas",
+  "ribbon_extra.help": "Ajuda",
+  "ribbon_extra.selected_run": "Executar seleção",
+  "ribbon_extra.chart": "Criar gráfico",
+  "ribbon_extra.pending": "Disponível em uma versão futura."
  }
 }

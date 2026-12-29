@@ -7852,6 +7852,14 @@
   "trace.rows.run": "Uruchomienie",
   "sequence_report.part_statuses.not_solved": "nierozwiązana",
   "flowsheet.specs.screen_opening": "Oczko sita",
-  "unit_models.bowl_disc": "Talerzowa"
+  "unit_models.bowl_disc": "Talerzowa",
+  "ribbon_extra.simulation": "Symulacja",
+  "ribbon_extra.plots": "Wykresy",
+  "ribbon_extra.reports": "Raporty",
+  "ribbon_extra.tools": "Narzędzia",
+  "ribbon_extra.help": "Pomoc",
+  "ribbon_extra.selected_run": "Uruchom zaznaczenie",
+  "ribbon_extra.chart": "Utwórz wykres",
+  "ribbon_extra.pending": "Dostępne w późniejszej wersji."
  }
 }

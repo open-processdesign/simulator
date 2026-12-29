@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18n from "@/i18n";
 import { App } from "@/App";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { renderWithApp } from "@/test/render";
+import { loadSharePanel } from "@/views";
 import { decodeShare, encodeShare, readShareHash, shareUrl } from "./share";
 
 const doc: Flowsheet = {
@@ -91,6 +92,7 @@ describe("opening a share link", () => {
 });
 
 describe("share panel", () => {
+  beforeAll(async () => { await loadSharePanel(); });
   beforeEach(async () => {
     await i18n.changeLanguage("en");
     window.location.hash = "#/flowsheet";

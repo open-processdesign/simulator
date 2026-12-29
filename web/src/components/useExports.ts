@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { exportDatasheets, exportDrawing, exportReport, type DrawingFormat } from "@/report/export";
+import type { DrawingFormat } from "@/report/export";
 import { useEngine } from "@/engine/EngineProvider";
 import { bookOf, loadAdvice } from "@/advice/load";
 import { loadEvidence } from "@/evidence/load";
@@ -24,13 +24,14 @@ export function useExports() {
   const { results, issues } = run;
   const evidence = async () => { if (!client) throw new Error("no engine"); return loadEvidence(client, doc, results); };
   const advice = async () => { if (!client) throw new Error("no engine"); return { found: await loadAdvice(client, doc, results), book: bookOf(results) }; };
-  const design = (format: "pdf" | "docx", parts: readonly PartKey[]) => exportReport(format, doc, results, issues, t, units, lang, evidence,
+  const design = async (format: "pdf" | "docx", parts: readonly PartKey[]) => (await import("@/report/export")).exportReport(
+    format, doc, results, issues, t, units, lang, evidence,
     { parts, margins: getWorkspace().margins, value: drawingValue(units, lang), advice });
   return {
     csv: () => downloadCsv(doc, results, t, units, lang),
-    report: (format: "pdf" | "docx") => void exportReport(format, doc, results, issues, t, units, lang, evidence),
+    report: async (format: "pdf" | "docx") => (await import("@/report/export")).exportReport(format, doc, results, issues, t, units, lang, evidence),
     design,
-    datasheets: () => void exportDatasheets(doc, results, issues, t, units, lang),
+    datasheets: async () => (await import("@/report/export")).exportDatasheets(doc, results, issues, t, units, lang),
   };
 }
 
@@ -42,7 +43,7 @@ export function useDrawingExport() {
   const units = useUnits();
   if (!doc.units.length) return null;
   const results = run.state === "done" && !stale ? run.results ?? undefined : undefined;
-  return (format: DrawingFormat) => exportDrawing(format, doc, results, drawingValue(units, i18n.resolvedLanguage));
+  return async (format: DrawingFormat) => (await import("@/report/export")).exportDrawing(format, doc, results, drawingValue(units, i18n.resolvedLanguage));
 }
 
 /** Values beside the instruments of the P&ID, with fewer digits than a table. */

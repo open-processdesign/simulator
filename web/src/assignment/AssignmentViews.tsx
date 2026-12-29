@@ -5,7 +5,6 @@ import { Check, GraduationCap, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
-import { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { RunResults } from "@/state/RunProvider";
 import { fileName } from "@/state/persistence";
 import { shareUrl } from "@/state/share";
@@ -27,25 +26,6 @@ function quantityLabel(t: TFunction, name: string, component?: string): string {
 
 export function refLabel(t: TFunction, r: InputRef | TargetRef): string {
   return `${r.id} · ${quantityLabel(t, r.name, "component" in r ? r.component : undefined)}`;
-}
-
-/** Under the top bar while an assignment is open (student view). */
-export function AssignmentBanner() {
-  const { t } = useTranslation();
-  const { doc } = useFlowsheet();
-  const a = doc.assignment;
-  if (!a) return null;
-  return (
-    <div role="region" aria-label={t("assignment.banner_label")} className="flex flex-col gap-1 border-b border-border bg-surface px-4 py-1.5 text-sm">
-      <div className="flex items-center gap-2">
-        <GraduationCap aria-hidden className="size-4 text-accent-strong" />
-        <span className="font-medium">{t("assignment.banner", { title: a.title })}</span>
-        <span className="text-muted">{t("assignment.banner_help", { n: a.inputs.length })}</span>
-        <a href="#/results" className="ml-auto text-accent-strong hover:underline">{t("assignment.check_link")}</a>
-      </div>
-      {a.instructions && <p className="whitespace-pre-line text-muted">{a.instructions}</p>}
-    </div>
-  );
 }
 
 /** Results view: which checked results are within tolerance, without showing the answers. */

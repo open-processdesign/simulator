@@ -1,194 +1,208 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Expand, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft, PanelRight, Settings2, Shapes, TriangleAlert, Trash2, Download, FileText, FileType, Grid3x3, StepForward, Tag, Waves, type LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { SymbolMenu } from "@/flowsheet/SymbolMenu";
-import { cn } from "@/lib/utils";
-import { RunButton } from "@/results/RunButton";
-import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { useSelection } from "@/state/SelectionProvider";
-import { OVERLAYS, useWorkspace } from "@/state/workspace";
-import type { Step } from "@/steps";
-import { useCanvas } from "@/state/canvas";
 import { useCompact } from "@/lib/useCompact";
+import { RunButton } from "@/results/RunButton";
+import { useCanvas } from "@/state/canvas";
+import type { Step } from "@/steps";
 import { FileMenu } from "./FileMenu";
 import { WorkflowNav } from "./WorkflowNav";
-import { OVERLAY_ICON } from "./overlayIcons";
-import { useOutputCommands } from "./useOutputCommands";
-import { commandButton, commands } from "@/lib/commands";
+import { useRibbonTools, type RibbonGroup, type RibbonTool } from "./ribbonTools";
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+function Tool({ tool, menu, onChoose }: { tool: RibbonTool; menu?: boolean; onChoose?: () => void }) {
+  const { icon: Icon, label, title, disabled, pressed, code, onClick } = tool;
   return (
-    <div role="group" aria-label={label} className="flex h-full shrink-0 flex-col justify-between border-r border-border px-3 pb-0.5 pt-1.5">
-      <div className="flex items-center gap-1">{children}</div>
-      <span aria-hidden className="text-center text-[10px] leading-3 text-muted">{label}</span>
-    </div>
-  );
-}
-
-function Tool({ icon: Icon, label, pressed, iconOnly, ...rest }: {
-  icon: LucideIcon; label: string; iconOnly?: boolean; pressed?: boolean; disabled?: boolean; onClick: () => void; title?: string; "aria-description"?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={pressed}
-      {...rest}
-      className={cn(
-        "flex h-7 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-xs disabled:cursor-not-allowed disabled:opacity-45",
-        pressed ? "bg-accent-soft text-text" : "text-text enabled:hover:bg-surface-muted",
-      )}
-    >
-      <Icon aria-hidden className={cn("size-4 shrink-0", pressed ? "text-accent-strong" : "text-muted")} />
-      {!iconOnly && <span>{label}</span>}
+    <button type="button" role={menu ? pressed === undefined ? "menuitem" : "menuitemcheckbox" : undefined}
+      tabIndex={menu ? -1 : undefined}
+      aria-label={label} title={title} aria-description={tool["aria-description"]}
+      aria-checked={menu ? pressed : undefined} aria-pressed={menu ? undefined : pressed}
+      aria-disabled={disabled || undefined} className="ribbon-tool"
+      onClick={() => { if (!disabled) { onChoose?.(); onClick?.(); } }}>
+      <Icon aria-hidden className="size-4 shrink-0" />
+      <span>{menu ? label : code ?? label}
+        {menu && disabled && <small aria-hidden className="block">{tool["aria-description"]}</small>}
+      </span>
     </button>
   );
 }
 
-type RibbonTab = "home" | "view" | "context";
+function Group({ group, folded }: { group: RibbonGroup; folded: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [opened, setOpened] = useState<"first" | "last" | null>(null);
+  const open = folded && !!opened;
+  const items = () => Array.from(menu.current?.querySelectorAll<HTMLButtonElement>("[role^=menuitem]") ?? []);
+  const close = (restore: boolean) => {
+    setOpened(null);
+    if (restore) trigger.current?.focus();
+  };
 
-/**
- * Ribbon (T170): File, Home and View, and a tab for the selected unit or stream while there is one.
- * Run and the next missing input stay in place on every tab.
- */
-export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (step: Step) => void }) {
-  const { t, i18n } = useTranslation();
-  const { doc, readOnly: shared } = useFlowsheet();
-  const readOnly = shared || !!doc.assignment;
-  const { selection } = useSelection();
-  const output = useOutputCommands();
-  const next = output(commands.next);
-  const workspace = useWorkspace();
-  const compact = useCompact();
-  const { actions, focus } = useCanvas();
-  const [wanted, setWanted] = useState<RibbonTab>("home");
-  const ribbon = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState(false);
-  const [atEnd, setAtEnd] = useState(false);
-
-  const canvas = step === "flowsheet" ? actions : null;
-  const tabs: RibbonTab[] = canvas ? ["home", "view", ...(selection ? ["context" as const] : [])] : ["home"];
-  const tab = tabs.includes(wanted) ? wanted : "home";
-  const lang = i18n.resolvedLanguage;
+  useLayoutEffect(() => {
+    if (!open) return;
+    const anchor = trigger.current!.getBoundingClientRect();
+    const box = menu.current!;
+    const left = document.dir === "rtl" ? anchor.right - box.offsetWidth : anchor.left;
+    box.style.left = Math.max(4, Math.min(left, window.innerWidth - box.offsetWidth - 4)) + "px";
+    box.style.top = anchor.bottom + 4 + "px";
+    items().at(opened === "last" ? -1 : 0)?.focus();
+  }, [open, opened]);
 
   useEffect(() => {
-    const el = ribbon.current;
-    if (!el) return;
+    if (!folded) setOpened(null);
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (e.target instanceof Element && !root.current?.contains(e.target) && !e.target.closest("[data-symbol-popup]")) close(false);
+    };
+    const resize = () => close(true);
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("resize", resize);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("resize", resize);
+    };
+  }, [folded, open]);
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+      return;
+    }
+    const buttons = items();
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const move = { ArrowDown: (index + 1) % buttons.length, ArrowUp: (index - 1 + buttons.length) % buttons.length, Home: 0, End: buttons.length - 1 }[e.key];
+    if (move === undefined) return;
+    e.preventDefault();
+    buttons[move]?.focus();
+  };
+
+  return (
+    <div ref={root} className="ribbon-group" data-folded={folded}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && !e.relatedTarget.closest?.("[role=dialog]")) close(false);
+      }}>
+      <div data-ribbon-measure role="group" aria-label={group.label} aria-hidden={folded || undefined} inert={folded} className="ribbon-inline">
+        <div>{group.tools.map((item) => <Tool key={item.label} tool={item} />)}{group.symbols && <SymbolMenu />}</div>
+        <span aria-hidden>{group.label}</span>
+      </div>
+      {folded && <button ref={trigger} type="button" aria-haspopup="menu" aria-expanded={open}
+        className="ribbon-trigger" title={group.label}
+        onClick={() => open ? close(true) : setOpened("first")}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+          e.preventDefault();
+          setOpened(e.key === "ArrowUp" ? "last" : "first");
+        }}>
+        <span>{group.label}</span><ChevronDown aria-hidden className="size-4 shrink-0" />
+      </button>}
+      {open && <div ref={menu} role="menu" aria-label={group.label} className="ribbon-menu" onKeyDown={onKey}>
+        {group.tools.map((item) => <Tool key={item.label} tool={item} menu onChoose={() => close(true)} />)}
+        {group.symbols && <SymbolMenu menuItem />}
+      </div>}
+    </div>
+  );
+}
+
+/** Room for the button of a folded group, px. */
+const FOLDED = 190;
+
+/** The active tab owns only the groups. Run and Next Input are outside its panel. */
+export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (step: Step) => void }) {
+  const { t, i18n } = useTranslation();
+  const compact = useCompact();
+  const { focus } = useCanvas();
+  const { pages, next } = useRibbonTools(step, compact);
+  const [normal, setNormal] = useState("home");
+  const [context, setContext] = useState(false);
+  const [inline, setInline] = useState(Infinity);
+  const tabs = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<HTMLElement>(null);
+  const hasContext = pages.some(({ id }) => id === "context");
+  const active = (context && hasContext ? pages.find(({ id }) => id === "context") : pages.find(({ id }) => id === normal)) ?? pages[0];
+  const choose = (id: string) => {
+    setContext(id === "context");
+    if (id !== "context") setNormal(id);
+  };
+
+  useLayoutEffect(() => {
+    if (!hasContext && context) setContext(false);
+    const previous = lastFocus.current;
+    if (previous && document.activeElement === document.body && (!previous.isConnected || previous.closest("[inert]"))) {
+      tabs.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+      lastFocus.current = null;
+    }
+  });
+
+  useLayoutEffect(() => {
+    const bar = band.current;
+    if (!bar) return;
+    const fixed = pinned.current!;
+    const groups = [...bar.querySelectorAll<HTMLElement>("[data-ribbon-measure]")];
     const measure = () => {
-      setOverflow(el.scrollWidth > el.clientWidth + 2);
-      setAtEnd(el.scrollWidth - el.clientWidth - el.scrollLeft < 3);
+      const available = bar.clientWidth - fixed.offsetWidth;
+      const widths = groups.map((el) => el.offsetWidth + 1);
+      // The last groups fold first. Measure the inline tools even when their group is folded.
+      const fits = (count: number) => widths.reduce((sum, width, i) => sum + (i < count ? width : FOLDED), 0) <= available;
+      let count = widths.length;
+      while (bar.clientWidth && count && !fits(count)) count--;
+      setInline(compact ? 0 : count);
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    el.querySelectorAll(":scope > div").forEach((child) => observer.observe(child));
-    el.addEventListener("scroll", measure);
+    [bar, fixed, ...groups].forEach((el) => observer.observe(el));
     measure();
-    return () => { observer.disconnect(); el.removeEventListener("scroll", measure); };
-  }, [step, tab, lang, readOnly, focus]);
+    return () => observer.disconnect();
+  }, [active.id, active.groups.length, compact, focus, i18n.resolvedLanguage]);
 
-  const target = selection?.kind === "stream" ? [selection] : canvas?.selected ?? [];
+  const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+    const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const forward = document.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const backward = forward === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+    const nextIndex = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1
+      : e.key === forward ? (current + 1) % buttons.length
+      : e.key === backward ? (current - 1 + buttons.length) % buttons.length : -1;
+    if (current < 0 || nextIndex < 0) return;
+    e.preventDefault();
+    const nextTab = buttons[nextIndex];
+    choose(pages[nextIndex].id);
+    nextTab.focus();
+  };
   if (focus) return null;
 
   return (
     <>
-      <div className="ribbon-tabs flex h-[30px] shrink-0 bg-chrome">
+      <div className="ribbon-tabs flex h-[30px] shrink-0 bg-chrome" onFocusCapture={(e) => { lastFocus.current = e.target; }}>
         <FileMenu />
         <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">
           {compact && <WorkflowNav current={step} onChange={onStepChange} layout="row" />}
-          <div role="tablist" aria-label={t("command.label")} className="flex">
-            {tabs.map((key) => (
-              <button key={key} type="button" role="tab" aria-selected={key === tab} onClick={() => setWanted(key)}
-                className={cn("whitespace-nowrap border-t-2 px-4 text-sm",
-                  key === tab ? "border-accent bg-surface font-medium text-text"
-                    : key === "context" ? "border-chrome-accent text-chrome-accent hover:bg-chrome-raised"
-                    : "border-transparent text-chrome-text hover:bg-chrome-raised")}>
-                {key === "context" ? t(`ribbon.${selection!.kind}`, { id: selection!.id }) : t(`ribbon.${key}`)}
+          <div ref={tabs} role="tablist" aria-label={t("command.label")} className="flex" onKeyDown={tabKeys}>
+            {pages.map(({ id, label }) => (
+              <button key={id} id={`ribbon-tab-${id}`} type="button" role="tab" aria-selected={id === active.id}
+                aria-controls={id === active.id ? "ribbon-panel" : undefined} tabIndex={id === active.id ? 0 : -1}
+                aria-label={label} title={label} onClick={() => choose(id)}
+                className="ribbon-tab" data-context={id === "context"}>
+                {label}
               </button>
             ))}
           </div>
         </div>
       </div>
-      <div ref={ribbon} role="toolbar" aria-label={t("command.label")}
-        className="flex h-commandbar shrink-0 items-stretch overflow-x-auto border-b border-border bg-surface [scrollbar-width:none]">
-        <Group label={t("command.solve")}>
+      <div ref={band} role="toolbar" aria-label={t("command.label")} className="ribbon-band"
+        onFocusCapture={(e) => { lastFocus.current = e.target; }}>
+        <div ref={pinned} role="group" aria-label={t("command.solve")} className="ribbon-pinned">
           <RunButton size="sm" tour="run" />
-          <Tool icon={StepForward} {...next} title={next.disabled ? next.title : t("command.next_help")} />
-        </Group>
-        {canvas && tab === "home" && (
-          <>
-            <Group label={t("studio.edit")}>
-              <Tool icon={Copy} {...canvas.bind(commands.copy, canvas.selected)} />
-              <Tool icon={ClipboardPaste} {...canvas.bind(commands.paste, undefined)} />
-              <Tool icon={CopyPlus} {...canvas.bind(commands.duplicate, canvas.selected)} />
-              <Tool icon={Trash2} {...canvas.bind(commands.remove, target)} />
-            </Group>
-            <Group label={t("steps.results")}>
-              <Tool icon={Waves} {...commandButton(commands.streams, undefined, undefined)} />
-              <Tool icon={ListChecks} {...commandButton(commands.units, undefined, undefined)} />
-              <Tool icon={TriangleAlert} {...commandButton(commands.messages, undefined, undefined)} />
-            </Group>
-          </>
-        )}
-        {canvas && tab === "view" && (
-          <>
-            <Group label={t("command.show")}>
-              {OVERLAYS.map((o) => {
-                const on = workspace.overlays.includes(o);
-                return (
-                  <Tool key={o} icon={OVERLAY_ICON[o]} label={t(`flowsheet.specs.${o}`)} pressed={on}
-                    onClick={commandButton(commands.overlay, undefined, o).onClick} />
-                );
-              })}
-              <Tool icon={Tag} {...commandButton(commands.names, undefined, undefined)} pressed={workspace.names} />
-              <SymbolMenu />
-            </Group>
-            <Group label={t("ribbon.drawing")}>
-              <Tool icon={Grid3x3} {...commandButton(commands.grid, undefined, undefined)} pressed={workspace.grid} />
-              <Tool icon={Magnet} iconOnly {...commandButton(commands.snap, undefined, undefined)} pressed={workspace.snap} />
-              <Tool icon={Map} iconOnly {...commandButton(commands.map, undefined, undefined)} pressed={workspace.map} />
-              <Tool icon={Network} iconOnly {...canvas.bind(commands.arrange, undefined)} />
-              <Tool icon={Expand} iconOnly {...canvas.bind(commands.fit, undefined)} />
-            </Group>
-            <Group label={t("ribbon.panels")}>
-              {!compact && <Tool icon={PanelLeft} iconOnly {...commandButton(commands.explorer, undefined, undefined)} pressed={workspace.navOpen} />}
-              <Tool icon={PanelBottom} iconOnly {...commandButton(commands.dock, undefined, undefined)} pressed={workspace.dockOpen} />
-              <Tool icon={PanelRight} iconOnly pressed={canvas.sideOpen} {...canvas.bind(commands.side, undefined)} label={t("ribbon.right")} />
-              <Tool icon={Maximize2} iconOnly {...canvas.bind(commands.focus, undefined)} />
-            </Group>
-          </>
-        )}
-        {canvas && tab === "context" && (
-          <>
-            <Group label={t("ribbon.open")}>
-              <Tool icon={Settings2} {...canvas.bind(commands.settings, target)} />
-              <Tool icon={ListChecks} {...canvas.bind(commands.results, target)} />
-              {selection?.kind === "unit" && <Tool icon={Shapes} {...canvas.bind(commands.drawing, target)} />}
-            </Group>
-            <Group label={t("studio.edit")}>
-              {selection?.kind === "unit" && <>
-                <Tool icon={Copy} {...canvas.bind(commands.copy, canvas.selected)} />
-                <Tool icon={CopyPlus} {...canvas.bind(commands.duplicate, canvas.selected)} />
-              </>}
-              <Tool icon={Trash2} {...canvas.bind(commands.remove, target)} />
-            </Group>
-          </>
-        )}
-        {tab === "home" && (
-          <Group label={t("command.report")}>
-            <Tool icon={Download} {...output(commands.csv)} label="CSV" />
-            <Tool icon={FileText} {...output(commands.pdf)} label="PDF" />
-            <Tool icon={FileType} {...output(commands.word)} label="Word" />
-            <Tool icon={ClipboardList} {...output(commands.datasheets)} />
-          </Group>
-        )}
-        {overflow && <button type="button" className="ribbon-more" aria-label={t("studio.scroll")}
-          title={t("studio.scroll")} onClick={() => {
-            const el = ribbon.current!;
-            el.scrollLeft = atEnd ? 0 : el.scrollLeft + el.clientWidth * 0.8;
-          }}>
-          {atEnd ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
-        </button>}
+          <Tool tool={{ ...next, title: next.disabled ? next.title : t("command.next_help") }} />
+        </div>
+        <div id="ribbon-panel" role="tabpanel" aria-labelledby={`ribbon-tab-${active.id}`} className="ribbon-panel">
+          {active.groups.map((group, index) => (
+            <Group key={`${active.id}-${group.id}`} group={group} folded={compact || index >= inline} />
+          ))}
+        </div>
       </div>
     </>
   );

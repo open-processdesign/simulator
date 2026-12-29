@@ -35,7 +35,7 @@ export function SettingsWindow({ target, issues, onClose, onTab }: Props) {
 function StreamWindow({ stream, tab, onTab, onClose }: { stream: Stream; tab?: SettingsTab } & Pick<Props, "onTab" | "onClose">) {
   const { t } = useTranslation();
   const { doc, readOnly } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { snapshot } = useRun();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => { root.current?.focus(); }, [stream.id]);
   // Only the stream of a feed has inputs; every other one is calculated.
@@ -47,7 +47,7 @@ function StreamWindow({ stream, tab, onTab, onClose }: { stream: Stream; tab?: S
       bar={<span className="text-xs text-muted">{readOnly ? "" : t("settings.applied")}</span>}>
       <div role="tabpanel">
         {shown === "inputs" ? <fieldset disabled={readOnly} className="min-w-0"><StreamInputs stream={stream} /></fieldset>
-          : <ResultRows results={run.state === "done" && !stale ? run.results ?? null : null} streamId={stream.id} />}
+          : <ResultRows results={snapshot.objects} streamId={stream.id} />}
       </div>
     </WindowFrame>
   );

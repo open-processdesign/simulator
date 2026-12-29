@@ -6,6 +6,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { useUnits } from "@/units/UnitSetProvider";
+import { residual } from "./balance";
 import { ExplainedIssues, IssueList } from "./IssueList";
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -13,7 +14,8 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 /** State of the run, main numbers, feeds and products, and messages. */
 export function Summary({ go }: { go: (section: string) => void }) {
   const { t } = useTranslation();
-  const { run, stale } = useRun();
+  const { run, stale, snapshot } = useRun();
+  const current = snapshot.full?.results;
   if (run.state === "idle") return <p className="text-muted">{t("pages.results.empty")}</p>;
   if (run.state === "running") return <p className="text-muted">{t("run.running")}</p>;
   if (run.state === "cancelled") return <p className="text-muted">{t("run_identity.cancelled")}</p>;
@@ -21,7 +23,7 @@ export function Summary({ go }: { go: (section: string) => void }) {
   if (run.state !== "done") return null;
   const messages = run.issues.length > 0 && <Card title={t("results.messages")}>
     {run.preflight ? <IssueList issues={run.issues} inputs />
-      : <ExplainedIssues issues={run.issues} results={run.converged && !stale ? run.results : null} />}
+      : <ExplainedIssues issues={run.issues} results={current ?? null} />}
   </Card>;
   return (
     <>
@@ -30,8 +32,8 @@ export function Summary({ go }: { go: (section: string) => void }) {
           : t(run.preflight ? "status_bar.not_solved" : "results.not_converged")}
       </p>}
       {!run.converged && messages}
-      {!stale && run.results?.balance && <Figures balance={run.results.balance} units={run.results.units} />}
-      {!stale && run.results && <Terminals results={run.results} go={go} />}
+      {current?.balance && <Figures balance={current.balance} units={current.units} />}
+      {current && <Terminals results={current} go={go} />}
       {run.converged && messages}
     </>
   );
@@ -44,15 +46,15 @@ function Figures({ balance, units }: { balance: NonNullable<RunResults["balance"
     const { condenser_duty, reboiler_duty } = units[id] ?? {};
     return condenser_duty || reboiler_duty ? [condenser_duty?.value ?? 0, reboiler_duty?.value ?? 0] : [u.heat?.value ?? 0];
   });
-  const percent = (v?: number) => (v === undefined ? null : Math.abs(v) < 5e-7 ? 0 : v * 100);
+  const percent = (v: ReturnType<typeof residual>) => (typeof v !== "number" ? null : Math.abs(v) < 5e-7 ? 0 : v * 100);
   return (
     <KeyFigures items={[
       { label: t("results.summary.feed"), kind: "mass_flow", value: balance.overall.mass_in?.value ?? null },
       { label: t("results.summary.heating"), kind: "power", value: sum(heat.filter((q) => q > 0)) },
       { label: t("results.summary.cooling"), kind: "power", value: -sum(heat.filter((q) => q < 0)) || 0 },
       { label: t("results.summary.work"), kind: "power", value: balance.overall.work?.value ?? null },
-      { label: `${t("balance.mass_error")} [%]`, kind: "number", value: percent(balance.overall.mass_error?.value), digits: 3 },
-      { label: `${t("balance.energy_error")} [%]`, kind: "number", value: percent(balance.overall.energy_error?.value), digits: 3 }]} />
+      { label: `${t("balance.mass_error")} [%]`, kind: "number", value: percent(residual(balance.overall, "mass")), digits: 3 },
+      { label: `${t("balance.energy_error")} [%]`, kind: "number", value: percent(residual(balance.overall, "energy")), digits: 3 }]} />
   );
 }
 

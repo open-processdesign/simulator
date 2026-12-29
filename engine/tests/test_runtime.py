@@ -16,6 +16,9 @@ def test_simulate_json_round_trip():
     out = json.loads(runtime.simulate_json(json.dumps(doc)))
     assert out["converged"] is True
     assert out["engine"] == "reference"
+    from opd_engine.adapters.balance import MASS_TOLERANCE, ENERGY_TOLERANCE
+    assert out["balance_limits"] == {"mass": MASS_TOLERANCE, "energy": ENERGY_TOLERANCE}
+    assert "balance_limits" not in out["document"]["results"]
     assert set(out["document"]["results"]["streams"]) == {"S1", "S2", "S3"}
     warning = out["issues"][0]
     assert warning["severity"] == "warning"

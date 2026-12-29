@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { balanceLimits } from "./balanceLimits";
+import { snapshot } from "./snapshot";
 import { preview, overlay, scopedMarks, type Base } from "./selected";
 import { check } from "@/flowsheet/useIssues";
 import type { EngineIssue } from "@/engine/bootstrap";
@@ -71,7 +73,7 @@ export type RunState =
   | { state: "failed"; error: string };
 
 type Done = { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; preflight?: boolean; traces?: Record<string, Trace> };
-type Success = Done & { base?: Base; results: RunResults; doc: Flowsheet; identity: RunIdentity };
+export type Success = Done & { base?: Base; results: RunResults; doc: Flowsheet; identity: RunIdentity };
 type Attempt = { identity: RunIdentity; run: RunState };
 type InputCheck = { state: "checking" } | { state: "checked"; issues: EngineIssue[] } | { state: "failed"; error: string };
 const idle: RunState = { state: "idle" };
@@ -79,6 +81,7 @@ const idle: RunState = { state: "idle" };
 export type RunOutcome = "solved" | "failed" | "discarded";
 
 interface RunContextValue {
+  snapshot: ReturnType<typeof snapshot>;
   run: RunState;
   identity: RunIdentity | null;
   runStatus: RunStatus;
@@ -194,6 +197,9 @@ export function RunProvider({ children }: { children: ReactNode }) {
       if (!valid()) return "discarded";
       let results = result.converged ? result.document.results as RunResults | undefined : undefined;
       if (result.converged && !results) return finish({ state: "failed", error: "Missing results in simulation response" });
+      if (!boundary && results?.balance && result.balance_limits) {
+        balanceLimits.set(results.balance, result.balance_limits);
+      }
       if (results && boundary && base) results = overlay(base, results, boundary, result.executed);
       return finish({ state: "done", converged: !!results, results: results ?? null, issues: result.issues, ms, traces: result.traces });
     } catch (error) {
@@ -208,7 +214,10 @@ export function RunProvider({ children }: { children: ReactNode }) {
     return base && identity.scope !== "full" ? scopedMarks(base, identity.scope, solved, doc) : freshness(solved, doc);
   }, [doc, lastSuccess]);
   const runStatus = current?.identity.state === "succeeded" ? marks.status : current?.identity.state ?? "idle";
+  const source = useMemo(() => snapshot(doc, current?.identity ?? null, current?.run ?? idle, lastSuccess, marks),
+    [doc, current, lastSuccess, marks]);
   return <RunContext.Provider value={{
+    snapshot: source,
     run: current?.run ?? idle, identity: current?.identity ?? null, runStatus, stale: !!lastSuccess && runStatus !== "solved",
     freshness: marks, lastSuccess, inputCheck, checkInputs, start: () => start(), previewUnit, startUnit: start, cancel,
   }}>{children}</RunContext.Provider>;

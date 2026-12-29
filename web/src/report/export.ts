@@ -19,7 +19,8 @@ export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; va
 
 /** Build and hand over the report: print dialog (PDF) or a .docx download. With `design` it is the design report (T285). */
 export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results: RunResults, issues: EngineIssue[],
-  t: TFunction, units: Units, lang: string | undefined, evidence: () => Promise<Evidences>, design?: DesignOptions): Promise<void> {
+  t: TFunction, units: Units, lang: string | undefined, evidence: () => Promise<Evidences>, design?: DesignOptions, eligible = () => true): Promise<void> {
+  if (!eligible()) return;
   const [{ flowsheetSvg, svgToPng }, render, { designParts, hasPid, inOrder, standardParts, PARTS }, { evidencePart }, { buildReport }] =
     await Promise.all([import("./figure"), import("./render"), import("./parts"), import("./evidence"), import("./model")]);
   const model = buildReport(doc, results, issues, t, units, lang);
@@ -42,8 +43,12 @@ export async function exportReport(kind: "pdf" | "docx", doc: Flowsheet, results
     parts.push(...designParts(doc, results, design.margins, pid, t, units, lang));
   }
   const chosen = inOrder(parts, wanted);
+  if (!eligible()) return;
   if (kind === "pdf") render.printHtml(render.reportHtml(model, chosen, lang ?? "en"));
-  else save(await render.reportDocx(model, chosen, lang), fileName(doc).replace(/\.opd\.json$/, design ? "-design-report.docx" : "-report.docx"));
+  else {
+    const file = await render.reportDocx(model, chosen, lang);
+    if (eligible()) save(file, fileName(doc).replace(/\.opd\.json$/, design ? "-design-report.docx" : "-report.docx"));
+  }
 }
 
 /** The report of a comparison of distillation sequences (T1375), printed or as a Word file. */
@@ -92,8 +97,9 @@ type DrawingValue = (name: "temperature" | "pressure" | "molar_flow", si: number
 
 /** Datasheets of every unit, or of one, through the print dialog (T219). */
 export async function exportDatasheets(doc: Flowsheet, results: RunResults, issues: EngineIssue[], t: TFunction, units: Units,
-  lang: string | undefined, only?: string): Promise<void> {
+  lang: string | undefined, only?: string, eligible = () => true): Promise<void> {
   const [{ buildDatasheet, datasheetHtml, datasheetUnits }, render] = await Promise.all([import("./datasheet"), import("./render")]);
+  if (!eligible()) return;
   const ids = only ? [only] : datasheetUnits(doc, results);
   const sheets = ids.map((id) => buildDatasheet(doc, results, issues, id, t, units, lang));
   render.printHtml(datasheetHtml(sheets, t("datasheet.file", { name: doc.name }), t("app.disclaimer"), lang ?? "en"));

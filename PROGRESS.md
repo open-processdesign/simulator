@@ -3860,3 +3860,21 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - T1564 connects eligible results across surfaces.
   Single scope requires a flowing fluid without solids, the flowsheet
   property method and no study. Group execution belongs to T1568.
+
+## 2026-12-29 - T1564, result snapshots and balance basis - ChatGPT
+
+- D1055 supplies dated tables, fresh objects and eligible full output from
+  one result source. Table links select the object and its results tab.
+  Reports, datasheets and CSV recheck eligibility at use.
+- The balance view and report state the boundary, basis and signs.
+  The engine reports its warning tolerances outside OPD. A zero scale or
+  missing term no longer reads as a closed balance.
+- Passed 33 engine and 19 focused web tests including metric parity across
+  drawer, inspector, results, report and CSV, mixed response rejection and
+  stale export refusal. TypeScript, build and gzip budgets passed (408/420,
+  178/180 kB). Checked EN and TR balance screens in Chromium.
+- The wider web suite found two fixture responses without the result
+  convergence flag. Both now match the reference response. All 72 tests
+  in the equipment window and snapshot suites passed on rerun.
+- Next / blockers - T1565 adds saved table selection. Historical tables
+  remain for inspection only. Other adapters may omit tolerances.

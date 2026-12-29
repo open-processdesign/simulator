@@ -52,7 +52,13 @@ def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str
 
 def simulate_json(doc_json: str, engine: str = "reference") -> str:
     """Same as `simulate`, with JSON strings at the boundary (cheap to pass to JS)."""
-    return json.dumps(simulate(json.loads(doc_json), engine))
+    result = simulate(json.loads(doc_json), engine)
+    # Runtime metadata stays outside the saved OPD document.
+    if engine == "reference" and result["converged"] and "balance" in result["document"]["results"]:
+        from .adapters.balance import ENERGY_TOLERANCE, MASS_TOLERANCE
+
+        result["balance_limits"] = {"mass": MASS_TOLERANCE, "energy": ENERGY_TOLERANCE}
+    return json.dumps(result)
 
 
 def tool_json(tool: str, doc_json: str, request_json: str) -> str:

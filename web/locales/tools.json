@@ -4974,5 +4974,14 @@
     "fluid": ["A flowing inlet without solids is required.", "Katı içermeyen, debisi pozitif bir giriş gerekli."],
     "preview": ["Use the last full run for {{inlet}}. Recalculate only {{unit}} and {{outlet}}. Run all for a plant balance.", "{{inlet}} için son tam çözüm kullanılacak. Yalnızca {{unit}} ve {{outlet}} yeniden hesaplanacak. Tesis denkliği için tümünü çalıştırın."],
     "history": ["{{date}} · Recalculated {{unit}} and {{outlet}} only. Other values from full run #{{runId}}.", "{{date}} · Yalnızca {{unit}} ve {{outlet}} yeniden hesaplandı. Diğer değerler {{runId}} numaralı tam çözümden."]
+  },
+  "balance_note": {
+    "basis": [
+      "Feed to product, then each unit. Heat and work into the process are positive. Mass residual = (out − in) / in. Energy residual = (Hout − Hin − heat − work − method correction) / largest absolute term among Hin, Hout, heat and work. Relative tolerances · mass {{mass}} · energy {{energy}}.",
+      "Önce beslemeden ürüne tüm tesis, ardından her ünite. Prosese giren ısı ve iş pozitiftir. Kütle kalanı = (çıkış − giriş) / giriş. Enerji kalanı = (Hçıkış − Hgiriş − ısı − iş − yöntem düzeltmesi) / Hgiriş, Hçıkış, ısı ve iş arasındaki en büyük mutlak değer. Bağıl toleranslar · kütle {{mass}} · enerji {{energy}}."
+    ],
+    "unknown": ["Not supplied", "Belirtilmedi"],
+    "missing": ["Missing term", "Eksik terim"],
+    "zero": ["Zero denominator", "Payda sıfır"]
   }
 }

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { Flowsheet } from "@/opd/types";
 import type { Balance } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
-import { balanceTable, componentTable, solidsTable, type BalanceTable } from "./balance";
+import { balanceBasis, balanceTable, componentTable, solidsTable, type BalanceTable } from "./balance";
 
 /** Material and energy balance check of the last run (T146). */
 export function BalanceSection({ balance, doc }: { balance: Balance; doc: Flowsheet }) {
@@ -11,6 +11,7 @@ export function BalanceSection({ balance, doc }: { balance: Balance; doc: Flowsh
   const lang = i18n.resolvedLanguage;
   return (
     <section className="flex flex-col gap-2" aria-label={t("balance.title")}>
+      <p className="max-w-3xl text-sm text-muted">{balanceBasis(balance, t, lang)}</p>
       <DataTable label={t("balance.title")} table={balanceTable(balance, t, units, lang)} />
       <DataTable label={t("balance.components")} table={componentTable(balance, doc.components, t, units, lang)} />
       {balance.solid_components && <DataTable label={t("balance.solids")} table={solidsTable(balance, t, units, lang)} />}

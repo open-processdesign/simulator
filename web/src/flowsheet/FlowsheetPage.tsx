@@ -147,8 +147,8 @@ function FlowsheetEditor() {
     setBlocks(subs);
     setSelection(one ? { kind: "unit", id: ids[0] } : null);
   }, [setSelection]);
-  const { run, stale, inputCheck } = useRun();
-  const results = run.state === "done" && !stale ? run.results : null;
+  const { run, snapshot, freshness, inputCheck } = useRun();
+  const results = snapshot.objects;
 
   const unitHasResults = (id: string) => !!Object.keys(results?.units[id] ?? {}).length
     || (doc.units.some((u) => u.id === id && u.type === "product") && doc.streams.some((s) => s.to.unit === id && !!results?.streams[s.id]));
@@ -221,7 +221,7 @@ function FlowsheetEditor() {
             color: doc.layout?.[u.id]?.color,
             label: u.label,
             connected: doc.streams.flatMap((s) => [...(s.from.unit === u.id ? [s.from.port] : []), ...(s.to.unit === u.id ? [s.to.port] : [])]),
-            status: results && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
+            status: results && !freshness.units.has(u.id) && unitStatus(u.id, doc, issues) === "ok" ? "solved" : unitStatus(u.id, doc, issues),
           },
         } as UnitNodeType;
       }),
@@ -245,7 +245,7 @@ function FlowsheetEditor() {
       }),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `units` is rebuilt on each render; its set decides
-  }, [doc, view, issues, results, selection, group, overlays, units.set, lang]);
+  }, [doc, view, issues, results, freshness, selection, group, overlays, units.set, lang]);
 
   // ---- subflowsheets (T275): blocks, and the units at the other end of the streams that leave this sheet ----
   const [subNodes, setSubNodes] = useState<SubNodeType[]>([]);
@@ -253,7 +253,7 @@ function FlowsheetEditor() {
     setSubNodes((prev) => view.subs.map((sub) => {
       const inside = [...unitsInside(doc, sub.id)];
       const states = inside.map((id) => unitStatus(id, doc, issues));
-      const worst = (["error", "missing", "unknown"] as const).find((s) => states.includes(s)) ?? (results ? "solved" : "ok");
+      const worst = (["error", "missing", "unknown"] as const).find((s) => states.includes(s)) ?? (results && inside.every(id => !freshness.units.has(id)) ? "solved" : "ok");
       return {
         ...(prev.find((n) => n.id === SUB_PREFIX + sub.id) ?? {}),
         id: SUB_PREFIX + sub.id, type: "sub", position: sub.at, deletable: false, selected: !hidden.equipment && blocks.includes(sub.id),
@@ -262,7 +262,7 @@ function FlowsheetEditor() {
       } as SubNodeType;
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `fixed` and `hidden` come from the document
-  }, [doc, view, issues, results, blocks]);
+  }, [doc, view, issues, results, freshness, blocks]);
   const outside = useMemo((): OutsideNodeType[] => {
     const xs = [...nodes.map((n) => n.position.x), ...subNodes.map((n) => n.position.x)];
     if (!xs.length) return [];
@@ -945,7 +945,7 @@ function FlowsheetEditor() {
           {map && !empty && <MiniMap pannable zoomable ariaLabel={t("studio.map")} nodeColor="var(--opd-accent)" />}
         </ReactFlow>
         </Obstacles.Provider>
-        {!empty && !phone && <TitleBlock solved={!!results} pid={pidMode} />}
+        {!empty && !phone && <TitleBlock solved={!!snapshot.full} pid={pidMode} />}
         {empty && (
           <div className="absolute inset-x-0 top-0 bottom-0 overflow-auto pt-[6%] pb-12 mx-auto flex max-w-xl flex-col items-center gap-2 px-4 text-center text-sm text-muted">
             {doc.components.length === 0 && (

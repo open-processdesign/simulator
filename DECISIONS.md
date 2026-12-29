@@ -3684,3 +3684,17 @@ outlet and trace with the preview before publishing. Display one scoped
 overlay over the full run, retaining the original freshness of other
 objects. A later selected run always starts from that full run. A scoped
 result never enables a plant balance or full export.
+
+## D1055 - Eligible results and balance basis (T1564)
+
+Use the live attempt and the exact successful response together. The drawer
+and Results may display dated history. The inspector and drawing may also
+use individual fresh values after a partial edit or a selected run. Only a
+current full response may provide a plant balance or report. Check the
+source, unit set and language again before releasing an asynchronous file.
+
+The reference adapter's existing warning tolerances travel alongside the
+JSON response and stay outside OPD. Show signed relative residuals with
+the boundary, sign, normalization and tolerances in Results and reports.
+Missing terms and zero scales have separate labels. No new solver or
+validation claim.

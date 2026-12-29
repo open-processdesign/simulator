@@ -1,3 +1,4 @@
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { DrawingFormat } from "@/report/export";
 import { useEngine } from "@/engine/EngineProvider";
@@ -15,23 +16,30 @@ import { useUnits } from "@/units/UnitSetProvider";
 /** Stream table, report and datasheets of the last run; null while there are no current results. */
 export function useExports() {
   const { t, i18n } = useTranslation();
-  const { doc } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { snapshot: { full } } = useRun();
   const units = useUnits();
   const { client } = useEngine();
   const lang = i18n.resolvedLanguage;
-  if (run.state !== "done" || stale || !run.results) return null;
-  const { results, issues } = run;
+  // Recheck after lazy imports, evidence collection and Word rendering.
+  const source = useMemo(() => ({ full, basis: units.set, lang }), [full, units.set, lang]);
+  const active = useRef<typeof source | null>(null);
+  useLayoutEffect(() => {
+    active.current = source;
+    return () => { active.current = null; };
+  }, [source]);
+  if (!full) return null;
+  const { doc, results, issues } = full;
+  const eligible = () => active.current === source;
   const evidence = async () => { if (!client) throw new Error("no engine"); return loadEvidence(client, doc, results); };
   const advice = async () => { if (!client) throw new Error("no engine"); return { found: await loadAdvice(client, doc, results), book: bookOf(results) }; };
   const design = async (format: "pdf" | "docx", parts: readonly PartKey[]) => (await import("@/report/export")).exportReport(
     format, doc, results, issues, t, units, lang, evidence,
-    { parts, margins: getWorkspace().margins, value: drawingValue(units, lang), advice });
+    { parts, margins: getWorkspace().margins, value: drawingValue(units, lang), advice }, eligible);
   return {
-    csv: () => downloadCsv(doc, results, t, units, lang),
-    report: async (format: "pdf" | "docx") => (await import("@/report/export")).exportReport(format, doc, results, issues, t, units, lang, evidence),
+    csv: () => { if (eligible()) downloadCsv(doc, results, t, units, lang); },
+    report: async (format: "pdf" | "docx") => (await import("@/report/export")).exportReport(format, doc, results, issues, t, units, lang, evidence, undefined, eligible),
     design,
-    datasheets: async () => (await import("@/report/export")).exportDatasheets(doc, results, issues, t, units, lang),
+    datasheets: async (only?: string) => (await import("@/report/export")).exportDatasheets(doc, results, issues, t, units, lang, only, eligible),
   };
 }
 
@@ -39,10 +47,10 @@ export function useExports() {
 export function useDrawingExport() {
   const { i18n } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, stale } = useRun();
+  const { snapshot } = useRun();
   const units = useUnits();
   if (!doc.units.length) return null;
-  const results = run.state === "done" && !stale ? run.results ?? undefined : undefined;
+  const results = snapshot.full?.results;
   return async (format: DrawingFormat) => (await import("@/report/export")).exportDrawing(format, doc, results, drawingValue(units, i18n.resolvedLanguage));
 }
 

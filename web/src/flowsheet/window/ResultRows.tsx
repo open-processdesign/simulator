@@ -55,7 +55,7 @@ export function ResultRows({ results, streamId, unitId }: { results: RunResults 
       </InputRow>;
     })}
     {state && doc.components.map((c) => <InputRow key={c.id} label={`x ${c.name}`}>
-      <output className="num block text-end text-muted">{formatNumber(state.mole_fractions?.[c.id] ?? 0, i18n.resolvedLanguage, 4)}</output>
+      <output className="num block text-end text-muted">{state.mole_fractions?.[c.id] === undefined ? "–" : formatNumber(state.mole_fractions[c.id], i18n.resolvedLanguage, 4)}</output>
     </InputRow>)}
   </InputTable>;
 }

@@ -17,12 +17,11 @@ import { clampDock, DOCK_MAX, DOCK_MIN, DOCK_TABS, setWorkspace, useWorkspace } 
 export function Dock({ issues }: { issues: EngineIssue[] | null }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, runStatus, stale, lastSuccess, inputCheck } = useRun();
+  const { run, runStatus, stale, snapshot, inputCheck } = useRun();
   const { status } = useEngine();
   const { dockTab, dockOpen, dockHeight, dockTop } = useWorkspace();
   const done = run.state === "done" ? run : null;
-  const results = lastSuccess?.results;
-  const resultDoc = stale ? lastSuccess?.doc ?? doc : doc;
+  const { display: results, displayDoc: resultDoc } = snapshot;
   // Before a run (or after an edit) the messages are the input checks; after it, the run's own.
   const messages = useMemo(() => inputCheck ? (inputCheck.state === "checked" ? inputCheck.issues : [])
     : done && (runStatus === "solved" || runStatus === "failed") ? done.issues
@@ -110,7 +109,7 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
                     : <p role="status">{t("status_bar.complete")}</p>)
                   : run.state === "failed" ? <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>
                   : messages.length > 0 ? (done?.preflight ? <IssueList issues={messages} inputs />
-                    : <ExplainedIssues issues={messages} results={!stale ? results ?? null : null} />)
+                    : <ExplainedIssues issues={messages} results={snapshot.full?.results ?? null} />)
                   : <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
               </div>
             )}

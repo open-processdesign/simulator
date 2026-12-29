@@ -121,7 +121,7 @@ describe("equipment windows", () => {
       ...fakeEngine(),
       simulate: async () => ({
         ms: 1, result: { converged: true, engine: "fake", engine_version: "fake", issues: [],
-          document: { results: { units: {}, streams: { "S-I-in": { molar_flow: { value: 3, unit: "mol/s" }, mole_fractions: { water: 1 } } } } } },
+          document: { results: { converged: true, engine: "fake", engine_version: "fake", units: {}, streams: { "S-I-in": { molar_flow: { value: 3, unit: "mol/s" }, mole_fractions: { water: 1 } } } } } },
       }),
     }));
     await user.click(screen.getByRole("button", { name: "Run case" }));
@@ -151,7 +151,7 @@ describe("equipment windows", () => {
   ])("%s: a value shown in grey in its input is not repeated below", async (type, found, left) => {
     const user = userEvent.setup();
     renderWithApp(<Host />, fixture(UNITS.find((d) => d.type === type)!), () => ({ ...fakeEngine(),
-      simulate: async () => ({ ms: 1, result: { converged: true, engine: "fake", engine_version: "fake", issues: [], document: { results: { streams: {}, units: { U: found } } } } }) }));
+      simulate: async () => ({ ms: 1, result: { converged: true, engine: "fake", engine_version: "fake", issues: [], document: { results: { converged: true, engine: "fake", engine_version: "fake", streams: {}, units: { U: found } } } } }) }));
     expect(inside().queryByRole("region", { name: "Calculated" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Run case" }));
     if (left) return expect(await inside().findByRole("region", { name: "Calculated" })).toHaveTextContent(left);

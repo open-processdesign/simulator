@@ -134,7 +134,7 @@ export function useRibbonTools(step: Step, compact: boolean) {
       workspaceTool(FlaskConical, commands.propertyData), workspaceTool(ChartSpline, commands.phase),
     ])]),
     page("results", "steps.results", [group("results", "steps.results", [
-      workspaceTool(TableProperties, commands.summary), streams, units,
+      workspaceTool(TableProperties, commands.summary), streams, units, resultTool(TableProperties, commands.tables),
       resultTool(ListChecks, commands.balance),
       ...(routes.equipment ? [resultTool(ClipboardList, commands.equipment)] : []),
       ...(!routes.assignment ? [resultTool(ChartSpline, commands.economics)] : []),

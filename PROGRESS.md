@@ -3878,3 +3878,17 @@ A fold at every calculation step shows the range of use with its source, what el
   in the equipment window and snapshot suites passed on rerun.
 - Next / blockers - T1565 adds saved table selection. Historical tables
   remain for inspection only. Other adapters may omit tolerances.
+
+## 2026-12-29 - T1565, selectable result tables - ChatGPT
+
+- Added Results > Custom table with object and property pickers, manual
+  order, filter, sort, transpose, phase, flow and composition basis,
+  units, precision, canvas links and a locally saved layout.
+- Tested restoration and exact headed TSV against a running shortcut
+  column in Chromium. Verified EN and TR screens, a disabled copy for
+  unavailable phases, and 26 passing focused web tests. TypeScript,
+  production build and gzip limits passed (408/420 and 178/180 kB).
+- Corrected the T1564 status left open after #495 was merged and published.
+- Next / blockers - T1566 can use the unrounded table selection. Saved
+  layouts are local to the browser and processes with the same name and
+  component IDs share a layout. Two-phase splits need adapter data.

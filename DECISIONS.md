@@ -3698,3 +3698,17 @@ JSON response and stay outside OPD. Show signed relative residuals with
 the boundary, sign, normalization and tolerances in Results and reports.
 Missing terms and zero scales have separate labels. No new solver or
 validation claim.
+
+## D1056 - Selected result tables (T1565)
+
+Keep selected IDs and property keys in a browser view keyed by process
+name and component IDs. Store no result values. Resolve the view against
+the eligible objects every time. A fresh subset from one run can be
+copied. A stale row, a mixed run or an unavailable value blocks copying.
+Use the single-phase stream result for liquid or vapour only when its
+vapour fraction is exactly zero or one. Never infer separate properties
+from a two-phase bulk state.
+
+The selection keeps unrounded converted values, unit kinds and provenance
+for downstream uses. Screen and TSV share one localized matrix including
+headings, precision and order. Escape formula-like headings in TSV.

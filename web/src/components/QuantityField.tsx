@@ -62,6 +62,7 @@ export function QuantityField({ label, name, field = name, value, calculated, on
         <input
           id={id}
           data-field={field}
+          data-calculated={calculated === undefined ? undefined : ""}
           inputMode={NUMBER_KEYPAD}
           disabled={disabled}
           aria-label={row || bare ? label : undefined}

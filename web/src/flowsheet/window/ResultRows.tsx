@@ -66,10 +66,11 @@ export function MainResults({ values }: { values: Shown[] }) {
   const { stale } = useRun();
   const units = useUnits();
   const nameOf = useNames();
+  if (!values.length && !stale) return null;
   return (
     <section aria-label={t("equipment_window.calculated")} className="rounded-md border border-border px-3 py-2 text-sm text-muted">
       <h3 className="font-semibold">{t("equipment_window.calculated")}</h3>
-      {values.length === 0 ? <p className="text-xs">{t(stale ? "results.stale" : "equipment_window.after_run")}</p> : (
+      {values.length === 0 ? <p className="text-xs">{t("results.stale")}</p> : (
         <dl className="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-2">
           {values.slice(0, MAIN).map(([name, q]) => (
             <div key={name} className="contents">

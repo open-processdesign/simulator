@@ -177,6 +177,9 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
   );
 }
 
+/** Types whose own table in the window needs nothing after it. */
+const COMPLETE = new Set(["shortcut_column", "distillation_column"]);
+
 /** Inputs shared by the inspector and the equipment window, which brings the tag, the hints and the connections itself (`row`), and for some types a table of its own in place of the plain list (`own`). */
 export function UnitInputs({ unit, row = false, own }: { unit: Unit; row?: boolean; own?: ReactNode }) {
   const { t } = useTranslation();
@@ -196,7 +199,7 @@ export function UnitInputs({ unit, row = false, own }: { unit: Unit; row?: boole
       {!row && <UnitHints type={unit.type} />}
       {assigned && block(<p className="text-xs text-muted">{t("assignment.panel_note")}</p>)}
       {own ?? (unit.type === "heater" ? [...specGroups(unit)].reverse() : specGroups(unit)).map((g) => <SpecGroupEditor key={g.key} unit={unit} group={g} row={row} />)}
-      {unit.type === "distillation_column" && ["in2", "in3"]
+      {!row && unit.type === "distillation_column" && ["in2", "in3"]
         .filter((port) => doc.streams.some((stream) => stream.to.unit === unit.id && stream.to.port === port))
         .map((port) => {
           const name = `feed_stage_${port}`;
@@ -205,7 +208,7 @@ export function UnitInputs({ unit, row = false, own }: { unit: Unit; row?: boole
             onCommit={(value) => dispatch({ type: "set_spec", id: unit.id, name,
               quantity: value === null ? null : { value, unit: "1" } })} />;
         })}
-      {unit.type === "distillation_column" && ["liquid_side_draw", "vapor_side_draw"]
+      {!row && unit.type === "distillation_column" && ["liquid_side_draw", "vapor_side_draw"]
         .filter((port) => doc.streams.some((stream) => stream.from.unit === unit.id && stream.from.port === port))
         .map((port) => (
           <Fragment key={port}>
@@ -219,9 +222,10 @@ export function UnitInputs({ unit, row = false, own }: { unit: Unit; row?: boole
             })}
           </Fragment>
         ))}
+      {row && ["absorber", "stripper"].includes(unit.type) && block(<p className="text-xs text-muted">{t("equipment_window.contact_stages")}</p>)}
       {unit.type === "splitter" && <SplitterEditor unit={unit} row={row} />}
       {unit.type === "feed" && block(<fieldset disabled={readOnly} className="min-w-0"><FeedEditor unit={unit} /></fieldset>)}
-      {row && hasSolveSettings(unit.type) && <UnitSpecific unit={unit} section="solve" row />}
+      {row && !COMPLETE.has(unit.type) && hasSolveSettings(unit.type) && <UnitSpecific unit={unit} section="solve" row />}
       {!row && <Connections unit={unit} />}
     </>;
   return row ? <InputTable label={t("panel.inputs")}>{inputs}</InputTable> : inputs;

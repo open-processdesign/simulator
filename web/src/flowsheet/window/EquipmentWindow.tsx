@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { usePhone } from "@/lib/useCompact";
@@ -13,6 +13,7 @@ import { FeedWindow } from "../FeedWindow";
 import { TagField, UnitInputs, UnitSpecific, hasSizing, issueText } from "../SidePanel";
 import { UnitHints } from "../UnitHints";
 import { issuesForUnit } from "../useIssues";
+import { ColumnInputs, ShortcutInputs } from "./ColumnInputs";
 import { ExchangerInputs } from "./ExchangerInputs";
 import { PortDrawing } from "./PortDrawing";
 import { MainResults, ResultRows, solvedValues } from "./ResultRows";
@@ -22,7 +23,9 @@ import { WindowCost } from "./WindowCost";
 import { Sections, WindowFrame } from "./WindowFrame";
 
 /** Types with a table of their own; here and not in the side panel, which loads with the start of the site. */
-const OWN_INPUTS: Record<string, ComponentType<{ unit: Unit }> | undefined> = { heat_exchanger: ExchangerInputs };
+const OWN_INPUTS: Record<string, ComponentType<{ unit: Unit }> | undefined> = {
+  heat_exchanger: ExchangerInputs, shortcut_column: ShortcutInputs, distillation_column: ColumnInputs,
+};
 
 const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
@@ -72,6 +75,13 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
   }, [unit.id]); // eslint-disable-line react-hooks/exhaustive-deps -- once per opening: typing must not move the cursor
   useEffect(() => { if (tab === "drawing") drawing.current?.scrollIntoView?.({ block: "nearest" }); }, [tab]);
 
+  // A calculated value stands once: what an open input shows in grey is not repeated below the inputs.
+  const [grey, setGrey] = useState("");
+  useLayoutEffect(() => {
+    const open = root.current?.querySelectorAll<HTMLInputElement>('[data-section="inputs"] input[data-calculated]') ?? [];
+    setGrey([...open].map((field) => field.dataset.field).join(" "));
+  });
+
   const section = (key: SettingsTab, content: ReactNode) => (
     <div key={key} role="tabpanel" data-section={key} hidden={key !== shown} className={key === shown ? "flex flex-col gap-3" : "hidden"}>{content}</div>
   );
@@ -85,7 +95,7 @@ export function EquipmentWindow({ unit, issues, tab, onTab, onClose }: {
           {feed ? <FeedWindow unit={unit} plantResult={streamId ? results?.streams[streamId] : undefined} /> : <UnitInputs unit={unit} row own={Own && <Own unit={unit} />} />}
         </fieldset>
         {warnings.length > 0 && <ul data-issues className="text-sm text-warn-text">{warnings.map((i, k) => <li key={k}>{issueText(t, i)}</li>)}</ul>}
-        {!feed && <MainResults values={solvedValues(doc, results, unit.id, streamId).filter(([name]) => !unit.specs?.[name])} />}
+        {!feed && <MainResults values={solvedValues(doc, results, unit.id, streamId).filter(([name]) => !unit.specs?.[name] && !grey.split(" ").includes(name))} />}
       </>)}
       {section("results", <>
         <ResultRows results={results} unitId={unit.id} streamId={streamId} />

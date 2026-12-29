@@ -3462,3 +3462,144 @@ A fold at every calculation step shows the range of use with its source, what el
   validated pending exact fresh-feed state, Aspen pair coefficients and
   matched stream and block inputs. The site still lacks pressure-swing
   request controls and recycle evidence. See validation/t1518.
+## 2026-12-29 - T1520, sequence ranking robustness - ChatGPT
+
+- Recorded D988 before calculations. Added a separate robustness request
+  for solved comparisons with affine tariff and hours sensitivities,
+  rigorous feed-flow trials, discrete thermo scenarios and a D772
+  cost-versus-utility-CO2 frontier.
+- Fixed-pressure alkane cooling water turns at USD 6.920910493/GJ. With
+  cooling water at the hypothetical USD 20/GJ, LP steam turns at
+  USD 71.891368752/GJ. Both fixed-assignment bill substitutions close
+  within USD 4e-9/year. From 90 to 110 mol/s there is no bracketed
+  feed turning point. PR and SRK both qualify. Under the hypothetical
+  tariff both trains are non-dominated.
+- Eight focused and runtime tests passed with two workers. The full replay
+  took 132 seconds and is reproducible with the documented command.
+- Next / blockers - maintainer commit. T1520 stays partial and the results
+  are not validated. A matched published comparison remains open.
+  The Sequences interface lacks the scenario controls and the turning
+  point, uncertainty and frontier displays. See validation/t1520.
+## 2026-12-29 - T1516, feed flash before the direct train - ChatGPT
+
+- D985 fixes the phase screen and product, balance and cost limits. The
+  opt-in adiabatic flash sends liquid to the original first-column feed
+  tray and vapour one tray above it. The earlier bypass overran the
+  light-product impurity allowance at the tight pentane slate.
+- The matched pentane / hexane / heptane replay meets the common products
+  within 1.31e-7 for purity and recovery. The largest overall component
+  error with the flash is 8.74e-6 mol/s. The bill decreases by USD 256.44
+  per year inside a USD 203,661.81 D772 band. Estimated module capital
+  increases by USD 47,384.48.
+- The saturated-liquid propane feed is refused. Its 2% vapour counterpart
+  passes the phase gate, but its baseline first column fails with negative
+  stage flow. Both outcomes are in the replay.
+- The legacy generation and screening payloads match the pre-change
+  payloads exactly. All 135 other affected regression tests passed, and
+  all seven flash tests passed after fixing the routing test failure. The
+  three-case Windows engineering replay passed.
+- Next / blockers - maintainer commit. T1516 stays partial and results are
+  not validated. A matched published case and a converged propane baseline
+  remain open. The Sequences interface needs a flash control, paired
+  evidence and a way to open the alternative flowsheet. See validation/t1516.
+
+## 2026-12-29 - T1517, solvent absorption and regeneration - ChatGPT
+
+- D990 sets the refrigeration gate, common product basis, closure and
+  operating-cost limits. A separate opt-in request solves the ordinary
+  column and the user-specified absorber, stripper and solvent recycle.
+- Both propane / n-pentane routes match within 0.004323 in purity, 0.000309
+  in recovery and 0.004702 in relative product rate. The absorber loop
+  returns 19.92716 mol/s of n-decane and loses 0.14620035 mol/s. Its
+  USD 1,726,914 annual operating bill includes USD 842,114 for make-up.
+  The ordinary bill is USD 365,170, with a USD 176,510 D772 difference
+  band. The 1.8 MPa case is refused at 329.585 K with cooling water.
+- All 39 focused tests passed with two workers. The two-case replay
+  passed in 13.8 seconds. No template changed.
+- Next / blockers - maintainer commit. T1517 remains partial and not
+  validated pending a published comparison with matched products, solvent
+  balances and duties. The Sequences interface needs solvent and design
+  inputs and paired results. See validation/t1517.
+## 2026-12-29 - T1535, reaction recycle structure - ChatGPT
+
+- Recorded D986 before calculation. Douglas's textbook was readable through
+  a copy found online. Wiley's abstract was
+  readable and its paper PDF was inaccessible.
+- Added an engine request for two-recycle reaction structures with a vapor
+  purge, explicit by-product exit and boiling-ordered liquid cuts. The
+  direct physical HDA structure matches Fig. 12.2-5 at screening scope
+  using T1534. Its 13-iteration solve returns 90.02047 mol/s gas and
+  2.65629 mol/s liquid. The maximum component residual is 5.88e−8 mol/s.
+- The separate sharp replay passes the Table 12.2-1 comparison. Its maximum
+  boundary difference is 0.034 against the 0.15 table-unit limit. All 107
+  focused tests passed with two workers. The saved templates were unchanged.
+- Next / blockers - maintainer commit. T1536 can use the generated OPD
+  documents. Quantitative physical separation performance remains not
+  validated. The web interface lacks request, comparison and candidate
+  import controls. See validation/t1535.
+## 2026-12-29 - T1538, versioned design brief - ChatGPT
+
+- Recorded D987 before running the brief. Added exact product and feed-grade
+  matching, annual amount consistency, and explicit USD/year cost basis
+  checks. The brief hands off eligible existing template IDs for specification
+  checks and refuses unsupported cases.
+- At 25 mol/s and 8000 h/year the HDA request implies 720,000,000 mol/year.
+  Only HDA matches the toluene and hydrogen grades across three benzene routes.
+  Acetone has one compatible template and incomplete capital costing.
+  The contradictory, incomplete and outside-library briefs hand off zero
+  routes. See validation/t1538.
+- All 29 focused brief and route tests passed with two workers. The template
+  replay passed with 126 measurements within tolerance, 24 recorded gaps
+  and eight open boundaries.
+- Next / blockers - maintainer commit and T1539 template checks. Outlet
+  capacity and purity at the requested points and complete capital coverage
+  remain open. Results are not validated. The browser has no brief form or
+  coverage display.
+
+## 2026-12-29 - T1536, heat recovery for a candidate - ChatGPT
+
+- Recorded D989 before screening. Added the T253-to-OPD conversion, including
+  countercurrent exchangers, series and parallel banks, utility trims and a
+  bounded search for feasible retained duty. The reference solver checks the
+  full flowsheet after integration and the comparison uses a common cost basis.
+- The direct HDA trial rejects the 3.677 MW target at a 1.507 K internal
+  approach. It retains 3.591 MW, 237.76 m² and a 10.062 K minimum approach.
+  Heating and cooling are 280.40 and 475.69 kW. Maximum endpoint component
+  change is 5.88e-8 mol/s. The original material recycle takes 13 iterations
+  and the warm-started network takes one with the added thermal tear.
+- Annual utilities fall from USD 1.427 million to USD 0.280 million. Priced
+  capital falls from USD 1.808 million to USD 1.117 million. Partial annual
+  totals are USD 1.789 million and USD 0.503 million, with USD 0.186 million
+  per year combined uncertainty. All 75 focused tests passed with two
+  workers. The saved templates were unchanged.
+- Next / blockers - maintainer commit and T1539 handoff through
+  `candidate_heat_recovery`. T1536 stays partial pending matched published
+  HDA network data. The reactor, phase separator, stabilizer and liquid cuts
+  need capital estimates for a plant verdict. The web interface lacks a
+  recovery request, network import and comparison. See validation/t1536.
+
+## 2026-12-29 - T1539, benzene design study - ChatGPT
+
+- Recorded D992 before simulation. The study links the D987 brief, D986
+  recycle orders, shortcut and rigorous column trials, hydraulic sizing,
+  the Study purge optimiser, D989 heat recovery, utilities, and costing.
+  Both orders and rejected trials can be opened as OPD projects.
+- First version: 22 solves in 35-43 seconds with shortcut columns. Both
+  rigorous attempts failed because the shortcut reflux was used as it was.
+- Correction: each column is solved alone first, with a fixed ladder of
+  reflux and stages (D992). Both orders now have sized and priced columns.
+  Direct 7.8516 mol/s at 0.99523 and USD 860,020/year partial cost,
+  indirect 7.8517 mol/s at 0.99745 and USD 1,073,796/year. Capital is
+  incomplete, so D772 leaves both verdicts undecided.
+- The default budget of 100 seconds covers the direct order. The full run
+  takes 407 seconds and 19 solves. One solve stops before the capacity
+  correction, a stop request after two solves keeps a feasible design.
+- Five of seven supplied CHEMCAD flow comparisons passed. Biphenyl outlet,
+  liquid recycle and product purity missed. All six Douglas sharp-balance
+  rows missed, for the reasons in validation/t1539. Templates unchanged.
+- The ChatGPT limit ended the run during the documents. Claude finished
+  README, PROGRESS, TASKS and the long run, and added the replay options.
+- Next / blockers - purge search on designs with rigorous columns
+  (`recycle_not_converged`), column solver at higher reflux, T1540.
+  Partial and not validated pending matched published column and heat
+  recovery data and full capital coverage. The browser has no form for it.

@@ -3698,3 +3698,11 @@ A fold at every calculation step shows the range of use with its source, what el
   window in Turkish, and adjusted its height, the calculated figures, the
   position of the search results and the units of the English set.
 - Next / blockers - the windows of the other equipment (T1553).
+
+## 2026-12-29 - Style sheet missing without a network - Claude
+
+- The list of files kept for offline use left out the main style sheet, because
+  it names the Noto Sans fonts (since T1444). The site could open without its
+  style when the browser had dropped the file. Only sheets that declare such a
+  font are left out now.
+- The build stops when a file that index.html loads is not in the list.

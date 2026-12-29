@@ -1947,3 +1947,15 @@ ranges. The largest overall component residual is 1.42e-14 mol/s and the
 largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
+
+### Sequence ranking robustness (T1520)
+
+D988 checks affine tariff and operating-hours equalities at fixed solved
+loads, and uses rigorous solves in a bounded feed-flow search. The
+engineering replay compares fixed-pressure pentane / hexane / heptane
+trains and checks trial costs and utility CO2. The predeclared tariff
+substitution limit is USD 1/year. Feed bisection uses a 0.01 mol/s bracket
+and USD 1/year gap tolerance. Apply the D772 scenario cost band before
+claiming any cost order. A matched published reference on the same
+product, utility and emissions basis remains open. Results are not
+validated. See [the replay and results](../validation/t1520/README.md).

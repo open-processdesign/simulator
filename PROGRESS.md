@@ -3440,3 +3440,22 @@ A fold at every calculation step shows the range of use with its source, what el
   are not validated. A matched independent reference remains open, and the
   Sequences interface lacks multiple-feed and product-group controls and
   grouped results. See validation/t1515.
+
+## 2026-12-29 - T1520, sequence ranking robustness - ChatGPT
+
+- Recorded D988 before calculations. Added a separate robustness request
+  for solved comparisons with affine tariff and hours sensitivities,
+  rigorous feed-flow trials, discrete thermo scenarios and a D772
+  cost-versus-utility-CO2 frontier.
+- Fixed-pressure alkane cooling water turns at USD 6.920910493/GJ. With
+  cooling water at the hypothetical USD 20/GJ, LP steam turns at
+  USD 71.891368752/GJ. Both fixed-assignment bill substitutions close
+  within USD 4e-9/year. From 90 to 110 mol/s there is no bracketed
+  feed turning point. PR and SRK both qualify. Under the hypothetical
+  tariff both trains are non-dominated.
+- Eight focused and runtime tests passed with two workers. The full replay
+  took 132 seconds and is reproducible with the documented command.
+- Next / blockers - maintainer commit. T1520 stays partial and the results
+  are not validated. A matched published comparison remains open.
+  The Sequences interface lacks the scenario controls and the turning
+  point, uncertainty and frontier displays. See validation/t1520.

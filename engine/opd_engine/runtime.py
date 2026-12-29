@@ -1357,3 +1357,9 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     from .design.equipment import compare
 
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+def sequence_robustness(comparison: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """D988 tariff, hours, feed and thermo scenarios for a solved sequence comparison."""
+    from .synthesis.robustness import sequence_robustness as run
+
+    return run(comparison, request)

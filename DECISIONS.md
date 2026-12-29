@@ -2802,3 +2802,60 @@ and (n-hexane, n-heptane), each of the blend's members between 0.45 and
 0.55 of its total stream. Check the one admissible cut. These inputs are
 specified engineering cases. No matched independent reference is supplied.
 Keep validation partial and all new results marked not validated.
+
+## D988 - Turning points and cost versus utility CO2 (T1520)
+
+Prospective rules, recorded before calculation. Use a separate request on a
+solved comparison of stand-alone trains at common product specifications.
+Keep the original comparison and verdicts. Report annual utility cost by
+default, or add the saved annual capital charge on a costed comparison with
+its common USD sizing basis. Use the WVU ethylbenzene utility schedule
+from `utilities.default_utilities` (USD, source year unstated). The dated
+stream price tool ships no prices. Scenario overrides share the WVU basis.
+
+Vary one delivered service tariff at a time in USD/J, from zero up to
+1e-6 USD/J, at fixed solved duties and base service assignments. Solve the
+difference of the affine bills for equality and substitute back into both
+bills. For hours use the same affine method with fixed capital, from zero
+to 8784 h/year. Use 8000 h/year unless specified or inherited. Report
+coincident bills, constant differences or equality outside the range
+explicitly. An equality outside the physical range is diagnostic only.
+
+For one fresh feed, vary molar flow and keep composition, inlet state
+specification, stages, feed stages and pressures. Scale the saved distillate
+rates by the flow ratio. Solve rigorously at every trial with the existing
+common purity, recovery and balance limits. Reassign utilities at the
+trial temperatures using base catalogue prices. Bisect a sign-changing
+endpoint bracket with at most 24 trial comparisons, counting endpoints,
+a 0.01 mol/s bracket tolerance and a 1 USD/year gap tolerance. Same-sign
+endpoints mean no bracketed crossing over the sampled range. Paired or
+tangent crossings can be missed. A failed trial, exhausted budget or
+discontinuity without a small gap leaves the search unresolved. Test
+discrete property methods at the saved design and feed with explicit OPD
+thermo records. Report point results without a method turning point.
+
+Use D772 pointwise with D777's 10% per bill unless explicitly changed.
+A gap within or equal to the root-sum-square band is indistinguishable.
+Show the band intervals for affine sweeps and band values at feed and
+method trials. A cost equality alone does not establish a distinguishable
+reversal. A candidate is dominated only if another costs distinguishably
+less and emits no more. Show unresolved coverage and omit candidates with
+missing cost or emissions from the frontier.
+
+Count utility CO2 in kg/year with the factors in
+`engine/opd_engine/utilities.py`: IPCC 2006 Guidelines, vol. 2, table 2.2
+natural gas on LHV (85% boiler, 90% fired heater), Ember Global Electricity
+Review 2025 world 2024 electricity, and the existing refrigeration model
+(40 C rejection, 60% of Carnot). Cooling-water pumps and fans are omitted
+under the catalogue's zero-factor assumption. A missing required factor
+leaves emissions unavailable. No regional grid, lifecycle or process
+emissions are inferred.
+
+Replay D982 fixed-pressure pentane/hexane/heptane at 100 mol/s with PR
+and SRK and a feed bracket of 90 to 110 mol/s. Check LP steam and cooling
+water separately over 0 to 100 USD/GJ on WVU tariffs and with an explicitly
+hypothetical cooling-water tariff of 20 USD/GJ. Use a 1 USD/year residual
+limit for the independent fixed-service utility bill substitution. These
+are engineering scenarios. A matched published comparison of turning
+prices, flow and emissions is missing. Keep the task partial and the
+results marked not validated.

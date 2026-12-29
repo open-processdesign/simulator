@@ -1,8 +1,9 @@
 import type { AnalysisResult, PartialResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
 
 /** Messages from the page to the engine worker. */
+export type SelectedRequest = { unit: string; prior: unknown };
 export type WorkerRequest =
-  | { id: number; type: "simulate"; doc: unknown }
+  | { id: number; type: "simulate"; doc: unknown; scope?: SelectedRequest }
   | { id: number; type: "binary_parameters"; doc: unknown }
   | { id: number; type: "component_properties"; doc: unknown }
   | { id: number; type: "validate"; doc: unknown }

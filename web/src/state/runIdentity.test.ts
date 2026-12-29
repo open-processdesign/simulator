@@ -1,3 +1,5 @@
+import { preview, scopedMarks, overlay } from "./selected";
+import type { RunResults } from "./RunProvider";
 import { expect, it } from "vitest";
 import { emptyFlowsheet, type Flowsheet, type Stream } from "@/opd/types";
 import { freshness, runInput } from "./runIdentity";
@@ -62,4 +64,38 @@ it("keeps the same physical input after display and label changes", () => {
   };
   expect(runInput(displayed)).toBe(runInput(line));
   expect(freshness(line, displayed).status).toBe("solved");
+});
+
+const results: RunResults = {
+  engine: "test", engine_version: "test", converged: true,
+  units: { P: { power: { value: 700, unit: "W" } } },
+  streams: { S2: { molar_enthalpy: { value: 0, unit: "J/mol" }, molar_flow: { value: 1, unit: "mol/s" } } },
+  balance: { overall: {}, units: {}, components: {} },
+};
+const base = { doc: line, results, runId: 1 };
+const scope = { unit: "H", inlet: "S2", outlet: "S3" };
+
+it("previews the selected boundary and refuses stale, missing and coupled inlets", () => {
+  expect(preview(line, "H")).toBe("scope.stale");
+  expect(preview(heat(line), "H", base)).toEqual(scope);
+  expect(preview({ ...line, thermo: { package: "SRK" } }, "H", base)).toBe("scope.stale");
+  expect(preview({ ...line, streams: [...line.streams, stream("R", "T", "P")] }, "H", base)).toBe("scope.loop");
+  expect(preview(line, "P", base)).toBe("scope.heater");
+  expect(preview(line, "gone", base)).toBe("command_status.gone");
+});
+
+it("keeps the pump, refreshes only H and S3, and never promotes mixed results to full", () => {
+  const delta = { ...results, units: { H: {} }, streams: { S3: {} }, traces: { H: { steps: [] } }, balance: undefined };
+  const shown = overlay(base, delta, scope, ["H"]);
+  expect(shown.units.P).toBe(results.units.P);
+  expect(shown.balance).toBeUndefined();
+  expect(results.balance).toBeDefined();
+  expect(() => overlay(base, delta, scope, ["P", "H"])).toThrow();
+  expect(() => overlay(base, { ...delta, balance: results.balance }, scope, ["H"])).toThrow();
+  expect(scopedMarks(base, scope, heat(line), heat(line))).toEqual({
+    status: "partial", units: new Set(["T"]), streams: new Set(),
+  });
+  expect(scopedMarks(base, scope, heat(line), line)).toEqual({
+    status: "partial", units: new Set(["H"]), streams: new Set(["S3"]),
+  });
 });

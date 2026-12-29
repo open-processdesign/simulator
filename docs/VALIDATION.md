@@ -2048,3 +2048,13 @@ its existing limits under the repository's illustrative inlet and
 distillate assumptions. Matched published loop data remain open.
 Results are not validated. [Cases and replay](../validation/t1519/README.md)
 
+
+### Selected heater (T1563, software check only)
+
+In `engine/tests/test_selected.py` the pump and heater from the shortcut
+column example end at a product. After a 100 to 200 kW duty edit, compare
+every heater and outlet quantity with a full solve at the same inputs
+(relative 1e-9 or absolute 1e-8 in SI, identical units, specified duty
+within 1 W). Record calls to the unit solver. A stale pump outlet and the
+heater in the HDA recycle must stop before any call. No independent
+published comparison, so this is not validated.

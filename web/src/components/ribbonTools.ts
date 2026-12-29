@@ -6,7 +6,7 @@ import {
   PanelRight, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
   Waves, X, type LucideIcon,
 } from "lucide-react";
-import { commandButton, commands, existingObjects } from "@/lib/commands";
+import { commandButton, commands, PREVIEW_UNIT, existingObjects } from "@/lib/commands";
 import { pidOf } from "@/pid/model";
 import { useCanvas } from "@/state/canvas";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
@@ -33,7 +33,7 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const { actions } = useCanvas();
   const { doc } = useFlowsheet();
   const { selection } = useSelection();
-  const { run, stale, lastSuccess, checkInputs, cancel } = useRun();
+  const { run, stale, lastSuccess, previewUnit, checkInputs, cancel } = useRun();
   const { status } = useEngine();
   const ready = status.state === "ready";
   const busy = run.state === "running";
@@ -71,9 +71,14 @@ export function useRibbonTools(step: Step, compact: boolean) {
     tool(FileType, output(commands.word), { label: "Word" }),
     tool(ClipboardList, output(commands.datasheets)),
   ]);
+  const plan = object?.kind === "unit" ? previewUnit(object.id) : target.length ? "scope.heater" : "studio.pick";
+  const selected = tool(StepForward, commandButton(commands.selected, {
+    ready, busy, reason: typeof plan === "string" ? plan : undefined,
+    action: () => window.dispatchEvent(new CustomEvent(PREVIEW_UNIT, { detail: object?.id })),
+  }, undefined));
   const home = page("home", "ribbon.home", [
     group("shortcuts", "ribbon.quick", [
-      pending(StepForward, t("ribbon_extra.selected_run"), target.length ? undefined : "studio.pick"),
+      selected,
       streams, units, pending(ChartSpline, t("ribbon_extra.chart")), pending(TableProperties, "Excel"), report,
     ]),
     ...(canvas ? [group("edit", "studio.edit", [
@@ -113,7 +118,7 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const pages = [
     home,
     page("simulation", "ribbon_extra.simulation", [group("diagnostics", "studio.diagnostics", [
-      tool(ListChecks, commandButton(commands.checkInputs, { ready, busy, action: checkInputs }, undefined)),
+      selected, tool(ListChecks, commandButton(commands.checkInputs, { ready, busy, action: checkInputs }, undefined)),
       ...(busy ? [tool(X, commandButton(commands.cancelRun, { ready, busy, action: cancel }, undefined))] : []),
       workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),

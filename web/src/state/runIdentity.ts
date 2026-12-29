@@ -4,7 +4,7 @@ export interface RunIdentity {
   id: number;
   document: string;
   revision: number;
-  scope: "full";
+  scope: "full" | (import("./selected").Boundary & { runId: number });
   startedAt: string;
   finishedAt?: string;
   method: ThermoPackage;

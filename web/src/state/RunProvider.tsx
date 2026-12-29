@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { preview, overlay, scopedMarks, type Base } from "./selected";
 import { check } from "@/flowsheet/useIssues";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
@@ -70,7 +71,7 @@ export type RunState =
   | { state: "failed"; error: string };
 
 type Done = { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; preflight?: boolean; traces?: Record<string, Trace> };
-type Success = Done & { results: RunResults; doc: Flowsheet; identity: RunIdentity };
+type Success = Done & { base?: Base; results: RunResults; doc: Flowsheet; identity: RunIdentity };
 type Attempt = { identity: RunIdentity; run: RunState };
 type InputCheck = { state: "checking" } | { state: "checked"; issues: EngineIssue[] } | { state: "failed"; error: string };
 const idle: RunState = { state: "idle" };
@@ -87,6 +88,8 @@ interface RunContextValue {
   inputCheck: InputCheck | null;
   checkInputs: () => void;
   start: () => Promise<RunOutcome>;
+  previewUnit: (unit: string) => ReturnType<typeof preview>;
+  startUnit: (unit: string) => Promise<RunOutcome>;
   cancel: () => void;
 }
 
@@ -151,12 +154,17 @@ export function RunProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const start = async (): Promise<RunOutcome> => {
+  const lastSuccess = success?.identity.document === document ? success : null;
+  const base = lastSuccess?.base ?? (lastSuccess ? { doc: lastSuccess.doc, results: lastSuccess.results, runId: lastSuccess.identity.id } : undefined);
+  const previewUnit = (unit: string) => preview(doc, unit, base);
+  const start = async (unit?: string): Promise<RunOutcome> => {
     if (!client || status.state !== "ready" || pending.current) return "discarded";
     const initial = latest.current;
+    const boundary = unit === undefined ? null : preview(initial.doc, unit, base);
+    if (typeof boundary === "string" || (boundary && (initial.document !== document || !base))) return "discarded";
     const identity: RunIdentity = {
       id: ++nextId.current, document: initial.document, revision: initial.revision,
-      scope: "full", method: initial.doc.thermo.package, basis: "SI",
+      scope: boundary ? { ...boundary, runId: base!.runId } : "full", method: initial.doc.thermo.package, basis: "SI",
       startedAt: new Date().toISOString(), state: "running",
     };
     pending.current = identity;
@@ -171,7 +179,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
       const results = run.state === "done" && run.converged ? run.results : null;
       const record: RunIdentity = { ...identity, finishedAt: new Date().toISOString(), state: results ? "succeeded" : "failed" };
       setAttempt({ identity: record, run });
-      if (results && run.state === "done") setSuccess({ ...run, results, doc: initial.doc, identity: record });
+      if (results && run.state === "done") setSuccess({ ...run, base: boundary ? base : undefined, results, doc: initial.doc, identity: record });
       return results ? "solved" : "failed";
     };
     try {
@@ -180,9 +188,13 @@ export function RunProvider({ children }: { children: ReactNode }) {
       if (issues.some((issue) => issue.severity === "error")) {
         return finish({ state: "done", converged: false, results: null, issues, ms: 0, preflight: true });
       }
-      const { result, ms } = await client.simulate(initial.doc);
-      const results = result.converged ? result.document.results as RunResults | undefined : undefined;
+      const { result, ms } = boundary && base
+        ? await client.simulate(initial.doc, { unit: boundary.unit, prior: { ...base.doc, results: base.results } })
+        : await client.simulate(initial.doc);
+      if (!valid()) return "discarded";
+      let results = result.converged ? result.document.results as RunResults | undefined : undefined;
       if (result.converged && !results) return finish({ state: "failed", error: "Missing results in simulation response" });
+      if (results && boundary && base) results = overlay(base, results, boundary, result.executed);
       return finish({ state: "done", converged: !!results, results: results ?? null, issues: result.issues, ms, traces: result.traces });
     } catch (error) {
       return finish({ state: "failed", error: String(error) });
@@ -190,12 +202,15 @@ export function RunProvider({ children }: { children: ReactNode }) {
   };
 
   const current = attempt?.identity.document === document ? attempt : null;
-  const lastSuccess = success?.identity.document === document ? success : null;
-  const marks = useMemo(() => lastSuccess ? freshness(lastSuccess.doc, doc) : fresh, [doc, lastSuccess]);
+  const marks = useMemo(() => {
+    if (!lastSuccess) return fresh;
+    const { base, identity, doc: solved } = lastSuccess;
+    return base && identity.scope !== "full" ? scopedMarks(base, identity.scope, solved, doc) : freshness(solved, doc);
+  }, [doc, lastSuccess]);
   const runStatus = current?.identity.state === "succeeded" ? marks.status : current?.identity.state ?? "idle";
   return <RunContext.Provider value={{
     run: current?.run ?? idle, identity: current?.identity ?? null, runStatus, stale: !!lastSuccess && runStatus !== "solved",
-    freshness: marks, lastSuccess, inputCheck, checkInputs, start, cancel,
+    freshness: marks, lastSuccess, inputCheck, checkInputs, start: () => start(), previewUnit, startUnit: start, cancel,
   }}>{children}</RunContext.Provider>;
 }
 

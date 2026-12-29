@@ -4965,5 +4965,14 @@
       "Last successful run · {{date}}",
       "Son başarılı çalıştırma · {{date}}"
     ]
+  },
+  "scope": {
+    "heater": ["Select one heater using the flowsheet method outside a study.", "Çalışma dışında, akış şemasının yöntemini kullanan tek bir ısıtıcı seçin."],
+    "connections": ["Connect one inlet and one outlet.", "Bir giriş ve bir çıkış bağlayın."],
+    "loop": ["This heater is in a recycle loop. Run the full flowsheet.", "Bu ısıtıcı geri dönüş döngüsünde. Tüm akış şemasını çalıştırın."],
+    "stale": ["Run the full flowsheet to refresh the inlet first.", "Önce girişi güncellemek için tüm akış şemasını çalıştırın."],
+    "fluid": ["A flowing inlet without solids is required.", "Katı içermeyen, debisi pozitif bir giriş gerekli."],
+    "preview": ["Use the last full run for {{inlet}}. Recalculate only {{unit}} and {{outlet}}. Run all for a plant balance.", "{{inlet}} için son tam çözüm kullanılacak. Yalnızca {{unit}} ve {{outlet}} yeniden hesaplanacak. Tesis denkliği için tümünü çalıştırın."],
+    "history": ["{{date}} · Recalculated {{unit}} and {{outlet}} only. Other values from full run #{{runId}}.", "{{date}} · Yalnızca {{unit}} ve {{outlet}} yeniden hesaplandı. Diğer değerler {{runId}} numaralı tam çözümden."]
   }
 }

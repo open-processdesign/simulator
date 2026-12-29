@@ -111,3 +111,22 @@ test("a result opens the step that gave it, by keyboard and on a phone", async (
   await expect(step).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test("previews a single heater and blocks full reports until a full rerun", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Benzene–toluene shortcut column");
+  await run(page);
+  await page.goto("./#/flowsheet");
+  await page.locator('.react-flow__node[data-id="H-1"]').click();
+  await page.getByRole("tab", { name: "Simulation", exact: true }).click();
+  await page.getByRole("button", { name: "Run selected", exact: true }).click();
+  const preview = page.getByRole("dialog", { name: "Run selected" });
+  await expect(preview).toContainText("S2 → H-1 → S3");
+  await preview.getByRole("button", { name: "Run selected" }).click();
+  await expect(page.getByText(/Recalculated H-1 and S3 only/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "Home", exact: true }).click();
+  await expect(page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Report", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await run(page);
+  expect(errors).toEqual([]);
+});

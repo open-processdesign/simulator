@@ -12,6 +12,7 @@ import type { useExports } from "@/components/useExports";
 import { openReport } from "@/reportIssue/openReport";
 import type { RunResults } from "@/state/RunProvider";
 
+export const PREVIEW_UNIT = "opd:preview-unit";
 export const OPEN_FIND = "opd:open-find";
 export const START_TOUR = "opd:start-tour";
 
@@ -213,6 +214,8 @@ export const commands = {
   cashFlow: analysis("cash_flow"),
   diagnostics: analysis("diagnostics"),
   run: define<SolveContext, undefined>("actions.run", "document", ({ action }) => action(), solveGuard),
+  selected: define<SolveContext & { reason?: string }, undefined>("ribbon_extra.selected_run", "objects",
+    ({ action }) => action(), ctx => ctx.reason ?? solveGuard(ctx)),
   checkInputs: define<SolveContext, undefined>("run_identity.check", "document", ({ action }) => {
     window.location.hash = "#/flowsheet";
     setWorkspace({ dockOpen: true, dockTab: "messages" });

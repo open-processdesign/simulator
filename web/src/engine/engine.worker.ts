@@ -102,7 +102,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
     const start = performance.now();
-    const result = engine.simulate(doc);
+    const result = engine.simulate(doc, request.scope);
     post({ id, type: "result", result, ms: Math.round(performance.now() - start) });
   } catch (error) {
     post({ id, type: "error", error: String(error) });

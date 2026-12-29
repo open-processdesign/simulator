@@ -3673,3 +3673,14 @@ heater outlet stale while the pump and its outlet remain fresh. A full
 replay must converge at both entered duties, report each duty within 1 W
 and reproduce the identical pump results. This is a software check without
 a published comparison.
+
+## D1054 - Single heater boundary (T1563)
+
+Use the last successful full solve in this document for the inlet, including
+its molar enthalpy and vapor fraction. Refuse stale upstream inputs, loops,
+studies, a local heater method, solids and zero flow. Use the existing
+reference adapter calculation once. Compare the reported execution list,
+outlet and trace with the preview before publishing. Display one scoped
+overlay over the full run, retaining the original freshness of other
+objects. A later selected run always starts from that full run. A scoped
+result never enables a plant balance or full export.

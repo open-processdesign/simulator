@@ -1424,3 +1424,15 @@ def azeotrope_split(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
 
     return design(doc, request)
 
+
+
+def selected_json(doc_json: str, scope_json: str) -> str:
+    """Execute one supported unit. Never fall back to a plant solve."""
+    from .adapters.selected import heater
+
+    scope = json.loads(scope_json)
+    result, executed = heater(json.loads(doc_json), scope["unit"], scope["prior"])
+    return json.dumps({"converged": result.converged, "engine": result.engine,
+                       "engine_version": result.engine_version, "document": result.document,
+                       "issues": [_issue_dict(i) for i in result.issues],
+                       "traces": result.traces, "executed": executed}, allow_nan=False)

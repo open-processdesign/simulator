@@ -22,6 +22,7 @@ import { WorkflowNav } from "@/components/WorkflowNav";
 import { useCompact, usePhone } from "@/lib/useCompact";
 import { commands, executeCommand } from "@/lib/commands";
 import { matchesCommandKey } from "@/lib/shortcuts";
+import { SelectedRun } from "@/components/SelectedRun";
 import { CommandStatus } from "@/components/CommandStatus";
 import { ViewGuard } from "@/components/CrashScreen";
 
@@ -60,6 +61,7 @@ export function App() {
     <div className="app-shell flex h-full flex-col" data-view={step} data-phone={phone}>
       {phone ? !focus && <PhoneBar step={step} /> : <><TopBar /><CommandBar step={step} onStepChange={setStep} /></>}
       <CommandStatus />
+      <SelectedRun />
       <ShareBanner />
       <AssignmentBanner />
       <div className="app-body flex min-h-0 flex-1">

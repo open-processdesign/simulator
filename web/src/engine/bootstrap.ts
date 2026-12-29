@@ -452,7 +452,7 @@ export interface PartialResult { step: number; steps: number; columns: Record<st
 
 export interface Engine {
   calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void, stop?: () => boolean): AnalysisResult;
-  simulate(doc: unknown): EngineResult;
+  simulate(doc: unknown, scope?: import("./protocol").SelectedRequest): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
   /** Constants of the user-defined components (reads only `components`). */
@@ -475,6 +475,7 @@ export interface EngineIssue {
 }
 
 export interface EngineResult {
+  executed?: string[];
   converged: boolean;
   engine: string;
   engine_version: string;
@@ -557,6 +558,7 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     [lateMissing, lateThere] = pyodide.runPython(LATE_ON_DEMAND)(LATE_PACKAGE, options.late.fetch) as [() => boolean, () => void];
     if (options.names) pyodide.runPython(NAMES_ON_DEMAND)(options.names);
     return {
+      selected: runtime.selected_json as (doc: string, scope: string) => string,
       simulate: runtime.simulate_json as (doc: string) => string,
       tool: runtime.tool_json as (name: string, doc: string, request: string) => string,
       binaryParameters: runtime.binary_parameters_json as (doc: string) => string,
@@ -692,7 +694,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       await pause();
       pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`);
     },
-    simulate(doc: unknown): EngineResult {
+    simulate(doc: unknown, scope?: import("./protocol").SelectedRequest): EngineResult {
+      if (scope) return JSON.parse(api.selected(JSON.stringify(doc), JSON.stringify(scope))) as EngineResult;
       return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;
     },
     validate(doc: unknown): EngineIssue[] {

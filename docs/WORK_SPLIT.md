@@ -7,7 +7,7 @@ Decided by the maintainer on 27 December 2026 (D899). Two agents work at the sam
 | First finish | T1375, T1376 | T1377 |
 | Then | T1400–T1451, top to bottom; since 28 December (D944) T1541–T1551 | T1500–T1540, top to bottom |
 | New tasks found on the way | T1452–T1499 | T1552–T1599 |
-| Decisions | D900–D949, then D1000–D1049 | D950–D998 |
+| Decisions | D900–D949, then D1000–D1049 | D950–D998, then D1050–D1099 |
 | Branches | `duet/<task>-<name>` | `gpt/<task>-<name>` |
 
 ## Files

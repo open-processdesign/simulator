@@ -23,7 +23,12 @@ export interface DrawingNote {
   /** The subflowsheet it is drawn in; the main sheet without one. */
   sheet?: string;
 }
-export interface DrawingRecord { notes: DrawingNote[]; layers?: Partial<Record<Layer, LayerState>> }
+export interface DrawingRecord {
+  notes: DrawingNote[];
+  layers?: Partial<Record<Layer, LayerState>>;
+  /** Browser preference for following the property-method suggestion. */
+  auto_thermo?: true;
+}
 
 const EMPTY: DrawingRecord = { notes: [] };
 export const drawingOf = (doc: Pick<Flowsheet, "drawing">): DrawingRecord => doc.drawing ?? EMPTY;

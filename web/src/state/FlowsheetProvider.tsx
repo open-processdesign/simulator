@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import i18n from "@/i18n";
-import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
+import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import type { FlowsheetAction } from "./flowsheet";
 import { historyReducer, startHistory } from "./history";
 import { loadDraft, saveDraft } from "./persistence";
@@ -40,7 +40,7 @@ export function FlowsheetProvider({ initial, persist = false, readOnly: startRea
   const [{ doc, past, future }, change] = useReducer(
     historyReducer,
     undefined,
-    () => startHistory(initial ?? (persist ? loadDraft() : null) ?? emptyFlowsheet("Untitled process")),
+    () => startHistory(initial ?? (persist ? loadDraft() : null) ?? newFlowsheet("Untitled process")),
   );
   // Edits sent by one event are one undo step.
   const group = useRef({ id: 0, open: false });

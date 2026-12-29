@@ -3729,3 +3729,22 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - the second round belongs to Claude Duet (T1454 on).
   T1554 records the missing specification modes from the supplied examples
   and the remaining comparison work.
+
+## 2026-12-29 - T1555, automatic property method - ChatGPT
+
+- D1050 applies the existing T101 rule in the flowsheet edit. Automatic
+  selection follows the components and highest entered absolute pressure,
+  and shares the package and Henry option update with manual selection.
+  The optional `drawing.auto_thermo` marker survives file and draft saves.
+  The status bar and explorer link to the reason and existing warnings.
+- Ethanol and water select NRTL. Benzene and toluene select Peng–Robinson.
+  The functional NRTL feed replay converged at 298.15 K, 101325 Pa and
+  277.7778 mol/s with mole fractions 0.1 ethanol and 0.9 water. The existing
+  equipment-window case also converged with NRTL, giving 111457.5 Pa at
+  the pump outlet and 343.15 K at the heater outlet. These results are
+  not validated against published data.
+- TypeScript, 192 Vitest tests, eight saved-schema checks, the production
+  build and budget passed. The gzip budget was 414/420 kB at startup and
+  177/180 kB for the measured locale texts. Saved templates and existing
+  PR expectations required no changes.
+- Claude ran ten browser tests with the real engine, with save and reopen: passed.

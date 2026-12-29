@@ -79,6 +79,22 @@ describe("Thermodynamics page", () => {
     expect(screen.getByText("Raoult's law uses no binary parameters.")).toBeInTheDocument();
   });
 
+  it("applies the suggestion by hand and can follow it again with warnings visible", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<ThermoPage />, withComponents(["ethanol", "ethanol", "64-17-5"], ["water", "water", "7732-18-5"]));
+    const choose = () => screen.getByRole("button", { name: "Choose automatically" });
+    const nrtl = () => screen.getByRole("radio", { name: /^NRTL/ });
+    await user.click(screen.getByRole("button", { name: "Use NRTL" }));
+    expect(nrtl()).toBeChecked();
+    expect(choose()).toBeVisible();
+    await user.click(choose());
+    expect(nrtl()).toHaveAccessibleName(/Automatic/);
+    expect(await screen.findByText(/component pairs? ha(s|ve) no database parameters/)).toBeVisible();
+    await user.click(nrtl());
+    expect(choose()).toBeVisible();
+    expect(nrtl()).toBeChecked();
+  });
+
   it("shows k_ij sources from the engine and accepts a user value with a decimal comma", async () => {
     const user = userEvent.setup();
     renderWithApp(

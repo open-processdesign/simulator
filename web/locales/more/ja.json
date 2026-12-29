@@ -1,6 +1,7 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Choose automatically": "自動で選択",
   "Enter only one of the following.": "次の項目のうち1つだけ入力してください。",
   "Sizing and rating": "寸法設計と性能評価",
   "Verdict": "判定",

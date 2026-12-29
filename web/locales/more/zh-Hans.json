@@ -1,6 +1,7 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Choose automatically": "自动选择",
   "Enter only one of the following.": "请只填写以下一项。",
   "Sizing and rating": "尺寸设计与性能校核",
   "Verdict": "判定",

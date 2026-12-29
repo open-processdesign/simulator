@@ -4874,5 +4874,9 @@
   "equipment_window": {
     "one_spec": ["Enter only one of the following.", "Aşağıdakilerden yalnızca birini girin."],
     "sizing": ["Sizing and rating", "Boyutlandırma ve performans"]
+  },
+  "automatic_method": {
+    "label": ["Automatic", "Otomatik"],
+    "choose": ["Choose automatically", "Otomatik seç"]
   }
 }

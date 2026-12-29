@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
+import { MethodLink } from "@/components/MethodLink";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { setCanvas, useCanvas } from "@/state/canvas";
@@ -60,7 +61,7 @@ export function Explorer({ issues }: { issues: EngineIssue[] | null }) {
         {doc.components.map((c) => <li key={c.id}><a href="#/components" className={cn(row, "no-underline")}>{c.name}</a></li>)}
       </Branch>
       <Branch title={t("steps.thermo")} done={doc.components.length > 0}>
-        <li><a href="#/thermo" className={cn(row, "num no-underline")}>{doc.thermo.package}</a></li>
+        <li><MethodLink doc={doc} className={cn(row, "block truncate num no-underline")} /></li>
       </Branch>
       <Branch title={t("run.units")} count={doc.units.length}
         done={doc.units.length > 0 && !!issues && !issues.some((i) => i.severity === "error")}>

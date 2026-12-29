@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { run, streamRow } from "./app";
+import { run, savedFile, streamRow } from "./app";
 
-test("enters an ethanol–water feed before connecting it and solves the flowsheet", async ({ page }) => {
+test("selects NRTL for a new ethanol–water feed, runs, and reopens the saved process", async ({ page }) => {
   await page.goto("./");
   const skip = page.getByRole("button", { name: "Skip", exact: true });
   if (await skip.isVisible()) await skip.click();
@@ -37,6 +37,10 @@ test("enters an ethanol–water feed before connecting it and solves the flowshe
     await expect(window.getByRole("textbox", { name: new RegExp(`^${label}$`, "i") })).toHaveValue(value);
   }
   await window.getByRole("button", { name: "Close", exact: true }).last().click();
+  const method = page.getByRole("contentinfo").getByRole("link", { name: "NRTL · Automatic" });
+  await expect(method).toBeVisible();
+  await expect(method).toHaveAttribute("title", /ethanol.*water/i);
+  await expect(method).toHaveAttribute("href", "#/thermo");
   await run(page);
   await page.goto("./#/results/streams");
   expect(await streamRow(page, "Temperature")).toEqual([298.15]);
@@ -44,4 +48,13 @@ test("enters an ethanol–water feed before connecting it and solves the flowshe
   expect((await streamRow(page, "Molar flow"))[0]).toBeCloseTo(1000 / 3.6, 3);
   expect(await streamRow(page, "x ethanol")).toEqual([0.1]);
   expect(await streamRow(page, "x water")).toEqual([0.9]);
+
+  const saved = await savedFile(page);
+  expect(saved).toMatchObject({ thermo: { package: "NRTL" }, drawing: { auto_thermo: true } });
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await page.locator('input[type="file"][accept*="json"]').first().setInputFiles({
+    name: "ethanol-water.opd.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(saved)),
+  });
+  await expect(page).toHaveURL(/#\/flowsheet$/);
+  await expect(method).toBeVisible();
 });

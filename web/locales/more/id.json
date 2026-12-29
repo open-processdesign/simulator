@@ -1,6 +1,7 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Choose automatically": "Pilih secara otomatis",
   "Enter only one of the following.": "Masukkan hanya satu nilai berikut.",
   "Sizing and rating": "Penentuan ukuran dan evaluasi kinerja",
   "Verdict": "Putusan",

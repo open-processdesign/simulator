@@ -4,7 +4,7 @@ import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useL
 import { useTranslation } from "react-i18next";
 import { FilePlus2, Files, FolderOpen, X, Lock, RotateCcw, Check, Loader2, AlertCircle } from "lucide-react";
 import { ExampleLibrary } from "@/components/ExampleLibrary";
-import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
+import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
 import { RunProvider, useRun } from "./RunProvider";
 import { SelectionProvider } from "./SelectionProvider";
@@ -35,7 +35,7 @@ function restore(): Book {
       if (sheets.length) return { sheets, active: (sheets[raw.index] ?? sheets[0]).id };
     }
   } catch { /* Storage may be blocked. */ }
-  const first = sheet(loadDraft() ?? emptyFlowsheet(i18n.t("file.untitled")));
+  const first = sheet(loadDraft() ?? newFlowsheet(i18n.t("file.untitled")));
   return { sheets: [first], active: first.id };
 }
 
@@ -142,7 +142,7 @@ export function Documents({ children }: { children: ReactNode }) {
     if (!target.readOnly && !isBlank(target)) setLast(target.doc);
     const index = book.sheets.indexOf(target);
     const sheets = book.sheets.filter(s => s.id !== target.id);
-    if (!sheets.length) sheets.push(sheet(emptyFlowsheet(t("file.untitled"))));
+    if (!sheets.length) sheets.push(sheet(newFlowsheet(t("file.untitled"))));
     const id = target.id === book.active ? sheets[Math.min(index, sheets.length - 1)].id : book.active;
     if (id !== book.active) navigate(id);
     views.current.delete(target.id);
@@ -196,7 +196,7 @@ export function DocumentTabs() {
   }, [desk?.book.active]);
   if (!desk) return null;
   const { book, open, activate, close, importFiles, reopen } = desk;
-  const add = () => open([emptyFlowsheet(t("file.untitled"))]);
+  const add = () => open([newFlowsheet(t("file.untitled"))]);
   const label = (s: Sheet) => {
     const same = book.sheets.filter(other => other.doc.name === s.doc.name);
     return s.doc.name + (same.length > 1 ? " (" + (same.indexOf(s) + 1) + ")" : "");

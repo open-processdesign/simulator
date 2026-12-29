@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+import { chooseLanguage, openExample, run, watchErrors } from "./app";
+
+test("reopens a custom table and refuses unavailable phase values", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Benzene–toluene shortcut column");
+  await run(page);
+  await page.getByRole("tab", { name: "Results", exact: true }).click();
+  await page.getByRole("button", { name: "Custom table", exact: true }).click();
+  const table = page.getByRole("table", { name: "Custom table" });
+  await page.getByLabel("Flow and composition").selectOption("mass");
+  await page.getByLabel("Decimals").selectOption("2");
+  await page.getByLabel("Move S2 up").click();
+  await page.getByLabel("Transpose").check();
+  await page.getByRole("button", { name: "Save view" }).click();
+  const before = await table.innerText();
+  await page.goto("./#/results/streams");
+  await expect(table).toBeHidden();
+  await page.goto("./#/results/tables");
+  await expect(table).toBeVisible();
+  expect(await table.innerText()).toBe(before);
+  await expect(table.getByRole("columnheader").nth(1)).toHaveText("S2");
+  await expect(table.getByRole("rowheader").last()).toHaveText("Mass flow [kg/s]");
+  const copy = page.getByRole("button", { name: "Copy TSV" });
+  await expect(copy).toBeEnabled();
+  await page.getByRole("combobox", { name: "Phase" }).selectOption("vapour");
+  await expect(copy).toBeDisabled();
+  await expect(page.getByText(/No separate phase result/).first()).toBeVisible();
+  await page.getByRole("combobox", { name: "Phase" }).selectOption("overall");
+  await chooseLanguage(page, "tr");
+  await expect(page.getByRole("table", { name: "Özel tablo" })).toContainText("Kütle debisi [kg/s]");
+  expect(errors).toEqual([]);
+});

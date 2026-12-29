@@ -14,6 +14,7 @@ import { InstrumentList } from "./InstrumentList";
 import { PinchSection } from "./PinchSection";
 import { processHeatLoads } from "./pinch";
 import { ProfileCharts } from "./ProfileChart";
+import { SelectedTable } from "./SelectedTable";
 import { StreamRowChoice } from "./StreamRowChoice";
 import { StreamTable } from "./StreamTable";
 import { StudyTables } from "./StudyTables";
@@ -27,7 +28,7 @@ const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m)
 
 /** Sections in the order of the list; a section without content is left out. */
 const GROUPS = [
-  { key: "results", sections: ["summary", "streams", "units", "profiles"] },
+  { key: "results", sections: ["summary", "streams", "units", "tables", "profiles"] },
   { key: "check", sections: ["balance", "evidence", "steps"] },
   { key: "evaluation", sections: ["advice", "studies", "heat", "economics"] },
   { key: "documents", sections: ["plant", "report", "equipment", "lines", "instruments"] },
@@ -61,6 +62,7 @@ export function ResultsPage() {
 
   const views: Partial<Record<Section, ReactNode>> = { summary: <Summary go={go} /> };
   if (results) {
+    views.tables = <SelectedTable key={lastSuccess?.identity.document} />;
     views.streams = (
       <div className="flex flex-col gap-2">
         <StreamRowChoice results={results} doc={resultDoc} />

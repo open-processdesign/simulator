@@ -4452,6 +4452,10 @@
   },
   "results": {
     "sections": {
+      "tables": {
+        "title": ["Custom table", "Özel tablo"],
+        "intro": ["Select results in display order. Save the layout for this process on this device.", "Sonuçları görüntüleme sırasıyla seçin. Düzeni bu cihazda bu proses için kaydedin."]
+      },
       "plant": {
         "title": ["3D plant", "3D tesis"],
         "intro": ["The flowsheet as equipment on a ground, from the dimensions that are known. A concept, not for construction: no layout, piping or safety design.", "Akış şeması, bilinen ölçülerle yer üzerinde ekipman olarak. Kavramsaldır, inşaat için değildir: yerleşim, boru ya da güvenlik tasarımı değildir."]
@@ -4983,5 +4987,42 @@
     "unknown": ["Not supplied", "Belirtilmedi"],
     "missing": ["Missing term", "Eksik terim"],
     "zero": ["Zero denominator", "Payda sıfır"]
+  },
+  "table_view": {
+    "source": ["Source", "Kaynak"],
+    "streams": ["Streams", "Akımlar"],
+    "units": ["Equipment", "Ekipman"],
+    "phase": ["Phase", "Faz"],
+    "overall": ["Overall", "Toplam"],
+    "liquid": ["Liquid only", "Yalnız sıvı"],
+    "vapour": ["Vapour only", "Yalnız buhar"],
+    "set": ["Units", "Birimler"],
+    "basis": ["Flow and composition", "Debi ve bileşim"],
+    "molar": ["Molar", "Mol"],
+    "mass": ["Mass", "Kütle"],
+    "filter": ["Filter by ID or name", "Kimlik veya ada göre süz"],
+    "digits": ["Decimals", "Ondalık basamak"],
+    "objects": ["Objects", "Nesneler"],
+    "fields": ["Properties", "Özellikler"],
+    "up": ["Move {{label}} up", "{{label}} yukarı"],
+    "down": ["Move {{label}} down", "{{label}} aşağı"],
+    "all": ["Select all", "Tümünü seç"],
+    "none": ["Clear selection", "Seçimi kaldır"],
+    "sort": ["Sort by", "Sırala"],
+    "manual": ["Selection order", "Seçim sırası"],
+    "descending": ["Descending", "Azalan"],
+    "transpose": ["Transpose", "Satır ve sütunları değiştir"],
+    "save": ["Save view", "Görünümü kaydet"],
+    "copy": ["Copy TSV", "TSV kopyala"],
+    "saved": ["View saved.", "Görünüm kaydedildi."],
+    "copied": ["Copied with headings.", "Başlıklarla kopyalandı."],
+    "denied": ["Clipboard unavailable. Check browser permissions.", "Panoya erişilemiyor. Tarayıcı izinlerini kontrol edin."],
+    "noStorage": ["Browser storage unavailable.", "Tarayıcı depolaması kullanılamıyor."],
+    "empty": ["Select objects and properties or clear the filter.", "Nesne ve özellik seçin veya süzgeci temizleyin."],
+    "missing": ["A value is unavailable. Deselect the property or object to copy.", "Bir değer eksik. Kopyalamak için özelliği veya nesneyi seçimden çıkarın."],
+    "stale": ["No current result. Run again.", "Güncel sonuç yok. Yeniden çalıştırın."],
+    "mixed": ["Select results from one run or run all.", "Tek bir çözümden sonuç seçin veya tümünü çalıştırın."],
+    "phaseMissing": ["No separate phase result. Select overall or a single-phase stream.", "Ayrı faz sonucu yok. Toplamı veya tek fazlı bir akım seçin."],
+    "run": ["Run #{{id}}", "Çözüm #{{id}}"]
   }
 }

@@ -193,6 +193,7 @@ export const commands = {
   components: route("steps.components", "#/components"),
   thermo: route("steps.thermo", "#/thermo"),
   summary: route("results.sections.summary.title", "#/results/summary"),
+  tables: result("tables", ({ results }) => !!results),
   resultsStreams: result("streams", ({ results }) => !!results),
   resultsUnits: result("units", ({ results }) => !!Object.keys(results?.units ?? {}).length),
   balance: result("balance", ({ current, results }) => current && !!results?.balance),

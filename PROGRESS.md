@@ -3085,6 +3085,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Common frame of the input windows in `web/src/flowsheet/window/` (D1005), with tests: what is missing in words, one of several inputs, streams on the drawing, going from the line to the field. No calculation changed. Every unit, feeds and products included, opens in it.
 - Next / blockers: T1455, the fluid equipment.
 
+## 2026-12-29 · T1455 · Claude (Duet)
+- Splitter: one field for each outlet with the name of its stream, the open one shows the rest; a value for the open one opens another in the same step. Component splitter: what goes to the top and to the bottom side by side, "set all to 1 / 0". Pump, compressor, expander, valve, pipe and mixer needed nothing beyond the frame. The engine splits by fractions only (T1554 lists the flows).
+- Next / blockers: T1456, heat and flash.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

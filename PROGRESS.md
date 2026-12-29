@@ -3440,3 +3440,22 @@ A fold at every calculation step shows the range of use with its source, what el
   are not validated. A matched independent reference remains open, and the
   Sequences interface lacks multiple-feed and product-group controls and
   grouped results. See validation/t1515.
+
+## 2026-12-29 - T1538, versioned design brief - ChatGPT
+
+- Recorded D987 before running the brief. Added exact product and feed-grade
+  matching, annual amount consistency, and explicit USD/year cost basis
+  checks. The brief hands off eligible existing template IDs for specification
+  checks and refuses unsupported cases.
+- At 25 mol/s and 8000 h/year the HDA request implies 720,000,000 mol/year.
+  Only HDA matches the toluene and hydrogen grades across three benzene routes.
+  Acetone has one compatible template and incomplete capital costing.
+  The contradictory, incomplete and outside-library briefs hand off zero
+  routes. See validation/t1538.
+- All 29 focused brief and route tests passed with two workers. The template
+  replay passed with 126 measurements within tolerance, 24 recorded gaps
+  and eight open boundaries.
+- Next / blockers - maintainer commit and T1539 template checks. Outlet
+  capacity and purity at the requested points and complete capital coverage
+  remain open. Results are not validated. The browser has no brief form or
+  coverage display.

@@ -1968,6 +1968,17 @@ their utility bills. The pure-liquid engineering case is refused. A matched
 published case with feed state, stage placement, products and duties in both
 modes remains open. Results are not validated.
 See [the engineering replay and limits](../validation/t1516/README.md).
+
+### T1517 absorber/stripper alternative for a refrigerated binary split
+
+**Partial, not validated.** The D990 propane / n-pentane engineering replay
+compares a refrigerated ordinary column with an n-decane absorption and
+regeneration loop. Both meet the same product minima and match rates, mole
+fractions and key recoveries within 0.005. The alternative loses 0.146200
+mol/s of solvent across both products, against 0.146200 mol/s of make-up.
+The 1.8 MPa replay refuses the option because cooling water serves the
+ordinary condenser. Independent matched product, solvent and duty data for
+both routes remain open. [Inputs, limits and replay](../validation/t1517/README.md)
 ### Reaction recycle structure (T1535)
 
 The D986 direct HDA candidate matches the Douglas Fig. 12.2-5 separation and

@@ -2955,6 +2955,66 @@ tolerance.
 
 The vapour feed must be on an internal tray. Refuse the split-feed
 configuration if the original liquid feed is on stage 1 or 2, since stage 1 is the total condenser.
+
+## D990 - Refrigerated column versus solvent absorption and regeneration (T1517)
+
+Prospective engineering rule, set before calculations. Expose a separate opt-in
+engine request for one binary molecular gas feed and two products. The user
+identifies the light component and supplies the fresh TP feed and property
+package, solvent identity (a distinct pure component with a CAS number),
+stripper bottoms circulation and fresh make-up rates, lean and rich inlet
+temperatures, absorber and stripper equilibrium stages and pressures, and
+stripper feed stage and reflux ratio. The ordinary column uses a total
+condenser and needs fixed pressure, stages, feed stage, distillate molar rate,
+light mole fraction and a bounded reflux search. Neither pressure is optimized.
+Require at least 0.99 vapour fraction in the fresh feed at its submitted pressure
+and keep both column pressures at or below the feed pressure.
+
+Check the ordinary column first. Offer only when its positive cooling load
+fits refrigerated water or refrigeration and cooling water fails, from the
+default D982 catalogue at 10 K minimum approach. Report the actual utility
+level and temperature. A missing load or unmatched service is unresolved.
+Ordinary cooling water is a refusal. Do not infer that no higher-pressure
+ordinary design exists.
+
+Use the existing adiabatic absorber with gas at its bottom and lean liquid at
+its top. Pump rich liquid to a higher-pressure stripper and heat or cool it to
+the specified inlet temperature. Use a refluxed partial condenser and kettle
+reboiler. Cool the recovered liquid, reduce its pressure with a valve, and
+mix it with fresh solvent. The tear guess uses pure solvent at the submitted
+stripper bottoms rate. No purge, reactive absorption, second liquid,
+different fresh feeds, arbitrary product routing or solvent selection.
+Refuse solutions with a phase or duty sign incompatible with that topology,
+including nonliquid solvent feeds to the absorber or pump. Report unresolved
+solves without a cost verdict and retain engine diagnostics.
+
+Use the absorber overhead for the light product and the stripper overhead for
+the heavy product. Compare each on full-stream mole fraction and key recovery
+relative to identical fresh feed, counting solvent as impurity. Require both
+routes to meet the submitted product minima, and match each product's purity,
+recovery and relative total molar rate within 0.005. Product delivery phase,
+temperature and pressure are outside the comparison. Report product solvent
+losses separately and returned solvent rate and recovery from stripper feed.
+Require overall and unit mass and energy closure using engine limits of 1e-4
+and 1e-3 relative, and overall component closure within max(1e-7 mol/s,
+1e-4 times each external inlet component rate), including make-up versus both
+losses. Verify the circulation setpoint within the same relative molar limit
+and withhold cost for open balances.
+
+Price every duty and pump power using the same utility catalogue and 8000 h/year
+by default (user may override time). Exclude fired heat. Add the annual
+make-up bill using the user-specified USD/mol, with explicit zero allowed.
+Missing price or utility coverage means no verdict. Apply D772 in quadrature
+to the complete operating bills with the D777 10% scenario default, or the
+user's uncertainty. This is operating cost only, with capital, product
+delivery and operability outside its scope. The results stay not validated
+until a matched published comparison of products, solvent flows and utilities
+passes. Existing standalone acetone/water and oil absorber evidence does not
+supply such a pair. The engineering replay uses PR light hydrocarbons and a
+heavy hydrocarbon solvent, along with a fixed-pressure water-cooled refusal.
+The pressure constraint on the fresh gas applies to the ordinary column and
+the absorber. The rich liquid pump raises the absorber bottoms pressure to
+the stripper's independently supplied higher pressure.
 ## D986 - Reaction recycle structure (T1535)
 
 - Use Douglas (1985), DOI 10.1002/aic.690310302, for the hierarchy.

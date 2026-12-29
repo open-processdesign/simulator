@@ -3481,6 +3481,24 @@ A fold at every calculation step shows the range of use with its source, what el
   not validated. A matched published case and a converged propane baseline
   remain open. The Sequences interface needs a flash control, paired
   evidence and a way to open the alternative flowsheet. See validation/t1516.
+
+## 2026-12-29 - T1517, solvent absorption and regeneration - ChatGPT
+
+- D990 sets the refrigeration gate, common product basis, closure and
+  operating-cost limits. A separate opt-in request solves the ordinary
+  column and the user-specified absorber, stripper and solvent recycle.
+- Both propane / n-pentane routes match within 0.004323 in purity, 0.000309
+  in recovery and 0.004702 in relative product rate. The absorber loop
+  returns 19.92716 mol/s of n-decane and loses 0.14620035 mol/s. Its
+  USD 1,726,914 annual operating bill includes USD 842,114 for make-up.
+  The ordinary bill is USD 365,170, with a USD 176,510 D772 difference
+  band. The 1.8 MPa case is refused at 329.585 K with cooling water.
+- All 39 focused tests passed with two workers. The two-case replay
+  passed in 13.8 seconds. No template changed.
+- Next / blockers - maintainer commit. T1517 remains partial and not
+  validated pending a published comparison with matched products, solvent
+  balances and duties. The Sequences interface needs solvent and design
+  inputs and paired results. See validation/t1517.
 ## 2026-12-29 - T1535, reaction recycle structure - ChatGPT
 
 - Recorded D986 before calculation. Douglas's textbook was readable through

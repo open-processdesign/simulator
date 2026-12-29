@@ -1948,6 +1948,16 @@ largest overall energy residual is 6.98e-9 W. These runs exercise numerical
 closure. Independent validation remains partial and results are not
 validated. See [the inputs, results and replay](../validation/t1515/README.md).
 
+### Reaction recycle structure (T1535)
+
+The D986 direct HDA candidate matches the Douglas Fig. 12.2-5 separation and
+recycle graph at screening scope using T1534 topology comparison. The SRK
+case converges in 13 iterations with a 5.88e−8 mol/s maximum component
+residual. The separate perfect-split replay passes Douglas Table 12.2-1
+for all external outlet flows and their total. Maximum difference is 0.034
+in printed flow units against the fixed 0.15 allowance. Quantitative
+physical separation performance remains not validated.
+See the [comparison, source access and replay](../validation/t1535/README.md).
 ### Design brief (T1538)
 
 The D987 replay checks five briefs against the route inventory and annual

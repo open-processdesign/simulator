@@ -2802,6 +2802,65 @@ and (n-hexane, n-heptane), each of the blend's members between 0.45 and
 0.55 of its total stream. Check the one admissible cut. These inputs are
 specified engineering cases. No matched independent reference is supplied.
 Keep validation partial and all new results marked not validated.
+
+## D986 - Reaction recycle structure (T1535)
+
+- Use Douglas (1985), DOI 10.1002/aic.690310302, for the hierarchy.
+  Wiley exposed the abstract but denied the PDF. Read Douglas (1988),
+  *Conceptual Design of Chemical Processes*, §§5.1–5.2, 6.1–6.2 and 7.1,
+  Fig. 12.2-5 and Table 12.2-1 in a copy found online. Apply levels 2–4 to continuous vapor/liquid screening.
+- Input/output (§5.1, Example 5.1-2): take two fresh feeds with explicit
+  SI states, one light reactant plus optional inert light impurities and
+  one pure condensable reactant. Supply components in normal boiling
+  order with light flags (Douglas uses propylene as the breakpoint),
+  roles and value flags, thermo, and one or two ordered, balanced,
+  fixed-conversion reactions. Retain the light impurity and bleed the
+  gas when a light waste/impurity accompanies the valuable light
+  reactant. Reject a valuable light by-product requiring its own recovery.
+  Take out heavy by-product. Recycling a reversible by-product is a
+  Douglas alternative, but requires a reversible model or net equilibrium
+  specification to prevent accumulation; flag it as outside this screen.
+- Recycle (§6.1, Example 6.1-2): group adjacent same-destination components
+  by phase. Support one gas recycle and up to one liquid recycle to a
+  single reactor. Recycle the valuable condensable reactant if conversion
+  is incomplete. Require fresh light reactant to exceed the stoichiometric
+  demand of full conversion of fresh condensable reactant, conservatively
+  ignoring generation in the secondary reaction. Purge fraction, reactor
+  and separator conditions and pressure restoration efficiencies are
+  inputs (§§5.2, 6.2). No optimised ratio or purge set point is inferred.
+- Separation (§7.1 and Fig. 12.2-5): for the specified cooled V/L case,
+  put a flash behind the reactor, bleed the vapor and recover residual
+  light ends from its liquid, then use contiguous boiling-order splits
+  to route products and return unconverted liquid reactant. Use OPD
+  component splitters for the assumed sharp liquid cuts. Offer a separate
+  perfect-split phase-separation option for the Douglas hand-balance
+  approximation. At most two candidates, direct then indirect with three
+  condensable destinations, one with two destinations. No vapor recovery
+  beyond the bleed, equipment sizing, azeotropes, solvent selection,
+  co-product purification or additional reactor/loop architectures.
+- Verify the physical direct candidate with T1534 same_structure against
+  an independent OPD transcription of Fig. 12.2-5 at this scope, with
+  pressure/thermal conditioning made explicit and stabilizer and towers
+  represented as separation blocks. Solve it using the repo CHEMCAD feed,
+  conversion, purge and pressure/temperature inputs. Require a converged
+  recycle, nonzero gas and liquid phase splits and both return flows,
+  the stated conversions, boundary mass and C/H residuals at most 1e-5
+  relative to fresh input, and each boundary component residual after
+  accounting for reaction at most 1e-5 of total fresh molar flow.
+- Separately compare the sharp candidate with Example 5.2-1 and Table
+  12.2-1. Normalize the source rates to one unit of fresh toluene (the
+  engine uses 1 mol/s). Use the table fresh H2 and CH4 rates, 0.75
+  conversion, S = 0.9694 (secondary benzene conversion 1 - S under sharp
+  separation), and the methane purge / (purge + recycle) ratio as the
+  specified splitter fraction. Require benzene, diphenyl, purge H2 and
+  purge CH4 to agree within 0.15 in printed table flow units before
+  normalization, allowing the accumulated rounding of rates printed to
+  one decimal. Also report the overall molar flow with reaction and
+  the same balance limits. Apply no table tolerance to the separate SRK
+  flash candidate, whose purge carries aromatics and whose basis differs.
+  This comparison covers the sharp material balance and HDA topology.
+  Leave physical separations and numerical operating performance not
+  validated pending a matched independent benchmark.
 <a id="D987"></a>
 ## D987 - Versioned design brief and coverage gate (T1538)
 

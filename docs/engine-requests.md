@@ -394,6 +394,31 @@ The Sequences interface has no multiple-inlet controls, group and range
 editor, or grouped results view. See the
 [engineering replay and limits](../validation/t1515/README.md).
 
+### Reaction recycle candidates (T1535)
+
+Call `recycle_candidates_json(request_json)`. The Python entry point is
+`opd_engine.runtime.recycle_candidates(request)`. The
+[replay](../validation/t1535/replay.py) supplies a complete HDA request
+through `hda_request()`.
+
+| Request field | Shape |
+| --- | --- |
+| `components`, `thermo` | OPD CAS components in increasing normal boiling order and an OPD PR or SRK thermo object |
+| `roles` | One entry per component ID with `role` (`reactant`, `product`, `byproduct` or `impurity`), `light` and `valuable` booleans |
+| `gas_feed`, `liquid_feed` | OPD states with temperature in K, pressure in Pa, flow in mol/s and mole fractions. The liquid feed is pure conversion-key reactant. |
+| `reactions` | One or two ordered objects with `stoichiometry` (signed coefficients by component ID), `key` and per-pass `conversion` in (0, 1). Optional `reversible` describes a secondary reaction. Use a fixed forward conversion when removing that by-product. |
+| `reactor_temperature`, `separator_temperature` | Positive numbers in K. The separator is colder than the reactor. |
+| `reactor_pressure`, `separator_pressure` | Positive numbers in Pa. The feed and separator pressures can equal or fall below reactor pressure. |
+| `purge_fraction` | Fraction of separated vapor sent to purge, in (0, 1) |
+| `compressor_efficiency`, `pump_efficiency` | Fractions in (0, 1] |
+| `phase_split` | `flash` by default, or `sharp` for a perfect split |
+
+The result has `ok`, `issues` and `candidates`. Each candidate provides
+`id`, `validation`, `decisions`, `reasons` and a `document` usable by the
+normal OPD solver. A refusal has an empty candidate list and an issue code
+with a readable `reason`. Candidate generation checks inputs and OPD
+structure. Check convergence, phase split and stream specifications after
+solving. See the [supported decisions](REACTION_RECYCLE.md).
 ## Design brief (T1538)
 
 `design_brief_json(request_json)` takes a single request and returns a

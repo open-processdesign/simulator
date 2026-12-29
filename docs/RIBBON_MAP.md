@@ -1,0 +1,211 @@
+# Ribbon and working with results
+
+Base `e0bf85405d439792c07e1f94f0a9f36305dc8d75` (main at handoff). States come from the implementation and test source at that revision. **Exists** means the requested behavior is present. **Partial** means a relevant path exists with a gap. In-progress input work is credited only for the controls it owns. Tests listed below were inspected, with no test run or browser session in this pass.
+
+The [queue](../TASKS.md#ribbon-and-working-with-results) and [D997](../DECISIONS.md#d997---ribbon-inventory-and-delivery-order) govern the follow-up. T1552 (feed) and T1553 (other equipment) are on the maintainer's separate input-window branch and are prerequisites, not ribbon rows. The maintainer's supplied GitHub snapshot had PRs #479 (T1519) and #354 (stopped T1281), and issues #382 and #45–49. None owns a ribbon gap. #382 is validation evidence and #45/#49 concern contributions and feedback. GitHub history and the other worktrees were outside this audit.
+
+## Packages
+
+Web paths below are relative to `web/src/` unless indicated. Existing task IDs identify behavior to reuse.
+
+| ID | State | Evidence at base | Remaining difference | Task |
+| --- | --- | --- | --- | --- |
+| R01 | exists | This inventory, baseline code and tests | Inventory delivered by this pass. | D997 |
+| R02 | partial | `components/CommandBar.tsx`, `flowsheet/FlowsheetPage.tsx`, `components/PhoneBar.tsx`; `flowsheet/workspace.test.tsx` | Canvas callbacks are shared in places. Unify IDs, executors, availability, disabled reasons and target revalidation across all surfaces. | T1560 |
+| R03 | partial | T170/T172; `CommandBar.tsx`, `PhoneBar.tsx`, `web/src/studio.css`; `flowsheet/phone.test.tsx` | Home/View/selection on canvas, Home elsewhere, a scroll arrow on desktop and More on phones. Add workspace-wide tabs, group overflow and fixed access to Run and Next Input across widths. | T1561 |
+| R04 | partial | T161/T170; `CommandBar.tsx`, `results/RunButton.tsx`; `workspace.test.tsx` | Streams, Units and Messages open the dock, and report formats have shortcuts. Add the seven-action wide route with Selected Run, Chart and Excel wired when ready, with reasons when unavailable. | T1561, T1563, T1566, T1567 |
+| R05 | partial | `state/RunProvider.tsx`, `state/Documents.tsx`; `web/e2e/simulation.spec.ts`, `state/Documents.test.tsx` | Whole-document input fingerprint with one live run per mounted document. Add run identity, dependency-based invalidation and revision-checked publication, keeping the previous success available as history on failure. | T1562 |
+| R06 | partial | T07/T161/T1309/T1333; `flowsheet/useIssues.ts`, `components/nextInput.ts`, `results/RunButton.tsx`; `workspace.test.tsx` | Live input checks, missing-field focus and full-run routing exist. Expose Check Inputs and preflight Run All, with single-flight execution and explicit status. T1552/T1553 own the fields the commands focus. | T1562 |
+| R07 | missing | `engine/opd_engine/adapters/reference.py` has internal block/unit execution; `runtime.py` and `engine/protocol.ts` expose whole simulation | Add true selected-unit execution with boundary and indivisible-loop checks. A filtered full-run result cannot satisfy the contract. | T1563 |
+| R08 | partial | T163/T165/T166; `flowsheet/Dock.tsx`, `SidePanel.tsx`, `SettingsWindow.tsx`, `results/ResultsPage.tsx`; `results/results.test.tsx` | Views reuse table/cards in places, with different freshness gates. Use one eligible source and shared object links for drawer, inspector and Results. The existing input/result surfaces and T1552/T1553 are destinations. | T1564 |
+| R09 | partial | T140B; `results/StreamRowChoice.tsx`, `StreamTable.tsx`, `UnitResults.tsx`; `results/streamProperties.test.tsx` | Row visibility and unit conversion exist. Add scoped object/property selection, order, saved layout, basis and precision controls, transpose, filtering and selection-to-output. | T1565 |
+| R10 | partial | T146; `results/BalanceSection.tsx`, `balance.ts`; `results/balance.test.tsx`, `engine/tests/test_balance.py` | Full-flow balances and residuals already render. Add explicit boundary, basis, tolerance and incomplete-term handling, and prevent scoped or mixed-revision results from enabling plant balances/reports. | T1564 |
+| R11 | partial | T14/T132/T285; `components/useExports.ts`, `report/model.ts`, `results/StreamTable.tsx`; `report/report.test.ts` | Export hooks share a current-run gate, but tables, CSV and reports assemble values separately. Use one immutable, unit- and scope-aware selection with freshness checked at use. | T1564, T1565 |
+| R12 | partial | T14 CSV writer `results/csv.ts` and `csv.test.ts`; T1025 workbook reader `feeds/sheets.ts` and `feeds.test.tsx` | Build a real typed workbook writer and verify both formats on the same source with an independent reader, including formula-like labels, sheet names, negatives and blanks. | T1566 |
+| R13 | partial | T16/T17; `results/ProfileChart.tsx`, reusable SVG renderer `analysis/charts.tsx`; `results/profile.test.tsx` | Fixed engine profiles exist. Add numeric XY from selection and a common entry from real profiles, leaving gaps and refusing incompatible or unavailable data. | T1567 |
+| R14 | partial | T169/T170/T172; `CommandBar.tsx`, `FlowsheetPage.tsx`, `SettingsWindow.tsx`, `SidePanel.tsx`; `flowsheet/menu.test.tsx` | Generic unit/stream context already opens forms and results. T1552/T1553 cover feed/equipment forms; add capability-based selection tools and link them to those windows, with P&ID/multi/output context, eligibility and focus recovery. | T1552, T1553 (inputs); T1561 (context) |
+| R15 | missing | Internal scheduler/recycles in `engine/opd_engine/adapters/reference.py`; `engine/tests/test_recycle.py` | Preview and run group/upstream/downstream scopes including the selected unit as specified. Reject stale side feeds or offer an explicit expansion of an inseparable group. | T1568 |
+| R16 | missing | `engine/protocol.ts`, `engine/engine.worker.ts`; `engine/stopSignal.test.ts` checks a stop mechanism used by supported analyses | Main simulation has no cancel, restart or checkpoint interface. Add honest stop/restart and distinct clear/reset behavior. Step/resume require a genuinely suspendable solver and stay gated. | T1569 |
+| R17 | partial | T291/T296/T1408; `analysis/Diagnostics.tsx`, `flowsheet/Dock.tsx`, `results/IssueList.tsx`; `analysis/diagnostics.test.tsx` | Existing recycle diagnostics run separately and messages can select objects. Expose the actual run's order, available iterations and residuals with field navigation. | T1569 |
+| R18 | partial | `analysis/AnalysisPage.tsx`, `charts.tsx`, `results/ProfileChart.tsx`; `analysis/pump.test.tsx`, `results/profile.test.tsx` | Wrap supported analyses and profiles in a gallery/editor for compatible series, axes, log checks, gaps and keyboard inspection. | T1570 |
+| R19 | partial | `analysis/ProfileComparison.tsx` exports plotted series as CSV (T228, `analysis/profiles.test.tsx`). `analysis/DataTable.tsx` exports tool data. | Generalise full-series CSV and add plot definitions, image, clipboard, PDF, XLSX and report handoff from one source. Keep live and pinned charts distinct. | T1570, T1573 for persisted run history |
+| R20 | partial | T285; `results/DesignReport.tsx`, `report/parts.ts`; `report/report.test.ts` | Available sections can be toggled in fixed order. Add reorderable templates and preview bound to a selected revision, with refresh when it changes. | T1571 |
+| R21 | partial | T132/T281–T285; `report/export.ts`, `report/render.ts`, `results/DocumentsSection.tsx`; `report/report.test.ts`, `report/datasheet.test.ts` | PDF via print, Word, drawing and datasheets already work. Bind preview/print/files/sheets to shared selection and charts, with pagination and wide-table verification. | T1571 |
+| R22 | partial | T169/T170/T171/T271/T280/T1020/T1021; `components/FileMenu.tsx`, `NavPane.tsx`, `analysis/AnalysisPage.tsx` | Reuse current destinations. Fill concrete file/drawing/layout and help gaps listed below while keeping links available across views. | T1561, T1572 |
+| R23 | partial | T169/T170; `flowsheet/QuickFind.tsx`, `FlowsheetPage.tsx`, `components/TopBar.tsx`; `flowsheet/workspace.test.tsx` | Canvas find, context menus and fixed quick access exist. Share registry guards, add bilingual command search and pin/unpin/reset preferences and reconcile keys. | T1560, T1572 |
+| R24 | partial | T316/T317; `state/revisions.ts`, `analysis/Revisions.tsx`, `ProcessComparison.tsx`; `analysis/revisions.test.tsx`, `compare.test.tsx` | Input revisions are keyed by process name and strip results. Add document-scoped run history and pins with stable identity, compatible A/B and delta/percent differences, and zero-reference handling. | T1573 |
+| R25 | partial | T1017/T1022–T1024/T1029; `web/e2e/accessibility.spec.ts`, `large.spec.ts`, `views.spec.ts`, `web/src/opd/upgrade.test.ts` | Add the ribbon-specific release matrix and same-device performance measurements, with independent use recorded or pending. Keep feature checks with their owning tasks. | T1574 and V owners below |
+
+Totals for R01–R25 in state order are **1 exists / 21 partial / 0 in progress / 3 missing / 0 blocked / 0 out of scope**. T1552/T1553 advance the input portions of R06/R08/R14, leaving the ribbon packages partial.
+
+## Section 4 commands
+
+An existing destination can satisfy a command even when it lives outside the ribbon. T1561 covers routing to existing destinations. IDs in this table identify additional behavior.
+
+| Tab | Command | State | Current location or gap |
+| --- | --- | --- | --- |
+| File | New | exists | FileMenu opens a blank process through Documents. |
+| File | Open example | exists | FileMenu example list and ExampleLibrary. |
+| File | Open local | exists | FileMenu file picker → Documents import. |
+| File | Recent documents | partial | Documents restores open drafts and the last closed draft. Add a recent list with reselect fallback (T1572). |
+| File | Save | exists | TopBar/FileMenu download OPD JSON. |
+| File | Save As | partial | Download uses the process name. Add explicit save under a new filename (T1572). |
+| File | Make copy | partial | ShareBanner can copy a shared process. Add a copy action for a local draft (T1572). |
+| File | Import | exists | FileMenu opens OPD/DWSIM and offers workbook/CSV feed import (T1025/T1026). |
+| File | Export | exists | FileMenu drawing and share actions alongside CommandBar report and CSV actions. Workbook separately below. |
+| File | Print | partial | PDF route prints report HTML. Route a File print action to the shared preview (T1571). |
+| File | Document info | partial | ProcessName, StatusBar and Results Summary expose separate fields. Provide a single destination (T1572). |
+| File | Close | partial | DocumentTabs confirm/cancel and retain last closed. Add explicit save/discard/cancel (T1572). |
+| Home | Run | exists | RunButton starts full simulation. |
+| Home | Next missing input | exists | CommandBar/PhoneBar → nextInput → selection and field focus. |
+| Home | Cut | missing | Canvas has copy, paste and delete but no cut executor (T1572). |
+| Home | Copy | exists | CommandBar/context/keyboard → canvas copy. |
+| Home | Paste | exists | CommandBar/context/keyboard → canvas paste. |
+| Home | Duplicate | exists | CommandBar/context/keyboard → canvas duplicate. |
+| Home | Delete | exists | CommandBar/context/keyboard → canvas remove. |
+| Home | Streams | exists | CommandBar opens Dock Streams. |
+| Home | Unit results | exists | CommandBar opens Dock Units. |
+| Home | Messages | exists | CommandBar opens Dock Messages. |
+| Home | Create plot | missing | Existing profile views and dedicated analysis charts have no general creation action (T1567). |
+| Home | Excel | missing | Feed workbook import only (T1566). |
+| Home | Report | exists | CommandBar PDF/Word and Results report. |
+| Simulation | Check Inputs | partial | `useIssues` invokes worker validation for live messages. Add explicit action and reuse its issues for preflight (T1562). |
+| Simulation | Run All | exists | RunButton → RunProvider → worker simulate. Preflight gap in R06. |
+| Simulation | Run selected unit | missing | Internal solver call only (T1563). |
+| Simulation | Run group | missing | No scoped simulation request (T1568). |
+| Simulation | Run upstream | missing | No upstream plan or execution entry (T1568). |
+| Simulation | Run downstream | missing | No downstream plan or execution entry (T1568). |
+| Simulation | Step / resume | blocked | Next Input and calculation explanation are separate actions. Wait for validated checkpoint semantics in a suspendable solver (T1569 capability gate). |
+| Simulation | Stop | missing | Stop signals exist for supported analysis calls only (T1569). |
+| Simulation | Restart | missing | Run can start again after completion. Stop-aware restart is in T1569. |
+| Simulation | Clear results | missing | No explicit action independent of clearing inputs or resetting guesses (T1569). |
+| Simulation | Solve order | missing | Order is internal to the reference adapter (T1569). |
+| Simulation | Recycles | partial | Analysis Diagnostics has loops, tears and settings from a diagnostic run. Link actual-run loop data (T1569). |
+| Simulation | Convergence | partial | Analysis Diagnostics plots residuals and Dock/StatusBar show messages/status. Show current run's iterations, tolerance and reasons (T1569). |
+| Simulation | Solver settings | partial | Analysis Diagnostics method, tolerance and iteration limit affect its own run. Surface effective settings and only supported controls for the main run (T1569). |
+| Simulation | History | partial | Analysis Revisions saves input versions, including auto-kept versions after success. Add run outcomes and scope (T1573). |
+| Flowsheet | PFD/P&ID | exists | FlowsheetPage drawing switch. |
+| Flowsheet | Search unit gallery | exists | Palette search and canvas QuickFind. |
+| Flowsheet | Connect / reconnect stream | partial | FlowsheetPage port connection and stream insertion paths. Add an explicit endpoint reattach path with port validation (T1572). |
+| Flowsheet | Tag | exists | SidePanel object IDs, drawing tags and Analysis Tags. |
+| Flowsheet | Annotation | exists | FlowsheetPage note actions and drawing NoteShapes. |
+| Flowsheet | Select | exists | Canvas single/multi-selection and explorer selection (FlowsheetPage/NavPane). |
+| Flowsheet | Align | missing | Automatic layout works on the drawing, without selected-object alignment (T1572). |
+| Flowsheet | Distribute | missing | No selected-object spacing action (T1572). |
+| Flowsheet | Rotate / flip | missing | No equipment orientation command preserving port attachments (T1572). |
+| Flowsheet | Auto arrange | exists | FlowsheetPage and CommandBar View use arrange. |
+| Flowsheet | Drawing export | exists | FileMenu/useDrawingExport → SVG, PNG, DXF. |
+| Properties | Components | exists | ComponentsPage. |
+| Properties | Property package | exists | ThermoPage and unit method settings. |
+| Properties | Component parameters | exists | Analysis PropertyData and ThermoPage method parameters. |
+| Properties | Interaction data | exists | ThermoPage binary parameter table and overrides. |
+| Properties | Data source | exists | PropertyData, ThermoPage parameter provenance and Analysis Data Library. |
+| Properties | Applicability | exists | Thermo MethodScreen and property/analysis data. |
+| Properties | Phase inspection | exists | Analysis mixture phase diagram/envelope and stream phase display. |
+| Results | Summary | exists | Results Summary. |
+| Results | Streams | exists | Results and Dock StreamTable. |
+| Results | Units | exists | Results and Dock UnitResultCards. |
+| Results | Components | exists | StreamTable and SidePanel StreamResults composition and the Balance component table. |
+| Results | Phases | exists | StreamTable and SidePanel StreamResults show phase data when supplied. |
+| Results | Mass / energy balance | partial | BalanceSection shows plant, component and unit balances. Scoped gating and basis are in T1564. |
+| Results | Sizing | exists | Unit results and DocumentsSection equipment list for available values. |
+| Results | Utilities | exists | Results Economics and Analysis Utilities for supported data. |
+| Results | Economics | exists | Results Economics and Analysis Costs/Cash Flow. |
+| Results | Profile | exists | Results ProfileCharts for emitted profiles. General chart entry is in T1567. |
+| Results | Compare | partial | Analysis ProcessComparison/ProfileComparison/Revisions. Add compatible pinned-run differences (T1573). |
+| Results | Messages | exists | Summary/IssueList and Dock Messages. |
+| Results | Calculation trace | exists | Results TraceView, StepWindow and value-level links (T1410). |
+| Plots | New XY | missing | XYChart draws supplied arrays. User-selected mapping is in T1567. |
+| Plots | Plot selection | missing | No table selection to chart path (T1567). |
+| Plots | Recent | missing | No recent user charts (T1570). |
+| Plots | Profiles | exists | Results ProfileCharts. Common gallery route in T1570. |
+| Plots | Phase | exists | Analysis `phase` and `envelope` views. Common gallery route in T1570. |
+| Plots | Equipment curve | exists | Analysis `pump` and `compressor_map`. Common gallery route in T1570. |
+| Plots | Sensitivity | exists | Analysis `sensitivity` and Results StudyTables. Common gallery route in T1570. |
+| Plots | Edit series | missing | Existing renderers get fixed series from their tool (T1570). |
+| Plots | Show data | partial | ProfileChart toggles a table and analyses have tool-specific data tables. Provide an equivalent table for every editable plot (T1570). |
+| Plots | Save image / data | partial | ProfileComparison exports series CSV and Analysis DataTables export tool data. Shared plot image and full-series export in T1570. |
+| Analysis | Sensitivity | exists | AnalysisPage `sensitivity` → StudyTools. |
+| Analysis | Target | exists | `targets` → StudyTools. |
+| Analysis | Optimisation | exists | `optimiser` and `pareto`. |
+| Analysis | Model comparison | exists | `compare` → ModelComparison. |
+| Analysis | Process comparison | exists | `processes` → ProcessComparison. |
+| Analysis | Regression | exists | `regression` and `kinetic_fit`. |
+| Analysis | Uncertainty | exists | `uncertainty`. |
+| Analysis | Dynamic studies | exists | `dynamics` and `dynamic_plant`. |
+| Analysis | Energy | exists | `exchanger_network`, `exergy`, `utilities` and Results Heat. |
+| Analysis | Economic analysis | exists | `costs` and `cash_flow`. |
+| Reports | Quick report | exists | CommandBar/PhoneBar PDF and Word via useExports. |
+| Reports | Design report | partial | Results DesignReport has section selection. Reorder, scope and preview are in T1571. |
+| Reports | Templates | missing | Fixed sections and remembered hidden parts only (T1571). |
+| Reports | Unit datasheets | exists | CommandBar/useExports and Results UnitResults. Shared selection is in T1571. |
+| Reports | Stream report | partial | Stream section in report and Results line list. Standalone selected stream report is in T1571. |
+| Reports | Drawing | exists | Report parts for flowsheet/P&ID and separate drawing export. |
+| Reports | Instrument list | exists | Results InstrumentList and report optional part. |
+| Reports | Preview | partial | Browser print renders HTML. Add preview shared by all report formats (T1571). |
+| Reports | Excel | missing | No workbook output (T1566). |
+| Reports | CSV | exists | useExports downloads results CSV. Selected scope and safety checks are in T1566. |
+| Reports | PDF | exists | report/export → printable HTML/browser PDF. |
+| Reports | Word | exists | report/export → DOCX. |
+| Reports | Print | exists | Browser print in report/render. Shared preview action is in T1571. |
+| View | Explorer | exists | CommandBar View shows/hides NavPane. |
+| View | Right pane | exists | View toggle and FlowsheetPage inspector/palette. |
+| View | Results drawer | exists | View toggle and Dock. |
+| View | Focus mode | exists | CommandBar/FlowsheetPage focus toggle. |
+| View | Labels | exists | CommandBar names toggle. |
+| View | Stream values | exists | View overlays and FlowsheetPage stream annotations. |
+| View | Layers | exists | FlowsheetPage drawing tools, with layer settings. |
+| View | Grid | exists | View grid toggle. |
+| View | Snap | exists | View snap toggle. |
+| View | Minimap | exists | View minimap toggle. |
+| View | Zoom | exists | Canvas viewport and zoom indicator. |
+| View | Fit | exists | View/FlowsheetPage fit. |
+| View | Reset layout | exists | FlowsheetPage QuickFind resets workspace layout and exits focus mode. Route to this action from View (T1561/T1572). |
+| Tools | Find command | partial | Canvas QuickFind has local commands and objects. Add workspace-wide, bilingual search (T1572). |
+| Tools | Data Library | exists | Analysis `data_library`. |
+| Tools | Validation Center | exists | Analysis `validation` (T315). |
+| Tools | Unit set | exists | TopBar/PhoneBar unit-set selector. |
+| Tools | Language | exists | TopBar/PhoneBar language selector. |
+| Tools | Shortcut preferences | missing | Existing shortcuts and tooltips, no preferences (T1572). |
+| Tools | Quick-access preferences | missing | TopBar Save/Undo/Redo are fixed (T1572). |
+| Help | Context help | partial | SidePanel selection hints and calculation steps. Link from contextual commands and Help (T1561/T1572). |
+| Help | Examples | exists | FileMenu and ExampleLibrary. |
+| Help | Lessons | exists | Analysis `lessons` and `problems`. |
+| Help | Method sources | exists | Theory manual (T1021), Thermo and trace references. |
+| Help | Shortcuts | partial | Individual tooltips/context menu labels. Add one keyboard reference (T1572). |
+| Help | Report an issue | exists | FileMenu → ReportWindow, with user-controlled submission (T1020). |
+| Help | Version | partial | EngineStatus exposes engine version. Include app and engine version in the common information destination (T1572). |
+
+### Section 4 interaction and selection details
+
+- Quick access, File, tab/groups, toggles, tips and context menus are **partial**. TopBar has fixed Save/Undo/Redo. FileMenu handles Escape. CommandBar has tabs, named groups, pressed states and scroll overflow. Add shared launcher/split-button behavior, focus return, checked target, reasons and keyboard access. Collapsing, pinning and shortcut preferences go through T1561/T1572. Browser/system key combinations stay native.
+- Gallery/live preview is **partial** for equipment and existing tools. Chart and report previews belong to T1570/T1571. Process tabs, right pane and Dock exist. Table/chart/report destinations and run-scoped status are **partial** (T1564/T1567/T1569/T1571). Use existing document isolation and browser-local preferences.
+- Without a selection, the contextual tab is already omitted. Restore the last ordinary tab after selection loss (T1561). Feed/product and equipment-family context is **partial**. Keep feed conditions/basis in T1552 and supported input editors for columns, pressure equipment, heat equipment, reactors, separators/mixers and control/recycle/design specifications in T1553 and existing SidePanel/SettingsWindow. The ribbon links those editors to current results, profiles and sheets where the engine has them (T1561/T1564/T1567/T1571).
+- Stream context is **partial**. Existing stream results include phases/composition when supplied. Add source/target and selected table/copy/compare routes. Energy streams omit composition. P&ID objects already have their own editor and Instrument List. Multi-selection has canvas edit commands but lacks the shared selection tab, group solve and selected-output actions. Output context for table/chart/report is **missing** as a ribbon target. Owners are T1561/T1564/T1565/T1568/T1570/T1571/T1573.
+- Unsupported data stays unavailable with a reason. Examples include a time series from a scalar, shaft power for a valve, independent solve of a drawing-only object, and charts for a profile the engine did not emit.
+
+## Visual differences
+
+- The approved wide sizes already match at 1080 CSS px and up: 36/30/58 px for header, tabs and toolbar (124 px) and a 336 px default inspector. The separate document row is 32 px. The inspector is user-resizable (304–480 px). Preserve the existing compact override and phone breakpoints, including landscape below 480 px high and 960 px wide. Evidence: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [tokens.css](../design/tokens.css), [studio.css](../web/src/studio.css), [useCompact.ts](../web/src/lib/useCompact.ts).
+- The spec's grey tab strip differs from the soft-black T170 strip in the design system and CommandBar. The white toolbar and named light surfaces, orange roles, Geist typography, spacing and radii already match the tokens. Existing chrome also has a dark-theme override. Keep token-based chrome and the approved settings-window behavior. The design system allows a soft shadow for floating elements. The spec mentions only floating menus.
+- The proposed tab order and collapsing groups differ from File/Home/View/context and scroll overflow. Treat tab/group behavior as a feature delta, keeping the explorer, right inspector, dock, phone bar and the non-auto-opening context tab.
+
+## V01–V13 test inventory
+
+No existing test found covers a V case in full. **9 have partial coverage** (V01, V02, V04, V06–V07, V09–V12). **4 have no direct test** (V03, V05, V08, V13).
+
+| ID | Coverage at base | Gap owner |
+| --- | --- | --- |
+| V01 | Partial. `flowsheet/workspace.test.tsx` tests input focus and pre-run messages; `flowsheet/menu.test.tsx` tests feed focus; `pid/pid.test.tsx` exercises P&ID. The two-feed FEED-2 case and disabled-output explanation are absent. | T1561/T1562, T1574 replay |
+| V02 | Partial. `web/e2e/simulation.spec.ts` checks whole-run staleness after an input edit. No heater-only trace or same-input full-solve comparison. | T1562/T1563 |
+| V03 | None for scoped group execution with a stale side feed. | T1568 |
+| V04 | Partial. `engine/tests/test_recycle.py` and `web/e2e/simulation.spec.ts` cover full recycle solves; `analysis/diagnostics.test.tsx` covers diagnostics. No scoped loop rejection or partial-report guard. | T1563/T1564/T1568/T1571 |
+| V05 | None for switch/cancel/restart with a late main-run response. `state/Documents.test.tsx` covers ordinary run isolation. | T1562/T1569 |
+| V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
+| V07 | Partial. `results/csv.test.ts`, `report/report.test.ts`, `report/languages.test.ts` cover values, locale or formats separately. Same-source four-format and workbook readback checks are missing. | T1566/T1571 |
+| V08 | None for exported workbook edge cases; `feeds/feeds.test.tsx` is import coverage. | T1566 |
+| V09 | Partial. `web/e2e/views.spec.ts` and `flowsheet/phone.test.tsx` cover phone use. Full width/zoom matrix and before/after captures are absent. | T1561/T1574 |
+| V10 | Partial. `web/e2e/accessibility.spec.ts` covers axe and keyboard, `flowsheet/phone.test.tsx` phone interactions, `state/Documents.test.tsx` read-only state. Add ribbon traversal, touch, screen reader and guarded-edit entry points. | T1560/T1561/T1572/T1574 |
+| V11 | Partial. `web/e2e/simulation.spec.ts`, `state/Documents.test.tsx` and `opd/upgrade.test.ts` cover round trip, isolation and old-file loading. Add two-document layout and scoped-output persistence. | T1573/T1574 |
+| V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets; `report/report.test.ts` checks wide tables. Measure dense results, plots and reports as one workflow. | T1574 |
+| V13 | None. Earlier first-use feedback (T1333) did not cover this task sequence. Independent trial stays pending until observed. | T1574 |

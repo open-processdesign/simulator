@@ -3603,3 +3603,24 @@ A fold at every calculation step shows the range of use with its source, what el
   (`recycle_not_converged`), column solver at higher reflux, T1540.
   Partial and not validated pending matched published column and heat
   recovery data and full capital coverage. The browser has no form for it.
+
+## 2026-12-29 - T1521, distillation sequence screen - ChatGPT
+
+- D995 fixes report order, filters, three selections, phone layout, and
+  on-demand details for larger sets. Every listed candidate has open
+  and save actions for its supplied document, including rejected rows.
+  The validated filter has zero matches because the contract holds no
+  per-candidate published validation result.
+- The six-alkane engine smoke check returned 42 distinct sequences in
+  9.7 s. First split counts were 14, 5, 4, 5 and 14 in light-to-heavy
+  cut order. There were 40 undecided and 2 rejected rows, each with a
+  document containing five shortcut columns and six components.
+- Added a synthetic 42-tree fixture, component tests, and a 390 px
+  Playwright case using the six-alkane feed. Checked all 15 new keys
+  across all 15 locales for UTF-8, unique JSON keys and placeholders.
+  Estimated gzip growth for the English and Turkish chunks was 191 and
+  238 bytes, respectively. See docs/SEQUENCE_SCREEN.md.
+- Next / blockers - CI must run the type check, Vitest, browser and
+  production bundle checks. Node and the web dependencies were absent
+  in this worktree. Published validation remains open. The form has no
+  bounded trial settings or heat-integration inputs.

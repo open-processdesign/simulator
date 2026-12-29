@@ -7,7 +7,7 @@ import i18n from "@/i18n";
 import type { Flowsheet } from "@/opd/types";
 import { BOOK_KEY, Documents } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { parseDocument } from "@/state/persistence";
+import * as persistence from "@/state/persistence";
 import type { SequenceReport } from "@/report/sequences";
 import { flowsheetOf, type Comparison } from "@/synthesis/comparison";
 import { clearSessions } from "@/synthesis/session";
@@ -21,6 +21,7 @@ import generated from "../synthesis/fixtures/generated.json";
 import halted from "../synthesis/fixtures/halted.json";
 import infeasible from "../synthesis/fixtures/infeasible.json";
 import eliminated from "../synthesis/fixtures/eliminated.json";
+import { sixComponents } from "../synthesis/fixtures/six_components";
 import { SequenceComparison } from "./SequenceComparison";
 import { SequenceTool } from "./SequenceTool";
 
@@ -105,7 +106,7 @@ it("opens any alternative as a process of its own and leaves the old one as it w
     const { docs } = JSON.parse(localStorage.getItem(BOOK_KEY)!);
     expect(docs[0]).toEqual(ALKANES);
     expect(docs[1].units).toEqual(generated.comparison.candidates[1].document.units);
-    expect(parseDocument(JSON.stringify(docs[1])).ok).toBe(true);
+    expect(persistence.parseDocument(JSON.stringify(docs[1])).ok).toBe(true);
   });
 });
 
@@ -195,13 +196,80 @@ it("says why it stopped at an azeotrope, and still opens the flowsheets", () => 
   expect(screen.getAllByRole("article")).toHaveLength(2);
 });
 
-it("shows forty-two sequences a dozen at a time", () => {
-  const { comparison, report } = calculated(four);
-  const copies = <T extends { id: string }>(first: T) => Array.from({ length: 42 }, (_, k) => ({ ...first, id: `SEQ-${k + 1}` }));
-  show({ comparison: { ...comparison, candidates: copies(comparison.candidates[0]) }, report: { ...report, candidates: copies(report.candidates[0]) } });
-  expect(screen.getAllByRole("article")).toHaveLength(12);
-  fireEvent.click(screen.getByRole("button", { name: "Show all 42" }));
-  expect(screen.getAllByRole("article")).toHaveLength(42);
+it("filters all 42 distinct six-component trees and loads details on demand", async () => {
+  show(calculated(sixComponents));
+  const cards = screen.getAllByRole("article");
+  expect(cards.map((card) => card.getAttribute("aria-label"))).toEqual(sixComponents.report.candidates.map((c) => c.structure));
+  expect(new Set(sixComponents.report.candidates.map((c) => c.structure)).size).toBe(42);
+  expect(screen.getAllByText("Not validated", { exact: true })).toHaveLength(42);
+  expect(screen.queryByRole("img", { name: /Drawing of sequence/ })).not.toBeInTheDocument();
+  fireEvent.click(within(cards[0]).getByText("Sequence details"));
+  expect(await within(cards[0]).findByRole("img", { name: /Drawing of sequence/ })).toBeInTheDocument();
+  expect(screen.getAllByRole("img", { name: /Drawing of sequence/ })).toHaveLength(1);
+
+  const verdict = screen.getByRole("combobox", { name: "Verdict" });
+  expect(within(verdict).getByRole("option", { name: "Rejected (1)" })).toBeInTheDocument();
+  fireEvent.change(verdict, { target: { value: "rejected" } });
+  expect(screen.getByText("Showing 1 of 42 sequences")).toBeInTheDocument();
+  expect(screen.getByRole("article")).toHaveAccessibleName(sixComponents.report.candidates[41].structure);
+  fireEvent.change(verdict, { target: { value: "" } });
+
+  fireEvent.change(screen.getByRole("combobox", { name: "First split" }), { target: { value: "ABCDE/F" } });
+  expect(screen.getAllByRole("article")).toHaveLength(14);
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search reasons" }), { target: { value: "solved rigorously" } });
+  expect(screen.getByText("Showing 13 of 42 sequences")).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("combobox", { name: "Result filter" }), { target: { value: "validated" } });
+  expect(screen.getByText("Showing 0 of 42 sequences")).toBeInTheDocument();
+  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+});
+
+it("uses rigorous solve status independently of published validation", () => {
+  show(calculated(costlier));
+  const evidence = screen.getByRole("combobox", { name: "Result filter" });
+  expect(within(evidence).getByRole("option", { name: "Rigorously solved only (2)" })).toBeInTheDocument();
+  fireEvent.change(evidence, { target: { value: "solved" } });
+  expect(screen.getAllByRole("article")).toHaveLength(2);
+  expect(screen.getAllByText("Not validated", { exact: true })).toHaveLength(2);
+});
+
+it("compares up to three selected trees in report order, even when filtered out", () => {
+  show(calculated(sixComponents));
+  const choices = screen.getAllByRole("checkbox");
+  for (const index of [41, 2, 0]) fireEvent.click(choices[index]);
+  expect(choices[1]).toBeDisabled();
+  expect(screen.getByText("3 of 3 selected")).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("combobox", { name: "Verdict" }), { target: { value: "rejected" } });
+  const compareSelected = screen.getByRole("button", { name: "Compare selected" });
+  fireEvent.click(compareSelected);
+  const panel = screen.getByRole("region", { name: "Compare selected" });
+  expect(within(panel).getAllByRole("article").map((c) => c.getAttribute("aria-label"))).toEqual(
+    [0, 2, 41].map((k) => sixComponents.report.candidates[k].structure),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
+  expect(compareSelected).toBeDisabled();
+  expect(panel).not.toBeInTheDocument();
+});
+
+it("saves and opens the rejected six-component tree from its compact row", async () => {
+  const rejected = sixComponents.comparison.candidates[41];
+  mount(answering(calculated(sixComponents)), sixComponents.comparison.candidates[0].document);
+  await compare();
+  const card = await screen.findByRole("article", { name: rejected.structure });
+  const expected = { ...rejected.document, name: `Sequence ${rejected.structure}` };
+  const download = vi.spyOn(persistence, "downloadDocument").mockImplementation(() => {});
+  try {
+    fireEvent.click(within(card).getByRole("button", { name: "Save as file" }));
+    expect(download).toHaveBeenCalledWith(expected);
+  } finally {
+    download.mockRestore();
+  }
+  fireEvent.click(within(card).getByRole("button", { name: "Open as flowsheet" }));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(expected.name));
+  await waitFor(() => {
+    const { docs } = JSON.parse(localStorage.getItem(BOOK_KEY)!);
+    expect(docs[1]).toEqual(expected);
+    expect(persistence.parseDocument(JSON.stringify(docs[1])).ok).toBe(true);
+  });
 });
 
 it("opens the rigorous flowsheet once there is one, without its old results", () => {

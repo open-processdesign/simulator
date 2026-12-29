@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { useRun } from "@/state/RunProvider";
@@ -143,5 +143,19 @@ describe("equipment windows", () => {
     await user.click(inside().getByRole("button", { name: "S-I-in" }));
     expect(dialog()).toHaveAccessibleName("Settings of S-I-in");
     expect(field("pressure")).toBeDisabled();
+  });
+
+  it.each([
+    ["heater", { duty: { value: 5000, unit: "W" }, vapor_fraction: { value: 0.4, unit: "1" } }, undefined],
+    ["pump", { power: { value: 5000, unit: "W" } }, "Power"],
+  ])("%s: a value shown in grey in its input is not repeated below", async (type, found, left) => {
+    const user = userEvent.setup();
+    renderWithApp(<Host />, fixture(UNITS.find((d) => d.type === type)!), () => ({ ...fakeEngine(),
+      simulate: async () => ({ ms: 1, result: { converged: true, engine: "fake", engine_version: "fake", issues: [], document: { results: { streams: {}, units: { U: found } } } } }) }));
+    expect(inside().queryByRole("region", { name: "Calculated" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Run case" }));
+    if (left) return expect(await inside().findByRole("region", { name: "Calculated" })).toHaveTextContent(left);
+    await vi.waitFor(() => expect(field("duty")!.placeholder).not.toBe(""));
+    expect(inside().queryByRole("region", { name: "Calculated" })).toBeNull();
   });
 });

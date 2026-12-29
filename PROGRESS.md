@@ -3093,6 +3093,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Two-stream exchanger: hot and cold side next to each other under the names of their streams, one thermal value across both, U and A as one. Heater, flash, three-phase flash and decanter already stand in the order of the frame (pressure, then one thermal condition). Subcooling, superheat and temperature change need the engine first (T1554).
 - Next / blockers: T1457, the columns.
 
+## 2026-12-29 · T1457 · Claude (Duet)
+- Shortcut column: light and heavy key next to each other with their recoveries. Column calculated stage by stage: condenser and reboiler each with type, mode and value; a purity takes the place of the reflux ratio, a recovery that of the distillate rate, as the engine does it. The window says that stages are counted from the top. A value shown in grey in its input no longer stands a second time under "Calculated", in every window (Berkay's wish).
+- Next / blockers: T1458, the reactors.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

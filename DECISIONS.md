@@ -3374,3 +3374,14 @@ existing language chunks and design tokens. No engine budget or calculation
 changes. Exercise the display with a synthetic six-component fixture and
 the real browser at phone width. Published validation is outside the scope
 of the fixture and remains open.
+<a id="D993"></a>
+## D993 - Bounded transfer study for general design (T1540)
+
+Use the recorded T1539 timings and the saved acetone absorber-stripper route
+to assess reuse. The measured cost is 19 adapter calls in 407 seconds, with
+164 seconds in rigorous column loops and 202 seconds in failed purge trials.
+Retain the D992 verdict of partial and not validated. Recommend one bounded
+template-based pilot conditional on matched references, with reliable rigorous
+solves and complete relevant cost coverage before extending the scope. Stop at
+template screening if the evidence or agreed runtime gate cannot be met. See
+[the study](docs/GENERAL_DESIGN.md).

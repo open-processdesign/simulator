@@ -3624,3 +3624,17 @@ A fold at every calculation step shows the range of use with its source, what el
   production bundle checks. Node and the web dependencies were absent
   in this worktree. Published validation remains open. The form has no
   bounded trial settings or heat-integration inputs.
+## 2026-12-29 - T1540, general design study - ChatGPT
+
+- D993 records the transfer check from HDA to acetone recovery from air using
+  the saved water absorber-stripper. The study maps reuse, family-specific
+  changes and missing evidence from the brief through candidate export.
+- The T1539 long replay took 19 solves and 407 seconds. Coupled rigorous
+  columns used 164 seconds and failed purge trials used 202 seconds. Both
+  sized HDA routes satisfy the brief and remain partial and not validated.
+- Documentation only. Checked the worktree engine import, local references
+  and document diff. No simulations or pytest runs.
+- Next / blockers - maintainer handoff. Recommend one bounded pilot conditional
+  on matched published data, with higher-reflux and purge convergence, full
+  relevant cost coverage and browser brief, progress, comparison and project
+  controls still open. See docs/GENERAL_DESIGN.md.

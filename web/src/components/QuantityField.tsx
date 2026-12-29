@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { NumberReading, useNumberReading } from "@/components/NumberReading";
 import { useDraftText } from "@/components/useDraftText";
-import { parseNumber } from "@/lib/format";
+import { formatNumber, parseNumber } from "@/lib/format";
 import { NUMBER_KEYPAD } from "@/lib/inputMode";
 import { useUnits } from "@/units/UnitSetProvider";
 
@@ -13,12 +13,14 @@ import { useUnits } from "@/units/UnitSetProvider";
  * and is shown and typed in the user's unit set. Accepts a decimal comma; commits on blur or
  * Enter; empty clears the value.
  */
-export function QuantityField({ label, name, field = name, value, onCommit, suffix, compact = false, disabled = false }: {
+export function QuantityField({ label, name, field = name, value, calculated, onCommit, suffix, compact = false, disabled = false }: {
   label: string;
   name: string;
   /** What the engine calls this input when it is missing, where that is not `name`. */
   field?: string;
   value: number | undefined;
+  /** What the last run found for a value left open, in SI; written in grey in the empty field. */
+  calculated?: number;
   onCommit: (value: number | null) => void;
   /** Unit to show instead of the one of `name`, where it depends on other inputs. */
   suffix?: string;
@@ -62,10 +64,11 @@ export function QuantityField({ label, name, field = name, value, onCommit, suff
           disabled={disabled}
           aria-invalid={invalid}
           value={text}
+          placeholder={calculated === undefined ? undefined : formatNumber(units.toDisplay(name, calculated), i18n.resolvedLanguage, units.digits(name))}
           onChange={(e) => { setText(e.target.value); setTyped(e.target.value); }}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-          className="num w-28 bg-transparent px-2 text-right text-sm outline-none focus-visible:shadow-none"
+          className="num w-28 bg-transparent px-2 text-right text-sm outline-none placeholder:italic placeholder:text-muted focus-visible:shadow-none"
         />
         <span className="num min-w-12 whitespace-nowrap border-l border-border px-1.5 text-xs text-muted">{unit}</span>
         <NumberReading typed={typed} />

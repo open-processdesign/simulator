@@ -440,3 +440,87 @@ submitted thermo record. All results are marked `not_validated`.
 The Sequences interface lacks tariff, hours, feed and method sweep inputs,
 a turning-point and uncertainty view, and a cost versus CO2 frontier.
 See the [D988 replay and limits](../validation/t1520/README.md).
+### Feed flash before a direct ternary train (T1516)
+
+Add `"feed_flash": {}` to a `distillation_sequences_json` request with
+one ternary feed, three singleton products and fixed column pressure equal
+to the feed pressure. Pass the comparison through `screen_sequences_json`
+and `evaluate_sequences_json`. The usual candidates and product IDs are
+used. Their `feed_flash` field records the phase-gate result and the reason
+for refusal or a numerical failure. The direct candidate can have an
+alternate rigorous flowsheet in `feed_flash.rigorous.document`. The liquid
+enters the first column at its original feed tray, and the vapour enters
+one tray above it. The utility verdict requires both trains to meet the
+common purity and recovery checks. Module capital is reported separately
+when sizes and prices are available. Cost search keeps these paired designs
+fixed. The Sequences interface lacks the opt-in control, phase evidence,
+paired utility and capital results, and a way to open the alternate flowsheet
+from the comparison. See [D985 replay and limits](../validation/t1516/README.md).
+### Reaction recycle candidates (T1535)
+
+Call `recycle_candidates_json(request_json)`. The Python entry point is
+`opd_engine.runtime.recycle_candidates(request)`. The
+[replay](../validation/t1535/replay.py) supplies a complete HDA request
+through `hda_request()`.
+
+| Request field | Shape |
+| --- | --- |
+| `components`, `thermo` | OPD CAS components in increasing normal boiling order and an OPD PR or SRK thermo object |
+| `roles` | One entry per component ID with `role` (`reactant`, `product`, `byproduct` or `impurity`), `light` and `valuable` booleans |
+| `gas_feed`, `liquid_feed` | OPD states with temperature in K, pressure in Pa, flow in mol/s and mole fractions. The liquid feed is pure conversion-key reactant. |
+| `reactions` | One or two ordered objects with `stoichiometry` (signed coefficients by component ID), `key` and per-pass `conversion` in (0, 1). Optional `reversible` describes a secondary reaction. Use a fixed forward conversion when removing that by-product. |
+| `reactor_temperature`, `separator_temperature` | Positive numbers in K. The separator is colder than the reactor. |
+| `reactor_pressure`, `separator_pressure` | Positive numbers in Pa. The feed and separator pressures can equal or fall below reactor pressure. |
+| `purge_fraction` | Fraction of separated vapor sent to purge, in (0, 1) |
+| `compressor_efficiency`, `pump_efficiency` | Fractions in (0, 1] |
+| `phase_split` | `flash` by default, or `sharp` for a perfect split |
+
+The result has `ok`, `issues` and `candidates`. Each candidate provides
+`id`, `validation`, `decisions`, `reasons` and a `document` usable by the
+normal OPD solver. A refusal has an empty candidate list and an issue code
+with a readable `reason`. Candidate generation checks inputs and OPD
+structure. Check convergence, phase split and stream specifications after
+solving. See the [supported decisions](REACTION_RECYCLE.md).
+## Design brief (T1538)
+
+`design_brief_json(request_json)` takes a single request and returns a
+versioned answer. For example, screen the fresh toluene and hydrogen feeds
+for benzene at 25 mol/s.
+
+```json
+{"version":"1","product":"benzene","capacity":25,"purity":0.99,"raw_materials":["hda-toluene-feed","hda-hydrogen-feed"],"operating_hours":8000,"annual_amount":720000000,"objective":"meet_specifications","investment_limit":null}
+```
+
+Selected answer fields show the coverage level and the eligible route ID.
+
+```json
+{"version":"1","ok":true,"missing":[],"contradictions":[],"annual_amount_from_capacity":{"value":720000000.0,"unit":"mol/year"},"coverage":"template_without_cost","validation":"not_validated","next_step":{"action":"check_template_specifications","routes":["hda-benzene-plant-template"]},"refusal":null}
+```
+
+The full answer includes accepted fields and all three benzene route rows.
+Use the next-step route IDs to check the template limits and solved outlet
+targets. The interface has no brief form or coverage view.
+See [the request fields and handoff contract](DESIGN_BRIEF.md).
+
+### Candidate heat recovery (T1536)
+
+Pass a converged reference OPD document and a request to
+`candidate_heat_recovery_json(solved_json, request_json)`. The Python
+entry point is `opd_engine.runtime.candidate_heat_recovery(solved, request)`.
+
+```json
+{"operating_hours":8000,"capital_charge":0.2,"relative_uncertainty":0.1}
+```
+
+The required fields specify hours per year, the annual fraction of bare-module
+capital and the relative uncertainty of the annual estimate. Optional fields
+are `approach` (process K, default 10), `cepci` (default 397) and
+`heat_transfer_coefficient` (W/m²/K, default 500). The result includes a
+solved `document`, `matches` with W, K and m², `omissions`,
+`excluded_loads`, `pinch_targets`, `utility_excess` and recycle
+iterations for the modified document. `before` and `after` provide loads
+in W, capital in USD and annual costs in USD/year. `endpoint_changes`
+reports maximum temperature, pressure, vapor fraction and component rate
+differences. Compare recycle iterations with the original simulation's
+`recycle_converged` issues. An `ok: false` response supplies issues or
+failed trial details. See [scope and checks](HEAT_RECOVERY.md).

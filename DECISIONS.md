@@ -2859,3 +2859,253 @@ limit for the independent fixed-service utility bill substitution. These
 are engineering scenarios. A matched published comparison of turning
 prices, flow and emissions is missing. Keep the task partial and the
 results marked not validated.
+## D985 - Adiabatic feed flash before a direct ternary train (T1516)
+
+Prospective engineering rule. Opt in with "feed_flash": {} for one feed,
+three singleton products, and fixed column pressure at the feed pressure.
+Use the existing adiabatic flash with zero specified duty, followed by the
+direct A/BC, B/C train. The liquid enters the first column. The vapour
+bypasses it and mixes adiabatically with its overhead at the same pressure.
+This mixture is the light product. The indirect train has no first-column
+overhead dedicated to A and gets no bypass. Partial condensation is outside
+this option. There is no pressure transfer or discarded stream.
+
+Offer only for a converged vapour-liquid split with no second-liquid warning,
+vapour fraction in the inclusive interval [0.01, 0.99], and vapour mole
+fraction of the first component at least 1.25 times its fresh-feed fraction.
+These are engineering choices to require phases of material size and a
+light-enriched bypass. The first component is the ordered light key, with
+no component-name whitelist. After the equilibrium gate, the bypass must
+leave a positive column distillate rate and a required distillate light
+fraction strictly between zero and one. Subtract the bypass total and
+light-component flows from the baseline product total and light flows.
+Keep both baseline columns' stages, feed stages and pressures and the
+second column's rates and purity specification. Reuse the normal
+finite-stage solve and bounded reflux search. A numerical failure is
+unresolved and a flow bound rules out only this routing at the matched cut.
+
+Check each unit and the external boundary at 1e-4 relative total mass and
+molar flow and 1e-3 relative energy (existing mass/energy checks plus molar
+closure). Check each component at max(1e-9 mol/s, 1e-4 of its incoming molar
+flow). Both solutions must pass the original minima on fresh feed and the
+existing 5e-6 planned-purity tolerance. Also require pairwise purity and
+recovery within 1e-5 absolute (D852 purity convention, extended to recovery
+as an engineering choice). Withhold the economic comparison if these fail.
+
+Use the existing utility catalogue and 10 K approach for 8000 h/year,
+excluding fired heat, and the standard hydraulic sizes and module costing
+at its base CEPCI. Size the flash with the existing vertical separator
+rating. Use engineering inputs of 0.07 m/s Souders-Brown factor, 300 s
+liquid retention, 3 height-to-diameter ratio and 0.5 liquid level fraction.
+Require a priced vessel to report complete equipment cost. Report utility
+and module capital separately. D772 applies to the annual utility bill
+with the D777 scenario of 10% uncertainty on each bill in quadrature.
+Report the absolute bill difference, its uncertainty and verdict. Do not
+infer a total economic winner. The estimate excludes annualized capital,
+delivery of the final product at a specified temperature or phase, piping,
+pressure drop, controls, utilities outside the catalogue and operability.
+
+Engineering replay: equimolar propane / n-pentane / n-hexane, 100 mol/s,
+500000 Pa, PR, 0.95 minimum molar purity and recovery for each product.
+Use a fresh-feed vapour fraction of 0.02 for the offer and 0 for refusal.
+Solve the direct train with and without the flash and report the indirect
+candidate's disposition. These inputs are engineering choices. A matched
+published feed, column settings, product slate and duties in both modes
+are needed for independent validation.
+
+Follow-up replay fixed before running the additional case: the propane
+feed passed the phase gate but the reference baseline failed with negative
+stage flow at its first column. Retain that result. Also replay the D984
+equimolar n-pentane / n-hexane / n-heptane feed at 101325 Pa, 100 mol/s,
+PR and 0.98 minimum purity and recovery, with fresh-feed vapour fraction
+0.02. This exercises the same routing and checks on the available light
+vapour of a lower-pressure ternary. Keep all gate, product and balance
+limits. Compare the shortcut-seeded finite-stage designs without widening
+the reflux brackets or changing the baseline stage counts.
+
+The 0.98 pentane case closes its baseline, but the bypass alone carries
+more impurity than the whole planned pentane product. Retain that refusal
+as a material-bound check. Also run the same 0.02 feed for a distinct
+engineering product slate with 0.90 purity and recovery minima. Use the
+same gates and closure limits. Compare both trains only within that
+slate, with no comparison of their costs to the 0.98 slate.
+
+Routing revision before the next solve. The 0.90 bypass gave on-target
+pentane and heptane purities, but hexane mole fraction was 0.905738780
+against the common plan of 0.900100000. The bypass also transfers heavy
+components directly to the light product. Replace the proposed bypass
+with separate first-column feeds: liquid at the original feed tray and
+vapour one tray above it. Keep the original column and product IDs, stage
+counts, fixed pressures, purity targets and baseline rate design. Apply
+the usual ternary rate correction for the middle product when needed.
+Keep the phase gate and all balance, product matching and economic limits.
+Limit the option to the direct train. Replay the original propane offer
+and refusal and the 0.98 pentane slate as specified above. The rejected
+bypass trials are historical engineering results and are not part of the
+shipped option. The material bound specific to the bypass is retired.
+
+Numerical retry after the split-feed 0.98 replay failed in the first
+column with the shortcut-derived reflux bracket. Keep that bracket as
+the first attempt. If T-1 returns a numerical failure without products,
+retry first with the intersection of the original bracket and +/- 5%
+of the baseline solved reflux ratio, then with +/- 10%. Use the first
+attempt that returns solved streams. This bounded retry avoids a failed
+bracket endpoint; it changes neither the target nor the acceptance
+tolerance.
+
+The vapour feed must be on an internal tray. Refuse the split-feed
+configuration if the original liquid feed is on stage 1 or 2, since stage 1 is the total condenser.
+## D986 - Reaction recycle structure (T1535)
+
+- Use Douglas (1985), DOI 10.1002/aic.690310302, for the hierarchy.
+  Wiley exposed the abstract but denied the PDF. Read Douglas (1988),
+  *Conceptual Design of Chemical Processes*, §§5.1–5.2, 6.1–6.2 and 7.1,
+  Fig. 12.2-5 and Table 12.2-1 in a copy found online. Apply levels 2–4 to continuous vapor/liquid screening.
+- Input/output (§5.1, Example 5.1-2): take two fresh feeds with explicit
+  SI states, one light reactant plus optional inert light impurities and
+  one pure condensable reactant. Supply components in normal boiling
+  order with light flags (Douglas uses propylene as the breakpoint),
+  roles and value flags, thermo, and one or two ordered, balanced,
+  fixed-conversion reactions. Retain the light impurity and bleed the
+  gas when a light waste/impurity accompanies the valuable light
+  reactant. Reject a valuable light by-product requiring its own recovery.
+  Take out heavy by-product. Recycling a reversible by-product is a
+  Douglas alternative, but requires a reversible model or net equilibrium
+  specification to prevent accumulation; flag it as outside this screen.
+- Recycle (§6.1, Example 6.1-2): group adjacent same-destination components
+  by phase. Support one gas recycle and up to one liquid recycle to a
+  single reactor. Recycle the valuable condensable reactant if conversion
+  is incomplete. Require fresh light reactant to exceed the stoichiometric
+  demand of full conversion of fresh condensable reactant, conservatively
+  ignoring generation in the secondary reaction. Purge fraction, reactor
+  and separator conditions and pressure restoration efficiencies are
+  inputs (§§5.2, 6.2). No optimised ratio or purge set point is inferred.
+- Separation (§7.1 and Fig. 12.2-5): for the specified cooled V/L case,
+  put a flash behind the reactor, bleed the vapor and recover residual
+  light ends from its liquid, then use contiguous boiling-order splits
+  to route products and return unconverted liquid reactant. Use OPD
+  component splitters for the assumed sharp liquid cuts. Offer a separate
+  perfect-split phase-separation option for the Douglas hand-balance
+  approximation. At most two candidates, direct then indirect with three
+  condensable destinations, one with two destinations. No vapor recovery
+  beyond the bleed, equipment sizing, azeotropes, solvent selection,
+  co-product purification or additional reactor/loop architectures.
+- Verify the physical direct candidate with T1534 same_structure against
+  an independent OPD transcription of Fig. 12.2-5 at this scope, with
+  pressure/thermal conditioning made explicit and stabilizer and towers
+  represented as separation blocks. Solve it using the repo CHEMCAD feed,
+  conversion, purge and pressure/temperature inputs. Require a converged
+  recycle, nonzero gas and liquid phase splits and both return flows,
+  the stated conversions, boundary mass and C/H residuals at most 1e-5
+  relative to fresh input, and each boundary component residual after
+  accounting for reaction at most 1e-5 of total fresh molar flow.
+- Separately compare the sharp candidate with Example 5.2-1 and Table
+  12.2-1. Normalize the source rates to one unit of fresh toluene (the
+  engine uses 1 mol/s). Use the table fresh H2 and CH4 rates, 0.75
+  conversion, S = 0.9694 (secondary benzene conversion 1 - S under sharp
+  separation), and the methane purge / (purge + recycle) ratio as the
+  specified splitter fraction. Require benzene, diphenyl, purge H2 and
+  purge CH4 to agree within 0.15 in printed table flow units before
+  normalization, allowing the accumulated rounding of rates printed to
+  one decimal. Also report the overall molar flow with reaction and
+  the same balance limits. Apply no table tolerance to the separate SRK
+  flash candidate, whose purge carries aromatics and whose basis differs.
+  This comparison covers the sharp material balance and HDA topology.
+  Leave physical separations and numerical operating performance not
+  validated pending a matched independent benchmark.
+<a id="D987"></a>
+## D987 - Versioned design brief and coverage gate (T1538)
+
+The version `"1"` request requires an exact library product ID, capacity
+(positive finite mol/s of that component at the outlet), purity (minimum
+whole-outlet mole fraction in (0, 1]), a nonempty list of distinct available
+fresh-feed grade IDs from D975, an objective, and an explicit investment
+limit (positive finite amount or null for uncapped). Operating hours must
+be finite and in (0, 8784] h/year. The only operating default is 8000 h/year
+from the price-record engine. No unit, material, cost or objective is inferred.
+An optional positive finite annual product amount in mol/year must match
+capacity × operating hours × 3600 within the D975 relative tolerance of 1e-6.
+
+Objectives are `meet_specifications`, `minimize_capital_cost` (total
+module capital) and `minimize_operating_cost` (annual purchased feed and
+utility charges, D975 boundary). For a monetary objective or ceiling the
+caller supplies `cost_basis` with explicit USD and a whole year in
+[1900, 2200]. Capital and a ceiling require a positive sourced cost index on
+the module estimator scale. Operating cost requires sourced finite
+nonnegative prices in USD/kg of whole fresh feed and USD/J of purchased
+utility on that same year. A feed price is required for each feed of an
+eligible route. At least one utility tariff is required at intake, and the
+actual assigned purchased utility IDs must be checked after a template
+solve. An explicit sourced zero price is allowed. The ceiling is in the
+same USD and year, on total module capital. Supplying prices also requires
+an explicit basis. No currency conversion, index,
+or tariff fallback applies.
+
+Missing fields, invalid types/ranges, annual production disagreement,
+duplicate or unused feed grades, and incomplete route feed sets are named.
+Missing cost basis, index and prices are named by field. An available feed
+pool can support several alternatives, but each eligible route needs its
+entire feed set. Retain the product's other catalog rows with their reasons.
+
+Coverage levels are `template_with_cost` (documented support across the
+D975 equipment boundary), `template_without_cost` (incomplete or
+unaudited capital coverage), `chemistry_only` (an explicitly cataloged
+reaction example without a complete route), and `not_covered`. Report the
+template's source, saved-only or bounded fresh-feed inputs, outlet capacity
+and purity coverage, cost gaps and reference status. A feed envelope is
+never a product envelope. Absent exact outlet evidence, defer capacity and
+purity checks to a solve of the existing template at an allowed point.
+Brief results are not validated. Linked comparisons describe their own
+scope only.
+
+The brief returns data and route IDs for screening. It never solves, sizes,
+prices, generates a flowsheet or delegates to synthesis. A complete brief
+on a usable template can proceed to checking its specifications when the
+objective and ceiling permit it. Unknown products, chemistry-only processes,
+unavailable templates, incompatible feeds and blocked economic requirements
+refuse handoff. A downstream design may proceed only after it passes the
+template limits and outlet targets, plus any required price and capital checks.
+
+## D989 - Solved heat recovery for a candidate (T1536)
+
+- Start from a converged reference OPD candidate after the material recycles.
+  Connected fixed-temperature heater blocks, including cooling with a negative
+  duty, supply the process loads above 1 W. Use their solved temperature spans and
+  enthalpy duties for the T253 secant heat-capacity screen. A phase change over
+  a temperature span is included in the duty. The exchanger solve uses P-H
+  flashes and phase boundaries. Report nonzero isothermal loads as outside
+  this screen because a temperature trim cannot restore vapor quality there.
+  Reactor, column and other heat duties stay external. Preserve the original
+  heater pressure change at the trim and assume zero exchanger pressure drop.
+- Use 10 K by default for countercurrent process exchange, the existing T253
+  screening default. This is a design assumption subject to sensitivity.
+  Verify at both ends, along a duty grid and at bubble and dew boundaries with
+  the reference exchanger's zoned profile. Require at least the requested
+  approach to within 0.01 K. The grid is a numerical check.
+- Write matches as fixed-duty, two-sided OPD heat exchangers in stream order.
+  Parallel matches over a common temperature interval use flow fractions
+  from the constant-CP path and recombine at that interval's outlet. Keep
+  utility legs and the original terminal temperature trim. Refuse overlapping
+  partial spans that cannot be represented as consecutive series or parallel
+  banks and report all omitted matches. Try the whole network first, then
+  subsets in descending recovered duty within the six-match exhaustive
+  search limit. For a single infeasible match, also screen successively halved
+  duties through one eighth of the proposal. Refine the first passing duty
+  against the nearest failed duty with up to eight bisections. Report the
+  unconverted duty. This is a bounded search on the proposed topology.
+- Seed new recycles from the converged candidate. Recalculate the entire
+  flowsheet and compare original heater outlets and all product streams.
+  Require temperature within 0.05 K, pressure within 1 Pa, phase fraction
+  within 1e-5 and component rates within 1e-5 mol/s plus 1e-6 relative.
+  Require relative mass and energy residuals no greater than 1e-4 and 1e-3
+  per unit and overall, and each overall reaction-adjusted component residual
+  no greater than 1e-5 mol/s. Refuse failed solves, reversed utility trims
+  above 1 W, missing required states, open balances and changed products.
+- Use a common utility catalogue and operating time, CEPCI, material basis
+  and assumed U for both sides of the comparison. Area is zoned UA/U.
+  Report utility bills, installed bare-module capital and utility plus
+  annualized bare-module capital. Show partial totals and equipment gaps
+  where capital is missing. The caller supplies operating time, capital
+  charge and relative annual cost uncertainty. Use D772's root-sum-square
+  uncertainty of the difference. An incomplete plant basis gives no cost
+  verdict. Independent matched network data are required for validation.

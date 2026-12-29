@@ -230,6 +230,10 @@ def _solve(candidate, problem, doc):
     impossible = _impossible(candidate, problem, doc)
     if impossible:
         return Rigorous(status="infeasible", reasons=[impossible])
+    return _simulate(candidate, problem, doc)
+
+
+def _simulate(candidate, problem, doc):
     result = _load_engine("reference").simulate(doc)
     if not result.converged:
         issue = next(i for i in result.issues if i.severity == Severity.ERROR)
@@ -419,7 +423,8 @@ def evaluate(comparison: Comparison) -> Comparison:
     for c in comparison.candidates:
         if len(problem.components) != RIGOROUS_COMPONENTS:
             result = Rigorous(status="not_solved", reasons=[Reason(code="outside_rigorous_scope")])
-        elif c.screening.status == "eliminated" and not integrate:
+        elif c.screening.status == "eliminated" and not integrate and not (
+                c.feed_flash is not None and c.feed_flash.status != "refused"):
             result = Rigorous(status="not_solved", reasons=c.screening.reasons)
         elif c.screening.status == "not_run":
             result = Rigorous()
@@ -434,6 +439,10 @@ def evaluate(comparison: Comparison) -> Comparison:
             from .heat_integration import study
 
             update["heat_integration"] = study(c, problem, result)
+        if problem.feed_flash is not None and c.screening.status != "not_run":
+            from .feed_flash import study_flash
+
+            update["feed_flash"] = study_flash(c, problem, result)
         evaluated.append(c.model_copy(update=update))
     return comparison.model_copy(update={"candidates": evaluated, "basis": None, "search": None})
 
@@ -537,7 +546,8 @@ def cost_and_search(comparison: Comparison, *, operating_hours: float, capital_c
             for c in comparison.candidates]
     trials = [(i, _neighbours(c)) for i, c in enumerate(best)
               if c.cost.status == "costed" and len(comparison.problem.components) == RIGOROUS_COMPONENTS
-              and comparison.problem.heat_integration is None and comparison.problem.product_groups is None]
+              and comparison.problem.heat_integration is None and comparison.problem.product_groups is None
+              and comparison.problem.feed_flash is None]
     used = 0
     failed = [0] * len(best)
 

@@ -4885,5 +4885,9 @@
     "used_elsewhere": ["{{name}} was removed from this feed. It is used elsewhere in the process.", "{{name}} bu beslemeden çıkarıldı. Prosesin başka bir yerinde kullanılıyor."],
     "flashing": ["Calculating feed…", "Besleme hesaplanıyor…"],
     "flash_failed": ["The feed calculation failed with the current inputs and property method.", "Besleme hesabı mevcut girdiler ve özellik yöntemiyle başarısız oldu."]
+  },
+  "automatic_method": {
+    "label": ["Automatic", "Otomatik"],
+    "choose": ["Choose automatically", "Otomatik seç"]
   }
 }

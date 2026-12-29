@@ -1,6 +1,7 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Choose automatically": "अपने आप चुनें",
   "Enter only one of the following.": "नीचे दिए गए विकल्पों में से केवल एक मान दर्ज करें।",
   "Sizing and rating": "आकार निर्धारण और प्रदर्शन मूल्यांकन",
   "Verdict": "निर्णय",

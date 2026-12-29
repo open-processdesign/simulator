@@ -1,6 +1,7 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Choose automatically": "Choisir automatiquement",
   "Enter only one of the following.": "Saisissez une seule des valeurs suivantes.",
   "Sizing and rating": "Dimensionnement et évaluation",
   "Verdict": "Verdict",

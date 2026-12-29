@@ -213,6 +213,24 @@ export interface Flowsheet {
   layout?: Record<string, UnitLayout>;
 }
 
+export function hasAutomaticMethod(doc: Flowsheet): boolean {
+  return !doc.assignment && doc.drawing?.auto_thermo === true;
+}
+
+export function withAutomaticMethod(doc: Flowsheet, enabled: boolean): Flowsheet {
+  if (enabled) {
+    return doc.drawing?.auto_thermo ? doc : { ...doc, drawing: { notes: [], ...doc.drawing, auto_thermo: true } };
+  }
+  if (!doc.drawing?.auto_thermo) return doc;
+  const { drawing: { auto_thermo: _marker, ...drawing }, ...rest } = doc;
+  return drawing.notes.length || drawing.layers ? { ...rest, drawing } : rest;
+}
+
+/** New user-created processes start in automatic mode. Importers use emptyFlowsheet instead. */
+export function newFlowsheet(name: string): Flowsheet {
+  return withAutomaticMethod(emptyFlowsheet(name), true);
+}
+
 export function emptyFlowsheet(name: string): Flowsheet {
   return {
     format: "opd-flowsheet",

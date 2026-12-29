@@ -628,3 +628,39 @@ request budget with the coupled loop. Sizes are under `cost.column_sizes`.
 When a solve finishes after the time limit its result can
 still be used. A stopped request may return `ok: true` when it retains a
 feasible project. See [study scope and interface gaps](DESIGN_STUDY.md).
+
+### Azeotrope split (T1519)
+
+Call `opd_engine.runtime.azeotrope_split(doc, request)`. The source OPD
+supplies components and NRTL or UNIQUAC with documented pairs. The
+separate request supplies a binary `feed` in OPD quantities (mol/s, Pa,
+K or saturated liquid), `key` (component ID), common absolute `pressure`
+(Pa), `purity` and `recovery` (mole basis), and optional `solve`
+(default true).
+
+- `mode: "extractive"` takes a third component ID `solvent`,
+  `solvent_temperature` (K), `recycle_rate`, `makeup_rate` and
+  `distillate_rate` (mol/s), `solvent_stage` and two `columns` in
+  extractive/recovery order. Each has `stages`, `feed_stage` and
+  `reflux_ratio`. Stages count the total condenser and kettle
+  reboiler. The named key leaves the extractive overhead and the other
+  fresh component leaves the recovery overhead. The recycle rate fixes
+  total solvent-loop circulation. The specified make-up is checked against
+  solvent lost in the external products.
+- `mode: "decanter"` takes `decanter_temperature` (K) and two
+  `columns` in light/heavy liquid order, each with `stages` (includes
+  the reboiler) and `boilup_ratio`. Both columns take liquid at the top
+  tray and send vapor to a common cooler and decanter. Choose the light
+  liquid's component as `key`; both products leave at the bottoms.
+
+Read `status`, `reason`, `issues`, `product_ports` and residue/phase
+`evidence`. A `candidate` has an unsolved OPD `document` after a
+passing screen. `solved` adds `products`, `solved_recycle`,
+`component_balances` and extractive `solvent_loss`.
+`not_converged` retains the candidate for diagnosis.
+`specifications_not_met` retains the converged document and lists the
+failed checks. Invalid input or a refused screen yields no candidate.
+See the [D994 replay](../validation/t1519/README.md). The browser lacks
+controls to submit this request, display the screen decision and import
+the generated candidate directly from its response.
+

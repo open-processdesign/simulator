@@ -1416,3 +1416,11 @@ def design_study_json(request_json: str, stop: Any = None) -> str:
     from .design.study import design_study
 
     return json.dumps(design_study(json.loads(request_json), stop=stop), allow_nan=False)
+
+
+def azeotrope_split(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Screen and solve an extractive or decanter azeotrope split (D994)."""
+    from .synthesis.azeotrope_split import azeotrope_split as design
+
+    return design(doc, request)
+

@@ -81,6 +81,11 @@ def route_inventory() -> dict[str, list[str]]:
     return products
 
 
+def routes_for_product(product: str, routes: Sequence[Route] = _ROUTES) -> tuple[Route, ...]:
+    """Read the complete boundaries for an exact product ID without simulating."""
+    return tuple(route for route in routes if product in route.products)
+
+
 def compare_routes(product: str, basis: dict, *, examples: Path | None = None,
                    routes: Sequence[Route] = _ROUTES) -> dict:
     """Compare one component at a common mol/s, minimum mole fraction and cost year.
@@ -89,7 +94,7 @@ def compare_routes(product: str, basis: dict, *, examples: Path | None = None,
     is on the scale expected by costing(). See docs/PRODUCT_ROUTES.md.
     Supply the examples directory explicitly when using an installed engine.
     """
-    matched = [route for route in routes if product in route.products]
+    matched = routes_for_product(product, routes)
     result = {"ok": True, "product": product, "basis": None, "rows": [], "issues": []}
     if not matched:
         return result | {"status": "no route"}

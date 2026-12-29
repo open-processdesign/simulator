@@ -1357,3 +1357,9 @@ def equipment_alternative_json(doc_json: str, request_json: str) -> str:
     from .design.equipment import compare
 
     return json.dumps(compare(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
+def design_brief_json(request_json: str) -> str:
+    from .design.brief import design_brief
+
+    return json.dumps(design_brief(json.loads(request_json)), allow_nan=False)

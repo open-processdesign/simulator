@@ -1957,3 +1957,14 @@ their utility bills. The pure-liquid engineering case is refused. A matched
 published case with feed state, stage placement, products and duties in both
 modes remains open. Results are not validated.
 See [the engineering replay and limits](../validation/t1516/README.md).
+### Design brief (T1538)
+
+The D987 replay checks five briefs against the route inventory and annual
+production arithmetic at a relative agreement limit of 1e-6. HDA and
+acetone each have one feed-compatible template. The contradictory,
+incomplete and outside-library briefs hand off zero routes. The focused
+tests also exercise a chemistry-only refusal and the economic input
+requirements. The template regression replay records 126 passes, 24
+existing gaps and eight open boundaries. Published outlet performance at
+the requested brief specifications and complete capital estimates remain
+open. Brief results are not validated. See [the replay and limits](../validation/t1538/README.md).

@@ -2899,3 +2899,55 @@ tolerance.
 
 The vapour feed must be on an internal tray. Refuse the split-feed
 configuration if the original liquid feed is on stage 1 or 2, since stage 1 is the total condenser.
+<a id="D987"></a>
+## D987 - Versioned design brief and coverage gate (T1538)
+
+The version `"1"` request requires an exact library product ID, capacity
+(positive finite mol/s of that component at the outlet), purity (minimum
+whole-outlet mole fraction in (0, 1]), a nonempty list of distinct available
+fresh-feed grade IDs from D975, an objective, and an explicit investment
+limit (positive finite amount or null for uncapped). Operating hours must
+be finite and in (0, 8784] h/year. The only operating default is 8000 h/year
+from the price-record engine. No unit, material, cost or objective is inferred.
+An optional positive finite annual product amount in mol/year must match
+capacity × operating hours × 3600 within the D975 relative tolerance of 1e-6.
+
+Objectives are `meet_specifications`, `minimize_capital_cost` (total
+module capital) and `minimize_operating_cost` (annual purchased feed and
+utility charges, D975 boundary). For a monetary objective or ceiling the
+caller supplies `cost_basis` with explicit USD and a whole year in
+[1900, 2200]. Capital and a ceiling require a positive sourced cost index on
+the module estimator scale. Operating cost requires sourced finite
+nonnegative prices in USD/kg of whole fresh feed and USD/J of purchased
+utility on that same year. A feed price is required for each feed of an
+eligible route. At least one utility tariff is required at intake, and the
+actual assigned purchased utility IDs must be checked after a template
+solve. An explicit sourced zero price is allowed. The ceiling is in the
+same USD and year, on total module capital. Supplying prices also requires
+an explicit basis. No currency conversion, index,
+or tariff fallback applies.
+
+Missing fields, invalid types/ranges, annual production disagreement,
+duplicate or unused feed grades, and incomplete route feed sets are named.
+Missing cost basis, index and prices are named by field. An available feed
+pool can support several alternatives, but each eligible route needs its
+entire feed set. Retain the product's other catalog rows with their reasons.
+
+Coverage levels are `template_with_cost` (documented support across the
+D975 equipment boundary), `template_without_cost` (incomplete or
+unaudited capital coverage), `chemistry_only` (an explicitly cataloged
+reaction example without a complete route), and `not_covered`. Report the
+template's source, saved-only or bounded fresh-feed inputs, outlet capacity
+and purity coverage, cost gaps and reference status. A feed envelope is
+never a product envelope. Absent exact outlet evidence, defer capacity and
+purity checks to a solve of the existing template at an allowed point.
+Brief results are not validated. Linked comparisons describe their own
+scope only.
+
+The brief returns data and route IDs for screening. It never solves, sizes,
+prices, generates a flowsheet or delegates to synthesis. A complete brief
+on a usable template can proceed to checking its specifications when the
+objective and ceiling permit it. Unknown products, chemistry-only processes,
+unavailable templates, incompatible feeds and blocked economic requirements
+refuse handoff. A downstream design may proceed only after it passes the
+template limits and outlet targets, plus any required price and capital checks.

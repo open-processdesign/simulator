@@ -9,9 +9,9 @@ import { parseNumber } from "@/lib/format";
 import { NUMBER_KEYPAD } from "@/lib/inputMode";
 import { useEngine } from "@/engine/EngineProvider";
 import type { BinaryParameterRow } from "@/engine/bootstrap";
-import type { ThermoPackage } from "@/opd/types";
+import { hasAutomaticMethod, type ThermoPackage } from "@/opd/types";
 import { UnitThermoScope, useFlowsheet } from "@/state/FlowsheetProvider";
-import { suggestPackage, maxPressure } from "@/thermo/suggest";
+import { methodSuggestion } from "@/state/propertyMethod";
 import { HENRY_PACKAGES, HenryGases } from "@/thermo/HenryGases";
 import { SelectField } from "@/analysis/SafetyFields";
 import { METHODS } from "@/thermo/methods";
@@ -62,17 +62,26 @@ export function ThermoPage() {
 /** The method, its parameters and the enthalpy method: of the flowsheet, or of a unit inside `UnitThermoScope`. */
 function Method({ unit }: { unit?: string }) {
   const { t } = useTranslation();
-  const { doc, dispatch } = useFlowsheet();
+  const { doc, dispatch, readOnly } = useFlowsheet();
   const pkg = doc.thermo.package;
   const rows = useBinaryRows();
-  const suggestion = suggestPackage(doc.components, maxPressure(doc));
+  const suggestion = methodSuggestion(doc);
+  const automatic = !unit && hasAutomaticMethod(doc);
   const columns = COLUMNS[pkg];
   const missingPairs = rows && columns ? pairs(rows, columns).filter((p) => p.source === "missing").length : 0;
 
   return (
     <>
+      {!unit && !automatic && !doc.assignment && !readOnly && (
+        <div>
+          <Button size="sm" variant="secondary" onClick={() => dispatch({ type: "choose_automatic_package" })}>
+            {t("automatic_method.choose")}
+          </Button>
+        </div>
+      )}
+      {automatic && !suggestion && <p className="text-sm text-muted">{t("issues.no_components")}</p>}
       {suggestion && <ThermoSuggestion suggestion={suggestion} current={pkg} henry={doc.thermo.henry_components ?? []} missingPairs={missingPairs}
-        onUse={(id, henry) => dispatch({ type: "set_package", package: id, ...(henry ? { henry } : {}) })} />}
+        onUse={(id, henry) => dispatch({ type: "set_package", package: id, henry: henry ?? [] })} />}
       {doc.components.length > 0 && <Suspense><MethodScreen unit={unit} /></Suspense>}
 
       <fieldset className="flex flex-col gap-2">
@@ -91,14 +100,17 @@ function Method({ unit }: { unit?: string }) {
                 name="thermo-package"
                 value={id}
                 checked={pkg === id}
+                onClick={() => { if (automatic && pkg === id) dispatch({ type: "set_package", package: id }); }}
                 onChange={() => dispatch({ type: "set_package", package: id })}
                 className="mt-1 accent-[var(--opd-accent)]"
               />
               <span className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">
                   {t(`thermo.packages.${id}.name`)}
-                  {suggestion?.package === id && (
-                    <span className="ml-2 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-normal text-accent-strong">{t("thermo.suggest.badge")}</span>
+                  {(suggestion?.package === id || (automatic && pkg === id)) && (
+                    <span className="ml-2 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-normal text-accent-strong">
+                      {t(automatic && pkg === id ? "automatic_method.label" : "thermo.suggest.badge")}
+                    </span>
                   )}
                 </span>
                 <span className="text-xs text-muted">{t(`thermo.packages.${id}.hint`)}</span>

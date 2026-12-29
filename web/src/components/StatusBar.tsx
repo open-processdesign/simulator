@@ -6,6 +6,7 @@ import { useOffline } from "@/sw/offline";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useSelection } from "@/state/SelectionProvider";
 import { EngineStatus } from "./EngineStatus";
+import { MethodLink } from "./MethodLink";
 import { useRunState } from "./useRunState";
 import { goToNextInput, nextInput } from "./nextInput";
 
@@ -44,7 +45,7 @@ export function StatusBar() {
       <Cell className="hidden md:flex">
         <span className="tabular-nums">{t("status_bar.size", { units: doc.units.length, streams: doc.streams.length })}</span>
       </Cell>
-      <Cell className="hidden md:flex"><span className="num">{doc.thermo.package}</span></Cell>
+      <Cell className="hidden md:flex"><MethodLink doc={doc} className="num hover:underline" /></Cell>
       <span className="ml-auto truncate px-3" title={t("app.disclaimer")}>{t("app.disclaimer")}</span>
     </footer>
   );

@@ -1,6 +1,7 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Choose automatically": "자동으로 선택",
   "Enter only one of the following.": "다음 항목 중 하나에만 값을 입력하세요.",
   "Sizing and rating": "크기 산정 및 성능 평가",
   "Verdict": "판정",

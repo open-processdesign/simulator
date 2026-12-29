@@ -84,7 +84,7 @@ describe("right-click menu and settings window (T169)", () => {
     fireEvent.doubleClick(await node("F-1"));
     const window_ = screen.getByRole("dialog", { name: "Settings of F-1" });
     expect(within(window_).getByRole("tab", { name: "Inputs" })).toHaveAttribute("aria-selected", "true");
-    expect(within(window_).getByRole("tab", { name: "Sizing and rating" })).toBeVisible();
+    expect(within(window_).getByRole("tab", { name: "Sizing and more" })).toBeVisible();
     expect(within(window_).getByDisplayValue("Drum")).toBeInTheDocument();
     expect(screen.getByText("The settings are open in the window.")).toBeInTheDocument();
     await user.keyboard("{Escape}");
@@ -154,7 +154,7 @@ describe("settings window of a unit with missing inputs (T1309)", () => {
     const window_ = await open(drum, "F-1", [error("missing_spec", "F-1", "vessel_k_factor")]);
     expect(selected(window_)).toBe("Inputs");
     expect(window_.queryByRole("textbox", { name: /K factor/i })).toBeNull();
-    fireEvent.click(window_.getByRole("tab", { name: "Sizing and rating" }));
+    fireEvent.click(window_.getByRole("tab", { name: "Sizing and more" }));
     expect(window_.getByRole("tabpanel").querySelector('input[data-field="vessel_k_factor"]')).toBeVisible();
   });
 

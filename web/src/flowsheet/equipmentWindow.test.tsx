@@ -44,12 +44,12 @@ beforeEach(async () => { await i18n.changeLanguage("en"); });
 describe("equipment windows", () => {
   it.each(UNITS)("$type exposes all catalogued inputs and connections", (def) => {
     renderWithApp(<Host />, fixture(def));
-    if (def.type !== "feed") expect(inside().getByRole("tab", { name: "Inputs", selected: true })).toBeVisible();
+    expect(inside().getByRole("tab", { name: "Inputs", selected: true })).toBeVisible();
     for (const { options } of def.groups) {
       for (const name of options) expect(field(name), name).toBeVisible();
     }
     for (const port of [...def.inlets, ...def.outlets]) {
-      expect(inside().getByRole("rowheader", { name: i18n.t(`flowsheet.ports.${port}`) })).toBeVisible();
+      expect(dialog().querySelector(`[data-port="${port}"]`), port).toHaveTextContent(i18n.t(`flowsheet.ports.${port}`));
     }
     const model = unitModel(def.type);
     const settings = model?.settings ?? [];
@@ -125,10 +125,12 @@ describe("equipment windows", () => {
       }),
     }));
     await user.click(screen.getByRole("button", { name: "Run case" }));
+    await user.click(inside().getByRole("tab", { name: "Results" }));
     const product = await inside().findByRole("rowheader", { name: "Molar flow" });
     expect(product.closest("tr")).toHaveTextContent(/3.*mol/);
     const shown = product.closest("tr")?.textContent;
-    await user.click(inside().getByRole("link", { name: /^S-I-in/ }));
+    await user.click(inside().getByRole("tab", { name: "Inputs" }));
+    await user.click(inside().getByRole("button", { name: "S-I-in" }));
     await user.click(inside().getByRole("tab", { name: "Results" }));
     const stream = inside().getByRole("rowheader", { name: "Molar flow" });
     expect(stream.closest("tr")?.textContent).toBe(shown);
@@ -138,7 +140,7 @@ describe("equipment windows", () => {
     const user = userEvent.setup();
     renderWithApp(<Host />, fixture(UNITS.find((u) => u.type === "pump")!), fakeEngine, { readOnly: true });
     expect(field("pressure")).toBeDisabled();
-    await user.click(inside().getByRole("link", { name: /^S-I-in/ }));
+    await user.click(inside().getByRole("button", { name: "S-I-in" }));
     expect(dialog()).toHaveAccessibleName("Settings of S-I-in");
     expect(field("pressure")).toBeDisabled();
   });

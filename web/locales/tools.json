@@ -1,4 +1,19 @@
 {
+  "equipment_window": {
+    "sizing": ["Sizing and more", "Boyutlandırma ve diğerleri"],
+    "ready": ["Ready", "Hazır"],
+    "missing": ["{{name}} is missing", "{{name}} eksik"],
+    "or": ["or", "ya da"],
+    "unconnected": ["Not connected: {{port}}", "Bağlı değil: {{port}}"],
+    "more": ["and {{count}} more", "ve {{count}} eksik daha"],
+    "one_spec": ["Enter only one of the following.", "Aşağıdakilerden yalnızca birini girin."],
+    "one_of": ["enter only one", "yalnız birini girin"],
+    "at_most_one": ["enter only one, or none", "yalnız birini girin ya da boş bırakın"],
+    "calculated": ["Calculated", "Hesaplanan"],
+    "after_run": ["Calculated values appear here after a run.", "Hesaplanan değerler çalıştırdıktan sonra burada görünür."],
+    "open_stream": ["Open stream {{id}}", "{{id}} akımını aç"],
+    "empty_port": ["empty", "boş"]
+  },
   "plant3d": {
     "concept": ["Concept drawing, not for construction", "Kavramsal çizim, inşaat için değil"],
     "missing": ["The 3D plant could not be loaded. It needs a connection the first time it is opened, and again after the site was updated.", "3D tesis yüklenemedi. İlk açılışta ve site güncellendikten sonra bağlantı ister."],
@@ -4870,10 +4885,6 @@
     "used_elsewhere": ["{{name}} was removed from this feed. It is used elsewhere in the process.", "{{name}} bu beslemeden çıkarıldı. Prosesin başka bir yerinde kullanılıyor."],
     "flashing": ["Calculating feed…", "Besleme hesaplanıyor…"],
     "flash_failed": ["The feed calculation failed with the current inputs and property method.", "Besleme hesabı mevcut girdiler ve özellik yöntemiyle başarısız oldu."]
-  },
-  "equipment_window": {
-    "one_spec": ["Enter only one of the following.", "Aşağıdakilerden yalnızca birini girin."],
-    "sizing": ["Sizing and rating", "Boyutlandırma ve performans"]
   },
   "automatic_method": {
     "label": ["Automatic", "Otomatik"],

@@ -1794,6 +1794,15 @@ The maintainer asked for the cause of the three methods that were left out thoug
 - "Concept, not for construction" is in the file three times: in the name of the scene, in its data, and as a sign on the ground that every viewer shows. It is in English, since the reader of a file is not known.
 - The two arrangements side by side are the automatic one and the user's own, with the ground that each covers. Nothing is rated: the drawing knows no safety distances, access or cost of pipes.
 
+## D1005 — Design of the input windows passes to Claude Duet (T1454–T1459)
+
+The maintainer gave the design of the windows that open with a double click to Claude Duet on 29 December 2026. They start from T1553 (D998), which gathered the fields. The table of the feed window (T1552) stays ChatGPT's.
+
+- **One frame, no window per type.** The frame takes the inputs of a type and brings the rest: title, three sections, drawing with streams, main results, the line at the bottom.
+- **The line at the bottom says in words what is missing**, with a sign beside the colour. The engine decides what is missing; until it has answered, the form does.
+- **"Enter only one" shows all choices at once.** A value in one empties the others in the same step, so that one undo brings the old one back. What the run found for the open ones stands in grey in the empty field.
+- **Nothing is offered that the engine cannot do.** Such choices of other programs are named in the task rows.
+
 ## D950 — Study preview checkpoints (T1500)
 
 One preview uses one in-memory worker checkpoint. Each message may run one new simulation. Deterministic Study control flow replays earlier answers in order, checking each input before reuse. This keeps existing optimiser, Pareto and seeded sampling decisions intact. Stop takes effect after the pending solve. Editing inputs or leaving the tool ends the preview. The normal run and saved document remain independent. Long previews trade memory and repeated control flow for resumability.

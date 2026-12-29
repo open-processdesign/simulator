@@ -26,6 +26,7 @@ import { groupRequired, specGroups } from "./missingInputs";
 import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
+import { calculatedValue } from "./window/calculated";
 import { RateLawTerms, type RateLaw } from "./RateLawTerms";
 import { AirSideEditor } from "./AirSideEditor";
 import { GeometryTypes, geometryType } from "./GeometryTypes";
@@ -176,12 +177,11 @@ function UnitPanel({ unit, issues }: { unit: Unit; issues: EngineIssue[] | null 
   );
 }
 
-/** Inputs shared by the inspector and the equipment window. */
-export function UnitInputs({ unit, onStream, children }: { unit: Unit; onStream?: (id: string) => void; children?: ReactNode }) {
+/** Inputs shared by the inspector and the equipment window, which brings the tag, the hints and the connections itself (`row`). */
+export function UnitInputs({ unit, row = false }: { unit: Unit; row?: boolean }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
   const assigned = !!doc.assignment;
-  const row = !!onStream;
   const block = (content: ReactNode) => row ? <InputBlock>{content}</InputBlock> : content;
   const label = t("flowsheet.label");
   const [name, setName] = useDraftText(unit.label ?? "");
@@ -190,7 +190,7 @@ export function UnitInputs({ unit, onStream, children }: { unit: Unit; onStream?
     className={row ? tableInput : "h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"} />;
 
   const inputs = <>
-      <TagField unit={unit} row={row} />
+      {!row && <TagField unit={unit} />}
       {row ? <InputRow label={label}>{field}</InputRow> : <label className="flex items-center justify-between gap-2 text-sm text-muted">{label}{field}</label>}
       {unit.thermo && block(<p className="text-sm text-muted">{t("thermo.scope.unit", { method: t(`thermo.packages.${unit.thermo.package}.name`) })}</p>)}
       {!row && <UnitHints type={unit.type} />}
@@ -222,8 +222,7 @@ export function UnitInputs({ unit, onStream, children }: { unit: Unit; onStream?
       {unit.type === "splitter" && <SplitterEditor unit={unit} row={row} />}
       {unit.type === "feed" && block(<fieldset disabled={readOnly} className="min-w-0"><FeedEditor unit={unit} /></fieldset>)}
       {row && hasSolveSettings(unit.type) && <UnitSpecific unit={unit} section="solve" row />}
-      <Connections unit={unit} onStream={onStream} />
-      {children}
+      {!row && <Connections unit={unit} />}
     </>;
   return row ? <InputTable label={t("panel.inputs")}>{inputs}</InputTable> : inputs;
 }
@@ -385,11 +384,15 @@ function ColumnTargetEditor({ unit }: { unit: Unit }) {
 
 function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; row: boolean }) {
   const { t } = useTranslation();
+  const { run, stale } = useRun();
+  const results = run.state === "done" && !stale ? run.results : null;
   const { doc, dispatch, readOnly } = useFlowsheet();
   const name = t(`flowsheet.groups.${group.key}`);
   const open = (spec: string) => isOpen(doc, "unit", unit.id, spec);
   const alternatives = group.options.length > 1;
   const missing = groupRequired(unit, group) && group.options.every((spec) => unit.specs?.[spec] === undefined);
+  // In the window the line at the bottom says what is missing.
+  const heading = alternatives && <p><span className="font-semibold">{name}</span> <span className="text-xs text-muted">{t(groupRequired(unit, group) ? "equipment_window.one_of" : "equipment_window.at_most_one")}</span></p>;
   const hint = (alternatives || missing) && <p className="text-xs text-muted">
     {alternatives && t("equipment_window.one_spec")}{alternatives && missing && " "}
     {missing && <span role="status" className="text-warn-text">{t("feed_window.missing", { fields: name })}</span>}
@@ -398,7 +401,7 @@ function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; r
   const fields = [...group.options, ...pair].map((spec) => {
     const exclusive = [...group.options.filter((other) => other !== spec), ...(pair.includes(spec) ? [] : pair)];
     return <QuantityField key={spec} row={row} label={t(`flowsheet.specs.${spec}`)} name={spec}
-      value={unit.specs?.[spec]?.value}
+      value={unit.specs?.[spec]?.value} calculated={row ? calculatedValue(unit, spec, doc, results) : undefined}
       disabled={readOnly || !open(spec) || (unit.specs?.[spec] === undefined && exclusive.some((other) => unit.specs?.[other] && !open(other)))}
       onCommit={(v) => dispatch({
         type: "set_spec", id: unit.id, name: spec,
@@ -407,9 +410,9 @@ function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; r
       })} />;
   });
   const paired = pair.length > 0 && <p className="text-xs text-muted">
-    {t("flowsheet.specs.u_overall")} ? {t("flowsheet.specs.area")}
+    {t("flowsheet.specs.u_overall")} × {t("flowsheet.specs.area")}
   </p>;
-  if (row) return <>{hint && <InputBlock>{hint}</InputBlock>}{fields.slice(0, group.options.length)}
+  if (row) return <>{heading && <InputBlock>{heading}</InputBlock>}{fields.slice(0, group.options.length)}
     {paired && <InputBlock>{paired}</InputBlock>}{fields.slice(group.options.length)}</>;
   return <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
     <legend className="px-1 text-sm font-semibold">{name}</legend>
@@ -1003,7 +1006,7 @@ function GeometryEditor({ unit }: { unit: Unit }) {
 }
 
 /** The unit's tag (its id); a change renames it everywhere (T273). */
-function TagField({ unit, row }: { unit: Unit; row: boolean }) {
+export function TagField({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
   const { setSelection, settings, setSettings } = useSelection();
@@ -1020,12 +1023,11 @@ function TagField({ unit, row }: { unit: Unit; row: boolean }) {
   };
   const [tag, setTag] = useDraftText(unit.id);
   const label = t("tags.tag");
-  const field = <input value={tag} onChange={(e) => setTag(e.target.value)} aria-label={row ? label : undefined}
+  const field = <input value={tag} onChange={(e) => setTag(e.target.value)}
     disabled={readOnly || !!doc.assignment} aria-invalid={!!problem} onBlur={() => commit(tag)}
-    onKeyDown={(e) => { if (!row && e.key === "Enter") e.currentTarget.blur(); }}
-    className={row ? tableInput : "h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text"} />;
+    onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+    className="h-7 w-[11.5rem] rounded-sm border border-border-strong bg-surface px-2 text-sm text-text" />;
   const error = problem && <p role="alert" className="text-xs text-error">{t(`tags.problems.${problem}`)}</p>;
-  if (row) return <InputRow label={label}>{field}{error}</InputRow>;
   return <div className="flex flex-col gap-1">
     <label className="flex items-center justify-between gap-2 text-sm text-muted">{label}{field}</label>
     {error}

@@ -64,9 +64,11 @@ test("specifies and connects a feed, pump, heater and column from their windows"
 
   await run(page);
   const product = await open("PROD-1");
+  await product.getByRole("tab", { name: "Results" }).click();
   const productFlow = product.getByRole("rowheader", { name: "Molar flow", exact: true });
   await expect(productFlow).toBeVisible();
-  await product.getByRole("link", { name: /^S4/ }).click();
+  await product.getByRole("tab", { name: "Inputs" }).click();
+  await product.getByRole("button", { name: "S4", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Settings of S4" }).getByRole("rowheader", { name: "Molar flow" })).toBeVisible();
   await page.goto("./#/results/streams");
   expect(Math.abs((await streamRow(page, "Pressure"))[1] - 111457.5)).toBeLessThanOrEqual(1);

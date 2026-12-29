@@ -3081,6 +3081,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - State: T1541–T1551 are all done. Open: speed on a real phone and with a graphics card, and a look at the drawing by a person; the pictures of the job `plant pictures` could not be downloaded in this session.
 - Next / blockers: none in Module 9.
 
+## 2026-12-29 · T1454 · Claude (Duet)
+- Common frame of the input windows in `web/src/flowsheet/window/` (D1005), with tests: what is missing in words, one of several inputs, streams on the drawing, going from the line to the field. No calculation changed. Every unit, feeds and products included, opens in it.
+- Next / blockers: T1455, the fluid equipment.
+
 ## 2026-12-27 · T1504 · ChatGPT
 - Additional Study objective choices and basis labels (#420). Recovery and waste are selected per solved product outlet. NPV uses the scope in D953.
 - Compared heating and cooling trials with the utility, costing, waste, footprint and cash flow reports. Tested missing financial inputs, currency and a power search. 68 Python and nine UI tests passed, plus TypeScript and EN/TR layouts.

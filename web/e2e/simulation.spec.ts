@@ -70,7 +70,7 @@ test("opens the settings of a new unit on its first missing input", async ({ pag
   await expect(settings.locator('input[data-field="pressure"]')).toBeFocused();
   await expect(settings.getByRole("textbox", { name: "Duty", exact: true })).toBeVisible();
   await expect(settings.getByRole("textbox", { name: "Temperature", exact: true })).toBeVisible();
-  await expect(settings.getByRole("heading", { name: "Connections" })).toBeVisible();
+  await expect(settings.getByRole("region", { name: "Connections" })).toBeVisible();
 });
 
 test("a result opens the step that gave it, by keyboard and on a phone", async ({ page }) => {

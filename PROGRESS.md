@@ -3873,5 +3873,8 @@ A fold at every calculation step shows the range of use with its source, what el
   drawer, inspector, results, report and CSV, mixed response rejection and
   stale export refusal. TypeScript, build and gzip budgets passed (408/420,
   178/180 kB). Checked EN and TR balance screens in Chromium.
+- The wider web suite found two fixture responses without the result
+  convergence flag. Both now match the reference response. All 72 tests
+  in the equipment window and snapshot suites passed on rerun.
 - Next / blockers - T1565 adds saved table selection. Historical tables
   remain for inspection only. Other adapters may omit tolerances.

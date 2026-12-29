@@ -3350,6 +3350,81 @@ Keep the converged shortcut tear guesses for initial conditioning.
 For one match on a rigorous project, try 95% first to reserve time
 for the purge check. The same D989 approach and endpoint checks apply.
 
+## D994 - Residue-curve screening of solvent and decanter designs (T1519)
+
+Recorded before calculation. Use a caller-supplied common pressure from
+10 kPa to 1 MPa absolute, below all pure critical pressures. Require a binary
+fresh TP or saturated liquid feed with positive SI molar rate and fractions.
+The caller names the overhead key (extractive) or light-phase key (decanter)
+and sets common minimum molar purity and recovery for both external products.
+Extractive inputs also name a third component as the heavy solvent, its
+circulation seed, pure make-up rate and temperature, stages, feed and solvent
+trays, reflux and first distillate rate. Decanter inputs include temperature,
+stripping column stages and boilup ratios. Use the submitted column settings
+once. There is no automatic reflux ladder or search.
+
+For extractive separation require a homogeneous binary minimum azeotrope
+between the specified pure-key product limits. Reuse the ternary residue
+map at the mixed feed and on the other-key/solvent recovery edge. Require
+consistent topology, no boiling liquid split or additional azeotrope, and
+the solvent as stable node for both probes. Require the overhead key to be
+enriched in the local vapor at the blend and at the solvent-loaded binary
+azeotropic ratio. These are screening conditions for a heavy solvent with
+separate feed trays. The batch curve does not predict finite-reflux
+extractive performance or a product beyond a binary azeotrope.
+
+For a binary decanter the isobaric residue equation is dx/dtau = x-y.
+Locate the heterogeneous minimum at the common boiling tie line. Require
+drift away from the azeotrope towards each pure bottoms along its branch,
+and a two-liquid split of the cooled azeotrope and seeded mixed inlet
+with the liquids in distinct residue regions. Verify light-phase key
+assignment using phase density. Refuse unsupported topologies, missing
+or estimated pair data, Henry solutes, or unresolved equilibrium.
+
+For extractive, mix pure make-up and recovery bottoms, feed the mix above
+the fresh feed tray and send extractive bottoms to the recovery column.
+Withdraw the other product overhead at F + M - D. The solvent recycle
+total is fixed by the tear seed and fixed external withdrawals. Report
+solvent in each product, total loss in mol/s and fraction of solvent sent
+to the extractive column, and make-up minus loss. For decanter, combine
+and cool both column tops, mix with fresh feed and decant, route the
+liquids to separate reboiled columns and take the key products as bottoms.
+Seed the combined overhead recycle with the azeotrope and a fresh-feed
+rate times the larger of one and the smaller boilup ratio.
+
+Product purity includes solvent and recovery uses fresh component feed.
+Allow 5e-6 absolute error in fractions. Check each component at every unit
+and overall to max(1e-9 mol/s, 1e-4 of entering component flow) and relative
+mass and energy to 1e-4 and 1e-3. Verify actual decanter phase assignment.
+Return a reason and screen evidence before generating a candidate.
+Distinguish screen refusals, numerical failure and specification misses.
+D982 utility selection and D772 economic verdicts are outside scope.
+
+Compare with the saved ethanol/ethylene glycol unit and butanol/water
+decanter flowsheet on their own bases. Patil direct and indirect are PR
+benzene/toluene/p-xylene and are scope controls. Use repository-transcribed
+Benyahia, Benyounes and Shen (2014), tables 1 and 2, for an isolated glycerol
+column comparison. Use the existing case limits of 0.005 absolute purity
+about 0.9954 and 4% relative duty about 62571.1 kJ/kmol fresh feed, at 25
+stages, 0.44 mol glycerol/mol binary feed and reflux 1.6. The source
+distillate rate and solvent inlet temperature are missing. The repository
+illustrative assumptions do not establish a matched benchmark. Full-loop
+recovery settings, make-up, solvent loss and matched product rates are
+also open. Keep results not validated while those inputs are missing.
+
+Implementation details for D994. The solvent-temperature setting is applied
+to the recovered solvent before mixing with pure make-up. The prospective
+balance limits are unchanged. In the engineering demonstration a 0.0001
+mol/s make-up trial missed the absolute solvent-balance criterion by
+2.8e-9 mol/s. Use 0.001 mol/s for the illustrative dose, with no change to
+column settings. The binary screen samples 25 intervals on each homogeneous
+branch and applies constant vapor composition between the boiling tie-line
+ends. Compare the two bubble temperatures to 1e-4 K and the vapor
+fractions to 5e-6 before using the common boiling vapor. The first
+extractive probes use a nominal pure-solvent blend based on the seeded
+circulation and make-up. Actual recycle composition is reported by the
+flowsheet solve.
+
 ## D995 - Distillation sequence browser (T1521)
 
 List all candidates from the engine report in report order, including
@@ -3448,3 +3523,25 @@ Open choices for the maintainer, with recommendations and working defaults.
 - **Independent use.** Recommend a fresh user try the V13 workflow once
   scoped solve and both exports are available. Default to V13 pending
   until an independent session can be observed.
+<a id="D996"></a>
+## D996 - Feed input window (T1552)
+
+Keep disconnected feed inputs in unit options and move them to the outlet
+stream when connected. Move them back on disconnection. The existing OPD
+schema and engine still receive SI stream state. The name edits the feed label.
+Components are shared across the process. Removing a row removes its amount
+from this feed and keeps the component available to the process.
+
+Accept one of temperature and vapour fraction. Temperature and absolute
+pressure must be positive in SI. Flow must be non-negative. Each fraction
+must be between 0 and 1. The sum must be within 0.000001 of 1, matching the
+engine. Normalisation is explicit. Mass units use the selected components'
+molar masses. Flash uses the existing engine and a temporary feed-to-product
+document with the current property method. Its result is local to the window.
+
+For the functional check, enter 25 °C, 1 atm, 1000 kmol/h, ethanol 0.1 and
+water 0.9 before connecting. The input state must survive connection and
+reopening. The solve must converge and return the specified temperature,
+pressure, flow and composition within the precision of the displayed digits.
+The case checks the workflow and unit conversions. No matched published
+thermodynamic output was supplied, so preview properties remain not validated.

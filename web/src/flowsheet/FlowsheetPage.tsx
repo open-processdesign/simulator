@@ -25,7 +25,7 @@ import { Explorer } from "./Explorer";
 import { RightPanel, type RightTab } from "./RightPanel";
 import { setCanvas, useCanvas, type CanvasActions } from "@/state/canvas";
 import { useCompact, usePhone } from "@/lib/useCompact";
-import { SettingsWindow } from "./SettingsWindow";
+import { SettingsWindow } from "@/views";
 import { symbolDef, symbolKey } from "./icons";
 import { boxesOf, type Box } from "./route";
 import { Obstacles, StreamEdge, type StreamEdgeType } from "./StreamEdge";

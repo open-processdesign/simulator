@@ -2035,3 +2035,16 @@ and purge settings. The Turton template supplies topology context and
 fresh-feed scale limits. Standalone column ladder results are feasibility
 checks before the coupled solve. The study stays partial and not validated.
 See [the comparison, limits and replay](../validation/t1539/README.md).
+
+### Extractive and binary decanter synthesis (T1519)
+
+D994 screens the distillation regions before using the rigorous engine.
+The generated butanol/water case reproduces the saved OPD products to
+1.7e-8 mol/s and the three duties to 0.002 W. The ethanol/glycerol loop
+reaches 0.993410 ethanol mole fraction and loses 0.001000001 mol/s
+solvent. The saved ethanol/glycol case uses a different solvent and
+operating point. The isolated Benyahia et al. glycerol comparison passes
+its existing limits under the repository's illustrative inlet and
+distillate assumptions. Matched published loop data remain open.
+Results are not validated. [Cases and replay](../validation/t1519/README.md)
+

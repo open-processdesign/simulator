@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { canConnect, flowsheetReducer as r, nextId } from "./flowsheet";
+import { copyUnits, pasteUnits } from "./clipboard";
+import { detachedFeedState } from "./feedState";
+import { historyReducer, startHistory } from "./history";
 
 function build(): Flowsheet {
   let doc = emptyFlowsheet("x");
@@ -12,6 +15,43 @@ function build(): Flowsheet {
 }
 
 describe("flowsheet editing", () => {
+  it("moves a saved feed state with the line and restores it on deletion, undo and redo", () => {
+    const from = { unit: "FEED-1", port: "out" }, to = { unit: "PROD-1", port: "in" };
+    const state = { vapor_fraction: { value: 0, unit: "1" }, mole_fractions: { water: 1 } };
+    const before = r(build(), { type: "set_feed_state", id: from.unit, state });
+    const reopened = JSON.parse(JSON.stringify(before)) as Flowsheet;
+    const history = historyReducer(startHistory(reopened), { type: "edit", group: 0, action: { type: "connect", from, to } });
+    expect(history.doc.streams[0].state).toEqual(state);
+    expect(detachedFeedState(history.doc.units[0])).toBeUndefined();
+    const undone = historyReducer(history, { type: "undo" });
+    expect(undone.doc).toEqual(reopened);
+    expect(historyReducer(undone, { type: "redo" }).doc).toEqual(history.doc);
+    expect(r(history.doc, { type: "remove_stream", id: "S1" })).toEqual(reopened);
+    const removed = r(history.doc, { type: "remove_unit", id: to.unit });
+    expect(detachedFeedState(removed.units[0])).toEqual(state);
+    const added = r(removed, { type: "add_unit", unitType: "product", x: 100, y: 100, after: from });
+    expect(added.streams[0].state).toEqual(state);
+    expect(detachedFeedState(added.units[0])).toBeUndefined();
+  });
+
+  it("copies a connected feed by itself and drops absent components on paste and process removal", () => {
+    const water = { id: "water", name: "water", cas: "7732-18-5" };
+    const ethanol = { id: "ethanol", name: "ethanol", cas: "64-17-5" };
+    const from = { unit: "FEED-1", port: "out" }, to = { unit: "PROD-1", port: "in" };
+    const state = { mole_fractions: { ethanol: 0.1, water: 0.9 } };
+    const connected = r(r({ ...build(), components: [water, ethanol] }, { type: "connect", from, to }),
+      { type: "set_feed_state", id: from.unit, state });
+    const destination = { ...emptyFlowsheet("destination"), components: [
+      { ...water, id: "h2o" }, { id: "ethanol", name: "methanol", cas: "67-56-1" },
+    ] };
+    const alone = pasteUnits(destination, copyUnits(connected, [from.unit])!, 0).doc;
+    expect(detachedFeedState(alone.units[0])?.mole_fractions).toEqual({ h2o: 0.9 });
+    const together = pasteUnits(destination, copyUnits(connected, [from.unit, to.unit])!, 0).doc;
+    expect(together.streams[0].state?.mole_fractions).toEqual({ h2o: 0.9 });
+    const detached = r(connected, { type: "remove_stream", id: "S1" });
+    expect(detachedFeedState(r(detached, { type: "remove_component", id: "ethanol" }).units[0])?.mole_fractions).toEqual({ water: 0.9 });
+  });
+
   it("adds units with readable ids and layout", () => {
     const doc = build();
     expect(doc.units.map((u) => u.id)).toEqual(["FEED-1", "F-1", "PROD-1", "PROD-2"]);

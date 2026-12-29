@@ -70,6 +70,7 @@ Wide windows (from 1080 px), T170:
 - The ribbon tab of the selected unit or stream appears with the selection but does not open by itself.
 - **Run** keeps the flowsheet open and shows the results in the bottom panel (T161); in an assignment it opens Results, where the answers are checked.
 - Double click opens the settings window, right click a menu (T169). Both follow the soft-black header and orange accent. The window never blocks the flowsheet and applies changes at once.
+- The feed window (T1552) opens directly to one table. Row headers name each input, compact unit selectors sit beside quantities, and calculated values use muted grey. The component search occupies the last row. The table scrolls within the window on a phone.
 - Phones (below 640 px wide, or on their side below 480 px high; T172): one top bar (file, name and state, undo, run, More), the
   views at the foot, and the drawing tools above them. A selected unit or stream replaces those tools with its own: settings,
   results, delete, menu. Settings fill the screen; what the ribbon holds is in More. Limits: `usePhone` and `studio.css`.

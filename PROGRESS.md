@@ -4214,3 +4214,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - The windows of heater, splitter, pump and rigorous column offer the inputs of D1067 and D1007, in 15 languages (13 of them machine translation). New in the engine: a pump that is switched off, NPSH available, and for the column condenser subcooling, its own pressure drop, both pump pressures and heat loss.
 - Tested: energy and mass balances of the column with each input, equality for zero inputs, refusals, the windows, required inputs. Not tried: a published example for any of these inputs, and the look of the windows in a real browser.
 - Next / blockers: published comparisons per input; splitter flows with solids are still refused; the other equipment types were not compared with the maintainer's windows. Next task: T1574.
+
+## 2026-12-31 · T1574 · Claude (Duet)
+- Checked V01–V13 against the tests. V03 was already covered in the engine, with two branches and a stale side feed. New browser tests cover V09 (five widths, phone in landscape, 125 % and 200 % zoom as sizes), V11 (old file, two documents) and a first combined measurement for V12. The table in `docs/RIBBON_MAP.md` says what each row rests on.
+- Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
+- Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).

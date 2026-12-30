@@ -74,6 +74,7 @@ export type FlowsheetAction =
   | { type: "set_options"; id: string; options: Record<string, unknown> }
   | { type: "set_spec"; id: string; name: string; quantity: Quantity | null; exclusive?: string[] }
   | { type: "connect"; from: Endpoint; to: Endpoint }
+  | { type: "reconnect"; id: string; end: "from" | "to"; port: Endpoint }
   | { type: "remove_stream"; id: string }
   | { type: "set_solids"; id: string; solids: Record<string, SolidFlow> }
   | { type: "set_stream_state"; id: string; field: StateField; quantity: Quantity | null; exclusive?: StateField[] }
@@ -102,14 +103,14 @@ export function withCorrelation(doc: Flowsheet, id: string, property: Correlated
 }
 
 /** Can a stream go from `from` to `to`? (outlet → inlet, both free, different units) */
-export function canConnect(doc: Flowsheet, from: Endpoint, to: Endpoint): boolean {
+export function canConnect(doc: Flowsheet, from: Endpoint, to: Endpoint, except?: string): boolean {
   if (from.unit === to.unit) return false;
   const src = doc.units.find((u) => u.id === from.unit);
   const dst = doc.units.find((u) => u.id === to.unit);
   if (!src || !dst) return false;
   if (!unitDef(src.type)?.outlets.includes(from.port) || !unitDef(dst.type)?.inlets.includes(to.port)) return false;
   return !doc.streams.some(
-    (s) => (s.from.unit === from.unit && s.from.port === from.port) || (s.to.unit === to.unit && s.to.port === to.port),
+    (s) => s.id !== except && ((s.from.unit === from.unit && s.from.port === from.port) || (s.to.unit === to.unit && s.to.port === to.port)),
   );
 }
 
@@ -372,8 +373,10 @@ function editFlowsheet(doc: Flowsheet, action: Exclude<FlowsheetAction, { type: 
       });
     case "retag":
       return retag(doc, action.mapping);
-    case "set_name":
-      return action.name.trim() ? { ...doc, name: action.name.trim() } : doc;
+    case "set_name": {
+      const name = action.name.trim();
+      return name && name !== doc.name ? { ...doc, name } : doc;
+    }
     case "set_options":
       return mapUnit(doc, action.id, (u) => ({ ...u, options: { ...u.options, ...action.options } }));
     case "set_spec":
@@ -384,6 +387,27 @@ function editFlowsheet(doc: Flowsheet, action: Exclude<FlowsheetAction, { type: 
         if (action.quantity) specs[action.name] = action.quantity;
         return { ...u, specs };
       });
+    case "reconnect": {
+      const stream = doc.streams.find(s => s.id === action.id);
+      if (!stream) return doc;
+      const previous = stream[action.end];
+      if (previous.unit === action.port.unit && previous.port === action.port.port) return doc;
+      let next = { ...stream, [action.end]: action.port };
+      if (!canConnect(doc, next.from, next.to, stream.id)) return doc;
+      let units = doc.units;
+      if (next.from.unit !== stream.from.unit) {
+        const source = units.find(u => u.id === next.from.unit)!;
+        const oldSource = units.find(u => u.id === stream.from.unit);
+        if (source.type === "feed" || oldSource?.type === "feed") {
+          const { state: _old, ...line } = next;
+          const state = detachedFeedState(source);
+          next = state ? { ...line, state } : line;
+          units = units.map(u => u === oldSource ? withDetachedFeedState(u, stream.state)
+            : u === source ? withDetachedFeedState(u, undefined) : u);
+        }
+      }
+      return { ...doc, units, streams: doc.streams.map(s => s === stream ? next : s) };
+    }
     case "connect":
       return connect(doc, action.from, action.to);
     case "remove_stream":

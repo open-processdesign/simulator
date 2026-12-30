@@ -1,13 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Library, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { EXAMPLES } from "@/examples";
 import { UnitSymbol } from "@/flowsheet/icons";
 import type { Flowsheet } from "@/opd/types";
 
 const pageSize = 6;
 
-export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void }) {
+export function ExampleLibrary({ open, close }: { open: (items: Flowsheet[]) => void; close: () => void }) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, search] = useState("");
@@ -23,17 +23,18 @@ export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void })
     [doc.name, file, doc.description, ...doc.components.map(c => c.name)].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   const start = page * pageSize;
-  return <>
-    <button type="button" aria-label={t("library.title")} title={t("library.title")} onClick={() => {
-      dialog.current?.showModal();
-      if (!examples.length) void import("@/examples").then(({ EXAMPLES }) => setExamples(EXAMPLES), () => {});
-    }}>
-      <Library size={16} />
-    </button>
-    <dialog ref={dialog} className="quick-find example-library" aria-label={t("library.title")}>
+  useEffect(() => {
+    const root = dialog.current;
+    root?.showModal();
+    let active = true;
+    void import("@/examples").then(({ EXAMPLES }) => { if (active) setExamples(EXAMPLES); }, () => {});
+    return () => { active = false; root?.close(); };
+  }, []);
+  return <dialog ref={dialog} className="quick-find example-library" aria-label={t("library.title")}
+    onCancel={e => { e.preventDefault(); close(); }}>
       <header className="flex items-center justify-between border-b border-border p-3">
         <h2 className="font-semibold">{t("library.title")} · {matches.length}</h2>
-        <button aria-label={t("studio.close")} onClick={() => dialog.current?.close()}><X size={18} /></button>
+        <button aria-label={t("studio.close")} onClick={close}><X size={18} /></button>
       </header>
       <div className="flex flex-wrap items-center gap-2 bg-surface-muted p-3">
         <input type="search" autoFocus placeholder={t("library.search")} aria-label={t("library.search")} value={query}
@@ -70,10 +71,9 @@ export function ExampleLibrary({ open }: { open: (items: Flowsheet[]) => void })
         <span className="num text-xs">{page + 1} / {pages}</span>
         <button aria-label={t("library.next")} disabled={page + 1 >= pages} onClick={() => go(page + 1)}><ChevronRight size={16} /></button>
         <button className="ml-auto rounded-md bg-accent-strong" disabled={!selected.length} onClick={() => {
-          dialog.current?.close();
+          close();
           open(examples.filter(e => selected.includes(e.file)).map(e => structuredClone(e.doc)));
         }}>{t("library.open", { count: selected.length })}</button>
       </footer>
-    </dialog>
-  </>;
+    </dialog>;
 }

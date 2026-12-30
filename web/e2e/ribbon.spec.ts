@@ -9,6 +9,29 @@ const twoFeeds = {
   layout: { "FEED-1": { x: 0, y: 0 }, "FEED-2": { x: 180, y: 0 } },
 };
 
+test("finds Turkish commands on an English workspace using the keyboard", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("opd.tour", "done");
+    localStorage.setItem("opd.language", "en");
+  });
+  await page.goto("./");
+  await expect(page.getByRole("toolbar", { name: "Commands" })).toBeVisible();
+  const find = page.getByRole("dialog", { name: "Search commands and objects" });
+  const search = find.getByRole("searchbox");
+  await page.keyboard.press("Control+k");
+  await expect(search).toBeFocused();
+  await page.keyboard.type("Izgara");
+  await expect(find.getByRole("button", { name: /^Grid/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(find).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("opd.workspace") ?? "{}").grid)).toBe(false);
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("Calisma alanini sifirla");
+  await expect(find.getByRole("button", { name: /^Reset workspace/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("opd.workspace") ?? "{}").grid)).toBe(true);
+});
+
 for (const width of [1440, 1024, 390]) {
   test(`ribbon commands and feed settings at ${width} CSS px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

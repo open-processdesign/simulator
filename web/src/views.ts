@@ -36,6 +36,7 @@ export const ThermoPage = lazy(() => import("@/pages/ThermoPage").then((m) => ({
 export const [SettingsWindow, loadSettingsWindow] = onDemand(() => import("@/flowsheet/SettingsWindow").then((m) => m.SettingsWindow));
 export const [DrawingPanel, loadDrawingPanel] = onDemand(() => import("@/drawing/DrawingPanel").then((m) => m.DrawingPanel));
 export const [PidPanel, loadPidPanel] = onDemand(() => import("@/pid/PidPanel").then((m) => m.PidPanel));
+export const [SubPanel] = onDemand(() => import("@/subflowsheets/SubPanel").then(m => m.SubPanel));
 export const [SharePanel, loadSharePanel] = onDemand(() => import("@/components/SharePanel").then((m) => m.SharePanel));
 export const [ContextMenu, loadContextMenu] = onDemand(() => import("@/flowsheet/ContextMenu").then((m) => m.ContextMenu));
 export const [MoreSheet, loadMoreSheet] = onDemand(() => import("@/components/MoreSheet").then((m) => m.MoreSheet));

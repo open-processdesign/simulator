@@ -39,7 +39,7 @@ describe("storage loading and recovery", () => {
     window.localStorage.setItem(KEY, "{not json");
     expect((await load()).getPrefs()).toEqual({ version: 1, quick: [], keys: {} });
 
-    window.localStorage.setItem(KEY, JSON.stringify({ version: 2, quick: ["run"], keys: { run: "Ctrl+G" } }));
+    window.localStorage.setItem(KEY, JSON.stringify({ version: 2, quick: ["run"], keys: { run: "Ctrl+Shift+8" } }));
     expect((await load()).getPrefs()).toEqual({ version: 1, quick: [], keys: {} });
 
     window.localStorage.setItem(KEY, JSON.stringify(["run"]));
@@ -47,13 +47,13 @@ describe("storage loading and recovery", () => {
   });
 
   it("drops only bad entries, unknown ids, prototype keys and entries beyond 8", async () => {
-    const raw = '{"version":1,"quick":["save","unknown","constructor","__proto__",123,"run","run","solver","grid","names","snap","map","explorer","dock","pfd","pid"],"keys":{"constructor":"Ctrl+E","__proto__":"Ctrl+G","unknown":"Ctrl+M","bad":123,"invalid":"Ctrl+Alt+G","reserved":"Ctrl+N","run":"ctrl+g","solver":"Ctrl+G","charts.pin":"f8"}}';
+    const raw = '{"version":1,"quick":["save","unknown","constructor","__proto__",123,"run","run","solver","grid","names","snap","map","explorer","dock","pfd","pid"],"keys":{"constructor":"Ctrl+E","__proto__":"Ctrl+Shift+8","unknown":"Ctrl+M","bad":123,"invalid":"Ctrl+Alt+G","reserved":"Ctrl+N","run":"ctrl+shift+8","solver":"Ctrl+Shift+8","charts.pin":"f8"}}';
     window.localStorage.setItem(KEY, raw);
     const prefs = await load();
     expect(prefs.getPrefs()).toEqual({
       version: 1,
       quick: ["run", "solver", "grid", "names", "snap", "map", "explorer", "dock"],
-      keys: { run: "Ctrl+G", "charts.pin": "F8" },
+      keys: { run: "Ctrl+Shift+8", "charts.pin": "F8" },
     });
   });
 
@@ -69,15 +69,15 @@ describe("storage loading and recovery", () => {
     window.localStorage.setItem(KEY, JSON.stringify({
       version: 1,
       quick: [],
-      keys: { find: "Ctrl+G", run: "Ctrl+K" },
+      keys: { redo: "Ctrl+Shift+8", run: "Ctrl+Y" },
     }));
     const freed = await load();
-    expect(freed.getPrefs().keys).toEqual({ find: "Ctrl+G", run: "Ctrl+K" });
+    expect(freed.getPrefs().keys).toEqual({ redo: "Ctrl+Shift+8", run: "Ctrl+Y" });
 
     window.localStorage.setItem(KEY, JSON.stringify({
       version: 1,
       quick: [],
-      keys: { find: "Ctrl+C", run: "Ctrl+K" },
+      keys: { redo: "Ctrl+C", run: "Ctrl+Y" },
     }));
     const cascaded = await load();
     expect(cascaded.getPrefs().keys).toEqual({});
@@ -91,9 +91,9 @@ describe("storage loading and recovery", () => {
     const prefs = await load();
     expect(prefs.getPrefs()).toEqual({ version: 1, quick: [], keys: {} });
     expect(prefs.pin("run")).toBeUndefined();
-    expect(prefs.setKey("run", "Ctrl+G")).toBeUndefined();
-    expect(prefs.getPrefs()).toEqual({ version: 1, quick: ["run"], keys: { run: "Ctrl+G" } });
-    expect(prefs.keysOf("run")).toEqual(["Ctrl+G"]);
+    expect(prefs.setKey("run", "Ctrl+Shift+8")).toBeUndefined();
+    expect(prefs.getPrefs()).toEqual({ version: 1, quick: ["run"], keys: { run: "Ctrl+Shift+8" } });
+    expect(prefs.keysOf("run")).toEqual(["Ctrl+Shift+8"]);
   });
 });
 
@@ -122,9 +122,9 @@ describe("quick access", () => {
     expect(prefs.getPrefs().quick).toHaveLength(7);
 
     expect(JSON.parse(window.localStorage.getItem(KEY) ?? "{}")).toEqual(prefs.getPrefs());
-    prefs.setKey("run", "Ctrl+G");
+    prefs.setKey("run", "Ctrl+Shift+8");
     prefs.resetQuick();
-    expect(prefs.getPrefs()).toEqual({ version: 1, quick: [], keys: { run: "Ctrl+G" } });
+    expect(prefs.getPrefs()).toEqual({ version: 1, quick: [], keys: { run: "Ctrl+Shift+8" } });
   });
 });
 
@@ -179,6 +179,9 @@ describe("shortcuts", () => {
       expect(prefs.setKey("run", `Ctrl+Shift+${key}`)).toEqual({ reason: "reserved" });
       expect(prefs.setKey("run", `ctrl+shift+${key.toLowerCase()}`)).toEqual({ reason: "reserved" });
     }
+    for (const key of ["Ctrl+G", "Ctrl+K", "Ctrl+S", "F3", "F4", "F10", "Shift+F10"]) {
+      expect(prefs.setKey("run", key)).toEqual({ reason: "reserved" });
+    }
     expect(prefs.setKey("duplicate", "Ctrl+D")).toBeUndefined();
     expect(prefs.keysOf("duplicate")).toEqual(["Ctrl+D"]);
     expect(prefs.setKey("duplicate", "Ctrl+Shift+D")).toBeUndefined();
@@ -192,9 +195,9 @@ describe("shortcuts", () => {
     expect(prefs.setKey("run", "K")).toEqual({ reason: "invalid" });
     expect(prefs.setKey("run", "Ctrl+Alt+G")).toEqual({ reason: "invalid" });
     expect(prefs.setKey("run", "F5")).toEqual({ reason: "invalid" });
-    expect(prefs.setKey("run", "Ctrl+Ctrl+G")).toEqual({ reason: "invalid" });
+    expect(prefs.setKey("run", "Ctrl+Ctrl+Shift+8")).toEqual({ reason: "invalid" });
     expect(prefs.setKey("run", "")).toEqual({ reason: "invalid" });
-    expect(prefs.setKey("constructor" as CommandId, "Ctrl+G")).toEqual({ reason: "invalid" });
+    expect(prefs.setKey("constructor" as CommandId, "Ctrl+Shift+8")).toEqual({ reason: "invalid" });
   });
 
   it("replaces only the first default, checks conflicts and frees replaced defaults", async () => {
@@ -202,9 +205,9 @@ describe("shortcuts", () => {
     expect(prefs.setKey("run", "Ctrl+Y")).toEqual({ reason: "conflict", with: "redo" });
     expect(prefs.setKey("run", "Ctrl+Shift+Z")).toEqual({ reason: "conflict", with: "redo" });
 
-    expect(prefs.setKey("redo", "Ctrl+G")).toBeUndefined();
-    expect(prefs.keysOf("redo")).toEqual(["Ctrl+G", "Ctrl+Shift+Z", "Ctrl+Shift+Y"]);
-    expect(prefs.setKey("solver", "Ctrl+G")).toEqual({ reason: "conflict", with: "redo" });
+    expect(prefs.setKey("redo", "Ctrl+Shift+8")).toBeUndefined();
+    expect(prefs.keysOf("redo")).toEqual(["Ctrl+Shift+8", "Ctrl+Shift+Z", "Ctrl+Shift+Y"]);
+    expect(prefs.setKey("solver", "Ctrl+Shift+8")).toEqual({ reason: "conflict", with: "redo" });
     expect(prefs.setKey("run", "Ctrl+Y")).toBeUndefined();
     expect(prefs.keysOf("run")).toEqual(["Ctrl+Y"]);
     expect(prefs.setKey("solver", "Ctrl+Shift+Z")).toEqual({ reason: "conflict", with: "redo" });

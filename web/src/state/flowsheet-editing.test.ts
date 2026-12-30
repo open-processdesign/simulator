@@ -4,6 +4,7 @@ import { canConnect, flowsheetReducer as r, nextId } from "./flowsheet";
 import { copyUnits, pasteUnits } from "./clipboard";
 import { detachedFeedState } from "./feedState";
 import { historyReducer, startHistory } from "./history";
+import { freshness, runInput } from "./runIdentity";
 
 function build(): Flowsheet {
   let doc = emptyFlowsheet("x");
@@ -15,6 +16,27 @@ function build(): Flowsheet {
 }
 
 describe("flowsheet editing", () => {
+  it("reconnects the same stream, invalidates affected results, and undoes the whole edit", () => {
+    const doc: Flowsheet = {
+      ...emptyFlowsheet("Reconnect"),
+      units: [{ id: "Feed", type: "feed" }, ...["Old", "New", "Other"].map(id => ({ id, type: "product" })),
+        { id: "Other feed", type: "feed" }],
+      streams: [
+        { id: "S1", from: { unit: "Feed", port: "out" }, to: { unit: "Old", port: "in" }, label: "Material" },
+        { id: "S2", from: { unit: "Other feed", port: "out" }, to: { unit: "Other", port: "in" } },
+      ],
+    };
+    const reconnect = (unit: string, port: string) => ({ type: "reconnect", id: "S1", end: "to", port: { unit, port } } as const);
+    expect(r(doc, reconnect("New", "out"))).toBe(doc);
+    expect(r(doc, reconnect("Other", "in"))).toBe(doc);
+    const changed = historyReducer(startHistory(doc), { type: "edit", group: 1, action: reconnect("New", "in") });
+    expect(changed.doc.streams).toEqual([{ ...doc.streams[0], to: { unit: "New", port: "in" } }, doc.streams[1]]);
+    expect(changed.doc.streams[1]).toBe(doc.streams[1]);
+    expect(freshness(doc, changed.doc).streams).toEqual(new Set(["S1"]));
+    expect(freshness(doc, changed.doc).units).toEqual(new Set(["Feed", "Old", "New"]));
+    expect(historyReducer(changed, { type: "undo" }).doc).toBe(doc);
+    expect(runInput(r(doc, { type: "move_unit", id: "Feed", x: 1, y: 2 }))).toEqual(runInput(doc));
+  });
   it("moves a saved feed state with the line and restores it on deletion, undo and redo", () => {
     const from = { unit: "FEED-1", port: "out" }, to = { unit: "PROD-1", port: "in" };
     const state = { vapor_fraction: { value: 0, unit: "1" }, mole_fractions: { water: 1 } };

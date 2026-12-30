@@ -122,7 +122,7 @@ describe("subflowsheets on the canvas", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Make a subflowsheet" }));
     const block = await node("sub:SUB-1");
     expect(document.querySelector('.react-flow__node[data-id="F-1"]')).toBeNull();
-    const panel = screen.getByRole("complementary", { name: "Subflowsheet" });
+    const panel = await screen.findByRole("complementary", { name: "Subflowsheet" });
     const name = within(panel).getByLabelText("Name");
     fireEvent.change(name, { target: { value: "Separation" } });
     fireEvent.blur(name);

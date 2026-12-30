@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EllipsisVertical, Undo2 } from "lucide-react";
+import { EllipsisVertical, Search, Undo2 } from "lucide-react";
 import { useEngine } from "@/engine/EngineProvider";
 import { cn } from "@/lib/utils";
 import { RunButton } from "@/results/RunButton";
@@ -37,6 +37,8 @@ export function PhoneBar({ step }: { step: Step }) {
       </div>
       <button type="button" className={button} aria-label={undo.label} aria-description={undo["aria-description"]} disabled={undo.disabled} title={undo.title} onClick={undo.onClick}><Undo2 aria-hidden className="size-5" /></button>
       <RunButton iconOnly tour="run" />
+      <button type="button" className={button} aria-label={t("studio.find")}
+        onClick={commandButton(commands.search, undefined, undefined).onClick}><Search aria-hidden className="size-5" /></button>
       <button ref={moreButton} type="button" className={button} aria-label={t("phone.more")} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}>
         <EllipsisVertical aria-hidden className="size-5" />
       </button>

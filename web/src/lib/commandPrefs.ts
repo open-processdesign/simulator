@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
-import { commands, type Command } from "./commands";
+import { commandId, commands, type Command } from "./commands";
 import type { CommandId } from "./commandSearch";
+import { readShortcutKeys } from "./shortcuts";
 
 export const PREFS_KEY = "opd.commands";
 export const FIXED_QUICK = ["save", "undo", "redo"] as const satisfies readonly CommandId[];
@@ -22,9 +23,10 @@ const ALLOWED_KEY = /^[A-Za-z0-9]$/;
 const ALLOWED_FN = /^F([2-4]|8|9|10)$/i;
 const hasOwn = Object.prototype.hasOwnProperty;
 const RESERVED = new Set<string>([
-  ..."NTWRLPFHJDOUQAX0123456789".split("").map((k) => `ctrl+${k.toLowerCase()}`),
+  ..."ABCDEFGHIJKLMNOPQRSTUVWX0123456789".split("").map((k) => `ctrl+${k.toLowerCase()}`),
   ..."NTWRIJCBPOQ".split("").map((k) => `ctrl+shift+${k.toLowerCase()}`),
   "ctrl+shift+delete",
+  "f3", "f4", "f10", "shift+f10", "ctrl+f4",
 ]);
 
 // Map keeps lookup off Object.prototype for stored ids such as "constructor".
@@ -33,7 +35,7 @@ for (const [key, value] of Object.entries(commands)) {
   if (key !== "charts" && "keys" in value) COMMAND_MAP.set(key, value);
 }
 for (const [key, value] of Object.entries(commands.charts)) COMMAND_MAP.set(`charts.${key}`, value);
-const COMMAND_ENTRIES = [...COMMAND_MAP];
+export const commandEntries = [...COMMAND_MAP];
 
 export const findCommand = (id: string): CommandInfo | undefined => COMMAND_MAP.get(id);
 export const isCommandId = (id: string): id is CommandId => COMMAND_MAP.has(id);
@@ -107,7 +109,7 @@ function parseRaw(raw: string | null): CommandPrefs {
     changed = false;
     for (const [id, value] of candidate) {
       const lower = value.toLowerCase();
-      const clash = COMMAND_ENTRIES.some(([other, cmd]) => other !== id &&
+      const clash = commandEntries.some(([other, cmd]) => other !== id &&
         (candidate.has(other) ? cmd.keys.slice(1) : cmd.keys).some((k) => k.toLowerCase() === lower));
       if (clash) { candidate.delete(id); changed = true; }
     }
@@ -170,7 +172,7 @@ export function setKey(id: CommandId, combination: string): KeyRefusal | undefin
   const res = checkCombination(id, combination);
   if ("reason" in res) return res;
   const lower = res.value.toLowerCase();
-  for (const [other] of COMMAND_ENTRIES) {
+  for (const [other] of commandEntries) {
     if (other !== id && keysOf(other as CommandId).some((k) => k.toLowerCase() === lower)) return { reason: "conflict", with: other as CommandId };
   }
   const isFirstDefault = defaultKeysOf(id)[0]?.toLowerCase() === lower;
@@ -186,3 +188,8 @@ export function clearKey(id: CommandId) {
   save({ ...current, keys });
 }
 export const resetKeys = () => { if (Object.keys(current.keys).length) save({ ...current, keys: {} }); };
+
+readShortcutKeys(binding => {
+  const id = commandId(binding);
+  return id && isCommandId(id) ? keysOf(id) : binding.keys;
+});

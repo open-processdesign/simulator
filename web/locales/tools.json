@@ -5358,5 +5358,147 @@
       "Stored on this device only · {{per}} entries per document, {{total}} overall, {{size}} MiB. Oldest unpinned entries go first. Pinned entries stay until you unpin or delete them.",
       "Yalnızca bu cihazda saklanır · Belge başına {{per}}, toplam {{total}} kayıt, {{size}} MiB. Önce en eski sabitlenmemiş kayıtlar silinir. Sabitlenenler, sabitleme kaldırılana veya silinene kadar kalır."
     ]
+  },
+  "workspace_cmd": {
+    "cut": [
+      "Cut",
+      "Kes"
+    ],
+    "align": [
+      "Align",
+      "Hizala"
+    ],
+    "distribute": [
+      "Distribute",
+      "Dağıt"
+    ],
+    "reconnect": [
+      "Reconnect stream",
+      "Akımı yeniden bağla"
+    ],
+    "port": [
+      "Choose a free compatible port.",
+      "Boş ve uyumlu bir bağlantı noktası seçin."
+    ],
+    "source": [
+      "Go to source",
+      "Kaynağa git"
+    ],
+    "target": [
+      "Go to destination",
+      "Hedefe git"
+    ],
+    "recent": [
+      "Recent documents",
+      "Son belgeler"
+    ],
+    "save_as": [
+      "Save as",
+      "Farklı kaydet"
+    ],
+    "make_copy": [
+      "Make a copy",
+      "Kopyasını oluştur"
+    ],
+    "print": [
+      "Print",
+      "Yazdır"
+    ],
+    "info": [
+      "Document information",
+      "Belge bilgileri"
+    ],
+    "shortcuts": [
+      "Keyboard shortcuts",
+      "Klavye kısayolları"
+    ],
+    "version": [
+      "Version",
+      "Sürüm"
+    ],
+    "methods": [
+      "Method sources",
+      "Yöntem kaynakları"
+    ],
+    "dirty": [
+      "Save changes to {{name}}?",
+      "{{name}} değişiklikleri kaydedilsin mi?"
+    ],
+    "discard": [
+      "Discard changes",
+      "Değişiklikleri at"
+    ],
+    "cancel": [
+      "Cancel",
+      "İptal"
+    ],
+    "reset": [
+      "Restore defaults",
+      "Varsayılana dön"
+    ],
+    "unpin": [
+      "Unpin",
+      "Sabitlemeyi kaldır"
+    ],
+    "up": [
+      "Move {{name}} up",
+      "{{name}} yukarı taşı"
+    ],
+    "down": [
+      "Move {{name}} down",
+      "{{name}} aşağı taşı"
+    ],
+    "full": [
+      "Quick access is full.",
+      "Hızlı erişim dolu."
+    ],
+    "invalid": [
+      "This shortcut is unavailable.",
+      "Bu kısayol kullanılamıyor."
+    ],
+    "reserved": [
+      "The browser reserves this shortcut.",
+      "Tarayıcı bu kısayolu ayırmıştır."
+    ],
+    "conflict": [
+      "Another command uses this shortcut.",
+      "Bu kısayolu başka bir komut kullanıyor."
+    ],
+    "search_error": [
+      "Some search translations could not load.",
+      "Bazı arama çevirileri yüklenemedi."
+    ],
+    "left": [
+      "Align left",
+      "Sola hizala"
+    ],
+    "center": [
+      "Align horizontal centers",
+      "Yatay merkezleri hizala"
+    ],
+    "right": [
+      "Align right",
+      "Sağa hizala"
+    ],
+    "top": [
+      "Align top",
+      "Üste hizala"
+    ],
+    "middle": [
+      "Align vertical centers",
+      "Dikey merkezleri hizala"
+    ],
+    "bottom": [
+      "Align bottom",
+      "Alta hizala"
+    ],
+    "horizontal": [
+      "Distribute horizontally",
+      "Yatay dağıt"
+    ],
+    "vertical": [
+      "Distribute vertically",
+      "Dikey dağıt"
+    ]
   }
 }

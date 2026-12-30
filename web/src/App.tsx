@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DocumentTabs } from "@/state/Documents";
+import { DocumentTabs, useDocuments } from "@/state/Documents";
 import { CommandBar } from "@/components/CommandBar";
 import { StatusBar } from "@/components/StatusBar";
 import { NavPane } from "@/components/NavPane";
@@ -20,7 +20,8 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useCanvas } from "@/state/canvas";
 import { WorkflowNav } from "@/components/WorkflowNav";
 import { useCompact, usePhone } from "@/lib/useCompact";
-import { commands, executeCommand, PREVIEW_UNIT } from "@/lib/commands";
+import { commands, executeCommand, OPEN_FIND, PREVIEW_UNIT, WORKSPACE_ACTION } from "@/lib/commands";
+import { newFlowsheet } from "@/opd/types";
 import { matchesCommandKey } from "@/lib/shortcuts";
 import type { ScopeSelection } from "@/engine/protocol";
 import { CommandStatus } from "@/components/CommandStatus";
@@ -28,11 +29,19 @@ import { ViewGuard } from "@/components/CrashScreen";
 import { OPEN_CHART, type ChartRequest } from "@/results/chartSource";
 import { retryAnalysisTexts } from "@/i18n/analysisTexts";
 
+const WorkspaceCommands = lazy(() => import("@/flowsheet/WorkspaceCommands"));
+const hasCommandPreferences = () => {
+  try { return !!localStorage.getItem("opd.commands"); } catch { return false; }
+};
+
 export function App() {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const documentState = useFlowsheet();
   const { readOnly: shared, doc } = documentState;
+  const desk = useDocuments();
+  const [commandsLoaded, loadCommands] = useState(hasCommandPreferences);
+  const [panel, setPanel] = useState<{ action: string; value?: unknown }>();
   const [selectedRun, setSelectedRun] = useState<{ selection: ScopeSelection & { command: string }; generation: number }>();
   const [chart, setChart] = useState<{ request?: ChartRequest; generation: number }>();
   useEffect(() => {
@@ -61,7 +70,35 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const show = () => { loadCommands(true); setPanel({ action: "find" }); };
+    const act = (event: Event) => {
+      const request = (event as CustomEvent<{ action: string; value?: unknown }>).detail;
+      const active = desk?.book.sheets.find(sheet => sheet.id === desk.book.active);
+      switch (request.action) {
+        case "newFile":
+          if (desk) desk.open([newFlowsheet(t("file.untitled"))]);
+          else documentState.dispatch({ type: "replace", doc: newFlowsheet(t("file.untitled")) });
+          break;
+        case "closeFile": if (active) desk?.close(active); break;
+        case "openFile": case "examples": case "saved": break;
+        default: loadCommands(true); setPanel(request);
+      }
+    };
+    window.addEventListener(OPEN_FIND, show);
+    window.addEventListener(WORKSPACE_ACTION, act);
+    return () => {
+      window.removeEventListener(OPEN_FIND, show);
+      window.removeEventListener(WORKSPACE_ACTION, act);
+    };
+  }, [desk, documentState.dispatch, t]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (matchesCommandKey(commands.find, e, true) && !(e.target instanceof Element && e.target.closest("dialog, [role=dialog]"))) {
+        e.preventDefault();
+        executeCommand(commands.search, undefined, undefined);
+        return;
+      }
       const command = [commands.undo, commands.redo].find((candidate) => matchesCommandKey(candidate, e));
       if (!command) return;
       e.preventDefault();
@@ -75,6 +112,9 @@ export function App() {
     <div className="app-shell flex h-full flex-col" data-view={step} data-phone={phone}>
       {phone ? !focus && <PhoneBar step={step} /> : <><TopBar /><CommandBar step={step} onStepChange={setStep} /></>}
       <CommandStatus />
+      {commandsLoaded && <Suspense fallback={null}>
+        <WorkspaceCommands step={step} compact={compact} panel={panel} close={() => setPanel(undefined)} />
+      </Suspense>}
       {selectedRun?.generation === documentState.generation && <Suspense fallback={null}>
         <SelectedRun key={JSON.stringify(selectedRun.selection)} initial={selectedRun.selection} close={() => setSelectedRun(undefined)} />
       </Suspense>}

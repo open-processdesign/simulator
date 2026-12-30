@@ -3,7 +3,7 @@ import { useEngine } from "@/engine/EngineProvider";
 import {
   ChartSpline, ClipboardList, ClipboardPaste, Copy, CopyPlus, Download, Expand, FileText, FileType,
   FlaskConical, Grid3x3, Layers, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft,
-  PanelRight, Play, RotateCcw, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
+  PanelRight, RotateCcw, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
   Waves, X, type LucideIcon,
 } from "lucide-react";
 import { commandButton, commands, PREVIEW_UNIT, existingObjects } from "@/lib/commands";
@@ -33,7 +33,8 @@ const workspaceTool = (icon: LucideIcon, command: Parameters<typeof commandButto
 export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<typeof useOutputCommands>) {
   const { t } = useTranslation();
   const { actions } = useCanvas();
-  const { doc } = useFlowsheet();
+  const document = useFlowsheet();
+  const { doc } = document;
   const { selection } = useSelection();
   const { run, snapshot, lastSuccess, checkInputs, cancel, restart, canRestart, clearResults } = useRun();
   const { status, solving } = useEngine();
@@ -43,8 +44,6 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   const canvas = step === "flowsheet" ? actions : null;
   const target = existingObjects(doc, selection ? [selection] : canvas?.selected ?? []);
   const object = target.length === 1 ? target[0] : undefined;
-  const feedStream = object?.kind === "stream" && doc.units.some((u) => u.type === "feed"
-    && doc.streams.some((s) => s.id === object.id && s.from.unit === u.id));
   const equipment = target.filter(({ kind }) => kind === "unit" || kind === "sub");
   const results = lastSuccess?.results ?? null;
   const pid = pidOf(doc);
@@ -83,6 +82,13 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       action: () => window.dispatchEvent(new CustomEvent(PREVIEW_UNIT, { detail: { command: command.name, unit_ids: ids, direction } })),
     }, undefined));
   const selected = scoped(StepForward, commands.selected, single, "selected");
+  const streamId = object?.kind === "stream" ? object.id : "";
+  const reconnect = canvas && tool(Network, canvas.bind(commands.reconnect, { id: streamId }));
+  const drawingEdits = canvas ? [
+    tool(Shapes, canvas.bind(commands.align, { objects: target })),
+    tool(Shapes, canvas.bind(commands.distribute, { objects: target })),
+  ] : [];
+  const drawingExport = tool(Download, commandButton(commands.export, document, undefined));
   const home = page("home", "ribbon.home", [
     group("shortcuts", "ribbon.quick", [
       selected,
@@ -90,6 +96,7 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
     ]),
     ...(canvas ? [group("edit", "studio.edit", [
       tool(Copy, canvas.bind(commands.copy, equipment)),
+      tool(Copy, canvas.bind(commands.cut, target)),
       tool(ClipboardPaste, canvas.bind(commands.paste, undefined)),
       tool(CopyPlus, canvas.bind(commands.duplicate, equipment)),
       tool(Trash2, canvas.bind(commands.remove, target)),
@@ -111,7 +118,7 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
         tool(Layers, canvas.bind(commands.layers, undefined)),
         tool(Settings2, canvas.bind(commands.reset, undefined)),
       ]),
-    ] : []),
+    ] : [group("layout", "ribbon.drawing", [workspaceTool(Settings2, commands.reset)])]),
     ...(!compact || canvas ? [group("panels", "ribbon.panels", [
       ...(!compact ? [workspaceTool(PanelLeft, commands.explorer, { pressed: workspace.navOpen })]
         : canvas ? [tool(PanelLeft, canvas.bind(commands.left, undefined), { label: t("explorer.title") })] : []),
@@ -137,9 +144,6 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
     ]), group("control", "phone.more", [
       tool(Trash2, commandButton(commands.clearResults, { busy, available: !!lastSuccess || run.state !== "idle", action: clearResults }, undefined)),
-      workspaceTool(RotateCcw, commands.resetStart),
-      workspaceTool(StepForward, commands.solveStep),
-      workspaceTool(Play, commands.resumeSolve),
     ]), group("run-history", "run_history.title", [
       workspaceTool(RotateCcw, commands.runHistory), workspaceTool(TableProperties, commands.compareRuns),
     ])]),
@@ -148,7 +152,11 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       workspaceTool(Network, commands.pid, { code: t("pid.pid"), pressed: workspace.drawing === "pid" }),
       tool(Network, canvas.bind(commands.arrange, undefined)),
       tool(Shapes, canvas.bind(commands.selectAll, undefined)),
-    ] : [workspaceTool(Network, commands.canvas)])]),
+      tool(Shapes, canvas.bind(commands.note, canvas.center?.() ?? { x: 0, y: 0 })),
+      tool(Shapes, canvas.bind(commands.add, { to: { at: canvas.center?.() ?? { x: 0, y: 0 } } })),
+      drawingExport,
+    ] : [workspaceTool(Network, commands.canvas)]),
+    ...(reconnect ? [group("drawing-edit", "studio.edit", [...drawingEdits, reconnect])] : [])]),
     page("properties", "studio.right", [group("properties", "studio.right", [
       workspaceTool(FlaskConical, commands.components), workspaceTool(Thermometer, commands.thermo),
       workspaceTool(FlaskConical, commands.propertyData), workspaceTool(ChartSpline, commands.phase),
@@ -185,20 +193,24 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
     ]), exports]),
     page("view", "ribbon.view", view),
     page("tools", "ribbon_extra.tools", [group("tools", "ribbon_extra.tools", [
-      ...(canvas ? [workspaceTool(Map, commands.search)] : []),
+      workspaceTool(Map, commands.search), workspaceTool(Settings2, commands.quickAccess), workspaceTool(Settings2, commands.shortcuts),
       workspaceTool(ClipboardList, commands.library), workspaceTool(ListChecks, commands.validation),
     ])]),
     page("help", "ribbon_extra.help", [group("help", "ribbon_extra.help", [
-      workspaceTool(ListChecks, commands.lessons), workspaceTool(Network, commands.tour), workspaceTool(TriangleAlert, commands.reportIssue),
+      workspaceTool(FileText, commands.examples), workspaceTool(ListChecks, commands.lessons),
+      workspaceTool(ClipboardList, commands.methodSources), workspaceTool(Settings2, commands.shortcuts),
+      workspaceTool(Network, commands.tour), workspaceTool(TriangleAlert, commands.reportIssue), workspaceTool(FileText, commands.version),
     ])]),
   ];
   if (canvas && target.length) {
     const open = [
-      ...(object?.kind === "unit" || feedStream ? [tool(Settings2, canvas.bind(commands.settings, target))] : []),
+      ...(object?.kind === "unit" || object?.kind === "stream" ? [tool(Settings2, canvas.bind(commands.settings, target))] : []),
       ...(object?.kind === "unit" || object?.kind === "stream" ? [tool(ListChecks, canvas.bind(commands.results, target))] : []),
       ...(object?.kind === "unit" ? [tool(Shapes, canvas.bind(commands.drawing, target))] : []),
       ...(object?.kind === "sub" ? [tool(Network, canvas.bind(commands.openBlock, target))] : []),
       ...(object?.kind === "instrument" ? [tool(Settings2, canvas.bind(commands.instrument, target))] : []),
+      ...(streamId ? [tool(Network, canvas.bind(commands.source, target)), tool(Network, canvas.bind(commands.target, target)),
+        tool(Network, canvas.bind(commands.insert, { to: { stream: streamId } }))] : []),
     ];
     pages.push({
       id: "context",
@@ -211,12 +223,13 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
             ...(target.length > 1 ? [tool(Shapes, canvas.bind(commands.makeBlock, target))] : []),
             tool(Copy, canvas.bind(commands.copy, target)),
             tool(CopyPlus, canvas.bind(commands.duplicate, target)),
+            ...drawingEdits,
           ] : []),
           tool(Trash2, canvas.bind(commands.remove, target)),
         ]),
       ],
     });
   }
-  const next = output(commands.next);
-  return { pages: pages.filter(({ groups }) => groups.length), next: tool(StepForward, next, { label: next.label }) };
+  const next = tool(StepForward, output(commands.next));
+  return { pages: pages.filter(({ groups }) => groups.length), next, routes, canvas, target };
 }

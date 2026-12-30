@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { createInstance } from "i18next";
+import { en, tr } from "@/i18n/locales";
 import { commands } from "./commands";
 import { foldText, searchEntries, SYNONYMS, type SearchEntry } from "./commandSearch";
 
@@ -63,6 +65,18 @@ describe("SYNONYMS", () => {
 });
 
 describe("searchEntries", () => {
+  it("indexes every registered command by its published English and Turkish name", async () => {
+    const i18n = createInstance();
+    await i18n.init({ lng: "en", fallbackLng: false, resources: { en: { translation: en }, tr: { translation: tr } } });
+    const registered = [...Object.entries(commands).flatMap(([id, cmd]) => "name" in cmd ? [[id, cmd] as const] : []),
+      ...Object.entries(commands.charts).map(([id, cmd]) => [`charts.${id}`, cmd] as const)];
+    const entries: SearchEntry[] = registered.map(([id, cmd]) => ({
+      id, kind: "command", names: ["en", "tr"].map(lng => i18n.t(cmd.name, { lng })),
+    }));
+    for (const entry of entries) for (const name of entry.names) {
+      expect(searchEntries(entries, name), `${entry.id}: ${name}`).toContain(entry);
+    }
+  });
   const sample: readonly SearchEntry[] = [
     { id: "chart", kind: "command", names: ["Create chart", "Grafik oluştur"] },
     { id: "excel", kind: "command", names: ["Excel"] },

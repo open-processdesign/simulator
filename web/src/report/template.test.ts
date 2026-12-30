@@ -28,7 +28,7 @@ describe("report templates", () => {
     expect(STARTS.full.sections.map((s) => s.key)).toEqual(EXPECTED_ORDER);
     expect(enabledKeys(STARTS.full)).toEqual(EXPECTED_ORDER);
     expect(enabledKeys(STARTS.summary)).toEqual(["flowsheet", "streams", "balance", "issues"]);
-    expect(enabledKeys(STARTS.sheets)).toEqual(["units", "equipment", "issues"]);
+    expect(enabledKeys(STARTS.sheets)).toEqual(["sheets", "issues"]);
     expect(STARTS.sheets.units).toBe("selected");
     expect(STARTS.sheets.streams).toBe("all");
     expect(STARTS.own).toEqual(STARTS.full);
@@ -133,7 +133,7 @@ describe("report templates", () => {
     const { STARTS, missingSections } = await load();
     const available: SectionKey[] = ["components", "flowsheet", "streams", "units", "issues"];
     expect(missingSections(STARTS.summary, available)).toEqual(["balance"]);
-    expect(missingSections(STARTS.sheets, available)).toEqual(["equipment"]);
+    expect(missingSections(STARTS.sheets, available)).toEqual(["sheets"]);
     expect(missingSections(STARTS.summary, ["flowsheet", "streams", "balance", "issues"])).toEqual([]);
   });
 
@@ -150,25 +150,26 @@ describe("report templates", () => {
     const mod = await load();
     const live = () => renderHook(() => mod.useReportDesign()).result.current;
 
-    expect(mod.saveTemplate("", mod.STARTS.summary)).toBe("name");
-    expect(mod.saveTemplate("   \t\n  ", mod.STARTS.summary)).toBe("name");
-    expect(mod.saveTemplate("x".repeat(61), mod.STARTS.summary)).toBe("name");
+    expect(mod.saveTemplate("", mod.STARTS.summary)).toBe("invalid_name");
+    expect(mod.saveTemplate("   \t\n  ", mod.STARTS.summary)).toBe("invalid_name");
+    expect(mod.saveTemplate("x".repeat(61), mod.STARTS.summary)).toBe("invalid_name");
 
-    expect(mod.saveTemplate("  First  ", mod.STARTS.summary)).toBeUndefined();
+    expect(mod.saveTemplate("  First  ", { ...mod.STARTS.summary, author: "Alice", project: "Private" })).toBeUndefined();
     expect(mod.saveTemplate("first", mod.STARTS.sheets)).toBe("exists");
     expect(live().templates[0].name).toBe("First");
+    expect(live().templates[0].design).toEqual(mod.STARTS.summary);
 
     for (let i = 2; i <= 11; i++) {
       expect(mod.saveTemplate(`Template ${i}`, mod.STARTS.full)).toBeUndefined();
     }
     expect(mod.saveTemplate("x".repeat(60), mod.STARTS.full)).toBeUndefined();
     expect(live().templates).toHaveLength(12);
-    expect(mod.saveTemplate("Template 13", mod.STARTS.full)).toBe("full");
+    expect(mod.saveTemplate("Template 13", mod.STARTS.full)).toBe("limit_reached");
     expect(live().templates).toHaveLength(12);
 
     const [first, second] = live().templates;
-    expect(mod.renameTemplate(first.id, "")).toBe("name");
-    expect(mod.renameTemplate(first.id, "y".repeat(61))).toBe("name");
+    expect(mod.renameTemplate(first.id, "")).toBe("invalid_name");
+    expect(mod.renameTemplate(first.id, "y".repeat(61))).toBe("invalid_name");
     expect(mod.renameTemplate(first.id, second.name.toUpperCase())).toBe("exists");
     expect(mod.renameTemplate(first.id, "  first  ")).toBeUndefined();
     expect(live().templates[0].name).toBe("first");
@@ -233,11 +234,10 @@ describe("report templates", () => {
 
     act(() => {
       mod.setCurrent({ ...mod.STARTS.sheets, author: "Memory" });
-      expect(mod.saveTemplate("Local", mod.STARTS.summary)).toBeUndefined();
+      expect(mod.saveTemplate("Local", mod.STARTS.summary)).toBe("storage");
     });
-    act(() => { mod.renameTemplate(result.current.templates[0].id, "Renamed"); });
     expect(result.current.current.author).toBe("Memory");
-    expect(result.current.templates[0].name).toBe("Renamed");
+    expect(result.current.templates).toEqual([]);
 
     act(() => {
       window.dispatchEvent(new StorageEvent("storage", { key: mod.TEMPLATES_KEY }));

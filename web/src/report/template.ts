@@ -26,12 +26,12 @@ export interface TemplateStore {
   templates: SavedTemplate[];
 }
 
-export type TemplateError = "full" | "name" | "exists";
-type StartKey = "summary" | "full" | "sheets" | "own";
+export type TemplateError = "limit_reached" | "invalid_name" | "exists" | "storage";
+export type StartKey = "summary" | "full" | "sheets" | "own";
 type SectionEntry = { key: SectionKey; on: boolean };
 
 export const TEMPLATES_KEY = "opd.report_templates";
-const TEMPLATE_LIMIT = 12;
+export const TEMPLATE_LIMIT = 12;
 const NAME_LIMIT = 60;
 const TEXT_LIMIT = 120;
 
@@ -62,7 +62,7 @@ export const STARTS: Record<StartKey, ReportDesign> = Object.freeze({
     return makeStart(ORDER);
   },
   get sheets() {
-    return makeStart(["equipment", "units", "issues"], { units: "selected" });
+    return makeStart(["sheets", "issues"], { units: "selected" });
   },
   get own() {
     return makeStart(ORDER);
@@ -167,7 +167,7 @@ function cleanTemplates(value: unknown): SavedTemplate[] {
     if (names.has(lower)) continue;
     ids.add(item.id);
     names.add(lower);
-    result.push({ id: item.id, name, design: cleanDesign(item.design) });
+    result.push({ id: item.id, name, design: templateDesign(item.design) });
   }
   return result;
 }
@@ -200,14 +200,18 @@ const listeners = new Set<() => void>();
 
 const notify = () => listeners.forEach((l) => l());
 
-function commit(next: TemplateStore) {
-  store = next;
+function commit(next: TemplateStore, requireStorage = false): TemplateError | undefined {
   try {
     window.localStorage.setItem(TEMPLATES_KEY, JSON.stringify(next));
   } catch {
-    // storage blocked or full: the choice lasts for this visit
+    if (requireStorage) return "storage";
   }
+  store = next;
   notify();
+}
+
+function templateDesign(design: unknown): ReportDesign {
+  return { ...cleanDesign(design), author: "", project: "" };
 }
 
 function onStorage(event: StorageEvent) {
@@ -245,32 +249,30 @@ function nextId(): string {
 
 export function saveTemplate(name: string, design: ReportDesign): TemplateError | undefined {
   const trimmed = cleanName(name);
-  if (!trimmed) return "name";
-  if (store.templates.length >= TEMPLATE_LIMIT) return "full";
+  if (!trimmed) return "invalid_name";
+  if (store.templates.length >= TEMPLATE_LIMIT) return "limit_reached";
   const lower = trimmed.toLowerCase();
   if (store.templates.some((t) => t.name.toLowerCase() === lower)) return "exists";
-  commit({ ...store, templates: [...store.templates, { id: nextId(), name: trimmed, design: cleanDesign(design) }] });
-  return undefined;
+  return commit({ ...store, templates: [...store.templates, { id: nextId(), name: trimmed, design: templateDesign(design) }] }, true);
 }
 
 export function renameTemplate(id: string, name: string): TemplateError | undefined {
   const index = store.templates.findIndex((t) => t.id === id);
   if (index < 0) return undefined;
   const trimmed = cleanName(name);
-  if (!trimmed) return "name";
+  if (!trimmed) return "invalid_name";
   const lower = trimmed.toLowerCase();
   if (store.templates.some((t) => t.id !== id && t.name.toLowerCase() === lower)) return "exists";
   if (store.templates[index].name === trimmed) return undefined;
   const templates = store.templates.slice();
   templates[index] = { ...templates[index], name: trimmed };
-  commit({ ...store, templates });
-  return undefined;
+  return commit({ ...store, templates }, true);
 }
 
-export function deleteTemplate(id: string): void {
+export function deleteTemplate(id: string): TemplateError | undefined {
   const templates = store.templates.filter((t) => t.id !== id);
   if (templates.length === store.templates.length) return;
-  commit({ ...store, templates });
+  return commit({ ...store, templates }, true);
 }
 
 export function setCurrent(design: ReportDesign): void {

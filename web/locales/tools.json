@@ -5358,5 +5358,115 @@
       "Stored on this device only · {{per}} entries per document, {{total}} overall, {{size}} MiB. Oldest unpinned entries go first. Pinned entries stay until you unpin or delete them.",
       "Yalnızca bu cihazda saklanır · Belge başına {{per}}, toplam {{total}} kayıt, {{size}} MiB. Önce en eski sabitlenmemiş kayıtlar silinir. Sabitlenenler, sabitleme kaldırılana veya silinene kadar kalır."
     ]
+  },
+  "report_publish": {
+    "start": [
+      "Start set",
+      "Başlangıç düzeni"
+    ],
+    "summary": [
+      "Short summary",
+      "Kısa özet"
+    ],
+    "full": [
+      "Full technical report",
+      "Tam teknik rapor"
+    ],
+    "own": [
+      "Custom report",
+      "Özel rapor"
+    ],
+    "reset": [
+      "Reset",
+      "Sıfırla"
+    ],
+    "a4": [
+      "A4 page",
+      "A4 sayfa"
+    ],
+    "portrait": [
+      "Portrait",
+      "Dikey"
+    ],
+    "landscape": [
+      "Landscape",
+      "Yatay"
+    ],
+    "margins": [
+      "Page margins",
+      "Sayfa kenar boşlukları"
+    ],
+    "normal": [
+      "Normal",
+      "Normal"
+    ],
+    "narrow": [
+      "Narrow",
+      "Dar"
+    ],
+    "all": [
+      "All",
+      "Tümü"
+    ],
+    "selected": [
+      "Selected only",
+      "Yalnızca seçilenler"
+    ],
+    "project": [
+      "Project name",
+      "Proje adı"
+    ],
+    "author": [
+      "Author",
+      "Yazar"
+    ],
+    "templates": [
+      "Report templates",
+      "Rapor şablonları"
+    ],
+    "limit": [
+      "Saved in this browser. Up to {{limit}} templates.",
+      "Bu tarayıcıda saklanır. En çok {{limit}} şablon."
+    ],
+    "name": [
+      "Template name",
+      "Şablon adı"
+    ],
+    "invalid_name": [
+      "Enter a name of up to 60 characters.",
+      "En fazla 60 karakterlik bir ad girin."
+    ],
+    "limit_reached": [
+      "The {{limit}}-template limit has been reached.",
+      "{{limit}} şablon sınırına ulaşıldı."
+    ],
+    "exists": [
+      "A template already has this name.",
+      "Bu adı taşıyan bir şablon var."
+    ],
+    "storage": [
+      "The template change could not be saved in this browser.",
+      "Şablon değişikliği bu tarayıcıya kaydedilemedi."
+    ],
+    "scope": [
+      "Run scope",
+      "Çözüm kapsamı"
+    ],
+    "unavailable": [
+      "No data for this section in the selected scope.",
+      "Seçilen kapsamda bu bölüm için veri yok."
+    ],
+    "refresh": [
+      "Refresh preview",
+      "Önizlemeyi yenile"
+    ],
+    "stale": [
+      "The report source or selection changed. Refresh the preview to publish.",
+      "Rapor kaynağı veya seçimi değişti. Yayımlamak için önizlemeyi yenileyin."
+    ],
+    "print": [
+      "Print",
+      "Yazdır"
+    ]
   }
 }

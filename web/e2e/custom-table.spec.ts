@@ -107,7 +107,7 @@ test("creates an XY chart from the rigorous column's engine profile", async ({ p
   await chart.getByRole("button", { name: "Pin this run", exact: true }).click();
   await expect(chart.getByText(/Pinned chart/)).toBeVisible();
   await chart.getByRole("button", { name: "Add to report", exact: true }).click();
-  await expect(chart.getByText(/report does not display this chart yet/)).toBeVisible();
+  await expect(chart.getByRole("button", { name: "Remove from report selection", exact: true })).toBeVisible();
   const svgDownload = page.waitForEvent("download");
   await chart.getByRole("button", { name: "SVG", exact: true }).click();
   const svg = await readFile(await (await svgDownload).path(), "utf8");
@@ -132,6 +132,32 @@ test("creates an XY chart from the rigorous column's engine profile", async ({ p
   await chart.getByRole("button", { name: "Delete", exact: true }).click();
   await chart.getByRole("combobox", { name: "Saved charts" }).selectOption({ label: "Column composition" });
   await expect(chart.getByText(/Pinned chart/)).toBeVisible();
+  await chart.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("tab", { name: "Reports", exact: true }).click();
+  await page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Engineering design report", exact: true }).click();
+  const report = page.getByRole("region", { name: "Preview" });
+  await report.getByRole("button", { name: "Preview", exact: true }).click();
+  const frame = report.locator("iframe");
+  await expect(frame.contentFrame().getByRole("heading", { name: "Column composition" })).toBeVisible();
+  const word = report.getByRole("button", { name: "Report (Word)", exact: true });
+  const wordDownload = page.waitForEvent("download");
+  await word.click();
+  expect((await wordDownload).suggestedFilename()).toMatch(/-design-report\.docx$/);
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    const printable = await page.context().newPage();
+    await printable.setContent((await frame.getAttribute("srcdoc"))!);
+    const pdf = await printable.pdf({ preferCSSPageSize: true });
+    expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length).toBeGreaterThan(1);
+    await printable.close();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const reportBottom = (await frame.boundingBox())!.y;
+  const listBottom = (await page.getByRole("group", { name: "Parts of the report" }).boundingBox())!;
+  expect(reportBottom).toBeGreaterThan(listBottom.y + listBottom.height);
+  await page.getByRole("combobox", { name: "A4 page" }).selectOption("landscape");
+  await expect(word).toBeDisabled();
+  await expect(report.getByText(/Refresh the preview to publish/)).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
   await expect.poll(() => page.evaluate(() => localStorage.getItem("opd.documents.v1"))).toContain("Column composition");
   await page.reload();
   await page.getByRole("tab", { name: "Plots", exact: true }).click();

@@ -194,7 +194,15 @@ test("previews a single heater and blocks full reports until a full rerun", asyn
   await expect(page.getByText(/Recalculated H-1 and S3 only/).first()).toBeVisible();
   await page.getByRole("tab", { name: "Home", exact: true }).click();
   await expect(page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Report", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("tab", { name: "Reports", exact: true }).click();
+  await page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Short summary", exact: true }).click();
+  const report = page.getByRole("region", { name: "Preview" });
+  await report.getByRole("button", { name: "Preview", exact: true }).click();
+  const printed = report.locator("iframe").contentFrame();
+  await expect(printed.getByText(/Selected scope.*H-1/)).toBeVisible();
+  await expect(printed.getByText("Run all for a plant balance.")).toBeVisible();
   await run(page);
+  await expect(report.getByRole("button", { name: "Report (Word)" })).toBeDisabled();
   expect(errors).toEqual([]);
 });
 

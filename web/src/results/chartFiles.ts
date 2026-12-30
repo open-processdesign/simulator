@@ -131,8 +131,9 @@ export function chartSvg(svg: SVGSVGElement, labels: ChartLabels, legend: Line[]
     const color = colors[attr.value.slice(4, -1)];
     if (color) element.setAttribute(attr.name, color);
   }
-  return { width, height: bottom,
-    blob: new Blob([new XMLSerializer().serializeToString(out)], { type: "image/svg+xml;charset=utf-8" }) };
+  const svgText = new XMLSerializer().serializeToString(out);
+  return { width, height: bottom, svgText,
+    blob: new Blob([svgText], { type: "image/svg+xml;charset=utf-8" }) };
 }
 
 export function pngAt2x({ width, height, blob }: ReturnType<typeof chartSvg>): Promise<Blob> {

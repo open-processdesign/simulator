@@ -123,7 +123,7 @@ it("rejects log zero, keeps a distinct right axis, and separates a pin from the 
   await user.click(dialog.getByRole("button", { name: "Live chart" }));
   expect(dialog.getByRole("slider")).toHaveAttribute("aria-valuetext", expect.stringContaining("60"));
   await user.click(dialog.getByRole("button", { name: "Add to report" }));
-  expect(dialog.getByText(/report does not display this chart yet/)).toBeVisible();
+  expect(dialog.getByRole("button", { name: "Remove from report selection" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Remove column" }));
   expect(dialog.getByRole("status")).toHaveTextContent("Source unavailable (T-1). Choose a new source.");
   expect(dialog.queryByRole("img")).toBeNull();

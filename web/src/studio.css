@@ -112,6 +112,8 @@
 }
 .quick-find { margin: 12dvh auto auto; width: min(500px,94vw); color: var(--opd-text); background: var(--opd-surface); border: 1px solid var(--opd-border); border-radius: 12px; box-shadow: var(--opd-shadow); font-size: 14px; }
 .quick-find::backdrop, .drawer-mask { background: color-mix(in srgb,var(--opd-chrome) 36%,transparent); }
+.xy-chart-dialog { margin: auto; width: min(760px, 94vw); max-height: 92dvh; overflow: auto; padding: 1rem; border: 1px solid var(--opd-border); border-radius: 12px; color: var(--opd-text); background: var(--opd-surface); box-shadow: var(--opd-shadow); }
+.xy-chart-dialog::backdrop { background: color-mix(in srgb,var(--opd-chrome) 36%,transparent); }
 .studio .react-flow__minimap { width: min(160px,32%) !important; height: 94px !important; border-radius: 8px; overflow: hidden; border: 1px solid var(--opd-border-strong); bottom: 12px; }
 .studio .react-flow__controls { border-radius: 7px; overflow: hidden; border: 1px solid var(--opd-border); }
 .studio .react-flow__controls button { width: 31px; height: 31px; }

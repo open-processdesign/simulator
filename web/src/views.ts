@@ -27,6 +27,7 @@ export const [PidPanel, loadPidPanel] = onDemand(() => import("@/pid/PidPanel").
 export const [SharePanel, loadSharePanel] = onDemand(() => import("@/components/SharePanel").then((m) => m.SharePanel));
 export const [ContextMenu, loadContextMenu] = onDemand(() => import("@/flowsheet/ContextMenu").then((m) => m.ContextMenu));
 export const [MoreSheet, loadMoreSheet] = onDemand(() => import("@/components/MoreSheet").then((m) => m.MoreSheet));
+export const [ChartEditor] = onDemand(() => import("@/results/ChartEditor").then((m) => m.ChartEditor));
 
 /** Fetches them ahead, so that opening one does not wait. A failure shows when the view is opened. */
 export const loadViews = () => Promise.allSettled([loadSettingsWindow(), results(), analysis()]);

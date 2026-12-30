@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Some values use different units.": "Sommige waarden hebben verschillende eenheden.",
+  "Choose a table, profile or sensitivity result.": "Kies een tabel, profiel of gevoeligheidsresultaat.",
+  "Choose X and at least one Y quantity.": "Kies X en minimaal één Y-grootheid.",
+  "Incompatible Y quantities: {{first}} and {{second}}.": "Onverenigbare Y-grootheden: {{first}} en {{second}}.",
+  "No XY points in the selection.": "Geen XY-punten in de selectie.",
+  "Preview": "Voorbeeld",
   "Run the full flowsheet to export.": "Voer het hele stroomschema uit om te exporteren.",
   "Results or export settings changed. Export again.": "Resultaten of instellingen zijn gewijzigd. Exporteer opnieuw.",
   "Excel export failed.": "Exporteren naar Excel mislukt.",

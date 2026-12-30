@@ -22,22 +22,24 @@ export interface TableView {
 
 export type TableField = {
   key: string; label: string; unit: string; kind: Kind;
+  /** Original units for adapter fields without a registered conversion. */
+  nativeUnit?: (id: string) => string | undefined;
   value: (id: string) => number | undefined;
 };
 
 export function fieldsFor(doc: Flowsheet, results: RunResults, view: TableView, t: TFunction) {
   const fields: TableField[] = [];
-  const add = (key: string, label: string, quantity: string, read: TableField["value"]) => {
+  const add = (key: string, label: string, quantity: string, read: TableField["value"], nativeUnit?: TableField["nativeUnit"]) => {
     const kind = KIND_NAMES.includes(quantity as Kind) ? quantity as Kind : kindOf(quantity);
     const { unit, toDisplay } = conversion(kind, view.set);
-    fields.push({ key, label, unit, kind, value: id => {
+    fields.push({ key, label, unit, kind, nativeUnit: kind === "fraction" ? nativeUnit : undefined, value: id => {
       const n = read(id);
       return n === undefined || !Number.isFinite(n) ? undefined : toDisplay(n);
     } });
   };
   if (view.source === "units") {
     for (const key of new Set(Object.values(results.units).flatMap(Object.keys))) {
-      add(key, resultName(t, key), key, id => results.units[id]?.[key]?.value);
+      add(key, resultName(t, key), key, id => results.units[id]?.[key]?.value, id => results.units[id]?.[key]?.unit);
     }
     return fields;
   }
@@ -105,10 +107,10 @@ export function tableSelection(doc: Flowsheet, source: RunResults | null, identi
     if (x === undefined || y === undefined) return Number(x === undefined) - Number(y === undefined);
     return direction * (x - y);
   });
-  const reason = !records.length || !fields.length ? "empty" : fields.length !== view.fields.length ? "missing"
-    : records.find(r => r.reason)?.reason ?? (fromSelected && fromFull ? "mixed"
-      : records.some(r => r.values.some(n => n === undefined || !Number.isFinite(n))) ? "missing" : null);
-  return { records, fields, reason, view, identity, runId: scope !== "full" && !fromSelected ? scope.runId ?? identity.id : identity.id };
+  const sourceReason = !records.length || !fields.length ? "empty" : fields.length !== view.fields.length ? "missing"
+    : records.find(r => r.reason)?.reason ?? (fromSelected && fromFull ? "mixed" : null);
+  const reason = sourceReason ?? (records.some(r => r.values.some(n => n === undefined || !Number.isFinite(n))) ? "missing" : null);
+  return { records, fields, sourceReason, reason, view, identity, runId: scope !== "full" && !fromSelected ? scope.runId ?? identity.id : identity.id };
 }
 
 export type ResultSelection = ReturnType<typeof tableSelection>;

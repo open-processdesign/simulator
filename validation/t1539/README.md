@@ -42,11 +42,30 @@ stabilizer have no capital cost, and the ideal stabilizer has no duty, so
 D772 leaves both whole-plant verdicts undecided. The hydraulics report a
 `tray_hole_pitch` warning for the second direct column.
 
-The purge trial after heat recovery failed in both orders with
-`recycle_not_converged` on `Reactor-out`. Designs with rigorous columns
-are therefore solved, sized and priced, but **not optimised**. The purge
-search only worked on the earlier shortcut designs. There, five trials per
-order between 0.130 and 0.146 all cost more than the starting value of 0.15.
+The table holds both designs at the starting purge of 0.15, before the purge search.
+
+## Purge search with rigorous columns
+
+Run of 30 December 2026 with `--seconds 590 --solves 90`, finished after
+424 seconds and 49 solves on a Linux machine. Partial annual cost after heat recovery:
+
+| Purge fraction | Benzene first (direct), USD/year | Biphenyl first (indirect), USD/year |
+| ---: | ---: | ---: |
+| 0.15 (start) | 860,020 | 1,073,796 |
+| 0.16 | 852,348 | 1,065,539 |
+| 0.17 (upper limit) | 845,808 | 1,058,463 |
+
+All four trials met capacity, purity, balances and the 10 K approach. The cost
+still falls at the limit of 0.17 that D992 sets, so this is the best point of the
+range and not an optimum. It says little about the plant: no feed price is part of
+the objective, and a larger purge loses more hydrogen. The gain (USD 14,212 and
+15,333/year) is far below the screening uncertainty of about 10 % of the cost.
+
+Earlier the trial ended with `recycle_not_converged` on `Reactor-out`. With the heat
+exchanger in place both the reactor outlet and the gas return are torn. Only the gas
+return got a new estimate after the purge changed, so the two swapped their errors in
+every pass, which shrank by about 15 % per two passes: 12 passes were far too few, and a
+pass takes seconds because of the columns. D1006 describes the search that replaced it.
 
 ## Column settings and solver observations
 
@@ -126,10 +145,11 @@ and a common capital basis for a matched comparison remain open.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Default, 100 s | 4 | 2 | 2 | 1 | 1 | 1 | 11 | 106 | Time budget. Direct design sized, indirect stays a shortcut design |
 | Long, 590 s | 4 | 2 | 7 | 2 | 2 | 2 | 19 | 407 | Finished. Both designs sized |
+| Long, 590 s and 90 solves, D1006 | 4 | 2 | 7 | 2 | 32 | 2 | 49 | 424 | Finished. Both designs sized and searched |
 | One solve | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0.4 | Stopped before the capacity correction |
 | Stop callback | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0.4 | Direct sharp-cut project kept at 7.8500 mol/s |
 
-In the long run the two loops with rigorous columns took 164 s and the two
+In the first long run the two loops with rigorous columns took 164 s and the two
 failed purge trials 202 s of the 407 s. An active recycle pass can finish
 after the time limit. The replay checks that the returned projects and
 trial documents load as OPD. `--output` writes each candidate as a project

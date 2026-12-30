@@ -4204,3 +4204,8 @@ A fold at every calculation step shows the range of use with its source, what el
   translation yet and stay English.
 - Next / blockers - Printing from Safari and Firefox was not tried. The
   end-to-end dense workflow timing and memory comparison remains T1574.
+
+## 2026-12-31 · T1539 · Claude (Duet)
+- Took over ChatGPT's open rows and files (D1006). The purge search now works on designs with rigorous columns: both orders were tried at 0.15, 0.16 and 0.17, all trials met the limits of D992, and the partial annual cost fell from 860,020 to 845,808 USD (direct) and from 1,073,796 to 1,058,463 USD (indirect). The long replay finished in 424 s with 49 solves. Tests cover the start values and the steps of the search.
+- The best point lies on the upper limit, no feed price is in the objective, and the results stay not validated.
+- Next / blockers: capital of reactor, separator and stabilizer, and a form in the app, are still open in T1539. Next in line is the rest of T1554.

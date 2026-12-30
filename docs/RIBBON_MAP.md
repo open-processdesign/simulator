@@ -253,3 +253,13 @@ At the initial inventory, no existing test covered a V case in full. **9 have pa
 | V11 | Partial. `analysis/revisions.test.tsx` covers same-name documents, switching, reload and old revision records. `state/RunProvider.test.tsx` checks scoped response persistence. The updated `web/e2e/simulation.spec.ts` compares two real runs after an edit and reload. Maintainer execution and the two-document layout replay are pending. | T1573/T1574 |
 | V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets; `report/report.test.ts` checks wide tables. Measure dense results, plots and reports as one workflow. | T1574 |
 | V13 | None. Earlier first-use feedback (T1333) did not cover this task sequence. Independent trial stays pending until observed. | T1574 |
+
+## T1554 equipment specification handoff
+
+D1067 adds specifications to the existing reference-engine solve and
+selected-run pathways. The existing Run and Run selected commands serve
+the new inputs. Add the choices to the existing heater/cooler, splitter
+and pump windows with the engine keys in D1067. Remaining web work includes
+quantity kinds for temperature differences, outlet rates, pressure ratio
+and shaft power, plus localized result and trace labels. Browser workflow
+coverage follows that wiring.

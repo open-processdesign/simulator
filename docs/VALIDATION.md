@@ -2058,3 +2058,15 @@ every heater and outlet quantity with a full solve at the same inputs
 within 1 W). Record calls to the unit solver. A stale pump outlet and the
 heater in the HDA recycle must stop before any call. No independent
 published comparison, so this is not validated.
+
+## Equipment outlet specifications (T1554)
+
+The engine mode and balance checks are in [test_unit_specs.py](../engine/tests/test_unit_specs.py)
+with limits recorded before the comparisons in [D1067](../DECISIONS.md#d1067---equipment-outlet-specifications-t1554).
+At 700 kPa the zero-subcooling R-134a outlet gave 299.661 K with PRSV.
+The Purdue ME 200 reference transcribed in [T1531](../validation/T1531.md)
+gives 299.860 K with CoolProp. The 0.199 K difference passes the 1.005 K
+limit for this single state. The legacy DWSIM mixer/pump/splitter OPD
+document retains its flow and power checks. Independent comparisons for
+nonzero offsets, the two new splitter rate bases and the two pump
+specifications remain open. These modes are not validated.

@@ -4122,3 +4122,30 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - Historical XLSX needs a selection exporter that accepts a
   historical source. Opening an OPD file separately creates a new browser
   document ID, while reloading a saved browser tab retains its ID.
+
+## 2026-12-30 - T1554, equipment specifications - ChatGPT
+
+- G1 is open. Engine comparisons and source checks use the limits in D1067.
+- Heater/cooler accepts subcooling, superheat or signed temperature change.
+  Splitter accepts outlet molar or mass flow with one outlet taking the rest.
+  Pump accepts pressure ratio or shaft power. Results and traces identify the mode.
+- The final specification suite passed all 26 tests. The affected engine
+  regression runs had 125 and 59 passes. Coverage includes
+  temperature and duty equivalence, pure and mixed fluids, refusals, two
+  recycle starting conditions, selected execution and the legacy DWSIM file.
+  The recycle with a 20 mol/s fixed branch closed at 120 mol/s splitter
+  inlet and 100 mol/s product. A pump ratio of 4 gave 405.3 kPa and
+  4.270 kW on the benzene/toluene fixture with 70% efficiency.
+- Purdue R-134a at 700 kPa gave 299.661 K with PRSV versus 299.860 K in the
+  source, within the 1.005 K limit. The scope and remaining evidence gaps
+  are in VALIDATION.md. The new modes stay not validated.
+- TypeScript, the web build and size budgets passed. Gzip sizes were
+  414.3/420 kB startup JS/CSS, 143.0/150 kB startup texts and 68.3/80 kB
+  Analysis texts. The offline build packaged engine sources.
+- Full Vitest run with two workers and a worktree temp directory had
+  1,199 passes, one skip and only the 14 known failures in rateUnit.test.ts
+  and guides.test.ts.
+- Next / blockers - Duet-owned equipment windows need choice bindings,
+  localized labels, unit kinds and browser coverage. Published comparisons
+  for the remaining modes, carried-solids rate splitting, pump on/off and
+  NPSH, SCDS items and the remaining equipment audit are open.

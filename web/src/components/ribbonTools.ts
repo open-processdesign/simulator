@@ -33,7 +33,7 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const { actions } = useCanvas();
   const { doc } = useFlowsheet();
   const { selection } = useSelection();
-  const { run, snapshot, lastSuccess, previewUnit, checkInputs, cancel } = useRun();
+  const { run, snapshot, lastSuccess, checkInputs, cancel } = useRun();
   const { status } = useEngine();
   const ready = status.state === "ready";
   const busy = run.state === "running";
@@ -71,9 +71,10 @@ export function useRibbonTools(step: Step, compact: boolean) {
     tool(FileType, output(commands.word), { label: "Word" }),
     tool(ClipboardList, output(commands.datasheets)),
   ]);
-  const plan = object?.kind === "unit" ? previewUnit(object.id) : target.length ? "scope.heater" : "studio.pick";
+  const selectedUnit = object?.kind === "unit" && doc.units.find(unit => unit.id === object.id);
+  const canSelect = selectedUnit && selectedUnit.type !== "feed" && selectedUnit.type !== "product";
   const selected = tool(StepForward, commandButton(commands.selected, {
-    ready, busy, reason: typeof plan === "string" ? plan : undefined,
+    ready, busy, reason: canSelect ? undefined : "scope.selection",
     action: () => window.dispatchEvent(new CustomEvent(PREVIEW_UNIT, { detail: object?.id })),
   }, undefined));
   const home = page("home", "ribbon.home", [

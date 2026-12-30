@@ -46,6 +46,7 @@ def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str
         "engine_version": result.engine_version,
         "document": result.document,
         "issues": [_issue_dict(i) for i in result.issues],
+        **({"inlet_details": result.inlet_details} if result.inlet_details else {}),
         **({"traces": result.traces} if result.traces else {}),  # steps that are not saved (T1408, T1409)
     }
 
@@ -1434,11 +1435,16 @@ def azeotrope_split(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
 
 def selected_json(doc_json: str, scope_json: str) -> str:
     """Execute one supported unit. Never fall back to a plant solve."""
-    from .adapters.selected import heater
+    from .adapters.reference import ReferenceAdapter
 
     scope = json.loads(scope_json)
-    result, executed = heater(json.loads(doc_json), scope["unit"], scope["prior"])
+    unit_ids = scope["unit_ids"]
+    result = ReferenceAdapter().simulate_scope(
+        json.loads(doc_json), unit_ids, scope.get("prior"), scope.get("inlet_details"),
+        preview=scope.get("preview", False),
+    )
     return json.dumps({"converged": result.converged, "engine": result.engine,
                        "engine_version": result.engine_version, "document": result.document,
                        "issues": [_issue_dict(i) for i in result.issues],
-                       "traces": result.traces, "executed": executed}, allow_nan=False)
+                       "traces": result.traces, "executed": result.executed},
+                      allow_nan=False)

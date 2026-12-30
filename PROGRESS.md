@@ -3892,3 +3892,46 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - T1566 can use the unrounded table selection. Saved
   layouts are local to the browser and processes with the same name and
   component IDs share a layout. Two-phase splits need adapter data.
+
+## 2026-12-30 - T1575, selected execution for standalone units - ChatGPT
+
+- Replaced the heater-only executor with the reference adapter's ordinary
+  fluid/slurry and Pitzer unit steps. The selected preview checks every
+  boundary with the engine before allowing execution. Direct feeds use
+  current inputs. A computed inlet takes its state from the last full run
+  only when its upstream inputs still match. Refusals name the inlet and
+  source, recycle, controller, design specification, formula, optimisation,
+  or inseparable energy link. Feeds and products have no selected solve.
+- Kept one overlay, including multiple outlets and local property methods.
+  Ignored late replies and kept the full-plant balance/report gate and the
+  selected table's single-source rule. Updated the command preview and
+  translations in all 15 languages.
+- D1060 comparison at identical inputs. Maximum errors were 0 K and zero
+  relative in each row. Outlet flows are rounded here for readability.
+
+| Unit | Example | Outlet flows (mol/s) |
+| --- | --- | --- |
+| Pump P-1 | Benzene-toluene column | 100 |
+| Heater H-1 | Benzene-toluene column | 100 |
+| Shortcut column T-1 | Benzene-toluene column | 40.400, 59.600 |
+| Valve V-1 | DME unit 200 | 93.028 |
+| Conversion reactor R-101 | DME unit 200 | 93.028 |
+| Flash F-101 | Flash drum | 40.334, 59.666 |
+| Two-stream exchanger E-101 | Toluene shell-and-tube cooler | 100, 700 |
+| Mixer M-1 | Two-feed butanol-water decanter fixture | 200 |
+| Decanter D-1 | Two-feed butanol-water decanter fixture | 165.193, 34.807 |
+| Splitter SP-1 | HDA example with the recycle cut | 9.885, 39.541 |
+| Pitzer splitter SP-1 | Salt works example with the recycle cut | 26.661, 2.962 |
+
+- V02 executed only the heater after changing its duty. The outlet was
+  314.883600 K at 150 kPa and 100 mol/s, with 200 kW duty. The independent
+  zero-flow fixture passed through a splitter and mixer. All four full
+  example results matched the pre-change captures exactly except for
+  timestamps. Equipment validation status is unchanged.
+- Passed all 104 affected engine tests, TypeScript and the production build.
+  Web tests finished with 1,163 passes and the 14 known guide and rate-unit
+  failures. Gzip budgets passed at 408/420 kB startup and 178.4/180 kB texts.
+  The offline build used engine sources after the compiled pack fetch failed.
+- Next / blockers - The maintainer runs the browser suite, including the new
+  shortcut-column preview and report-gate check. Directional and group
+  runs remain with T1568.

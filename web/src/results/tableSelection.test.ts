@@ -38,7 +38,7 @@ it("restores order, conversion, basis and precision for exactly the visible head
 
 it("refuses unavailable phase, stale, missing and mixed sources", () => {
   const partial = { ...results, streams: { S1: results.streams.S1 } };
-  const scoped = { ...run, scope: { unit: "H", inlet: "S1", outlet: "S2", runId: 1 } };
+  const scoped = { ...run, scope: { unit: "H", inlets: ["S1"], outlets: ["S2", "S3"], runId: 1 } };
   const cases = [build({ ...view, phase: "liquid" }), build(view, partial), build({ ...view, fields: ["pressure"] }),
     build(view, results, scoped), build(view, null)];
   expect(cases.map(t => t.reason)).toEqual(["phaseMissing", "stale", "missing", "mixed", "stale"]);

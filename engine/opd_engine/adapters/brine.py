@@ -670,7 +670,7 @@ def _notes(th: Salts, states: dict[str, Any]) -> list[Issue]:
     return issues
 
 
-def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]]:
+def calculate(fs: Any, ins: Any, outs: Any, inlet_details: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[Issue]]:
     """Unit after unit; loops by repeated passes (Wegstein). No results if an error is among the issues."""
     from .reference import _empty
 
@@ -729,6 +729,13 @@ def calculate(fs: Any, ins: Any, outs: Any) -> tuple[dict[str, Any], list[Issue]
                 return {}, [Issue(Severity.ERROR, "recycle_not_converged", "issues.recycle_not_converged", Target("stream", block.tears[0]),
                                   {"target": block.tears[0], "streams": block.tears, "iterations": _PASSES, "residual": float(f"{residual:.3g}")})]
         uid = None
+        if inlet_details is not None:
+            for sid, state in states.items():
+                if state.F > 0:
+                    inlet_details[sid] = {
+                        "molar_enthalpy": q(state.H, "J/mol"),
+                        "gas": {th.ids[k]: n for k, n in th.gas(state).items()},
+                    }
         balance = _balance(fs, th, states, units)
         return {"converged": True, "engine": "reference", "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "balance": balance, "units": {k: v for k, v in units.items() if v},
                 "streams": {sid: th.properties(state) for sid, state in states.items()}}, issues + _notes(th, states) + balance_issues(balance)

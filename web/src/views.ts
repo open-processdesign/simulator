@@ -17,6 +17,7 @@ function onDemand<P extends object>(importView: () => Promise<ComponentType<P>>)
 
 /** Views that a visit does not start with; their code comes when they open or when the browser has time (T1023). */
 export const AnalysisPage = lazy(() => analysis().then((m) => ({ default: m.AnalysisPage })));
+export const SelectedRun = lazy(() => import("@/components/SelectedRun").then((m) => ({ default: m.SelectedRun })));
 export const ResultsPage = lazy(() => results().then((m) => ({ default: m.ResultsPage })));
 export const ThermoPage = lazy(() => import("@/pages/ThermoPage").then((m) => ({ default: m.ThermoPage })));
 

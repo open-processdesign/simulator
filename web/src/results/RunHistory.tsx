@@ -10,7 +10,8 @@ export function RunHistory() {
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "medium" }).format(new Date(timestamp));
   const scope = lastSuccess.identity.scope;
   if (scope !== "full") return <p role="status" className="px-3 py-2 text-sm text-warn-text">
-    {t("scope.history", { ...scope, date })}
+    {t("scope.history", { unit: scope.unit, outlet: scope.outlets.join(", "), date })}
+    {scope.runId !== undefined && <> {t("scope.previous", { runId: scope.runId })}</>}
   </p>;
   return <p className="px-3 py-2 text-sm text-warn-text">
     {runStatus === "partial" && <>{t("run_identity.partial")} · </>}

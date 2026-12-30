@@ -130,3 +130,22 @@ test("previews a single heater and blocks full reports until a full rerun", asyn
   await run(page);
   expect(errors).toEqual([]);
 });
+
+
+test("previews and runs a shortcut column with both outlets", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Benzene–toluene shortcut column");
+  await run(page);
+  await page.goto("./#/flowsheet");
+  await page.locator('.react-flow__node[data-id="T-1"]').click();
+  await page.getByRole("tab", { name: "Simulation", exact: true }).click();
+  await page.getByRole("button", { name: "Run selected", exact: true }).click();
+  const preview = page.getByRole("dialog", { name: "Run selected" });
+  await expect(preview).toContainText(/S3.*T-1.*S4, S5/);
+  await preview.getByRole("button", { name: "Run selected" }).click();
+  await expect(page.getByText(/Recalculated T-1 and S4, S5 only/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "Home", exact: true }).click();
+  await expect(page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Report", exact: true })).toHaveAttribute("aria-disabled", "true");
+  expect(errors).toEqual([]);
+});

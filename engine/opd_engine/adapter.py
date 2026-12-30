@@ -52,6 +52,9 @@ class SimulationResult:
     # Calculation steps that are not saved with the flowsheet: the properties of the streams (T1409) or, in a run without results,
     # what the solvers did (T1408).
     traces: dict[str, Any] = field(default_factory=dict)
+    # State omitted from display results, kept only for a subsequent selected run.
+    inlet_details: dict[str, Any] = field(default_factory=dict)
+    executed: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -3963,3 +3963,14 @@ with reasons. Use 18 mm normal or 12 mm narrow margins. Across sheets repeat
 the identifier and unit columns when present. A stream slice fits four streams
 in portrait and seven in landscape. Repeated table headings and page numbers
 use each format's native pagination.
+
+## D1006 — ChatGPT's open work and files pass to Claude Duet; purge search with columns (T1539)
+
+The maintainer decided on 30 December 2026 that ChatGPT's remaining rows belong to Claude Duet: T1554 (rest), T1574, T1514, T1515, T1519, T1510, T1511, T1512 and T1539. With them pass all files that `WORK_SPLIT.md` gave to ChatGPT. T1377, T1509, T1513, T1516, T1518 and T1525–T1532 wait for a published source and are not started.
+
+For T1539 the purge search of a design with MESH columns changes. It replaces the two rules of D992 on this search ("purge before heat integration" and the cap of one trial):
+
+- **Order.** The search starts when every order has its columns and its first heat recovery, so that a short budget still sizes both designs.
+- **Trial.** Change the purge in the design *without* heat recovery, where the reactor outlet is not torn. Hold the liquid that the columns return, converge the gas loop alone (under a second), send one pass through the columns, and go on from the liquid they give (Aitken's extrapolation), at most six times. Then solve the whole flowsheet with the usual tolerance of 1e-7 and all checks of D992, and rebuild the heat recovery for these streams. The held loop gives start values only; no result comes from it.
+- **Points.** Steps of 0.01 from the present purge while the cost falls, else the other way, inside the limits 0.13–0.17 of D992, then once the lowest point of the parabola through three points. The report says when the best point lies on a limit.
+- The remaining solves are shared equally between the orders. Every solve counts, those of the start values too.

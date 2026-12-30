@@ -119,3 +119,55 @@ def test_column_seed_uses_first_qualifying_reflux_and_separate_projects():
     assert study._unit(coupled, "LiquidCut1")["specs"]["reflux_ratio"]["value"] == 1.10
     assert study._unit(coupled, "LiquidCut1")["specs"]["number_of_stages"]["value"] == 24
     assert all(t["solves"] == 1 for t in candidate["trials"])
+
+
+def test_coupled_start_after_a_purge_change_closes_the_whole_loop():
+    # Sharp cuts stand in for the columns here: the start values must be the solution, whatever makes the split.
+    candidate = REPLAY["run"](max_solves=2)["candidates"][0]
+    doc = candidate["document"]
+    purge = study._unit(doc, "Bleed")["specs"]["split_out1"]
+    assert purge["value"] == 0.15
+    purge["value"] = 0.16
+    budget = study._Budget(study._Request(brief=BRIEF), None)
+    start = study._couple(doc, budget, 40)
+    assert budget.count <= 2 * study._COUPLING_PASSES
+    passes = []
+    adapter = study.ReferenceAdapter(max_iterations=3, tolerance=1e-7)
+    adapter.recorder = lambda *_: passes.append(1)
+    solved = adapter.simulate(start)
+    assert solved.converged and len(passes) <= 3
+    plain = study.ReferenceAdapter(tolerance=1e-9).simulate(study._warm(doc))
+    for sid, state in plain.document["results"]["streams"].items():
+        assert solved.document["results"]["streams"][sid]["molar_flow"]["value"] == pytest.approx(
+            state["molar_flow"]["value"], rel=1e-5, abs=1e-5)
+
+
+@pytest.mark.parametrize("cost, points, best", [
+    (lambda p: 5.0 - p, [0.15, 0.16, 0.17], 0.17),
+    (lambda p: (p - 0.157) ** 2, [0.15, 0.16, 0.17, 0.157], 0.157),
+    (lambda p: (p - 0.1384) ** 2, [0.15, 0.16, 0.14, 0.13, 0.1384], 0.1384),
+    (lambda p: None if p == 0.16 else p, [0.15, 0.16, 0.14, 0.13], 0.13),
+])
+def test_purge_search_with_columns_steps_downhill(monkeypatch, cost, points, best):
+    doc = {"units": [{"id": "Bleed", "specs": {"split_out1": {"value": 0.15}}}]}
+    row = lambda value: {"annual_total": value, "capital_gaps": [], "utility_gaps": []}  # noqa: E731
+
+    def solve(trial, candidate, *_args, **_kwargs):
+        value = cost(trial["units"][0]["specs"]["split_out1"]["value"])
+        candidate["trials"].append({"reason": "Solved" if value is not None else "recycle_not_converged"})
+        return None if value is None else type("Solved", (), {"document": trial})
+
+    def price(trial, *_):
+        return trial, row(cost(trial["units"][0]["specs"]["split_out1"]["value"]))
+
+    monkeypatch.setattr(study, "_couple", lambda doc, *_: doc)
+    monkeypatch.setattr(study, "_solve", solve)
+    monkeypatch.setattr(study, "_recover", lambda *_: None)
+    monkeypatch.setattr(study, "_timed_price", price)
+    monkeypatch.setattr(study, "_product", lambda *_: {})
+    candidate = {"cost": row(cost(0.15)), "trials": [], "document": doc, "steps": {}}
+    study._optimise_columns(candidate, doc, study._Budget(study._Request(brief=BRIEF), None), {}, {}, None, 20)
+    found = candidate["optimisation"]
+    assert [p["purge"] for p in found["points"]] == pytest.approx(points)
+    assert found["purge"] == pytest.approx(best) and found["at_limit"] == (best in study._PURGE_LIMITS)
+    assert study._unit(candidate["document"], "Bleed")["specs"]["split_out1"]["value"] == pytest.approx(best)

@@ -2,6 +2,8 @@
 
 Decided by the maintainer on 27 December 2026 (D899). Two agents work at the same time, each through its own list in `TASKS.md`, *Full vision in two tracks*. The maintainer does not carry messages between them, so **nothing here needs the other side**: no review, no merge, no question, no waiting.
 
+**Since 30 December 2026 (D1006):** ChatGPT's list and all its files below belong to Claude Duet. The table stays for the number ranges and the history.
+
 | | Claude Duet | ChatGPT |
 |---|---|---|
 | First finish | T1375, T1376 | T1377 |

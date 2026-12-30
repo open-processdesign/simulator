@@ -16,7 +16,7 @@ const solved: Reply = { ms: 1, result: { converged: true, engine: "test", engine
 
 async function setup() {
   const answers: ((reply: Reply) => void)[] = [];
-  const simulate = vi.fn(() => new Promise<Reply>((resolve) => answers.push(resolve)));
+  const simulate = vi.fn<EngineClient["simulate"]>(() => new Promise<Reply>((resolve) => answers.push(resolve)));
   const create = () => ({ ...fakeEngine(), simulate });
   const wrapper = ({ children }: { children: ReactNode }) => <EngineProvider create={create}>
     <FlowsheetProvider initial={doc}><RunProvider>{children}</RunProvider></FlowsheetProvider>
@@ -93,4 +93,30 @@ it("accepts a reply after a display-only edit", async () => {
   act(() => result.current.dispatch({ type: "set_label", id: "H", label: "Hot side" }));
   await reply(0);
   expect(result.current.runStatus).toBe("solved");
+});
+
+it("ignores a late selected answer and leaves the full solve available as history", async () => {
+  const { result, start, reply, simulate } = await setup();
+  start();
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
+  await reply(0);
+  const base = result.current.lastSuccess;
+  act(() => { void result.current.startUnit("H"); });
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(2));
+  expect(simulate.mock.calls[1]).toEqual([doc, expect.objectContaining({ unit_ids: ["H"], prior: expect.any(Object) })]);
+  act(() => result.current.dispatch({ type: "set_package", package: "SRK" }));
+  await reply(1, { ...solved, result: { ...solved.result, executed: ["H"] } });
+  expect(result.current.lastSuccess).toBe(base);
+  expect(result.current.snapshot.full).toBeNull();
+  expect(result.current.runStatus).toBe("cancelled");
+});
+
+it("publishes only a selected snapshot when direct feeds need no full baseline", async () => {
+  const { result, reply, simulate } = await setup();
+  act(() => { void result.current.startUnit("H"); });
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
+  await reply(0, { ...solved, result: { ...solved.result, executed: ["H"] } });
+  expect(result.current.identity?.scope).toMatchObject({ unit: "H" });
+  expect(result.current.runStatus).toBe("partial");
+  expect(result.current.snapshot.full).toBeNull();
 });

@@ -1485,7 +1485,13 @@ class ReferenceAdapter:
         solved["results"] = {**result.document["results"], "study": details}
         if search and (notes := _ut._build(search.build, (details["optimum"],))):
             solved["results"]["traces"] = {**solved["results"].get("traces", {}), "study/optimiser": notes}
-        return SimulationResult(True, solved, result.issues, self.name, self.version(), result.traces)
+        return replace(result, document=solved)
+
+    def simulate_scope(self, doc: OPDDocument, unit_ids: list[str],
+                       prior: OPDDocument | None = None, details: dict[str, Any] | None = None,
+                       *, preview: bool = False) -> SimulationResult:
+        from .scoped import simulate_scope
+        return simulate_scope(self, doc, unit_ids, prior or {}, details or {}, preview)
 
     def _simulate(self, doc: OPDDocument) -> SimulationResult:
         issues = self.validate(doc)
@@ -1494,8 +1500,10 @@ class ReferenceAdapter:
         fs = load(doc)
         if fs.thermo.package == "PITZER":
             from .brine import calculate
-            results, found = calculate(fs, *_connections(fs))
-            return self._result({**copy.deepcopy(doc), "results": results} if results else doc, bool(results), issues + found)
+            details: dict[str, Any] = {}
+            results, found = calculate(fs, *_connections(fs), details)
+            result = self._result({**copy.deepcopy(doc), "results": results} if results else doc, bool(results), issues + found)
+            return replace(result, inlet_details=details) if results else result
         # Not in `validate`: a flowsheet that is still empty is not wrong until somebody runs it.
         if not fs.components or not fs.units:
             empty = [("no_components", "component")] * (not fs.components) + [("no_units", "unit")] * (not fs.units)
@@ -1529,44 +1537,9 @@ class ReferenceAdapter:
         failed: dict[str, tuple[Any, ...]] = {}  # steps of a unit whose last solve failed (T1408)
         loops: dict[str, _st.LoopLog] = {}
 
-        def solve_unit(uid: str) -> Issue | None:
-            u = fs.unit(uid)
-            assert u is not None
-            inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
-            parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
-            try:
-                outlets, results, carried = calculate_unit(
-                    u, inlets, outs.get(uid, {}), fs, th, own.get(uid), self.own_units.get(uid), parts, live, solids if u.type == "feed" else {})
-            except (_InputError, slurry.SolidsError) as exc:
-                if found := getattr(exc, "trace", None):
-                    failed[uid] = found
-                return exc.issue
-            except EquilibriumError as exc:  # e.g. a component without formation data in a reactor
-                return _error(exc.code, "unit", u.id, target=u.id, **exc.params)
-            except Exception as exc:  # thermo did not converge or rejected the input
-                return _error("calculation_failed", "unit", u.id, target=u.id,
-                              detail=f"{type(exc).__name__}: {exc}")
-            if live:
-                for port, sid in outs.get(uid, {}).items():
-                    solids.pop(sid, None)
-                    if carried.get(port):
-                        solids[sid] = carried[port]
-            for port, state in outlets.items():
-                states[outs[uid][port]] = state
-            unit_results.pop(uid, None)
-            failed.pop(uid, None)
-            profile = results.pop(_PROFILE, None)
-            if profile is not None:
-                profiles[uid] = profile
-            unit_warnings[uid] = results.pop(_WARNINGS, [])
-            found = results.pop(_TRACE, None)
-            if found is None:
-                traces.pop(uid, None)
-            else:
-                traces[uid] = found
-            if results:
-                unit_results[uid] = results
-            return None
+        from .scoped import inlet_details, unit_executor
+        solve_unit = unit_executor(self, fs, th, own, ins, outs, states, solids, live,
+                                   unit_results, profiles, traces, unit_warnings, failed)
 
         for block in blocks:
             if not block.is_loop:
@@ -1648,7 +1621,8 @@ class ReferenceAdapter:
             **({"profiles": profiles} if profiles else {}),
             **({"traces": traces} if traces else {}),
         }
-        return SimulationResult(True, out, issues, self.name, self.version(), stream_traces)
+        return SimulationResult(True, out, issues, self.name, self.version(), stream_traces,
+                                inlet_details=inlet_details(states, th.ids))
 
     def _converge(self, block: Block, fs: Flowsheet, th: "_Thermo", states: dict[str, _State],
                   solve_unit: Callable[[str], Issue | None], issues: list[Issue], log: _st.LoopLog) -> Issue | None:

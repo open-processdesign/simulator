@@ -8,7 +8,7 @@ import { PhoneBar } from "@/components/PhoneBar";
 import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { FlowsheetPage } from "@/flowsheet/FlowsheetPage";
-import { AnalysisPage, loadViews, ResultsPage, ThermoPage } from "@/views";
+import { AnalysisPage, loadViews, ResultsPage, SelectedRun, ThermoPage } from "@/views";
 import { useEngine } from "@/engine/EngineProvider";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
@@ -20,9 +20,8 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useCanvas } from "@/state/canvas";
 import { WorkflowNav } from "@/components/WorkflowNav";
 import { useCompact, usePhone } from "@/lib/useCompact";
-import { commands, executeCommand } from "@/lib/commands";
+import { commands, executeCommand, PREVIEW_UNIT } from "@/lib/commands";
 import { matchesCommandKey } from "@/lib/shortcuts";
-import { SelectedRun } from "@/components/SelectedRun";
 import { CommandStatus } from "@/components/CommandStatus";
 import { ViewGuard } from "@/components/CrashScreen";
 
@@ -31,6 +30,12 @@ export function App() {
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const documentState = useFlowsheet();
   const { readOnly: shared, doc } = documentState;
+  const [selectedRun, setSelectedRun] = useState<{ unit: string; generation: number }>();
+  useEffect(() => {
+    const show = (event: Event) => setSelectedRun({ unit: (event as CustomEvent<string>).detail, generation: documentState.generation });
+    window.addEventListener(PREVIEW_UNIT, show);
+    return () => window.removeEventListener(PREVIEW_UNIT, show);
+  }, [documentState.generation]);
   const compact = useCompact();
   const phone = usePhone();
   const { focus } = useCanvas();
@@ -61,7 +66,9 @@ export function App() {
     <div className="app-shell flex h-full flex-col" data-view={step} data-phone={phone}>
       {phone ? !focus && <PhoneBar step={step} /> : <><TopBar /><CommandBar step={step} onStepChange={setStep} /></>}
       <CommandStatus />
-      <SelectedRun />
+      {selectedRun?.generation === documentState.generation && <Suspense fallback={null}>
+        <SelectedRun key={selectedRun.unit} unit={selectedRun.unit} close={() => setSelectedRun(undefined)} />
+      </Suspense>}
       <ShareBanner />
       <AssignmentBanner />
       <div className="app-body flex min-h-0 flex-1">

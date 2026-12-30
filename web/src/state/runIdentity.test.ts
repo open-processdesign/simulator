@@ -1,4 +1,4 @@
-import { preview, scopedMarks, overlay } from "./selected";
+import { boundaryFor, scopedMarks, overlay } from "./selected";
 import type { RunResults } from "./RunProvider";
 import { expect, it } from "vitest";
 import { emptyFlowsheet, type Flowsheet, type Stream } from "@/opd/types";
@@ -73,15 +73,12 @@ const results: RunResults = {
   balance: { overall: {}, units: {}, components: {} },
 };
 const base = { doc: line, results, runId: 1 };
-const scope = { unit: "H", inlet: "S2", outlet: "S3" };
+const scope = { unit: "H", inlets: ["S2"], outlets: ["S3"] };
 
-it("previews the selected boundary and refuses stale, missing and coupled inlets", () => {
-  expect(preview(line, "H")).toBe("scope.stale");
-  expect(preview(heat(line), "H", base)).toEqual(scope);
-  expect(preview({ ...line, thermo: { package: "SRK" } }, "H", base)).toBe("scope.stale");
-  expect(preview({ ...line, streams: [...line.streams, stream("R", "T", "P")] }, "H", base)).toBe("scope.loop");
-  expect(preview(line, "P", base)).toBe("scope.heater");
-  expect(preview(line, "gone", base)).toBe("command_status.gone");
+it("lists the selected boundary and excludes feeds and products", () => {
+  expect(boundaryFor(heat(line), "H")).toEqual(scope);
+  expect(boundaryFor(line, "P")).toEqual({ unit: "P", inlets: ["S1"], outlets: ["S2"] });
+  for (const id of ["F", "T", "gone"]) expect(boundaryFor(line, id)).toBeUndefined();
 });
 
 it("keeps the pump, refreshes only H and S3, and never promotes mixed results to full", () => {

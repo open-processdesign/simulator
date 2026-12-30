@@ -3712,3 +3712,22 @@ from a two-phase bulk state.
 The selection keeps unrounded converted values, unit kinds and provenance
 for downstream uses. Screen and TSV share one localized matrix including
 headings, precision and order. Escape formula-like headings in TSV.
+
+## D1060 - Selected execution for all standalone units (T1575)
+
+Reuse the reference adapter's unit step and property method. Use current
+direct feed specifications and fresh computed inlet states from the last
+successful full run of this document. Preserve exact inlet enthalpy, phase
+fraction and solids. Apply the same boundary and coupling rules at preview
+and execution. Keep one selected overlay and the D1055 full-plant gate.
+
+Limits declared before comparison are relative 1e-6 for flows, pressure,
+enthalpy and duties, exact equality at a zero reference, and absolute
+1e-4 K for temperature against a full solve with identical inputs. This
+checks software equivalence. Equipment validation status is unchanged.
+
+The reference adapter uses its normal fluid/slurry step or the existing
+Pitzer step. Pitzer retains gas amounts and enthalpy in runtime metadata,
+because its display properties omit those values. The same metadata channel
+preserves states hidden by the fluid result display at zero or very small
+flow. No restart data is written into OPD files.

@@ -21,7 +21,7 @@ def line():
 
 
 def selected(doc, prior, unit="H-1"):
-    return json.loads(runtime.selected_json(json.dumps(doc), json.dumps({"unit": unit, "prior": prior})))
+    return json.loads(runtime.selected_json(json.dumps(doc), json.dumps({"unit_ids": [unit], "prior": prior})))
 
 
 def test_only_heater_executes_and_matches_full(monkeypatch):
@@ -61,11 +61,11 @@ def test_stale_boundary_and_loop_never_execute(monkeypatch):
     monkeypatch.setattr(reference, "calculate_unit", lambda *args: pytest.fail("unexpected calculation"))
     changed = copy.deepcopy(doc)
     changed["units"][1]["specs"]["pressure"]["value"] += 5000
-    with pytest.raises(ValueError, match="inlet"):
-        selected(changed, prior)
-    with pytest.raises(ValueError, match="heater"):
-        selected(doc, prior, "P-1")
+    issue, = selected(changed, prior)["issues"]
+    assert issue["code"] == "scope.stale"
+    assert issue["params"] == {"stream": "S2", "source": "P-1"}
+    preview = json.loads(runtime.selected_json(json.dumps(doc), json.dumps({"unit_ids": ["P-1"], "preview": True})))
+    assert not preview["issues"] and not preview["executed"]
     loop = json.loads((Path(__file__).parents[2] / "examples/hda-recycle-loop.opd.json").read_text())
     heater = next(u["id"] for u in loop["units"] if u["type"] == "heater")
-    with pytest.raises(ValueError, match="loop"):
-        selected(loop, prior, heater)
+    assert selected(loop, prior, heater)["issues"][0]["code"] == "scope.loop"

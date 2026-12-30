@@ -4219,3 +4219,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Checked V01–V13 against the tests. V03 was already covered in the engine, with two branches and a stale side feed. New browser tests cover V09 (five widths, phone in landscape, 125 % and 200 % zoom as sizes), V11 (old file, two documents) and a first combined measurement for V12. The table in `docs/RIBBON_MAP.md` says what each row rests on.
 - Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
 - Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1514, T1515 · Claude (Duet)
+- The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
+- Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
+- Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.

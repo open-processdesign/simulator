@@ -4,7 +4,7 @@ import flash from "../../../examples/flash-drum.opd.json";
 import type { EngineClient } from "@/engine/client";
 import { EngineProvider } from "@/engine/EngineProvider";
 import type { Flowsheet } from "@/opd/types";
-import { Documents } from "@/state/Documents";
+import { BOOK_KEY, Documents } from "@/state/Documents";
 import { keepRevision } from "@/state/revisions";
 import { fakeEngine } from "@/test/render";
 import { ProfileComparison } from "./ProfileComparison";
@@ -13,9 +13,10 @@ const doc = flash as unknown as Flowsheet;
 beforeEach(() => localStorage.clear());
 
 it("solves the chosen versions and draws one unit on common axes (T228)", async () => {
-  localStorage.setItem("opd.draft", JSON.stringify(doc));
-  keepRevision({ ...doc, thermo: { ...doc.thermo, package: "SRK" } }, "user", "with SRK");
-  keepRevision(doc, "user", "same inputs");
+  const id = "profile-test";
+  localStorage.setItem(BOOK_KEY, JSON.stringify({ docs: [doc], ids: [id], index: 0 }));
+  keepRevision({ ...doc, thermo: { ...doc.thermo, package: "SRK" } }, "user", "with SRK", id);
+  keepRevision(doc, "user", "same inputs", id);
   const simulate = vi.fn(async (d: unknown) => {
     const srk = (d as Flowsheet).thermo.package === "SRK";
     const profile = { axis: { name: "volume", unit: "m3", values: srk ? [0, 2] : [0, 1] }, series: { temperature: { unit: "K", values: [300, srk ? 400 : 350] }, x_benzene: { unit: "1", values: [0.5, 0.2] } } };

@@ -4,6 +4,7 @@ import { snapshot } from "./snapshot";
 import { afterEdit, overlay, scopedMarks, type Base } from "./selected";
 import { check } from "@/flowsheet/useIssues";
 import type { ScopePlan, ScopeSelection, SelectedRequest } from "@/engine/protocol";
+import type { RunSnapshot } from "./revisions";
 import type { EngineIssue, EngineResult, SolveDiagnostics } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import { stopSignal } from "@/engine/stopSignal";
@@ -79,7 +80,8 @@ export type RunState =
 type Done = { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; preflight?: boolean; traces?: Record<string, Trace>; inletDetails?: EngineResult["inlet_details"]; diagnostics?: SolveDiagnostics };
 export type Success = Done & { base?: Base; marks?: Freshness; results: RunResults; doc: Flowsheet; identity: RunIdentity };
 type Attempt = { identity: RunIdentity; run: RunState };
-type Pending = { identity: RunIdentity; release: () => void; stop?: () => void };
+type Pending = { identity: RunIdentity; release: () => void; stop?: () => void;
+  record: (identity: RunIdentity, results?: RunResults, engineVersion?: string) => void };
 type Repeat = { document: string; selection?: ScopeSelection; units?: string[] };
 type InputCheck = { state: "checking" | "refused" } | { state: "checked"; issues: EngineIssue[] } | { state: "failed"; error: string };
 const idle: RunState = { state: "idle" };
@@ -131,9 +133,12 @@ async function preflight(client: Parameters<typeof check>[0], doc: Flowsheet) {
 }
 
 /** Only the matching live request, document and revision can publish. */
-export function RunProvider({ children }: { children: ReactNode }) {
+export function RunProvider({ children, historyId, historyError }: {
+  children: ReactNode; historyId?: string; historyError?: () => void;
+}) {
   const { doc, generation } = useFlowsheet();
   const document = useId() + "/" + generation;
+  const [session] = useState(() => crypto.getRandomValues(new Uint32Array(4)).join("-"));
   const { client, status, reserve, restartWorker } = useEngine();
   const input = useMemo(() => runInput(doc), [doc]);
   const latest = useRef({ document, input, doc, revision: 0 });
@@ -145,9 +150,11 @@ export function RunProvider({ children }: { children: ReactNode }) {
   const [success, setSuccess] = useState<Success | null>(null);
   const [inputCheck, setInputCheck] = useState<InputCheck | null>(null);
 
-  const cancelled = useCallback((identity: RunIdentity, diagnostics?: SolveDiagnostics) => {
+  const cancelled = useCallback(({ identity, record }: Pending, diagnostics?: SolveDiagnostics) => {
+    const ended = { ...identity, state: "cancelled" as const, finishedAt: new Date().toISOString() };
+    record(ended);
     setAttempt((current) => current?.identity === identity ? {
-      identity: { ...identity, state: "cancelled", finishedAt: new Date().toISOString() },
+      identity: ended,
       run: { state: "cancelled", diagnostics: latest.current.revision === identity.revision ? diagnostics : undefined },
     } : current);
   }, []);
@@ -158,7 +165,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
     if (active.stop) active.stop();
     else {
       active.release();
-      cancelled(active.identity);
+      cancelled(active);
     }
   }, [cancelled]);
 
@@ -231,7 +238,21 @@ export function RunProvider({ children }: { children: ReactNode }) {
       scope: boundary ? { ...boundary, runId: base?.runId, sources } : "full", method: initial.doc.thermo.package, basis: "SI",
       startedAt: new Date().toISOString(), state: "running",
     };
-    const active: Pending = { identity, release };
+    const started = performance.now();
+    let recorded = false;
+    const active: Pending = { identity, release, record: (ended, results, version) => {
+      if (!historyId || recorded) return;
+      recorded = true;
+      const metadata: RunSnapshot = {
+        request: ended.id, session, revision: ended.revision,
+        scope: boundary ?? "full", method: ended.method, basis: ended.basis,
+        startedAt: ended.startedAt, durationMs: performance.now() - started,
+        status: ended.state, engineVersion: version || status.version,
+      };
+      void import("./revisions").then(({ keepRun }) => {
+        if (!keepRun(historyId, initial.doc, ended.finishedAt!, metadata, results)) historyError?.();
+      }, historyError);
+    } };
     pending.current = active;
     repeat.current = { document: initial.document, selection: preview?.selection, units: boundary?.units };
     checkId.current++;
@@ -239,11 +260,12 @@ export function RunProvider({ children }: { children: ReactNode }) {
     setAttempt({ identity, run: { state: "running" } });
     const valid = () => pending.current === active && latest.current.document === identity.document
       && latest.current.revision === identity.revision;
-    const finish = (run: Done | { state: "failed"; error: string }): RunOutcome => {
+    const finish = (run: Done | { state: "failed"; error: string }, captured?: RunResults, version?: string): RunOutcome => {
       if (!valid()) return "discarded";
       pending.current = null;
       const results = run.state === "done" && run.converged ? run.results : null;
       const record: RunIdentity = { ...identity, finishedAt: new Date().toISOString(), state: results ? "succeeded" : "failed" };
+      active.record(record, results ? captured : undefined, version);
       setAttempt({ identity: record, run });
       if (results && run.state === "done") setSuccess({ ...run, base: boundary ? base : undefined,
         marks: boundary ? scopedMarks(marks, boundary, initial.doc) : undefined, results, doc: initial.doc, identity: record });
@@ -253,7 +275,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
     let watchdog: ReturnType<typeof setTimeout> | undefined;
     const endWorker = () => {
       restartWorker(client);
-      cancelled(identity);
+      cancelled(active);
       release();
     };
     try {
@@ -278,21 +300,22 @@ export function RunProvider({ children }: { children: ReactNode }) {
         : scope ? client.simulate(initial.doc, scope) : client.simulate(initial.doc));
       if (!valid() || result.cancelled) {
         if (pending.current === active) pending.current = null;
-        cancelled(identity, result.diagnostics);
+        cancelled(active, result.diagnostics);
         return "discarded";
       }
       let results = result.converged ? result.document.results as RunResults | undefined : undefined;
-      if (result.converged && !results) return finish({ state: "failed", error: "Missing results in simulation response" });
+      if (result.converged && !results) return finish({ state: "failed", error: "Missing results in simulation response" }, undefined, result.engine_version);
       if (!boundary && results && !results.engine_version) results = { ...results, engine_version: result.engine_version };
       if (!boundary && results?.balance && result.balance_limits) {
         balanceLimits.set(results.balance, result.balance_limits);
       }
+      const captured = results;
       if (results && boundary) results = overlay(lastSuccess?.results, results, boundary, result);
       return finish({ state: "done", converged: !!results, results: results ?? null, issues: result.issues, ms, traces: result.traces,
-        inletDetails: boundary ? undefined : result.inlet_details, diagnostics: result.diagnostics });
+        inletDetails: boundary ? undefined : result.inlet_details, diagnostics: result.diagnostics }, captured, captured?.engine_version || result.engine_version);
     } catch (error) {
       if (!valid()) {
-        cancelled(identity);
+        cancelled(active);
         return "discarded";
       }
       return finish({ state: "failed", error: String(error) });

@@ -6,6 +6,13 @@ The [queue](../TASKS.md#ribbon-and-working-with-results) and [D997](../DECISIONS
 
 ## Packages
 
+T1576 keeps Analysis labels used by the ribbon and Quick Find in the startup
+catalog. The same rule covers other views, reports and equipment dialogs.
+Use a literal `analysis.` prefix for shared keys, including keys with computed
+segments such as `analysis.${tool}.title`. The build keeps matching keys and
+checks that each reference resolves to an existing key or family. The Analysis
+route waits for its own catalog on direct links and language changes.
+
 Web paths below are relative to `web/src/` unless indicated. Existing task IDs identify behavior to reuse.
 
 | ID | State | Evidence at base | Remaining difference | Task |

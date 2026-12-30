@@ -4043,3 +4043,30 @@ A fold at every calculation step shows the range of use with its source, what el
   `web/e2e/simulation.spec.ts`. It checks real interruption and measures
   browser cancellation and restart readiness. Equipment validation status
   is unchanged.
+## 2026-12-30 - T1576, load Analysis texts with the route - ChatGPT
+
+- D1061 partitions the existing catalogs for all 15 languages. The build
+  retains keys and computed key families referenced outside the gated Analysis
+  route, including shared modules, and rejects references with no match.
+  Analysis waits for the current language on direct links and language
+  changes. The offline list holds English and Turkish; a further language is
+  fetched ahead and kept once used. Try again retries a
+  failed fetch from the existing crash screen.
+- Production text sizes are in kB gzip.
+
+| Language | Startup before | Startup after | Analysis after |
+| --- | ---: | ---: | ---: |
+| English | 166.1 | 110.9 | 56.7 |
+| Turkish | 178.6 | 119.3 | 61.1 |
+
+- TypeScript, production build and all three budgets passed. Startup JS/CSS
+  was 411.6/420 kB. The largest startup and Analysis catalogs were both
+  Hindi, at 139.7/150 kB and 70.5/80 kB. Checked that the emitted pieces
+  reconstruct the original catalogs. The offline build used engine sources after
+  the compiled pack fetch failed.
+- The full web suite had 1,185 passes, one skip, the 14 known rate-unit and
+  guide line-ending failures, and one template-library wait that timed out.
+  Both template-library cases passed when rerun on their own.
+- The browser tests in `web/e2e/views.spec.ts` and `web/e2e/native.spec.ts`
+  passed on the PC, except the Arabic print font, which fails there without
+  this change too.

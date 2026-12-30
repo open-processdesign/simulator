@@ -16,6 +16,23 @@ const PUBLIC = ["favicon.svg", "manifest.webmanifest", "icons/icon-192.png"];
 const isScriptFont = (file: { fileName: string; type: string; source?: unknown }) => /noto-sans-[^/]*\.(woff2?|js)$/.test(file.fileName)
   || (file.type === "asset" && file.fileName.endsWith(".css") && /@font-face\s*\{[^}]*Noto Sans/.test(String(file.source)));
 
+export function offlineFiles(bundle: Record<string, Parameters<typeof isScriptFont>[0] & { facadeModuleId?: string | null }>) {
+  const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html" && !file.startsWith("engine/")).sort();
+  // Further startup languages and their fonts are kept when used (T1434, T1444).
+  const further = new Set(LANGUAGES.filter(isFurther).map((l) => Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(`virtual:texts/${l}`))?.fileName));
+  // The drawing in three dimensions, with three.js, comes when it is opened (T1542).
+  for (const file of Object.values(bundle)) if (file.type === "chunk" && /\/plant3d\/(PlantSection\.tsx|gltf\.ts)$/.test(file.facadeModuleId ?? "")) further.add(file.fileName);
+  const later = (file: string) => LANGUAGES.some((l) => isFurther(l) && file.startsWith(`assets/analysis-${l}-`));
+  const files = ["./", ...built.filter((file) => !further.has(file) && !later(file) && !isScriptFont(bundle[file])), ...PUBLIC];
+  // A first visit to Analysis can be offline. The page fetches the texts of a further language ahead (views.ts), and they are kept then.
+  for (const language of LANGUAGES.filter((l) => !isFurther(l))) {
+    if (!files.some((file) => file.startsWith(`assets/analysis-${language}-`) && file.endsWith(".json"))) {
+      throw new Error(`sw.js leaves out the Analysis texts for ${language}`);
+    }
+  }
+  return files;
+}
+
 /** Writes `sw.js` with the list of built files (T173). */
 export function serviceWorker(source: EngineSource): Plugin {
   return {
@@ -31,12 +48,7 @@ export function serviceWorker(source: EngineSource): Plugin {
       if (missing.length) this.error(`sw.js leaves out files that the first page needs without a network: ${missing.join(", ")}`);
     },
     generateBundle(_, bundle) {
-      const built = Object.keys(bundle).filter((file) => !/(^|\/)engine-test[^/]*$|\.map$/.test(file) && file !== "index.html" && !file.startsWith("engine/")).sort();
-      // The further languages are kept when they are used, so that nobody downloads all of them (T1434); nor their fonts (T1444).
-      const further = new Set(LANGUAGES.filter(isFurther).map((l) => Object.values(bundle).find((f) => f.type === "chunk" && f.facadeModuleId?.endsWith(`virtual:texts/${l}`))?.fileName));
-      // The drawing in three dimensions, with three.js, comes when it is opened, and is kept from then on (T1542).
-      for (const file of Object.values(bundle)) if (file.type === "chunk" && /\/plant3d\/(PlantSection\.tsx|gltf\.ts)$/.test(file.facadeModuleId ?? "")) further.add(file.fileName);
-      const files = ["./", ...built.filter((file) => !further.has(file) && !isScriptFont(bundle[file])), ...PUBLIC];
+      const files = offlineFiles(bundle);
       const code = readFileSync(fileURLToPath(new URL("./worker.js", import.meta.url)), "utf8");
       const hash = createHash("sha256").update(code).update(JSON.stringify(files));
       for (const file of Object.values(bundle)) hash.update(file.type === "chunk" ? file.code : file.source);

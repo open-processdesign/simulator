@@ -3,12 +3,14 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import { engineSource } from "@/engine/source";
 import { PYODIDE_VERSION, PYPI_WHEELS } from "@/engine/versions";
+import { isFurther, LANGUAGES } from "@/i18n/languages";
+import { offlineFiles } from "./plugin";
 
 const ORIGIN = "https://example.org/simulator/";
 const ENGINE = { cache: "opd-engine-new", from: ["https://cdn.example/py/", "https://files.example/thermo.whl"] };
 
 /** Runs `worker.js` on a small stand-in for the browser's caches and network. */
-function start(network: (url: string) => Response | Promise<Response>, names: string[] = []) {
+function start(network: (url: string) => Response | Promise<Response>, names: string[] = [], files = ["./", "assets/app.js"]) {
   const stores = new Map<string, Map<string, Response>>(names.map((n) => [n, new Map()]));
   const key = (r: string | Request) => new URL(typeof r === "string" ? r : r.url, ORIGIN).href;
   const open = async (name: string) => {
@@ -30,7 +32,7 @@ function start(network: (url: string) => Response | Promise<Response>, names: st
     addEventListener: (type: string, run: (event: unknown) => void) => { handlers[type] = run; },
   };
   const code = readFileSync("src/sw/worker.js", "utf8")
-    .replace("= __VERSION__", '= "v2"').replace("= __FILES__", '= ["./", "assets/app.js"]').replace("= __ENGINE__", `= ${JSON.stringify(ENGINE)}`);
+    .replace("= __VERSION__", '= "v2"').replace("= __FILES__", `= ${JSON.stringify(files)}`).replace("= __ENGINE__", `= ${JSON.stringify(ENGINE)}`);
   const get = async (r: string | Request) => network(key(r));
   class PlainRequest { url: string; constructor(url: string) { this.url = url; } }
   new Function("self", "caches", "fetch", "Request", code)(self, caches, get, PlainRequest);
@@ -44,6 +46,27 @@ function start(network: (url: string) => Response | Promise<Response>, names: st
 }
 
 describe("service worker (T173)", () => {
+  it("pre-caches the Analysis texts of the main languages and keeps those of a further language once used (T1576)", async () => {
+    const analysis = LANGUAGES.map((l) => `assets/analysis-${l}-hash.json`);
+    const bundle = Object.fromEntries([
+      ...analysis.map((fileName) => [fileName, { type: "asset", fileName, source: "{}" }]),
+      ...LANGUAGES.map((l) => [`assets/${l}-hash.js`, { type: "chunk", facadeModuleId: `\0virtual:texts/${l}`, fileName: `assets/${l}-hash.js`, code: "" }]),
+    ]);
+    const files = offlineFiles(bundle);
+    for (const language of LANGUAGES) {
+      expect(files.includes(`assets/${language}-hash.js`)).toBe(!isFurther(language));
+      expect(files.includes(`assets/analysis-${language}-hash.json`)).toBe(!isFurther(language));
+    }
+    let online = true;
+    const sw = start((url) => { if (!online) throw new TypeError("offline"); return new Response(url); }, [], files);
+    await sw.life("install");
+    const german = `${ORIGIN}assets/analysis-de-hash.json`;
+    await sw.ask(german);
+    online = false;
+    expect(await sw.ask(`${ORIGIN}${analysis[0]}`)).toBe(`${ORIGIN}${analysis[0]}`);
+    expect(await sw.ask(german)).toBe(german);
+  });
+
   it("opens the app and the engine without a network after one visit", async () => {
     let online = true;
     const sw = start((url) => { if (!online) throw new TypeError("offline"); return new Response(url); });

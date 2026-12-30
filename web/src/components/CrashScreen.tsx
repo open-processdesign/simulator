@@ -63,11 +63,11 @@ function Message({ error, retry, docs, aside, title, text }: {
 }
 
 /** Around one view or tool: menus, tabs and undo keep working. */
-export function ViewGuard({ name, children }: { name: string; children: ReactNode }) {
+export function ViewGuard({ name, children, onRetry }: { name: string; children: ReactNode; onRetry?: () => void }) {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
   return <Guard key={name} resetOn={doc} fallback={(error, retry) =>
-    <Message error={error} retry={retry} docs={[doc]} title={t("crash.view_title")} text={t("crash.view_text")} />}>{children}</Guard>;
+    <Message error={error} retry={() => { onRetry?.(); retry(); }} docs={[doc]} title={t("crash.view_title")} text={t("crash.view_text")} />}>{children}</Guard>;
 }
 
 function leaveAside() {

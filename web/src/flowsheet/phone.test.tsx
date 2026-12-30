@@ -1,9 +1,10 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadContextMenu, loadMoreSheet, loadSettingsWindow } from "@/views";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { App } from "@/App";
 import { EXAMPLES } from "@/examples";
 import i18n from "@/i18n";
+import { en } from "@/i18n/locales";
 import { renderWithApp } from "@/test/render";
 
 const flash = () => structuredClone(EXAMPLES.find((e) => e.file === "flash-drum.opd.json")!.doc);
@@ -16,7 +17,7 @@ describe("phone layout (T172)", () => {
     window.localStorage.setItem("opd.tour", "done");
     window.innerWidth = 390;
   });
-  afterEach(() => { window.innerWidth = 1440; });
+  afterEach(() => { window.innerWidth = 1440; vi.unstubAllGlobals(); });
 
   it("has the views at the foot and no ribbon", () => {
     renderWithApp(<App />, flash());
@@ -54,6 +55,7 @@ describe("phone layout (T172)", () => {
   });
 
   it("chooses an analysis tool from a list", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ analysis: en.analysis })));
     window.location.hash = "#/analysis";
     renderWithApp(<App />, flash());
     fireEvent.change(await screen.findByRole("combobox", { name: i18n.t("analysis.tools_label") }), { target: { value: "tank" } });

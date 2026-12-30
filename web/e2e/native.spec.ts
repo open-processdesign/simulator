@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import en from "../locales/en.json" with { type: "json" };
 import { run, watchErrors } from "./app";
 
 /**
@@ -90,4 +91,7 @@ test("solves without a network after one visit, with the same numbers", async ({
   await open(page, record);
   await run(page);
   expect(differences(await results(page), record)).toEqual([]);
+  await page.goto("./#/analysis/vessel");
+  const analysis = page.locator("main");
+  await expect(analysis.getByText(en.analysis.vessel.intro)).toBeVisible();
 });

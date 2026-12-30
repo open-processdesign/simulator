@@ -26,9 +26,10 @@ import type { ScopeSelection } from "@/engine/protocol";
 import { CommandStatus } from "@/components/CommandStatus";
 import { ViewGuard } from "@/components/CrashScreen";
 import { OPEN_CHART, type ChartRequest } from "@/results/chartSource";
+import { retryAnalysisTexts } from "@/i18n/analysisTexts";
 
 export function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const documentState = useFlowsheet();
   const { readOnly: shared, doc } = documentState;
@@ -51,7 +52,7 @@ export function App() {
   // The engine is the largest download; the other views follow it.
   const { status } = useEngine();
   const settled = status.state !== "loading";
-  useEffect(() => { if (settled) void loadViews(); }, [settled]);
+  useEffect(() => { if (settled) void loadViews(); }, [settled, i18n.language]);
 
   useEffect(() => {
     const onHashChange = () => setStep(stepFromHash(window.location.hash));
@@ -85,7 +86,7 @@ export function App() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {!focus && <DocumentTabs />}
       <main id="process-editor" className="min-h-0 flex-1 overflow-auto">
-        <ViewGuard name={step}>
+        <ViewGuard name={step} onRetry={step === "analysis" ? retryAnalysisTexts : undefined}>
         <Suspense fallback={<p role="status" className="p-6 text-sm text-muted">{t("run.opening")}</p>}>
         {step === "components" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ComponentsPage /></fieldset>
           : step === "thermo" ? <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0"><ThermoPage /></fieldset>

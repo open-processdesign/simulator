@@ -47,7 +47,7 @@ for (const width of [1440, 1024, 390]) {
           const button = ribbon.getByRole("button", { name, exact: true });
           await expect(button).toBeInViewport({ ratio: 1 });
         }
-        await expect(ribbon.getByRole("button", { name: "Run selected" })).toHaveAccessibleDescription(/Select equipment/);
+        await expect(ribbon.getByRole("button", { name: "Run selected" })).toHaveAccessibleDescription(/Select one equipment unit/);
       }
       await home.focus();
       await page.keyboard.press("ArrowRight");

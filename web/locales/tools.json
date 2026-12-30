@@ -4970,15 +4970,6 @@
       "Son başarılı çalıştırma · {{date}}"
     ]
   },
-  "scope": {
-    "heater": ["Select one heater using the flowsheet method outside a study.", "Çalışma dışında, akış şemasının yöntemini kullanan tek bir ısıtıcı seçin."],
-    "connections": ["Connect one inlet and one outlet.", "Bir giriş ve bir çıkış bağlayın."],
-    "loop": ["This heater is in a recycle loop. Run the full flowsheet.", "Bu ısıtıcı geri dönüş döngüsünde. Tüm akış şemasını çalıştırın."],
-    "stale": ["Run the full flowsheet to refresh the inlet first.", "Önce girişi güncellemek için tüm akış şemasını çalıştırın."],
-    "fluid": ["A flowing inlet without solids is required.", "Katı içermeyen, debisi pozitif bir giriş gerekli."],
-    "preview": ["Use the last full run for {{inlet}}. Recalculate only {{unit}} and {{outlet}}. Run all for a plant balance.", "{{inlet}} için son tam çözüm kullanılacak. Yalnızca {{unit}} ve {{outlet}} yeniden hesaplanacak. Tesis denkliği için tümünü çalıştırın."],
-    "history": ["{{date}} · Recalculated {{unit}} and {{outlet}} only. Other values from full run #{{runId}}.", "{{date}} · Yalnızca {{unit}} ve {{outlet}} yeniden hesaplandı. Diğer değerler {{runId}} numaralı tam çözümden."]
-  },
   "balance_note": {
     "basis": [
       "Feed to product, then each unit. Heat and work into the process are positive. Mass residual = (out − in) / in. Energy residual = (Hout − Hin − heat − work − method correction) / largest absolute term among Hin, Hout, heat and work. Relative tolerances · mass {{mass}} · energy {{energy}}.",
@@ -5030,5 +5021,19 @@
     "full": ["Run the full flowsheet to export.", "Dışa aktarmak için tüm akış şemasını çalıştırın."],
     "changed": ["Results or export settings changed. Export again.", "Sonuçlar veya dışa aktarma ayarları değişti. Yeniden dışa aktarın."],
     "failed": ["Excel export failed.", "Excel dışa aktarımı başarısız."]
+  },
+  "scope": {
+    "selection": ["Select one equipment unit.", "Tek bir ekipman seçin."],
+    "loop": ["Recycle loop · {{cause}}", "Geri dönüş döngüsü · {{cause}}"],
+    "stale": ["Refresh {{stream}} from {{source}} with Run all.", "Tümünü çalıştırarak {{source}} çıkışındaki {{stream}} akımını güncelleyin."],
+    "controller": ["Controller · {{cause}}", "Kontrolör · {{cause}}"],
+    "design": ["Design specification · {{cause}}", "Tasarım şartı · {{cause}}"],
+    "formula": ["Formula · {{cause}}", "Formül · {{cause}}"],
+    "optimise": ["Optimisation · {{cause}}", "Optimizasyon · {{cause}}"],
+    "energy": ["Energy link · {{cause}}", "Enerji bağlantısı · {{cause}}"],
+    "study": ["Study · {{cause}}", "Çalışma · {{cause}}"],
+    "preview": ["Run all for a plant balance.", "Tesis denkliği için tümünü çalıştırın."],
+    "history": ["{{date}} · Recalculated {{unit}} and {{outlet}} only.", "{{date}} · Yalnızca {{unit}} ve {{outlet}} yeniden hesaplandı."],
+    "previous": ["Other values from full run #{{runId}}.", "Diğer değerler {{runId}} numaralı tam çözümden."]
   }
 }

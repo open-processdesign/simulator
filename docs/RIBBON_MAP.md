@@ -13,10 +13,10 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R01 | exists | This inventory, baseline code and tests | Inventory delivered by this pass. | D997 |
 | R02 | done for the existing workspace shell | `web/src/lib/commands.ts`, `flowsheet/commands.test.tsx` | The ribbon, context menus, phone tools and keyboard use the same executors and live guards. A refusal is announced in the workspace live region. | T1560 |
 | R03 | partial | T170/T172/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `MoreSheet.tsx`, `ribbon.test.tsx`, `e2e/ribbon.spec.ts` | Fixed Run and Next Input, ordered workspace tabs, measured group folding and the phone More sheet. Browser replay and further width and accessibility checks remain. | T1561, T1574 |
-| R04 | partial | T161/T170/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `results/RunButton.tsx` | Home shows the seven wide shortcuts. Run, Streams, Unit results and Report have working destinations. Run selected, Create chart and Excel show availability reasons. | T1561, T1563, T1566, T1567 |
+| R04 | partial | T161/T170/T1561; `CommandBar.tsx`, `ribbonTools.ts`, `results/RunButton.tsx` | Home shows the seven wide shortcuts. Run, Streams, Unit results and Report have working destinations. Run selected opens the equipment boundary. Create chart and Excel show availability reasons. | T1561, T1563, T1566, T1567 |
 | R05 | exists | `state/runIdentity.ts`, `state/RunProvider.tsx`; run identity and document tests | Full-run records bind replies to the document and physical revision. Dependency marks preserve unaffected branches. A dated last success remains visible when the current attempt fails. | T1562 |
 | R06 | exists | `flowsheet/useIssues.ts`, `components/nextInput.ts`, `results/RunButton.tsx`; `workspace.test.tsx`, `web/e2e/simulation.spec.ts` | Check Inputs and Run share preflight. Messages open the affected editor, a valid full run opens Streams, and status reflects the active attempt and the freshness of the result. | T1562 |
-| R07 | missing | `engine/opd_engine/adapters/reference.py` has internal block/unit execution; `runtime.py` and `engine/protocol.ts` expose whole simulation | Add true selected-unit execution with boundary and indivisible-loop checks. A filtered full-run result cannot satisfy the contract. | T1563 |
+| R07 | exists | T1563/T1575, scoped adapter, SelectedRun, selected-run tests | Preview and execute one unit through its existing solver step with named boundary and coupling checks. The full-run overlay follows D1054/D1055. | T1575 |
 | R08 | partial | T163/T165/T166; `flowsheet/Dock.tsx`, `SidePanel.tsx`, `SettingsWindow.tsx`, `results/ResultsPage.tsx`; `results/results.test.tsx` | Views reuse table/cards in places, with different freshness gates. Use one eligible source and shared object links for drawer, inspector and Results. The existing input/result surfaces and T1552/T1553 are destinations. | T1564 |
 | R09 | partial | T140B; `results/StreamRowChoice.tsx`, `StreamTable.tsx`, `UnitResults.tsx`; `results/streamProperties.test.tsx` | Row visibility and unit conversion exist. Add scoped object/property selection, order, saved layout, basis and precision controls, transpose, filtering and selection-to-output. | T1565 |
 | R10 | partial | T146; `results/BalanceSection.tsx`, `balance.ts`; `results/balance.test.tsx`, `engine/tests/test_balance.py` | Full-flow balances and residuals already render. Add explicit boundary, basis, tolerance and incomplete-term handling, and prevent scoped or mixed-revision results from enabling plant balances/reports. | T1564 |
@@ -55,7 +55,7 @@ are fixed across desktop tabs. Run checks inputs before starting the full flowsh
 | Tab | Groups and commands wired in T1561 |
 | --- | --- |
 | File | Existing file, feed import, drawing export, examples, share and support menu. |
-| Home | Quick access has Run selected, Streams, Unit results, Create chart, Excel and Report alongside the fixed Run control. Edit has Copy, Paste, Duplicate and Delete on the canvas. CSV, PDF, Word and Datasheets also remain directly reachable from Home away from the canvas. |
+| Home | Run selected | exists | Opens the selected equipment boundary and checks it before execution (T1575). |
 | Simulation | Check Inputs and Discard run during an active request, plus Diagnostics, calculation steps and canvas Messages. Diagnostics opens the existing independent Analysis tool. |
 | Flowsheet | PFD, P&ID, Arrange equipment and Select all units on the canvas. From another view the group opens the flowsheet. |
 | Properties | Components, Thermodynamics, Property data and Phase diagram. |
@@ -69,8 +69,8 @@ are fixed across desktop tabs. Run checks inputs before starting the full flowsh
 | Selection | Settings, current results and drawing choices for units. Input settings for feed streams and results for streams. Open for blocks, inspection for P&ID instruments and valves, and applicable clipboard, group and delete actions. |
 
 The design report shortcut opens the existing designer when the full run is
-current and converged. Pending wide shortcuts are Run selected (T1563), Excel
-(T1566) and Create chart (T1567). These three have no executor yet. Later
+current and converged. Run selected previews the equipment boundary before
+execution. Excel (T1566) and Create chart (T1567) are pending. Later
 commands land with shared eligible
 result sources and balances (T1564), selectable tables (T1565), group and
 directional solves (T1568), active solver controls (T1569), editable and saved
@@ -109,7 +109,7 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Home | Report | exists | CommandBar PDF/Word and Results report. |
 | Simulation | Check Inputs | exists | Opens the Messages dock with the existing validation results and links to the affected editor (T1562). |
 | Simulation | Run All | exists | Shared preflight, single-flight execution and revision-checked publication (T1562). |
-| Simulation | Run selected unit | missing | Internal solver call only (T1563). |
+| Simulation | Run selected unit | exists | Same command and preview as Home, including the phone ribbon. |
 | Simulation | Run group | missing | No scoped simulation request (T1568). |
 | Simulation | Run upstream | missing | No upstream plan or execution entry (T1568). |
 | Simulation | Run downstream | missing | No downstream plan or execution entry (T1568). |
@@ -235,9 +235,9 @@ No existing test found covers a V case in full. **9 have partial coverage** (V01
 | ID | Coverage at base | Gap owner |
 | --- | --- | --- |
 | V01 | Partial. `flowsheet/workspace.test.tsx` tests input focus and pre-run messages; `flowsheet/menu.test.tsx` tests feed focus; `pid/pid.test.tsx` exercises P&ID. The two-feed FEED-2 case and disabled-output explanation are absent. | T1561/T1562, T1574 replay |
-| V02 | Partial. `web/e2e/simulation.spec.ts` checks whole-run staleness after an input edit. No heater-only trace or same-input full-solve comparison. | T1562/T1563 |
+| V02 | Engine coverage edits the heater duty and verifies the single execution trace and identical-input full results. The state tests cover pump freshness and stale answers. The browser spec covers heater and shortcut-column previews. | T1563/T1575, T1574 browser replay |
 | V03 | None for scoped group execution with a stale side feed. | T1568 |
-| V04 | Partial. `engine/tests/test_recycle.py` and `web/e2e/simulation.spec.ts` cover full recycle solves; `analysis/diagnostics.test.tsx` covers diagnostics. No scoped loop rejection or partial-report guard. | T1563/T1564/T1568/T1571 |
+| V04 | Scoped recycle refusal covers HDA and the T-101 template. Result snapshot tests enforce the full-plant report gate. The browser spec checks the report gate after selected execution. | T1563/T1564/T1575, T1568/T1571/T1574 |
 | V05 | None for switch/cancel/restart with a late main-run response. `state/Documents.test.tsx` covers ordinary run isolation. | T1562/T1569 |
 | V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
 | V07 | Partial. `results/csv.test.ts`, `report/report.test.ts`, `report/languages.test.ts` cover values, locale or formats separately. Same-source four-format and workbook readback checks are missing. | T1566/T1571 |

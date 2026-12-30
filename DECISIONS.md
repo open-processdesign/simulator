@@ -3885,6 +3885,38 @@ kelvin. Use 100 × (B − A) / A for eligible nonzero references. The changed
 filter uses 1e-6 × max(|A|, |B|) in canonical units. These are software
 comparison rules and do not validate equipment.
 
+## D1067 - Equipment outlet specifications (T1554)
+
+One thermal specification fixes the outlet of the shared heater/cooler model.
+At outlet pressure, subcooling subtracts from the bubble temperature and
+superheat adds to the dew temperature. Zero offset selects the saturated
+phase explicitly. Temperature change is signed and measured from the inlet.
+Temperatures must be positive, and saturation needs a distinct equilibrium
+vapour and liquid. Splitter rate specifications use one basis per splitter,
+with one open outlet. Rates are recalculated from the current feed at every
+solve. The pump uses the existing inlet liquid molar volume and efficiency
+to convert specified shaft power to a pressure rise.
+
+Internal comparisons use 1e-7 relative and 1e-5 W absolute for duty or power,
+1e-6 K absolute for direct temperature checks, 1e-7 relative and 1e-8
+absolute in the flow's SI unit for closure, and 1e-7 absolute for vapour fraction. Exact
+saturation is compared to the corresponding prescribed vapour fraction
+because pressure and temperature alone do not distinguish the two pure
+saturated states. The Purdue R-134a saturated condenser exit in T1531
+provides a temperature cross-check at 700 kPa, with 1.005 K absolute
+tolerance as in D967. It uses a different property method in the source.
+The existing DWSIM mixer/pump/splitter case provides a saved-file
+compatibility check and retains its original acceptance limits.
+
+Engine keys are `subcooling`, `superheat` and `temperature_change` in K,
+`molar_flow_<port>` in mol/s or `mass_flow_<port>` in kg/s, `pressure_ratio`
+in 1, and `shaft_power` in W. The equipment type for heating and cooling
+is `heater`. Cooling duty is negative. The new rate modes cover fluid
+splitters. The fixed-fraction solids routing refuses rate specs on a
+splitter carrying solids. A recycle whose initial inlet is insufficient
+for a specified branch needs a feasible tear starting flow, using the
+existing recycle starting values. A positive-flow liquid inlet is needed
+to infer pump pressure from shaft power.
 ## D1065 - Freeze one scoped report before publication (T1571)
 
 The designer captures one eligible run and prepares ordered, localized text,

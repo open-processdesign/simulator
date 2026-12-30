@@ -26,7 +26,10 @@ from typing import Any
 import numpy as np
 
 from .adapter import Severity, Target
-from .adapters.reference import _ZERO_FLOW, _empty, _InputError, _outlet_pressure, _State, _supercritical, _thermal_spec
+from .adapters.reference import (
+    _HEATER_OFFSETS, _ZERO_FLOW, _empty, _InputError, _outlet_pressure, _splitter_basis,
+    _State, _supercritical, _thermal_spec,
+)
 from .flash_derivatives import flash_derivatives
 from .simultaneous import _STEP, _Failed, _issue, _System
 
@@ -218,6 +221,9 @@ class Equations(_System):
         u = point["fs"].unit(uid)
         if u.type not in EXACT or u.thermo is not None:
             return None
+        if ((u.type == "splitter" and _splitter_basis(u) != "split_")
+                or (u.type == "heater" and any(name in u.specs for name in _HEATER_OFFSETS))):
+            return None  # use finite differences of the same unit calculation
         inlets = {port: point["tears"][sid] for port, sid in self.ins.get(uid, {}).items()}
         if any(st.F <= _ZERO_FLOW or self.parts(self.ins[uid][port], st, point["fs"]) for port, st in inlets.items()):
             return None

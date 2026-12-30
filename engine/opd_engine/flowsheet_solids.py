@@ -93,6 +93,8 @@ def _mix(parts: list[dict]) -> dict:
 def _fractions(unit, ports):
     uid = unit.id
     if unit.type == "splitter":
+        if any(name.startswith(("molar_flow_", "mass_flow_")) for name in unit.specs):
+            raise SolidsError(uid, "Specified splitter outlet flows require a feed without carried solids.")
         fractions = {p: unit.specs[f"split_{p}"].value for p in ports if f"split_{p}" in unit.specs}
         rest = next(p for p in ports if p not in fractions)
         fractions[rest] = max(0.0, 1.0 - sum(fractions.values()))

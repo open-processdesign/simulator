@@ -21,15 +21,16 @@ feed       out                    on the outgoing stream ``state``: pressure, mo
 product    in                     –
 mixer      in*, out               optional pressure (default: lowest pressure of the
                                   inlets that carry flow); adiabatic
-splitter   in, any outlets        ``split_<port>`` (fraction, unit "1") for every outlet
-                                  but one; the remaining outlet takes the rest
-heater     in, out                exactly one of temperature, duty, vapor_fraction;
+splitter   in, any outlets        ``split_<port>``, ``molar_flow_<port>`` or
+                                  ``mass_flow_<port>`` for all but one outlet, one basis
+heater     in, out                one of temperature, duty, vapor_fraction, subcooling,
+                                  superheat or temperature_change;
                                   optional pressure *or* pressure_drop (default: none)
 valve      in, out                pressure *or* pressure_drop; isenthalpic
 flash      in, vapor, liquid      pressure *or* pressure_drop, and exactly one of
                                   temperature, duty, vapor_fraction
-pump       in, out                pressure *or* pressure_increase; optional efficiency
-                                  (default 0.75)
+pump       in, out                one of pressure, pressure_increase, pressure_ratio or
+                                  shaft_power; optional efficiency (default 0.75)
 compressor in, out                pressure *or* pressure_increase; optional isentropic
                                   efficiency (default 0.75)
 heat_      hot_in, hot_out,       exactly one of hot_outlet_temperature,
@@ -171,12 +172,17 @@ _SI = {
     "vessel_height_ratio": {"1", "-", ""},
     "vessel_liquid_level": {"1", "-", ""},
     "temperature": {"K"},
+    "temperature_change": {"K"},
+    "subcooling": {"K"},
+    "superheat": {"K"},
     "pressure": {"Pa"},
     "pressure_drop": {"Pa"},
     "duty": {"W"},
     "molar_flow": {"mol/s"},
     "vapor_fraction": {"1", "-", ""},
     "pressure_increase": {"Pa"},
+    "pressure_ratio": {"1", "-", ""},
+    "shaft_power": {"W"},
     "efficiency": {"1", "-", ""},
     "shaft_design_factor": {"1", "-", ""},
     "driver_efficiency": {"1", "-", ""},
@@ -213,6 +219,9 @@ _SI = {
     "area": {"m2", "m²"},
 }
 _FRACTION_UNITS = {"1", "-", ""}
+_THERMAL_SPECS = ("temperature", "duty", "vapor_fraction")
+_HEATER_OFFSETS = ("subcooling", "superheat", "temperature_change")
+_SPLITTER_RATES = {"molar_flow_": "mol/s", "mass_flow_": "kg/s"}
 _COLUMN_FEED_SPECS = {"in": "feed_stage", "in2": "feed_stage_in2", "in3": "feed_stage_in3"}
 _COLUMN_DRAW_PORTS = ("liquid_side_draw", "vapor_side_draw")
 _COLUMN_DRAW_STAGES = tuple(f"{port}_stage" for port in _COLUMN_DRAW_PORTS)
@@ -1948,11 +1957,15 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
 
     issues: list[Issue] = []
 
-    def check(kind: str, id_: str, name: str, unit: str, extra=None) -> None:
+    def check(kind: str, id_: str, name: str, unit: str, extra=None, *, splitter=False) -> None:
         allowed = (_SI if extra is None else extra).get(name, _SI.get(name))
         if (name.startswith("split_") or name in _COLUMN_FEED_SPECS.values()
                 or name in _COLUMN_DRAW_STAGES or name == "reboiler_vapor_fraction"):
             allowed = _FRACTION_UNITS
+        if splitter:
+            for prefix, basis in _SPLITTER_RATES.items():
+                if name.startswith(prefix):
+                    allowed = {basis}
         if allowed is not None and unit not in allowed:
             issues.append(_error("non_si_unit", kind, id_, target=id_, spec=name, unit=unit,
                                  expected=sorted(allowed)[0] if allowed else ""))
@@ -1960,7 +1973,8 @@ def _check_si(fs: Flowsheet) -> list[Issue]:
     for u in fs.units:
         for name, q in u.specs.items():
             check("unit", u.id, name, q.unit, AIR_SPECS if u.type == "air_cooler"
-                  else unit_models.spec_units(u.type) if u.type in unit_models.MODELS else None)
+                  else unit_models.spec_units(u.type) if u.type in unit_models.MODELS else None,
+                  splitter=u.type == "splitter")
     for s in fs.streams:
         if s.state is None:
             continue
@@ -1975,13 +1989,42 @@ def _missing(kind: str, id_: str, spec: str) -> Issue:
     return _error("missing_spec", kind, id_, target=id_, spec=spec)
 
 
-def _one_of(u: Unit, names: tuple[str, ...], required: bool) -> list[Issue]:
+def _one_of(u: Unit, names: tuple[str, ...], required: bool, ask: tuple[str, ...] = ()) -> list[Issue]:
+    """``ask``: the names a missing input is reported with, where the input windows do not offer all ``names``."""
     given = [n for n in names if n in u.specs]
     if len(given) > 1:
         return [_error("conflicting_specs", "unit", u.id, target=u.id, specs=given)]
     if required and not given:
-        return [_missing("unit", u.id, " / ".join(names))]
+        return [_missing("unit", u.id, " / ".join(ask or names))]
     return []
+
+
+def _splitter_basis(u: Unit) -> str:
+    return next((prefix for prefix in _SPLITTER_RATES if any(n.startswith(prefix) for n in u.specs)),
+                "split_")
+
+
+def _check_splitter_specs(u: Unit, outs: dict[str, str]) -> list[Issue]:
+    issues = []
+    basis = _splitter_basis(u)
+    given = {f"{basis}{p}" for p in outs} & u.specs.keys()
+    for name in sorted(u.specs.keys() - given):
+        issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+    if outs and len(outs) - len(given) != 1:
+        if basis != "split_" and len(given) == len(outs):
+            total = sum(u.specs[name].value for name in given)
+            issues.append(_error(
+                "calculation_failed", "unit", u.id, target=u.id,
+                detail=f"{len(given)} of {len(outs)} outlets specified ({total:g} "
+                       f"{_SPLITTER_RATES[basis]} total). Leave one outlet open"))
+        else:
+            issues.append(_error("split_needs_one_open_outlet", "unit", u.id, target=u.id))
+    values = [u.specs[name].value for name in given]
+    total = sum(values)
+    if any(not math.isfinite(value) or value < 0 for value in values) or (
+            basis == "split_" and total > 1 + 1e-9):
+        issues.append(_error("invalid_split", "unit", u.id, target=u.id, sum=round(total, 6)))
+    return issues
 
 
 def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
@@ -2021,15 +2064,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra({"in"}, ins)
         if len(outs) < 2:
             issues.append(_error("too_few_outlets", "unit", u.id, target=u.id, minimum=2))
-        open_ports = [p for p in outs if f"split_{p}" not in u.specs]
-        for name in u.specs:
-            if not name.startswith("split_") or name[6:] not in outs:
-                issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
-        if outs and len(open_ports) != 1:
-            issues.append(_error("split_needs_one_open_outlet", "unit", u.id, target=u.id))
-        total = sum(q.value for n, q in u.specs.items() if n.startswith("split_"))
-        if any(q.value < 0 for n, q in u.specs.items() if n.startswith("split_")) or total > 1 + 1e-9:
-            issues.append(_error("invalid_split", "unit", u.id, target=u.id, sum=round(total, 6)))
+        issues += _check_splitter_specs(u, outs)
     elif t in _MULTIPHASE_PORTS:
         need("in", ins)
         no_extra({"in"}, ins)
@@ -2074,7 +2109,17 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra(outlets, outs)
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t != "heater")
         if t in ("heater", "flash"):
-            issues += _one_of(u, ("temperature", "duty", "vapor_fraction"), required=True)
+            names = _THERMAL_SPECS + _HEATER_OFFSETS if t == "heater" else _THERMAL_SPECS
+            issues += _one_of(u, names, required=True, ask=_THERMAL_SPECS)
+            for name in _HEATER_OFFSETS:
+                if name not in u.specs:
+                    continue
+                value = u.specs[name].value
+                if t != "heater":
+                    issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+                elif not math.isfinite(value) or (name != "temperature_change" and value < 0):
+                    issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
+                                         min=None if name == "temperature_change" else 0, max=None))
         if t == "valve":
             mode = u.options.get("valve_sizing", "none")
             if mode in ("liquid", "gas"):
@@ -2118,7 +2163,17 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         need("out", outs)
         no_extra({"in"}, ins)
         no_extra({"out"}, outs)
-        issues += _one_of(u, ("pressure", "pressure_increase"), required=True)
+        names = ("pressure", "pressure_increase", "pressure_ratio", "shaft_power") if t == "pump" else (
+            "pressure", "pressure_increase")
+        issues += _one_of(u, names, required=True, ask=("pressure", "pressure_increase"))
+        for name, minimum in (("pressure_ratio", 1), ("shaft_power", 0)):
+            if name not in u.specs:
+                continue
+            if t != "pump":
+                issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec=name))
+            elif not math.isfinite(u.specs[name].value) or u.specs[name].value < minimum:
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name,
+                                     min=minimum, max=None))
         if "pressure_increase" in u.specs and u.specs["pressure_increase"].value < 0:
             issues.append(_error("out_of_range", "unit", u.id, target=u.id,
                                  spec="pressure_increase", min=0, max=None))
@@ -2644,7 +2699,7 @@ def _slurry_energy(u, inlets, parts, out, results, th):
     carriers = [(part, inlets[port].T) for port, part in parts.items() if part]
     if out.F <= _ZERO_FLOW and u.type == "pump":
         raise slurry.SolidsError(u.id, "A slurry pump requires a flowing liquid carrier.")
-    if out.F <= _ZERO_FLOW and u.type == "heater" and "temperature" not in u.specs:
+    if out.F <= _ZERO_FLOW and u.type == "heater" and not {"temperature", "temperature_change"}.intersection(u.specs):
         raise slurry.SolidsError(u.id, "This thermal specification requires a flowing fluid carrier.")
     changes = [out.T - temperature for _, temperature in carriers]
     if not any(changes):
@@ -2732,6 +2787,9 @@ def _solve_mixer(u, inlets, outs, th, fs):
 
 def _solve_splitter(u, inlets, outs, th, fs):
     feed = inlets["in"]
+    basis = _splitter_basis(u)
+    if basis != "split_":
+        return _splitter_by_rate(u, feed, outs, th, basis)
     fractions = {p: u.specs[f"split_{p}"].value for p in outs if f"split_{p}" in u.specs}
     rest = [p for p in outs if p not in fractions][0]
     fractions[rest] = max(0.0, 1.0 - sum(fractions.values()))
@@ -2749,6 +2807,43 @@ def _solve_splitter(u, inlets, outs, th, fs):
     }
 
 
+def _splitter_by_rate(u, feed, outs, th, basis):
+    """Nonselective material balance on molar or mass flow (Felder et al., ch. 4)."""
+    unit = _SPLITTER_RATES[basis]
+    rates = {p: u.specs[f"{basis}{p}"].value for p in outs if f"{basis}{p}" in u.specs}
+    rest = next(p for p in outs if p not in rates)
+    available = feed.F
+    if basis == "mass_flow_" and feed.zs is not None:
+        available *= sum(z * mw for z, mw in zip(feed.zs, th.constants.MWs)) / 1000
+    total = sum(rates.values())
+    if feed.F <= _ZERO_FLOW:
+        rates = dict.fromkeys(rates, 0.0)
+        available = total = 0.0
+    elif total > available:
+        if total - available > 4 * math.ulp(available):
+            raise _InputError(_error(
+                "calculation_failed", "unit", u.id, target=u.id,
+                detail=f"Specified outlet flow {total:.12g} {unit} exceeds feed flow "
+                       f"{available:.12g} {unit}"))
+        rates = {p: rate * (available / total) for p, rate in rates.items()}
+        total = available
+    rates[rest] = available - total
+    fractions = {p: rate / available if available else float(p == rest) for p, rate in rates.items()}
+    flow = {p: feed.F * f for p, f in fractions.items()}
+    steps = [
+        _tr.step(f"splitter.{basis[:-1]}", {basis[:-1]: _q(available, unit)},
+                 _tr.table([("fraction", "1"), (basis[:-1], unit)],
+                           [(outs[p], [fractions[p], rates[p]]) for p in fractions])),
+        _tr.step("splitter.rest", {"fraction": _q(fractions[rest], "1")}),
+        _tr.step("splitter.same_state", {"temperature": _q(feed.T, "K"), "pressure": _q(feed.P, "Pa")}),
+    ]
+    return {p: _scaled(feed, F) for p, F in flow.items()}, {
+        **{f"split_{p}": _q(f, "1") for p, f in fractions.items()},
+        **{f"{basis}{p}": _q(rate, unit) for p, rate in rates.items()},
+        _TRACE: _tr.trace(steps, ["felder"]),
+    }
+
+
 def _thermal_spec(u: Unit, feed: _State, P: float) -> dict[str, float]:
     """The flash specification (besides zs) for heater and flash units."""
     if "temperature" in u.specs:
@@ -2759,20 +2854,66 @@ def _thermal_spec(u: Unit, feed: _State, P: float) -> dict[str, float]:
     return {"P": P, "H": feed.H + duty / feed.F}  # type: ignore[operator]
 
 
+def _heater_offset(u, feed, P, th, mode):
+    """Translate an offset to the existing P-T or saturation flash boundary."""
+    difference = u.specs[mode].value
+    values = {mode: _q(difference, "K")}
+    if mode == "temperature_change":
+        T = feed.T + difference
+        values["temperature_in"] = _q(feed.T, "K")
+    else:
+        vf = 0.0 if mode == "subcooling" else 1.0
+        point = "bubble" if vf == 0 else "dew"
+        try:
+            if feed.F <= _ZERO_FLOW or feed.zs is None:
+                raise ValueError("no fluid composition")
+            saturated = th.flash_raw(feed.zs, P=P, VF=vf)
+            if (not pressure_search.in_equilibrium(saturated, feed.zs, vf)
+                    or abs(_vapor_fraction(saturated) - vf) > 1e-7
+                    or saturated.gas.V() <= saturated.liquid0.V() * (1 + 1e-6)):
+                raise ValueError("no distinct vapour-liquid equilibrium")
+        except Exception as exc:
+            raise _InputError(_error(
+                "calculation_failed", "unit", u.id, target=u.id,
+                detail=f"No {point} point at {P:g} Pa for {mode}")) from exc
+        T = saturated.T + (-difference if vf == 0 else difference)
+        values["saturation_temperature"] = _q(saturated.T, "K")
+        if difference == 0:
+            return {"P": P, "VF": vf}, _State(T, P, feed.F, feed.zs, saturated.H(), vf), values
+    if not math.isfinite(T) or T <= 0:
+        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id,
+                                 spec=mode, min=None, max=None))
+    return {"P": P, "T": T}, None, values
+
 
 def _solve_heater(u, inlets, outs, th, fs):
     feed = inlets["in"]
     P = _outlet_pressure(u, feed.P)
     _require_positive_pressure(u, P)
+    mode = next((name for name in _HEATER_OFFSETS if name in u.specs), None)
+    if mode:
+        spec, out, values = _heater_offset(u, feed, P, th, mode)
+        mode_result = {mode: values[mode]}
+        mode_step = [_tr.step(f"heater.{mode}", {**values, "temperature": _q(
+            out.T if out else spec["T"], "K")})]
+    else:
+        mode_result, mode_step = {}, []
     if feed.F <= _ZERO_FLOW:
-        T = u.specs["temperature"].value if "temperature" in u.specs else feed.T
-        return {"out": _empty(T, P)}, {"duty": _q(0.0, "W")}
-    spec = _thermal_spec(u, feed, P)
-    out = _scaled(th.flash(feed.zs, **spec), feed.F)  # type: ignore[arg-type]
+        temperature = u.specs.get("temperature")
+        T = spec["T"] if mode else (temperature.value if temperature else feed.T)
+        results = {"duty": _q(0.0, "W"), **mode_result}
+        if mode_step:
+            results[_TRACE] = _tr.trace(mode_step, [])
+        return {"out": _empty(T, P)}, results
+    if not mode:
+        spec, out = _thermal_spec(u, feed, P), None
+    if out is None:
+        out = _scaled(th.flash(feed.zs, **spec), feed.F)  # type: ignore[arg-type]
     duty = feed.F * (out.H - feed.H)  # type: ignore[operator]
-    steps = [_pressure_step(u, feed.P, P), _spec_step(spec, feed, out.T, out.VF, out.H),
+    steps = [_pressure_step(u, feed.P, P), *mode_step, _spec_step(spec, feed, out.T, out.VF, out.H),
              _energy_step(feed, out.H, duty)]  # type: ignore[arg-type]
     return {"out": out}, {
+        **mode_result,
         "duty": _q(duty, "W"),
         "temperature": _q(out.T, "K"),
         "pressure": _q(P, "Pa"),
@@ -3112,22 +3253,45 @@ def _solve_pump(u, inlets, outs, th, fs):
     liquid; e.g. McCabe, Smith & Harriott, *Unit Operations of Chemical Engineering*,
     7th ed., §8). The outlet follows from the energy balance H_out = H_in + W/F."""
     feed = inlets["in"]
-    P = _pressure_up(u, feed.P)
+    ratio = u.specs.get("pressure_ratio")
+    shaft = u.specs.get("shaft_power")
     eta = u.specs["efficiency"].value if "efficiency" in u.specs else 0.75
+    P = feed.P if shaft else feed.P * ratio.value if ratio else _pressure_up(u, feed.P)
+    mode_result = ({"pressure_ratio": _q(ratio.value, "1")} if ratio else
+                   {"shaft_power": _q(shaft.value, "W")} if shaft else {})
+    if ratio and not math.isfinite(P):
+        raise _InputError(_error("calculation_failed", "unit", u.id, target=u.id,
+                                 detail="Pump outlet pressure is outside the finite numeric range"))
     if feed.F <= _ZERO_FLOW:
-        return {"out": _empty(feed.T, P)}, {"power": _q(0.0, "W")}
-    issues = []
+        if shaft:
+            raise _InputError(_error("calculation_failed", "unit", u.id, target=u.id,
+                                     detail="Specified shaft power requires a flowing liquid inlet"))
+        return {"out": _empty(feed.T, P)}, {"power": _q(0.0, "W"), **mode_result}
     if (feed.VF or 0.0) > 1e-9:
         raise _InputError(_error("pump_vapor_inlet", "unit", u.id, target=u.id,
                                  vapor_fraction=round(feed.VF or 0.0, 4)))
     V = th.liquid_volume(feed.zs, feed.T, feed.P)  # type: ignore[arg-type]
-    power = feed.F * V * (P - feed.P) / eta
+    if shaft:
+        power = shaft.value
+        P += power * eta / (feed.F * V)
+    else:
+        power = feed.F * V * (P - feed.P) / eta
+    if mode_result and (not math.isfinite(P) or not math.isfinite(power)):
+        raise _InputError(_error("calculation_failed", "unit", u.id, target=u.id,
+                                 detail="Pump pressure or shaft power is outside the finite numeric range"))
     H = feed.H + power / feed.F
     out = _scaled(th.flash(feed.zs, P=P, H=H), feed.F)
-    del issues
+    trace = (_ut._pump, u, feed, out, V, eta, power, H)
+    if mode_result:
+        mode = next(iter(mode_result))
+        trace = _ut._pump(*trace[1:])
+        trace["steps"][0] = _tr.step(f"pump.{mode}", {
+            **mode_result, "pressure_in": _q(feed.P, "Pa"), "pressure": _q(P, "Pa"),
+        })
     return {"out": out}, {
         **_wrong_way(u, P < feed.P * (1 - 1e-9)),
-        _TRACE: (_ut._pump, u, feed, out, V, eta, power, H),
+        **mode_result,
+        _TRACE: trace,
         "power": _q(power, "W"),
         "pressure_increase": _q(P - feed.P, "Pa"),
         "temperature": _q(out.T, "K"),

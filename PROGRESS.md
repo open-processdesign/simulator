@@ -4071,3 +4071,33 @@ A fold at every calculation step shows the range of use with its source, what el
 - The browser tests in `web/e2e/views.spec.ts` and `web/e2e/native.spec.ts`
   passed on the PC, except the Arabic print font, which fails there without
   this change too.
+
+## 2026-12-30 - T1573, browser run history - ChatGPT
+
+- D1064 extends the revision store with browser document IDs, dated input
+  versions, run IDs, scope, method, SI basis, engine version, wall duration
+  and terminal status. Successful snapshots keep stream and equipment
+  values from their own response. Failed and cancelled attempts are listed
+  without values. Old input-only revisions are available separately.
+- History and Compare runs open from Simulation and Results on desktop and
+  phone. The store keeps up to 20 entries per document and 60 overall within
+  1 MiB of UTF-16 JSON. Oldest eligible unpinned entries are removed first.
+  Failed writes preserve saved entries and leave solving and file saving
+  available. Single-entry payloads from the reference engine measured 8,870
+  bytes for the flash drum (1 equipment and 3 stream results) and 14,770
+  bytes for the rigorous column (3 equipment and 5 stream results).
+- The comparison matches stable IDs on compatible quantity, phase, component,
+  basis and units, and uses only the shared calculated scope. Temperature
+  differences are in K. Zero references and temperatures in degrees carry
+  an explanation in the percent cell. Changed only uses a 1e-6 relative
+  threshold. CSV uses the selection encoder. No equipment validation claim.
+- TypeScript, the production build and the size budgets passed. Gzip sizes
+  were 413.5/420 kB for startup JS/CSS, 141.5/150 kB for the largest startup
+  catalog and 69.3/80 kB for the largest Analysis catalog. All 15 languages
+  passed the UTF-8 and translation coverage check.
+- The full web suite had 1,197 passes, one skip and only the 14 known
+  line-ending failures in `rateUnit.test.ts` and `guides.test.ts`.
+- Next / blockers - The maintainer runs the updated `web/e2e/simulation.spec.ts`
+  workflow. Historical XLSX needs a selection exporter that accepts a
+  historical source. Opening an OPD file separately creates a new browser
+  document ID, while reloading a saved browser tab retains its ID.

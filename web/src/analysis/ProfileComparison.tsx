@@ -37,7 +37,7 @@ export function ProfileComparison() {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   const when = (time: string) => new Date(time).toLocaleString(i18n.resolvedLanguage, { dateStyle: "medium", timeStyle: "short" });
-  const versions = useRevisions().filter((r) => r.doc.name === doc.name)
+  const versions = useRevisions().filter(r => !!desk && r.document === desk.book.active && (!r.run || r.run.status === "succeeded"))
     .map((r) => ({ id: r.id, name: `${r.note ?? t(`analysis.revisions.reason_${r.reason}`)}, ${when(r.time)}`, doc: r.doc, count: diffProcesses(r.doc, doc).length }))
     // A version with the inputs of now would draw the same line twice.
     .filter((r) => r.count > 0);

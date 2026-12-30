@@ -1,6 +1,6 @@
 import { FilmCoefficients, TrayEquations } from "./TransferTools";
 import { DataLibrary } from "./DataLibrary";
-import { useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { sectionFromHash, stepFromHash } from "@/steps";
 import { useTranslation } from "react-i18next";
 import { ViewGuard } from "@/components/CrashScreen";
@@ -26,13 +26,12 @@ import { McCabeThiele } from "./McCabeThiele";
 import { ModelComparison } from "./ModelComparison";
 import { PhaseDiagram } from "./PhaseDiagram";
 import { PhaseEnvelope } from "./PhaseEnvelope";
-import { ProcessComparison } from "./ProcessComparison";
+import { CompareSavedRuns, ProcessComparison } from "./ProcessComparison";
 import { PropertyData } from "./PropertyData";
 import { RegressionTool } from "./RegressionTool";
 import { ResidueCurves } from "./ResidueCurves";
 import { PipeLine } from "./PipingTools";
 import { PumpCurve } from "./PumpTools";
-import { Revisions } from "./Revisions";
 import { EconomicDiameter, PipeNetwork } from "./NetworkTools";
 import { SafetyReport } from "./SafetyReport";
 import { ReliefValve, StorageTank } from "./SafetyTools";
@@ -74,6 +73,8 @@ import { TagTool } from "./TagTool";
 import { SequenceTool } from "./SequenceTool";
 import { MODELS } from "./models";
 
+const Revisions = lazy(() => import("./Revisions").then(m => ({ default: m.Revisions })));
+
 /** Calculations beside the flowsheet (T141 and later): a list of tools, inputs, then the result. */
 const OWN = [
   { key: "mixture", tools: { phase: PhaseDiagram, compare: ModelComparison, envelope: PhaseEnvelope, quality_lines: QualityLines, residue: ResidueCurves, liquid: LiquidLiquid, solid_liquid: SolidLiquid, regression: RegressionTool, properties: PropertyData, electrolytes: Electrolytes, gerg: NaturalGas, prsv: PrsvTool, assay: AssayTool, diffusion: DiffusionTool, film: FilmCoefficients } },
@@ -82,7 +83,7 @@ const OWN = [
   { key: "reactors", tools: { kinetic_fit: KineticFit, packed_bed: PackedBed, fluidised_bed: FluidisedBed, trickle_bed: TrickleBed, reactive_distillation: ReactiveDistillation, catalyst_life: CatalystLife, agitator: Agitator } },
   { key: "batch", tools: { batch_reactor: BatchReactor, batch_distillation: BatchDistillation } },
   { key: "control", tools: { pid: PidLoop, dynamics: Dynamics, dynamic_plant: DynamicPlant } },
-  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, sequences: SequenceTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, profiles: ProfileComparison, simultaneous: Simultaneous } },
+  { key: "study", tools: { sensitivity: Sensitivity, targets: Targets, formulas: Formulas, optimiser: Optimiser, pareto: ParetoTool, sequences: SequenceTool, uncertainty: Uncertainty, processes: ProcessComparison, revisions: Revisions, runs: CompareSavedRuns, profiles: ProfileComparison, simultaneous: Simultaneous } },
   { key: "costs", tools: { utilities: Utilities, steam: SteamTool, costs: EquipmentCosts, cash_flow: CashFlow, footprint: Footprint, emissions: Emissions, waste: Waste, sankey: SankeyTool, exchanger_network: ExchangerNetwork, exergy: ExergyTool, green: GreenMetrics, water_pinch: WaterPinch, price_records: PriceRecords } },
   { key: "safety", tools: { hazop: Hazop, alarms: AlarmLimits, sheets: SafetySheets, hazards: HazardClasses, compatibility: Compatibility, safety_report: SafetyReport } },
   { key: "trust", tools: { diagnostics: Diagnostics, quality: DataQuality, data_library: DataLibrary, validation: ValidationCenter, reconcile: Reconcile, plant_data: PlantData } },
@@ -94,6 +95,7 @@ const TOOLS: Record<string, () => React.JSX.Element> = Object.assign({}, ...GROU
 
 export function AnalysisPage() {
   const { t } = useTranslation();
+  const title = (key: string) => key === "revisions" ? t("run_history.title") : t(`analysis.${key}.title`);
   const fromHash = () => {
     const section = sectionFromHash(window.location.hash);
     return Object.hasOwn(TOOLS, section) ? section : "phase";
@@ -111,10 +113,10 @@ export function AnalysisPage() {
         setTool(key);
         window.location.hash = `#/analysis/${key}`;
       }}
-        groups={GROUPS.map((g) => ({ key: g.key, title: t(`analysis.groups.${g.key}`), items: Object.keys(g.tools).map((key) => ({ key, label: t(`analysis.${key}.title`) })) }))} />
+        groups={GROUPS.map((g) => ({ key: g.key, title: t(`analysis.groups.${g.key}`), items: Object.keys(g.tools).map((key) => ({ key, label: title(key) })) }))} />
       <div className="min-w-0 flex-1 overflow-auto px-6 py-6">
-        <h1 className="font-display text-2xl font-medium">{t(`analysis.${tool}.title`)}</h1>
-        <p className="mb-5 mt-1 max-w-3xl text-sm text-muted">{t(`analysis.${tool}.intro`)}</p>
+        <h1 className="mb-4 font-display text-2xl font-medium">{title(tool)}</h1>
+        {tool !== "revisions" && <p className="mb-5 mt-1 max-w-3xl text-sm text-muted">{t(`analysis.${tool}.intro`)}</p>}
         <ViewGuard name={tool}><Tool key={tool} /></ViewGuard>
       </div>
     </div>

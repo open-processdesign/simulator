@@ -3839,3 +3839,22 @@ cost every visitor about 850 kB more.
 Budget the largest of all 15 startup catalogs at 150 kB gzip and the
 largest Analysis catalog separately at 80 kB gzip. The startup JS/CSS limit
 is 420 kB.
+
+## D1064 - Document run snapshots (T1573)
+
+Use browser document IDs persisted beside the open documents and keep terminal
+attempts in the existing revision store. Store the input version, outcome,
+and only the response from the attempt. Keep at most 20 entries per document,
+60 overall, and 1 MiB of UTF-16 JSON. Evict the oldest eligible unpinned entry
+first. Reject writes that cannot fit with pins intact. Older input-only
+revisions lack a document ID and remain available separately.
+
+Compare stream and equipment values by exact ID, quantity, component and
+basis. Use the reported overall stream phase basis and registered units.
+Only shared calculated objects are eligible when scope differs. Show
+property-method and component-set differences above the table. In those cases
+withhold deltas of enthalpy and entropy only, because their zero point can
+differ; duties and all other quantities are compared. Temperature differences are in
+kelvin. Use 100 × (B − A) / A for eligible nonzero references. The changed
+filter uses 1e-6 × max(|A|, |B|) in canonical units. These are software
+comparison rules and do not validate equipment.

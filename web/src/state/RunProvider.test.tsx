@@ -6,24 +6,25 @@ import { EngineProvider, useEngine } from "@/engine/EngineProvider";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
 import { fakeEngine } from "@/test/render";
 import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
+import { revisions } from "./revisions";
 import { RunProvider, useRun } from "./RunProvider";
 
 const doc: Flowsheet = { ...emptyFlowsheet("A"), components: [{ id: "water", name: "Water" }],
-  units: [{ id: "H", type: "heater" }] };
+  units: [{ id: "H", type: "heater" }, { id: "Q", type: "heater" }] };
 type Reply = Awaited<ReturnType<EngineClient["simulate"]>>;
 const solved: Reply = { ms: 1, result: { converged: true, engine: "test", engine_version: "test", issues: [],
   document: { results: { engine: "test", engine_version: "test", converged: true, streams: {}, units: {} } } } };
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function setup(cooperative = false) {
+async function setup(cooperative = false, historyId?: string) {
   vi.stubGlobal("crossOriginIsolated", cooperative);
   const answers: ((reply: Reply) => void)[] = [];
   const simulate = vi.fn<EngineClient["simulate"]>(() => new Promise<Reply>((resolve) => answers.push(resolve)));
   const terminate = vi.fn();
   const create = vi.fn(() => ({ ...fakeEngine(), simulate, terminate }));
   const wrapper = ({ children }: { children: ReactNode }) => <EngineProvider create={create}>
-    <FlowsheetProvider initial={doc}><RunProvider>{children}</RunProvider></FlowsheetProvider>
+    <FlowsheetProvider initial={doc}><RunProvider historyId={historyId}>{children}</RunProvider></FlowsheetProvider>
   </EngineProvider>;
   const { result } = renderHook(() => ({ ...useRun(), ...useFlowsheet(), engine: useEngine().status }), { wrapper });
   await waitFor(() => expect(result.current.engine.state).toBe("ready"));
@@ -144,6 +145,37 @@ it("publishes a scoped snapshot without a full baseline", async () => {
   expect(result.current.identity?.scope).toMatchObject({ units: ["H"] });
   expect(result.current.runStatus).toBe("partial");
   expect(result.current.snapshot.full).toBeNull();
+});
+
+it("records terminal attempts once and keeps the raw scoped response without the full overlay", async () => {
+  localStorage.clear();
+  const pair = await setup(false, "history");
+  const { result, start, reply, simulate } = pair;
+  const units = { H: { duty: { value: 4, unit: "W" } }, Q: { duty: { value: 7, unit: "W" } } };
+  const full = { ...solved, result: { ...solved.result, document: { results: {
+    engine: "test", engine_version: "test", converged: true, streams: {}, units,
+  } } } };
+  start();
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
+  await reply(0, full);
+  const preview = await previewScope(pair, 1);
+  act(() => { void result.current.startScope(preview); });
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(3));
+  await reply(2, scopeReply);
+  expect(result.current.lastSuccess?.results.units).toEqual({ Q: units.Q });
+  start();
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(4));
+  act(() => result.current.cancel());
+  await reply(3, full);
+  await waitFor(() => expect(result.current.engine.state).toBe("ready"));
+  start();
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(5));
+  await reply(4, { ...solved, result: { ...solved.result, converged: false, document: {} } });
+  await waitFor(() => expect(revisions()).toHaveLength(4));
+  const byRequest = [...revisions()].sort((a, b) => a.run!.request - b.run!.request);
+  expect(byRequest.map(r => r.run?.status)).toEqual(["succeeded", "succeeded", "cancelled", "failed"]);
+  expect(byRequest.map(r => r.results?.units)).toEqual([units, {}, undefined, undefined]);
+  expect(byRequest[1].run).toMatchObject({ scope: plan, engineVersion: "test", revision: 0 });
 });
 
 it("declines a preview after an edit before executing", async () => {

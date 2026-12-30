@@ -1199,6 +1199,10 @@
     "formula_NH3": ["NH₃", "NH₃"]
   },
   "analysis": {
+    "runs": {
+      "title": ["Compare runs", "Çalıştırmaları karşılaştır"],
+      "intro": ["Historical results · Read only", "Geçmiş sonuçlar · Salt okunur"]
+    },
     "methane_hydrate": {
       "title": ["Methane hydrate", "Metan hidratı"],
       "intro": ["Where solid methane hydrate forms from methane gas and liquid water, for example in a wet gas line.", "Metan gazı ve sıvı sudan katı metan hidratının oluştuğu bölge; örneğin ıslak bir gaz hattında."],
@@ -5097,6 +5101,120 @@
     "scope_changed": [
       "The run scope changed.",
       "Çalıştırma kapsamı değişti."
+    ]
+  },
+  "run_history": {
+    "title": [
+      "History",
+      "Geçmiş"
+    ],
+    "compare": [
+      "Compare runs",
+      "Çalıştırmaları karşılaştır"
+    ],
+    "storage": [
+      "Browser storage is full or blocked. The history change was not saved.",
+      "Tarayıcı depolaması dolu veya engelli. Geçmişe yapılan değişiklik kaydedilmedi."
+    ],
+    "need_two": [
+      "Choose two different successful runs.",
+      "Başarılı iki farklı çalıştırma seçin."
+    ],
+    "changed": [
+      "Changed only",
+      "Yalnızca değişenler"
+    ],
+    "historical": [
+      "Historical results · Read only",
+      "Geçmiş sonuçlar · Salt okunur"
+    ],
+    "full": [
+      "Full plant",
+      "Tüm tesis"
+    ],
+    "selected": [
+      "Selected scope · Units {{units}} · Streams {{streams}}",
+      "Seçili kapsam · Üniteler {{units}} · Akımlar {{streams}}"
+    ],
+    "unit": [
+      "Unit of measure",
+      "Ölçü birimi"
+    ],
+    "scopes": [
+      "Scopes differ. Differences cover shared calculated objects only.",
+      "Kapsamlar farklı. Farklar yalnızca ortak hesaplanmış nesneleri kapsar."
+    ],
+    "method": [
+      "Different property methods",
+      "Farklı özellik yöntemleri"
+    ],
+    "components": [
+      "Different component lists",
+      "Farklı bileşen listeleri"
+    ],
+    "show": [
+      "Show results of this run",
+      "Bu çalıştırmanın sonuçlarını göster"
+    ],
+    "only_a": [
+      "Only in A",
+      "Yalnızca A’da"
+    ],
+    "only_b": [
+      "Only in B",
+      "Yalnızca B’de"
+    ],
+    "outside_scope": [
+      "Outside the shared scope",
+      "Ortak kapsam dışında"
+    ],
+    "missing": [
+      "Value unavailable",
+      "Değer yok"
+    ],
+    "quantity": [
+      "Incompatible quantity or unit",
+      "Uyumsuz büyüklük veya birim"
+    ],
+    "basis": [
+      "Different bases",
+      "Farklı temeller"
+    ],
+    "phase": [
+      "Different or unknown phases",
+      "Farklı veya bilinmeyen fazlar"
+    ],
+    "zero": [
+      "Zero reference",
+      "Sıfır referans"
+    ],
+    "degrees": [
+      "Temperature in degrees",
+      "Derece cinsinden sıcaklık"
+    ],
+    "confirm": [
+      "Delete “{{name}}” from history?",
+      "“{{name}}” geçmişten silinsin mi?"
+    ],
+    "input": [
+      "Input version",
+      "Girdi sürümü"
+    ],
+    "pin": [
+      "Pin",
+      "Sabitle"
+    ],
+    "name": [
+      "Name entry",
+      "Kaydı adlandır"
+    ],
+    "legacy": [
+      "Older input revisions without a document ID",
+      "Belge kimliği olmayan eski girdi sürümleri"
+    ],
+    "policy": [
+      "Stored on this device only · {{per}} entries per document, {{total}} overall, {{size}} MiB. Oldest unpinned entries go first. Pinned entries stay until you unpin or delete them.",
+      "Yalnızca bu cihazda saklanır · Belge başına {{per}}, toplam {{total}} kayıt, {{size}} MiB. Önce en eski sabitlenmemiş kayıtlar silinir. Sabitlenenler, sabitleme kaldırılana veya silinene kadar kalır."
     ]
   }
 }

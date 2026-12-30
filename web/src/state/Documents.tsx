@@ -11,9 +11,8 @@ import type { RunStatus } from "./runIdentity";
 import { SelectionProvider } from "./SelectionProvider";
 import { BOOK_KEY, loadDraft, parseDocument, downloadDocument } from "./persistence";
 import { parseDocuments } from "@/assignment/classroom";
-import { keepRevision } from "./revisions";
 import { readShareHash, decodeShare } from "./share";
-import { stepFromHash, type Step } from "@/steps";
+import { stepFromHash } from "@/steps";
 import i18n from "@/i18n";
 
 export { BOOK_KEY };
@@ -21,18 +20,21 @@ type Sheet = { id: string; doc: Flowsheet; readOnly: boolean; status: RunStatus 
 const statusKey = (s: RunStatus) => s === "solved" ? "run_identity.current"
   : s === "partial" || s === "cancelled" ? `run_identity.${s}` : `documents.${s}`;
 type Book = { sheets: Sheet[]; active: string };
-let opened = 0;
 const sheet = (doc: Flowsheet, readOnly = false): Sheet => ({
-  id: `process-${++opened}`, doc, readOnly, status: "idle",
+  id: crypto.getRandomValues(new Uint32Array(4)).join("-"), doc, readOnly, status: "idle",
 });
 function restore(): Book {
   try {
     const raw = JSON.parse(localStorage.getItem(BOOK_KEY) ?? "null");
     if (Array.isArray(raw?.docs) && raw.docs.length) {
       const sheets: Sheet[] = [];
-      for (const entry of raw.docs) {
+      for (const [index, entry] of raw.docs.entries()) {
         const parsed = parseDocument(JSON.stringify(entry));
-        if (parsed.ok) sheets.push(sheet(parsed.doc));
+        if (!parsed.ok) continue;
+        const item = sheet(parsed.doc);
+        const id = raw.ids?.[index];
+        if (typeof id === "string" && id && !sheets.some(s => s.id === id)) item.id = id;
+        sheets.push(item);
       }
       if (sheets.length) return { sheets, active: (sheets[raw.index] ?? sheets[0]).id };
     }
@@ -70,19 +72,17 @@ function Session({ id, visible, update, children }: {
   const { doc, readOnly } = useFlowsheet();
   const { runStatus: status } = useRun();
   useLayoutEffect(() => update({ id, doc, readOnly, status }), [id, doc, readOnly, status, update]);
-  // Every converged run leaves a version to go back to (T316).
-  useEffect(() => { if (status === "solved" && !readOnly) keepRevision(doc, "run"); }, [status, doc, readOnly]);
   return visible ? children : null;
 }
 
 export function Documents({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [book, setBook] = useState(restore);
-  const [last, setLast] = useState<Flowsheet | null>(null);
+  const [last, setLast] = useState<Sheet | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [notice, setNotice] = useState("");
   const [converted, setConverted] = useState<Converted[]>([]);
-  const views = useRef(new Map<string, Step>());
+  const views = useRef(new Map<string, string>());
   const active = useRef(book.active);
   const update = useCallback((item: Sheet) => {
     setBook(b => {
@@ -96,7 +96,7 @@ export function Documents({ children }: { children: ReactNode }) {
     const save = () => {
       try {
         localStorage.setItem(BOOK_KEY, JSON.stringify({
-          docs: saved.map(s => s.doc), index: Math.max(0, saved.findIndex(s => s.id === book.active)),
+          docs: saved.map(s => s.doc), ids: saved.map(s => s.id), index: Math.max(0, saved.findIndex(s => s.id === book.active)),
         }));
         setStorageError(false);
       } catch { setStorageError(true); }
@@ -107,10 +107,11 @@ export function Documents({ children }: { children: ReactNode }) {
   }, [book]);
 
   const navigate = useCallback((id: string) => {
-    views.current.set(active.current, stepFromHash(location.hash));
+    const hash = location.hash;
+    views.current.set(active.current, hash === "#/analysis/revisions" || hash === "#/analysis/runs" ? hash : "#/" + stepFromHash(hash));
     active.current = id;
     setCanvas({ sheet: null }); // the other process has subflowsheets of its own
-    location.hash = "/" + (views.current.get(id) ?? "flowsheet");
+    location.hash = views.current.get(id) ?? "#/flowsheet";
   }, []);
   const append = useCallback((items: Sheet[]) => {
     if (!items.length) return;
@@ -140,7 +141,7 @@ export function Documents({ children }: { children: ReactNode }) {
   };
   const close = (target: Sheet) => {
     if (!target.readOnly && !isBlank(target) && !window.confirm(t("documents.confirm", { name: target.doc.name }))) return;
-    if (!target.readOnly && !isBlank(target)) setLast(target.doc);
+    if (!target.readOnly && !isBlank(target)) setLast({ ...target, status: "idle" });
     const index = book.sheets.indexOf(target);
     const sheets = book.sheets.filter(s => s.id !== target.id);
     if (!sheets.length) sheets.push(sheet(newFlowsheet(t("file.untitled"))));
@@ -173,9 +174,9 @@ export function Documents({ children }: { children: ReactNode }) {
     setNotice(errors.join(" · "));
   };
   return <Context.Provider value={{ book, open, activate, close, importFiles, notice, storageError, dismiss: () => setNotice(""),
-    reopen: last ? () => { open([last]); setLast(null); } : undefined }}>
+    reopen: last ? () => { append([last]); setLast(null); } : undefined }}>
     {book.sheets.map(s => <FlowsheetProvider key={s.id} initial={s.doc} readOnly={s.readOnly}>
-      <RunProvider><SelectionProvider>
+      <RunProvider historyId={s.id} historyError={() => setNotice(t("run_history.storage"))}><SelectionProvider>
         <Session id={s.id} visible={book.active === s.id} update={update}>{children}</Session>
       </SelectionProvider></RunProvider>
     </FlowsheetProvider>)}

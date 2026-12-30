@@ -29,6 +29,13 @@ export const TRACE_STEPS: Record<string, StepInfo> = {
   "mixer.pressure_spec": { equation: "P_out = P_spec" },
   "mixer.pressure_lowest": { equation: "P_out = min_j P_j" },
   "splitter.fractions": { equation: "F_k = s_k · F_in", rows: "stream" },
+  "splitter.molar_flow": { equation: "F_k = specified;   F_last = F_in − Σ_k F_k", rows: "stream" },
+  "splitter.mass_flow": { equation: "m_k = specified;   m_last = m_in − Σ_k m_k", rows: "stream" },
+  "heater.subcooling": { equation: "T_out = T_bubble(P_out) − ΔT" },
+  "heater.superheat": { equation: "T_out = T_dew(P_out) + ΔT" },
+  "heater.temperature_change": { equation: "T_out = T_in + ΔT" },
+  "pump.pressure_ratio": { equation: "P_out = r P_in" },
+  "pump.shaft_power": { equation: "P_out = P_in + W η / (F V_L)" },
   "splitter.rest": { equation: "s_last = 1 − Σ_k s_k" },
   "splitter.same_state": { equation: "T_k = T_in,   P_k = P_in,   z_k = z_in" },
   "flash.k_values_ideal": { equation: "K_i = y_i / x_i = P_i^sat(T) / P", rows: "component" },
@@ -84,6 +91,7 @@ export const TRACE_STEPS: Record<string, StepInfo> = {
   "column.shortcut_duties": { equation: "Q_c = D h_D + R D h_R − (R + 1)D h_dew;   Q_r = D h_D + B h_B − F h_F − Q_c" },
   "column.bubble_point_stages": { equation: "y_i,j = K_i,j x_i,j;   Σ_i y_i,j = 1", rows: "stage" },
   "column.total_duties": { equation: "ΣF_in = ΣF_out;   Q_c = L_1 h_L,1 + D h_L,1 − V_2 h_V,2;   Q_r = Σ_out F h − Σ_in F h − Q_c", rows: "stream" },
+  "column.surroundings": { equation: "Q_c and Q_r above close the balance with W added by the pumps and Q_s from the surroundings" },
   "column.partial_duties": { equation: "ΣF_in = ΣF_out;   Q_c = L_1 h_L,1 + D h_V,1 − V_2 h_V,2;   Q_r = Σ_out F h − Σ_in F h − Q_c", rows: "stream" },
   // Costs, utilities and economics (T1407)
   "cost.size_from_result": { equation: "A = result of the unit" },
@@ -186,7 +194,7 @@ const BY_NAME: Record<string, Kind> = {
   lmtd: "temperature_difference", mean_temperature_difference: "temperature_difference", minimum_approach: "temperature_difference",
   pressure_increase: "pressure_difference", friction: "pressure_difference", elevation: "pressure_difference", fittings: "pressure_difference",
   diameter: "diameter", roughness: "roughness", approach: "temperature_difference", difference_a: "temperature_difference",
-  difference_b: "temperature_difference", utility_lmtd: "temperature_difference", temperature_change: "temperature_difference", temperature_tolerance: "temperature_difference", annual_co2: "emission",
+  difference_b: "temperature_difference", utility_lmtd: "temperature_difference", temperature_change: "temperature_difference", temperature_tolerance: "temperature_difference", temperature_offset: "temperature_difference", annual_co2: "emission",
 };
 
 /** Display kind for a traced value, from its SI unit and name. */

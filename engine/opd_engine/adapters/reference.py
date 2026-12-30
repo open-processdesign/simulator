@@ -30,7 +30,9 @@ valve      in, out                pressure *or* pressure_drop; isenthalpic
 flash      in, vapor, liquid      pressure *or* pressure_drop, and exactly one of
                                   temperature, duty, vapor_fraction
 pump       in, out                one of pressure, pressure_increase, pressure_ratio or
-                                  shaft_power; optional efficiency (default 0.75)
+                                  shaft_power; optional efficiency (default 0.75);
+                                  options.switched_off (the liquid passes unchanged),
+                                  options.npsh (NPSH available at the inlet)
 compressor in, out                pressure *or* pressure_increase; optional isentropic
                                   efficiency (default 0.75)
 heat_      hot_in, hot_out,       exactly one of hot_outlet_temperature,
@@ -175,6 +177,13 @@ _SI = {
     "temperature_change": {"K"},
     "subcooling": {"K"},
     "superheat": {"K"},
+    "condenser_subcooling": {"K"},
+    "condenser_pressure_drop": {"Pa"},
+    "reflux_pump_pressure": {"Pa"},
+    "bottoms_pump_pressure": {"Pa"},
+    "heat_loss_area": {"m2"},
+    "heat_loss_coefficient": {"W/m2/K", "W/(m2·K)", "W/m²K"},
+    "ambient_temperature": {"K"},
     "pressure": {"Pa"},
     "pressure_drop": {"Pa"},
     "duty": {"W"},
@@ -1989,13 +1998,12 @@ def _missing(kind: str, id_: str, spec: str) -> Issue:
     return _error("missing_spec", kind, id_, target=id_, spec=spec)
 
 
-def _one_of(u: Unit, names: tuple[str, ...], required: bool, ask: tuple[str, ...] = ()) -> list[Issue]:
-    """``ask``: the names a missing input is reported with, where the input windows do not offer all ``names``."""
+def _one_of(u: Unit, names: tuple[str, ...], required: bool) -> list[Issue]:
     given = [n for n in names if n in u.specs]
     if len(given) > 1:
         return [_error("conflicting_specs", "unit", u.id, target=u.id, specs=given)]
     if required and not given:
-        return [_missing("unit", u.id, " / ".join(ask or names))]
+        return [_missing("unit", u.id, " / ".join(names))]
     return []
 
 
@@ -2110,7 +2118,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t != "heater")
         if t in ("heater", "flash"):
             names = _THERMAL_SPECS + _HEATER_OFFSETS if t == "heater" else _THERMAL_SPECS
-            issues += _one_of(u, names, required=True, ask=_THERMAL_SPECS)
+            issues += _one_of(u, names, required=True)
             for name in _HEATER_OFFSETS:
                 if name not in u.specs:
                     continue
@@ -2165,7 +2173,8 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra({"out"}, outs)
         names = ("pressure", "pressure_increase", "pressure_ratio", "shaft_power") if t == "pump" else (
             "pressure", "pressure_increase")
-        issues += _one_of(u, names, required=True, ask=("pressure", "pressure_increase"))
+        off = t == "pump" and u.options.get("switched_off") is True
+        issues += _one_of(u, names, required=not off)
         for name, minimum in (("pressure_ratio", 1), ("shaft_power", 0)):
             if name not in u.specs:
                 continue
@@ -2377,6 +2386,14 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
                     issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=maximum))
         elif internals != "none":
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="column_internals"))
+        for name in _COLUMN_SURROUNDINGS:
+            if name in u.specs and not (math.isfinite(u.specs[name].value) and u.specs[name].value >= 0):
+                issues.append(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=0, max=None))
+        if any(name in u.specs for name in _COLUMN_LOSS):
+            issues += [_missing("unit", u.id, name) for name in _COLUMN_LOSS if name not in u.specs]
+        if "condenser_subcooling" in u.specs and u.options.get("condenser_type") == "partial":
+            # The liquid of a partial condenser is in equilibrium with the vapour product.
+            issues.append(_error("unknown_spec", "unit", u.id, target=u.id, spec="condenser_subcooling"))
         if u.options.get("condenser_type", "total") not in ("total", "partial"):
             issues.append(_error("invalid_option", "unit", u.id, target=u.id, option="condenser_type"))
         reboiler = u.options.get("reboiler_type", "kettle")
@@ -2894,7 +2911,8 @@ def _solve_heater(u, inlets, outs, th, fs):
     if mode:
         spec, out, values = _heater_offset(u, feed, P, th, mode)
         mode_result = {mode: values[mode]}
-        mode_step = [_tr.step(f"heater.{mode}", {**values, "temperature": _q(
+        step_values = {"temperature_offset" if key == mode else key: q for key, q in values.items()}
+        mode_step = [_tr.step(f"heater.{mode}", {**step_values, "temperature": _q(
             out.T if out else spec["T"], "K")})]
     else:
         mode_result, mode_step = {}, []
@@ -3248,11 +3266,29 @@ def _add_driver_rating(u: Unit, results: dict) -> None:
     results["rated_driver_input_power"] = _q(shaft / u.specs["driver_efficiency"].value, "W")
 
 
+def _npsh(u: Unit, feed: _State, th: _Thermo) -> dict[str, Any]:
+    """Net positive suction head available at the inlet, (P_in − P_bubble)/(ρ g), without the velocity head: the same
+    expression as the pump with a curve (unit_models/pressure.py). Nothing where the liquid has no bubble point."""
+    if u.options.get("npsh") is not True or feed.F <= _ZERO_FLOW or (feed.VF or 0.0) > 1e-9:
+        return {}
+    try:
+        bubble = float(th.flash_raw(feed.zs, T=feed.T, VF=0.0).P)
+    except Exception:  # noqa: BLE001 — above the critical temperature of a light component
+        return {}
+    molar_mass = sum(z * m / 1000 for z, m in zip(feed.zs, th.constants.MWs))
+    density = molar_mass / th.liquid_volume(feed.zs, feed.T, feed.P)
+    return {"npsh_available": _q((feed.P - bubble) / (density * 9.80665), "m")}
+
+
 def _solve_pump(u, inlets, outs, th, fs):
     """Shaft power W = F·V_L·ΔP / η, V_L from liquid-volume correlations (incompressible
     liquid; e.g. McCabe, Smith & Harriott, *Unit Operations of Chemical Engineering*,
     7th ed., §8). The outlet follows from the energy balance H_out = H_in + W/F."""
     feed = inlets["in"]
+    if u.options.get("switched_off") is True:
+        # The specifications stay in the file for the day it runs again.
+        return {"out": feed}, {"power": _q(0.0, "W"), "pressure_increase": _q(0.0, "Pa"),
+                               **({"temperature": _q(feed.T, "K")} if feed.F > _ZERO_FLOW else {}), **_npsh(u, feed, th)}
     ratio = u.specs.get("pressure_ratio")
     shaft = u.specs.get("shaft_power")
     eta = u.specs["efficiency"].value if "efficiency" in u.specs else 0.75
@@ -3296,6 +3332,7 @@ def _solve_pump(u, inlets, outs, th, fs):
         "pressure_increase": _q(P - feed.P, "Pa"),
         "temperature": _q(out.T, "K"),
         "efficiency": _q(eta, "1"),
+        **_npsh(u, feed, th),
     }
 
 
@@ -4248,6 +4285,29 @@ def _column_target_key(u, inlets, outs, th):
     ], sort_keys=True)
 
 
+_COLUMN_LOSS = ("heat_loss_area", "heat_loss_coefficient", "ambient_temperature")
+_COLUMN_SURROUNDINGS = ("condenser_subcooling", "condenser_pressure_drop", "reflux_pump_pressure",
+                        "bottoms_pump_pressure", *_COLUMN_LOSS)
+_PUMP_EFFICIENCY = 0.75  # the default of the pump
+
+
+def _column_surroundings(u, P):
+    """Arguments of `solve_column` for what stands around the stages (T1554, D1007)."""
+    value = {name: u.specs[name].value for name in _COLUMN_SURROUNDINGS if name in u.specs}
+    drop = value.get("condenser_pressure_drop", 0.0)
+    if drop >= P:
+        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id, spec="condenser_pressure_drop", min=0, max=P))
+    for name in ("reflux_pump_pressure", "bottoms_pump_pressure"):
+        if value.get(name, P) < P:
+            raise _InputError(_error("out_of_range", "unit", u.id, target=u.id, spec=name, min=P, max=None))
+    if "heat_loss_area" in value and u.specs["number_of_stages"].value < 3:
+        raise _InputError(_error("out_of_range", "unit", u.id, target=u.id, spec="number_of_stages", min=3, max=None))
+    return {"subcooling": value.get("condenser_subcooling", 0.0), "condenser_drop": drop,
+            "reflux_pump": value.get("reflux_pump_pressure"), "pump_efficiency": _PUMP_EFFICIENCY,
+            "loss": (value["heat_loss_area"] * value["heat_loss_coefficient"], value["ambient_temperature"])
+            if "heat_loss_area" in value else None}
+
+
 def _solve_distillation_column(u, inlets, outs, th, fs):
     """Rigorous column by the bubble-point method (see column.py)."""
     P = u.specs["pressure"].value if "pressure" in u.specs else inlets["in"].P
@@ -4280,6 +4340,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
                                D=round(D, 4), F=round(available, 4)))
         D = 0.95 * available
     partial = u.options.get("condenser_type", "total") == "partial"
+    around = _column_surroundings(u, P)
     first, *extra = feeds
 
     trials: list[tuple[float, float]] = []  # of the search for a purity or a recovery
@@ -4290,7 +4351,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
             return solve_column(th, first.composition, first.flow, first.enthalpy, P,
                                 int(u.specs["number_of_stages"].value), first.stage, reflux,
                                 distillate, partial_condenser=partial, extra_feeds=tuple(extra),
-                                side_draws=tuple(draws.values()))
+                                side_draws=tuple(draws.values()), **around)
         except ColumnError as exc:
             raise _InputError(_error(exc.code, "unit", u.id, target=u.id, **exc.params),
                               exc.log and (_st.failed_bubble_point, exc.log, trials, wanted, searched)) from exc
@@ -4348,9 +4409,21 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
         target_results = {name: _q(found, unit), "column_target_achieved": _q(achieved, "1")}
     warnings += two_liquids(u.id, th, r.T, [P] * len(r.T), r.x)
     N = len(r.T)
-    dist = (_State(r.T[0], P, r.D, r.y[0], r.HV[0], 1.0)
-            if partial else _State(r.T[0], P, r.D, r.x[0], r.HL[0], 0.0))
+    drum = P - around["condenser_drop"]
+    dist = (_State(r.T[0], drum, r.D, r.y[0], r.HV[0], 1.0)
+            if partial else _State(r.T[0], drum, r.D, r.x[0], r.HL[0], 0.0))
+    if around["reflux_pump"] is not None and not partial:
+        dist = _scaled(th.flash(r.x[0], P=around["reflux_pump"], H=r.HL[0]), r.D)
     bott = _State(r.T[N - 1], P, r.B, r.x[N - 1], r.HL[N - 1], 0.0)
+    power = r.pump_power
+    if "bottoms_pump_pressure" in u.specs:
+        above = u.specs["bottoms_pump_pressure"].value
+        lift = th.liquid_volume(bott.zs, bott.T, P) * (above - P) / _PUMP_EFFICIENCY
+        bott = _scaled(th.flash(bott.zs, P=above, H=bott.H + lift), r.B)
+        power += lift * r.B
+    surroundings = {
+        **({"power": _q(power, "W")} if "reflux_pump_pressure" in u.specs or "bottoms_pump_pressure" in u.specs else {}),
+        **({"surroundings_duty": _q(-r.heat_loss, "W")} if around["loss"] else {})}
     products = {"distillate": dist, "bottoms": bott}
     for port, draw in draws.items():
         j = draw.stage - 1
@@ -4375,6 +4448,7 @@ def _solve_distillation_column(u, inlets, outs, th, fs):
         **_column_rating(u, th, r, P),
         "condenser_duty": _q(r.Qc, "W"),
         "reboiler_duty": _q(r.Qr, "W"),
+        **surroundings,
         "top_temperature": _q(r.T[0], "K"),
         "bottom_temperature": _q(r.T[N - 1], "K"),
         "reflux_rate": _q(r.L[0], "mol/s"),

@@ -23,6 +23,7 @@ import { openFeedImport } from "@/feeds/FeedImport";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { specUnit, type SpecGroup } from "./catalog";
 import { groupRequired, specGroups } from "./missingInputs";
+import { portSpecName, SPLIT_BASES, SPLIT_UNITS, splitBasisOf, UNPROVEN, type SplitBasis } from "./portSpec";
 import { issuesForUnit } from "./useIssues";
 import { SymbolPicker } from "./SymbolPicker";
 import { UnitHints } from "./UnitHints";
@@ -223,6 +224,7 @@ export function UnitInputs({ unit, row = false, own }: { unit: Unit; row?: boole
           </Fragment>
         ))}
       {row && ["absorber", "stripper"].includes(unit.type) && block(<p className="text-xs text-muted">{t("equipment_window.contact_stages")}</p>)}
+      {unit.type === "pump" && <PumpSwitches unit={unit} row={row} />}
       {unit.type === "splitter" && <SplitterEditor unit={unit} row={row} />}
       {unit.type === "feed" && block(<fieldset disabled={readOnly} className="min-w-0"><FeedEditor unit={unit} /></fieldset>)}
       {row && !COMPLETE.has(unit.type) && hasSolveSettings(unit.type) && <UnitSpecific unit={unit} section="solve" row />}
@@ -422,39 +424,89 @@ function SpecGroupEditor({ unit, group, row }: { unit: Unit; group: SpecGroup; r
     <input type="checkbox" aria-label={t("equipment_window.adiabatic")} checked={unit.specs?.duty?.value === 0} disabled={readOnly || !group.options.every(open)} className="accent-[var(--opd-accent)]"
       onChange={(e) => dispatch({ type: "set_spec", id: unit.id, name: "duty", quantity: e.target.checked ? { value: 0, unit: "W" } : null, exclusive: e.target.checked ? ["temperature"] : undefined })} />
   </InputRow>;
+  const unproven = (unit.type === "heater" || unit.type === "pump") && group.options.some((o) => UNPROVEN.has(o) && unit.specs?.[o]) && <Unproven />;
   if (row) return <>{heading && <InputBlock>{heading}</InputBlock>}{adiabatic}{fields.slice(0, group.options.length)}
+    {unproven && <InputBlock>{unproven}</InputBlock>}
     {paired && <InputBlock>{paired}</InputBlock>}{fields.slice(group.options.length)}</>;
   return <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
     <legend className="px-1 text-sm font-semibold">{name}</legend>
-    {hint}{fields.slice(0, group.options.length)}{paired}{fields.slice(group.options.length)}
+    {hint}{fields.slice(0, group.options.length)}{unproven}{paired}{fields.slice(group.options.length)}
   </fieldset>;
+}
+
+/** For an input that the engine solves and nobody has compared with a published example. */
+function Unproven() {
+  const { t } = useTranslation();
+  return <p role="note" className="text-xs text-warn-text">{t("equipment_window.unproven")}</p>;
+}
+
+/** Whether a pump runs, and whether its suction is rated. */
+function PumpSwitches({ unit, row }: { unit: Unit; row: boolean }) {
+  const { t } = useTranslation();
+  const { doc, dispatch, readOnly } = useFlowsheet();
+  return <>{(["switched_off", "npsh"] as const).map((key) => {
+    const label = t(`equipment_window.${key}`);
+    const box = <input type="checkbox" aria-label={label} checked={unit.options?.[key] === true} disabled={readOnly || !!doc.assignment} className="accent-[var(--opd-accent)]"
+      onChange={(e) => dispatch({ type: "set_options", id: unit.id, options: { [key]: e.target.checked || undefined } })} />;
+    return row ? <InputRow key={key} label={label}>{box}</InputRow>
+      : <label key={key} className="flex items-center justify-between gap-2 text-sm text-muted">{label}{box}</label>;
+  })}</>;
 }
 
 /** A value for every outlet; the one left empty takes the rest, so exactly one stays without a value. */
 function SplitterEditor({ unit, row }: { unit: Unit; row: boolean }) {
   const { t } = useTranslation();
   const { doc, dispatch, readOnly } = useFlowsheet();
+  const { run, stale } = useRun();
+  const solved = run.state === "done" && !stale ? run.results : null;
+  // The choice counts by itself only until a value says which basis is used.
+  const [chosen, setChosen] = useState<SplitBasis>("split_");
+  const given = Object.keys(unit.specs ?? {}).some((k) => SPLIT_BASES.some((b) => k.startsWith(b)));
+  const basis = given ? splitBasisOf(unit) : chosen;
   const outlets = doc.streams.filter((s) => s.from.unit === unit.id).sort((a, b) => a.from.port.localeCompare(b.from.port));
   if (outlets.length < 2) {
     const hint = <p className="text-sm text-muted">{t("flowsheet.split_connect")}</p>;
     return row ? <InputBlock>{hint}</InputBlock> : hint;
   }
-  const names = outlets.map((s) => `split_${s.from.port}`);
+  const names = outlets.map((s) => `${basis}${s.from.port}`);
   const share = (name: string) => unit.specs?.[name]?.value;
   const empty = names.filter((name) => share(name) === undefined);
   const rest = 1 - names.reduce((sum, name) => sum + (share(name) ?? 0), 0);
+  /** Flow of an outlet in the last run, in the unit of a basis. */
+  const found = (s: Stream, of: SplitBasis) => {
+    const state = solved?.streams[s.id];
+    if (of !== "split_") return state?.[of === "molar_flow_" ? "molar_flow" : "mass_flow"]?.value;
+    const total = outlets.reduce((sum, o) => sum + (solved?.streams[o.id]?.molar_flow?.value ?? NaN), 0);
+    return state?.molar_flow && total > 0 ? state.molar_flow.value / total : undefined;
+  };
+  const change = (next: SplitBasis) => {
+    // Values of the last run keep the split as it was; without a run the new fields start empty.
+    outlets.filter((_, k) => share(names[k]) !== undefined).forEach((s) => {
+      const value = found(s, next);
+      if (value !== undefined) dispatch({ type: "set_spec", id: unit.id, name: `${next}${s.from.port}`, quantity: { value, unit: SPLIT_UNITS[next] }, exclusive: names });
+    });
+    names.filter((name) => share(name) !== undefined).forEach((name) => dispatch({ type: "set_spec", id: unit.id, name, quantity: null }));
+    setChosen(next);
+  };
   const fields = outlets.map((s, k) => {
     const name = names[k];
     // A value for the last open outlet opens another one: the last of the others.
     const opens = empty.length === 1 && empty[0] === name ? names.filter((n) => n !== name).slice(-1) : [];
-    return <QuantityField key={name} label={`${t("flowsheet.split_to", { port: t(`flowsheet.ports.${s.from.port}`) })} · ${s.id}`} name="fraction" row={row} field={name} value={share(name)}
-      calculated={empty.length === 1 && rest >= 0 ? rest : undefined}
+    return <QuantityField key={name} label={`${portSpecName(t, name)} · ${s.id}`} name={basis === "split_" ? "fraction" : name} row={row} field={name} value={share(name)}
+      calculated={basis !== "split_" ? found(s, basis) : empty.length === 1 && rest >= 0 ? rest : undefined}
       disabled={readOnly || !isOpen(doc, "unit", unit.id, name) || opens.some((n) => !isOpen(doc, "unit", unit.id, n))}
-      onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name, quantity: v === null ? null : { value: v, unit: "1" }, exclusive: v === null ? undefined : opens })} />;
+      onCommit={(v) => dispatch({ type: "set_spec", id: unit.id, name, quantity: v === null ? null : { value: v, unit: SPLIT_UNITS[basis] }, exclusive: v === null ? undefined : opens })} />;
   });
+  const by = <label className="flex items-center justify-between gap-2 text-sm"><span className="font-semibold">{t("equipment_window.split_by")}</span>
+    <select value={basis} disabled={readOnly || names.some((n) => !isOpen(doc, "unit", unit.id, n))} onChange={(e) => change(e.target.value as SplitBasis)} className="h-7 rounded-sm border border-border-strong bg-surface px-1 text-sm text-text">
+      <option value="split_">{t("equipment_window.by_fraction")}</option>
+      <option value="molar_flow_">{t("flowsheet.specs.molar_flow")}</option>
+      <option value="mass_flow_">{t("properties.mass_flow")}</option>
+    </select></label>;
+  const note = basis !== "split_" && <Unproven />;
   const hint = <p className="text-xs text-muted">{t("equipment_window.split_hint")}</p>;
-  return row ? <><InputBlock><p className="font-semibold">{t("equipment_window.split_basis")}</p>{hint}</InputBlock>{fields}</>
-    : <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">{fields}{hint}</fieldset>;
+  return row ? <><InputBlock>{by}{hint}{note}</InputBlock>{fields}</>
+    : <fieldset className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">{by}{fields}{hint}{note}</fieldset>;
 }
 
 function FeedEditor({ unit }: { unit: Unit }) {

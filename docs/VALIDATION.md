@@ -2070,3 +2070,9 @@ limit for this single state. The legacy DWSIM mixer/pump/splitter OPD
 document retains its flow and power checks. Independent comparisons for
 nonzero offsets, the two new splitter rate bases and the two pump
 specifications remain open. These modes are not validated.
+
+The column inputs of [D1007](../DECISIONS.md#d1007--remaining-equipment-inputs-t1554) (condenser subcooling and
+pressure drop, pump pressures, heat loss) are checked by balances only, in
+[test_column_surroundings.py](../engine/tests/test_column_surroundings.py). The NPSH available of the pump agrees with
+the IAPWS-IF97 values of water at 20 °C and 1 atm (10.11 m) within 0.2 %. No published equipment example was
+compared, so these inputs are not validated either.

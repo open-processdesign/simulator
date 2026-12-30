@@ -21,9 +21,14 @@ function cell(value: string, sep: string): string {
   return /["\r\n]/.test(value) || value.includes(sep) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
+const safeText = (value: string) => {
+  const text = plain(value);
+  return /^[\t\r\n]|^\s*[=+@-]/u.test(text) ? "'" + text : text;
+};
+
 function num(v: number | undefined, decimal: "." | ","): string {
   if (v === undefined || !Number.isFinite(v)) return "";
-  const s = String(Number(v.toPrecision(10)));
+  const s = String(v);
   return decimal === "," ? s.replace(".", ",") : s;
 }
 
@@ -37,12 +42,12 @@ export function resultsCsv(doc: Flowsheet, results: RunResults, o: CsvOptions): 
   const ids = doc.streams.map((s) => s.id).filter((id) => results.streams[id]);
   const lines: string[] = [];
 
-  lines.push(line([doc.name]));
+  lines.push(line([safeText(doc.name)]));
   lines.push(line([o.label("results.stream_table")]));
-  lines.push(line([o.label("flowsheet.stream"), o.label("results.unit_col"), ...ids]));
+  lines.push(line([o.label("flowsheet.stream"), o.label("results.unit_col"), ...ids.map(safeText)]));
   lines.push(line([o.label("results.from_to"), "", ...ids.map((id) => {
     const s = doc.streams.find((x) => x.id === id)!;
-    return `${s.from.unit} → ${s.to.unit}`;
+    return safeText(`${s.from.unit} → ${s.to.unit}`);
   })]));
   for (const field of ["temperature", "pressure", "molar_flow"] as const) {
     lines.push(line([o.label(`flowsheet.specs.${field}`), o.unit(field), ...ids.map((id) => {
@@ -68,14 +73,18 @@ export function resultsCsv(doc: Flowsheet, results: RunResults, o: CsvOptions): 
   lines.push(line([o.label("flowsheet.unit"), o.label("csv.quantity"), o.label("csv.value"), o.label("results.unit_col")]));
   for (const [uid, values] of Object.entries(results.units)) {
     for (const [name, q] of Object.entries(values)) {
-      lines.push(line([uid, name, num(o.toDisplay(name, q.value), o.decimal), o.unit(name)]));
+      lines.push(line([safeText(uid), safeText(name), num(o.toDisplay(name, q.value), o.decimal), o.unit(name)]));
     }
   }
   return "﻿" + lines.join("\r\n") + "\r\n";
 }
 
 export function downloadText(text: string, fileName: string, type = "text/csv;charset=utf-8"): void {
-  const url = URL.createObjectURL(new Blob([plain(text)], { type }));
+  downloadBlob(new Blob([plain(text)], { type }), fileName);
+}
+
+export function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = plain(fileName);
@@ -87,6 +96,13 @@ export function downloadText(text: string, fileName: string, type = "text/csv;ch
 
 /** A spreadsheet expects semicolons between the cells where the comma is the decimal sign. */
 export const csvSigns = (lang: string | undefined) => (decimalSign(lang) === "," ? { separator: ";", decimal: "," } as const : { separator: ",", decimal: "." } as const);
+
+/** A single typed selection, including numeric zero, with the language's CSV convention. */
+export function selectionCsv(rows: (number | string | null)[][], lang: string | undefined): string {
+  const { separator, decimal } = csvSigns(lang);
+  return "\ufeff" + rows.map(row => row.map(value => typeof value === "string"
+    ? cell(safeText(value), separator) : num(value ?? undefined, decimal)).join(separator)).join("\r\n") + "\r\n";
+}
 
 /** Tables below each other, with the separator and decimal mark of the language. */
 export function tableCsv(tables: { headers: string[]; rows: (number | string | null)[][] }[], lang: string | undefined): string {

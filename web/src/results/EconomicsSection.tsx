@@ -2,10 +2,9 @@ import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { RunResults } from "@/state/RunProvider";
-import { economicsWithSteps } from "./economics";
+import { economicsCostBasis, economicsWithSteps } from "./economics";
 import { StepButton } from "./StepButton";
 import { CalculationSteps } from "./TraceView";
-import { equipmentPurchaseCost, TURTON_BASE_CEPCI } from "./equipmentCost";
 
 const FIELDS = [
   "reference_purchase_cost", "reference_cepci", "estimate_cepci", "installation_factor", "other_capex",
@@ -17,18 +16,7 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
   const { doc, dispatch, readOnly } = useFlowsheet();
   const input = doc.economics ?? {};
   const useCorrelations = input.equipment_cost_source === "turton";
-  const selected = new Set(input.costed_unit_ids);
-  const eligible = new Map(doc.units.filter(({ type }) => type === "pump" || type === "heat_exchanger")
-    .map((unit) => [unit.id, unit]));
-  const equipmentIds = new Set([...eligible.keys(), ...selected]);
-  const estimates = new Map([...equipmentIds].map((id) =>
-    [id, equipmentPurchaseCost(eligible.get(id)?.type ?? "", unitResults?.[id])]));
-  const selectedEstimates = [...selected].map((id) => estimates.get(id));
-  const complete = selectedEstimates.length > 0 && selectedEstimates.every((item) => item?.status === "ready");
-  const total = complete ? selectedEstimates.reduce((sum, item) => sum + item.cost, 0) : undefined;
-  const basis = useCorrelations
-    ? { ...input, currency: "USD", reference_cepci: TURTON_BASE_CEPCI, reference_purchase_cost: total }
-    : input;
+  const { basis, selected, eligible, estimates, total } = economicsCostBasis(doc, unitResults);
   const calculated = economicsWithSteps(basis);
   const result = calculated?.results;
   const money = result && new Intl.NumberFormat(i18n.resolvedLanguage, {
@@ -57,7 +45,7 @@ export function EconomicsSection({ unitResults }: { unitResults?: RunResults["un
         <fieldset className="mb-4 grid gap-2 rounded-sm border border-border p-3">
           <legend className="px-1 text-sm font-semibold">{t("economics.costed_units")}</legend>
           {!unitResults && <p className="text-sm text-muted">{t("economics.solve_for_costs")}</p>}
-          {equipmentIds.size === 0 && <p className="text-sm text-muted">{t("economics.no_costed_units")}</p>}
+          {estimates.size === 0 && <p className="text-sm text-muted">{t("economics.no_costed_units")}</p>}
           {[...estimates].map(([id, estimate]) => {
             const unit = eligible.get(id);
             const label = unit?.type === "pump" ? "centrifugal_pump"

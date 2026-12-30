@@ -1,0 +1,61 @@
+"""Independent OOXML and CSV reader for workbook.test.ts (JSON on stdin)."""
+
+import base64
+import csv
+import io
+import json
+import sys
+
+try:
+    from openpyxl import load_workbook
+except ModuleNotFoundError as error:
+    if error.name != "openpyxl":
+        raise
+    sys.exit(77)
+
+
+def check_case(case):
+    book = load_workbook(io.BytesIO(base64.b64decode(case["xlsx"])))
+    assert book.sheetnames == list(case["sheets"]), book.sheetnames
+    for sheet in book:
+        assert sheet.freeze_panes == "A2"
+        assert sheet.auto_filter.ref == sheet.calculate_dimension()
+        assert sheet.column_dimensions["A"].width >= 12
+        for address, expected in case["sheets"][sheet.title].items():
+            cell = sheet[address]
+            assert cell.value == expected, (
+                case["name"], sheet.title, address, cell.value, expected
+            )
+            if isinstance(expected, (float, int)):
+                assert cell.data_type == "n" and cell.number_format != "General"
+            elif isinstance(expected, str):
+                assert cell.data_type == "s"
+        assert all(cell.data_type != "f" for row in sheet for cell in row)
+        if "matrices" in case:
+            expected = case["matrices"][sheet.title]
+            actual = list(sheet.iter_rows(values_only=True))
+            assert [list(row) for row in actual] == expected, (case["name"], sheet.title)
+
+    if "csv" in case:
+        separator = ";" if case["lang"] == "tr" else ","
+        sheet = book[case["table"]]
+        rows = list(csv.reader(io.StringIO(case["csv"].lstrip("\ufeff")), delimiter=separator))
+        assert len(rows) == sheet.max_row
+        for row, excel in zip(rows, sheet.iter_rows(values_only=True), strict=True):
+            assert len(row) == len(excel)
+            for text, value in zip(row, excel, strict=True):
+                if isinstance(value, (int, float)):
+                    assert float(text.replace(",", ".")) == value
+                elif value is None:
+                    assert text == ""
+                elif value.startswith(("=", "+", "-", "@", "\t", "\n", "\r")):
+                    assert text == "'" + value
+                else:
+                    assert text == value
+
+
+if __name__ == "__main__":
+    cases = json.load(sys.stdin.buffer)
+    for case in cases:
+        check_case(case)
+    print(f"openpyxl checked {len(cases)} workbooks")

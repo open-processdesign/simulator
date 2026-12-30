@@ -3893,6 +3893,23 @@ A fold at every calculation step shows the range of use with its source, what el
   layouts are local to the browser and processes with the same name and
   component IDs share a layout. Two-phase splits need adapter data.
 
+## 2026-12-30 - T1566, Excel and selected CSV - ChatGPT
+
+- D1057 adds browser-written OOXML for current full snapshots on the
+  desktop ribbon and phone. The custom table uses the same numeric
+  matrix for Excel and CSV. The results CSV retains its layout.
+- Openpyxl opened nine workbooks for V07/V08. The reader checked full
+  numeric values, headers, units, scope, text and numeric types, blanks,
+  zero, negatives, repaired worksheet names, filters and frozen headers
+  in English and Turkish with SI and METRIC. The CSV reader matched the
+  selected values. A snapshot test covered editing during workbook export.
+- TypeScript, build and gzip limits passed at 410/420 kB for startup
+  and 178/180 kB for texts. The workbook chunk is 5.6 kB gzip. The
+  offline build could not fetch the engine pack. The full web suite
+  had 1,163 passes and the 14 known failures in guides and rate units.
+- Next / blockers - Playwright coverage for ribbon, phone and table
+  downloads is ready for the maintainer run. Phase splits and price
+  years require source data. T1570 owns chart sheets.
 ## 2026-12-30 - T1575, selected execution for standalone units - ChatGPT
 
 - Replaced the heater-only executor with the reference adapter's ordinary

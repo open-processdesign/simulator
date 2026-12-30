@@ -10,6 +10,7 @@ import type { Step } from "@/steps";
 import { OfflineInfo } from "./OfflineInfo";
 import { LanguageSelect, UnitSetSelect } from "./Preferences";
 import { useRibbonTools } from "./ribbonTools";
+import type { useOutputCommands } from "./useOutputCommands";
 
 function Row({ icon: Icon, label, pressed, disabled, title, onClick, "aria-description": reason }: {
   icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; title?: string; "aria-description"?: string; onClick: () => void;
@@ -34,10 +35,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** What the ribbon and the title bar hold on a larger screen. */
-export function MoreSheet({ step, onClose }: { step: Step; onClose: () => void }) {
+export function MoreSheet({ step, onClose, output }: {
+  step: Step; onClose: () => void; output: ReturnType<typeof useOutputCommands>;
+}) {
   const { t } = useTranslation();
   const redo = commandButton(commands.redo, useFlowsheet(), undefined);
-  const { next, pages } = useRibbonTools(step, true);
+  const { next, pages } = useRibbonTools(step, true, output);
   const root = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement>(null);
   const act = (button: Pick<ReturnType<typeof commandButton>, "label" | "disabled" | "title" | "aria-description"> & { onClick?: () => void }) =>

@@ -10,6 +10,7 @@ import type { Step } from "@/steps";
 import { FileMenu, ProcessName } from "./FileMenu";
 import { MoreSheet } from "@/views";
 import { useRunState } from "./useRunState";
+import { useOutputCommands } from "./useOutputCommands";
 
 /** Top bar of a phone (T172): file · name and state · undo · run · everything else. */
 export function PhoneBar({ step }: { step: Step }) {
@@ -18,6 +19,7 @@ export function PhoneBar({ step }: { step: Step }) {
   const { status } = useEngine();
   const state = useRunState();
   const [more, setMore] = useState(false);
+  const output = useOutputCommands();
   const moreButton = useRef<HTMLButtonElement>(null);
   const closeMore = () => { setMore(false); moreButton.current?.focus(); };
   const button = "flex size-10 shrink-0 items-center justify-center rounded-md text-chrome-text disabled:opacity-35";
@@ -38,7 +40,7 @@ export function PhoneBar({ step }: { step: Step }) {
       <button ref={moreButton} type="button" className={button} aria-label={t("phone.more")} aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}>
         <EllipsisVertical aria-hidden className="size-5" />
       </button>
-      {more && <MoreSheet step={step} onClose={closeMore} />}
+      {more && <MoreSheet step={step} onClose={closeMore} output={output} />}
     </header>
   );
 }

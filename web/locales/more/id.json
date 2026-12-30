@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "Jalankan seluruh diagram alir untuk mengekspor.",
+  "Results or export settings changed. Export again.": "Hasil atau setelan ekspor berubah. Ekspor ulang.",
+  "Excel export failed.": "Ekspor Excel gagal.",
   "The selected object is no longer in this document.": "Objek yang dipilih sudah tidak ada dalam dokumen ini.",
   "This document is read-only.": "Dokumen ini hanya dapat dibaca.",
   "The flowsheet clipboard is empty.": "Papan klip diagram alir kosong.",

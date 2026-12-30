@@ -113,12 +113,18 @@ export function tableSelection(doc: Flowsheet, source: RunResults | null, identi
 
 export type ResultSelection = ReturnType<typeof tableSelection>;
 
-export function cellsFor(table: ResultSelection, lang: string, corner: string) {
-  const { digits, transpose } = table.view;
-  const fmt = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+/** Export and screen share object order, units, headings and transpose. */
+export function tableMatrix(table: ResultSelection, corner: string) {
   const rows = [[corner, ...table.fields.map(f => f.label + " [" + f.unit + "]")], ...table.records.map(r =>
-    [r.id, ...r.values.map(v => v === undefined ? "–" : fmt.format(Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v))])];
-  return transpose ? rows[0].map((_, i) => rows.map(row => row[i])) : rows;
+    [r.id, ...r.values.map(v => v ?? null)])];
+  return table.view.transpose ? rows[0].map((_, i) => rows.map(row => row[i])) : rows;
+}
+
+export function cellsFor(table: ResultSelection, lang: string, corner: string) {
+  const { digits } = table.view;
+  const fmt = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+  return tableMatrix(table, corner).map(row => row.map(value => typeof value === "string" ? value :
+    value === null ? "—" : fmt.format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)));
 }
 
 export function tableTsv(table: ResultSelection, lang: string, corner: string): string | null {

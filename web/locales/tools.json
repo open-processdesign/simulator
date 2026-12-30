@@ -5016,6 +5016,12 @@
     "phaseMissing": ["No separate phase result. Select overall or a single-phase stream.", "Ayrı faz sonucu yok. Toplamı veya tek fazlı bir akım seçin."],
     "run": ["Run #{{id}}", "Çözüm #{{id}}"]
   },
+  "xlsx": {
+    "export": ["Excel", "Excel"],
+    "full": ["Run the full flowsheet to export.", "Dışa aktarmak için tüm akış şemasını çalıştırın."],
+    "changed": ["Results or export settings changed. Export again.", "Sonuçlar veya dışa aktarma ayarları değişti. Yeniden dışa aktarın."],
+    "failed": ["Excel export failed.", "Excel dışa aktarımı başarısız."]
+  },
   "scope": {
     "selection": ["Select one equipment unit.", "Tek bir ekipman seçin."],
     "loop": ["Recycle loop · {{cause}}", "Geri dönüş döngüsü · {{cause}}"],

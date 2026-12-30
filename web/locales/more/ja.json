@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "エクスポートするにはフローシート全体を実行してください。",
+  "Results or export settings changed. Export again.": "結果または設定が変わりました。再度エクスポートしてください。",
+  "Excel export failed.": "Excelへのエクスポートに失敗しました。",
   "The selected object is no longer in this document.": "選択したオブジェクトはこの文書に存在しません。",
   "This document is read-only.": "この文書は読み取り専用です。",
   "The flowsheet clipboard is empty.": "フローシートのクリップボードは空です。",

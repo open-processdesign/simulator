@@ -51,7 +51,11 @@ export interface CanvasContext {
 }
 
 type DocumentContext = ReturnType<typeof useFlowsheet>;
-export interface OutputContext {
+export interface SpreadsheetContext {
+  exports: Pick<NonNullable<ReturnType<typeof useExports>>, "csv" | "excel"> | null;
+  spreadsheetReason?: string;
+}
+export interface OutputContext extends SpreadsheetContext {
   exports: ReturnType<typeof useExports>;
   next: (() => void) | null;
 }
@@ -117,6 +121,8 @@ const addAvailable: Guard<CanvasContext, AddUnit> = (ctx, { to }) => {
 const add = (name: string, targetKind: Command<CanvasContext, AddUnit>["targetKind"]) =>
   define<CanvasContext, AddUnit>(name, targetKind, (ctx, { to, type }) => { if (type) ctx.addUnit(to, type); }, addAvailable);
 const outputsAvailable = ({ exports }: OutputContext) => exports ? undefined : "command_status.results";
+const spreadsheetAvailable = ({ exports, spreadsheetReason }: SpreadsheetContext) =>
+  exports ? undefined : spreadsheetReason ?? "command_status.results";
 export type ResultRoutes = {
   results: RunResults | null; current: boolean; traces: boolean; instruments: boolean; equipment: boolean; assignment: boolean;
 };
@@ -170,7 +176,8 @@ export const commands = {
     (ctx) => readOnly(ctx.readOnly) ?? (ctx.canRedo ? undefined : "command_status.history"), ["Ctrl+Y", "Ctrl+Shift+Z", "Ctrl+Shift+Y"]),
   next: define<OutputContext, undefined>("command.next", "document", ({ next }) => next?.(),
     ({ next }) => next ? undefined : "command_status.input"),
-  csv: define<OutputContext, undefined>("csv.export", "document", ({ exports }) => exports?.csv(), outputsAvailable),
+  csv: define<SpreadsheetContext, undefined>("csv.export", "document", ({ exports }) => exports?.csv(), spreadsheetAvailable),
+  excel: define<SpreadsheetContext, undefined>("xlsx.export", "document", ({ exports }) => exports?.excel(), spreadsheetAvailable),
   pdf: define<OutputContext, undefined>("report.pdf", "document", ({ exports }) => exports?.report("pdf"), outputsAvailable),
   word: define<OutputContext, undefined>("report.docx", "document", ({ exports }) => exports?.report("docx"), outputsAvailable),
   datasheets: define<OutputContext, undefined>("datasheet.button", "document", ({ exports }) => exports?.datasheets(), outputsAvailable),

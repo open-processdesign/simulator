@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "Execute todo o fluxograma para exportar.",
+  "Results or export settings changed. Export again.": "Os resultados ou as configurações mudaram. Exporte novamente.",
+  "Excel export failed.": "Falha ao exportar para Excel.",
   "The selected object is no longer in this document.": "O objeto selecionado não está mais neste documento.",
   "This document is read-only.": "Este documento é somente leitura.",
   "The flowsheet clipboard is empty.": "A área de transferência do fluxograma está vazia.",

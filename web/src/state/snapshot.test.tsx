@@ -67,7 +67,19 @@ it("uses one metric source across views and output, then revokes captured export
   const old = state.lastSuccess!;
   expect(snapshot(doc, { ...old.identity, id: 99 }, old, old, fresh).full).toBeNull();
   expect(snapshot(doc, old.identity, { ...old, results: { ...results } }, old, fresh).full).toBeNull();
-  act(() => data.dispatch({ type: "set_spec", id: "H", name: "duty", quantity: { value: 30000, unit: "W" } }));
+  const save = vi.spyOn(csv, "downloadBlob").mockImplementation(() => {});
+  const refusal = vi.fn();
+  window.addEventListener("opd-export-refused", refusal);
+  try {
+    const pending = captured.excel();
+    act(() => data.dispatch({ type: "set_spec", id: "H", name: "duty", quantity: { value: 30000, unit: "W" } }));
+    await pending;
+    expect(save).not.toHaveBeenCalled();
+    expect(refusal).toHaveBeenCalledWith(expect.objectContaining({ detail: i18n.t("xlsx.changed") }));
+  } finally {
+    save.mockRestore();
+    window.removeEventListener("opd-export-refused", refusal);
+  }
   expect(state.snapshot.objects?.units).toEqual({ P: results.units.P });
   expect(state.snapshot.objects?.balance).toBeUndefined();
   expect(state.snapshot.full).toBeNull();

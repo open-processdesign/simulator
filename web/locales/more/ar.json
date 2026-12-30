@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "تشغيل المجموعة",
+    "Run upstream": "تشغيل ما قبل الوحدة",
+    "Run downstream": "تشغيل ما بعد الوحدة",
+    "Preview larger scope": "معاينة نطاق أوسع",
+    "Select equipment.": "اختر المعدات.",
+    "Current input": "المدخل الحالي",
+    "Last full run": "آخر تشغيل كامل",
+    "Stale inlet {{stream}} from {{source}}.": "المدخل {{stream}} من {{source}} قديم.",
   "Run the full flowsheet to export.": "شغّل مخطط التدفق بالكامل للتصدير.",
   "Results or export settings changed. Export again.": "تغيّرت النتائج أو إعدادات التصدير. أعد التصدير.",
   "Excel export failed.": "تعذر تصدير Excel.",
@@ -7918,7 +7926,7 @@
   "ribbon_extra.pending": "متاح في إصدار لاحق.",
   "scope.selection": "اختر وحدة معدات واحدة.",
   "scope.loop": "حلقة تدوير · {{cause}}",
-  "scope.stale": "شغّل الكل لتحديث {{stream}} من {{source}}.",
+  "scope.stale": "المدخل {{stream}} من {{source}} قديم.",
   "scope.controller": "متحكم · {{cause}}",
   "scope.design": "مواصفة التصميم · {{cause}}",
   "scope.formula": "صيغة · {{cause}}",

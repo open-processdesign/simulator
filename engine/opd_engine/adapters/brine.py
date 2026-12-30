@@ -670,64 +670,73 @@ def _notes(th: Salts, states: dict[str, Any]) -> list[Issue]:
     return issues
 
 
-def calculate(fs: Any, ins: Any, outs: Any, inlet_details: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[Issue]]:
-    """Unit after unit; loops by repeated passes (Wegstein). No results if an error is among the issues."""
+def solve_block(block, th, states, solve, issues) -> Issue | None:
+    """Use the full Pitzer recycle iteration for a complete block."""
     from .reference import _empty
 
+    if not block.is_loop:
+        solve(block.units[0])
+        return None
+    volatile = [th.water, *th.gases.values()]
+
+    def row(state: Any) -> list[float]:
+        held, gas = th.held(state), th.gas(state)
+        liquid = th.liquid(state) if state.F > 0 else [0.0] * len(th.ids)
+        return [*liquid, *(held.get(k, 0.0) for k in th.crystalline), *(gas.get(k, 0.0) for k in volatile), state.T, state.P]
+
+    def back(v: list[float]) -> Any:
+        n, m = len(th.ids), len(th.ids) + len(th.crystalline)
+        if min(v) < 0 or not v[th.water] > 0 and any(v[k] > 0 for k in range(m)):
+            raise ValueError("overshot")
+        return th.laden(v[:n] if v[th.water] > 0 else None, dict(zip(th.crystalline, v[n:m])), v[-2], v[-1], dict(zip(volatile, v[m:-2])))
+
+    states.update({sid: _empty(T0, 101325.0) for sid in block.tears})
+    accelerator, width = Accelerator(method="wegstein"), len(th.ids) + len(th.crystalline) + len(volatile) + 2
+    th.in_loop = True
+    for count in range(1, _PASSES + 1):
+        x = [v for sid in block.tears for v in row(states[sid])]
+        for uid in block.units:
+            solve(uid)
+        g = [v for sid in block.tears for v in row(states[sid])]
+        scale = [s for k in range(0, len(g), width) for s in [max(sum(g[k:k + width - 2]), 1e-9)] * (width - 2) + g[k + width - 2:k + width]]
+        residual = max(abs(a - b) / s for a, b, s in zip(x, g, scale))
+        if residual <= _TOLERANCE:
+            th.in_loop = False
+            for uid in block.units:
+                solve(uid)
+            issues.append(Issue(Severity.INFO, "recycle_converged", "issues.recycle_converged", Target("stream", block.tears[0]),
+                                {"streams": block.tears, "iterations": count, "method": "wegstein", "passes": count}))
+            break
+        try:
+            new = accelerator.next(x, g)
+            states.update({sid: back(new[k * width:(k + 1) * width]) for k, sid in enumerate(block.tears)})
+        except (ValueError, ArithmeticError):
+            pass  # the plain pass stands
+    else:
+        return Issue(Severity.ERROR, "recycle_not_converged", "issues.recycle_not_converged", Target("stream", block.tears[0]),
+                          {"target": block.tears[0], "streams": block.tears, "iterations": _PASSES, "residual": float(f"{residual:.3g}")})
+    return None
+
+
+def calculate(fs: Any, ins: Any, outs: Any, inlet_details: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[Issue]]:
+    """Unit after unit; loops by repeated passes (Wegstein). No results if an error is among the issues."""
     uid = None
     issues: list[Issue] = []
     try:
         th = Salts(fs)
         states: dict[str, Any] = {}
         units: dict[str, Any] = {}
-        volatile = [th.water, *th.gases.values()]
 
-        def solve(uid: str) -> None:
+        def solve(unit_id: str) -> None:
+            nonlocal uid
+            uid = unit_id
             inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
             found, units[uid] = solve_unit(fs.unit(uid), inlets, outs.get(uid, {}), fs, th)
             states.update({outs[uid][port]: state for port, state in found.items()})
 
-        def row(state: Any) -> list[float]:
-            held, gas = th.held(state), th.gas(state)
-            liquid = th.liquid(state) if state.F > 0 else [0.0] * len(th.ids)
-            return [*liquid, *(held.get(k, 0.0) for k in th.crystalline), *(gas.get(k, 0.0) for k in volatile), state.T, state.P]
-
-        def back(v: list[float]) -> Any:
-            n, m = len(th.ids), len(th.ids) + len(th.crystalline)
-            if min(v) < 0 or not v[th.water] > 0 and any(v[k] > 0 for k in range(m)):
-                raise ValueError("overshot")
-            return th.laden(v[:n] if v[th.water] > 0 else None, dict(zip(th.crystalline, v[n:m])), v[-2], v[-1], dict(zip(volatile, v[m:-2])))
-
         for block in solve_plan([u.id for u in fs.units], [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]):
-            if not block.is_loop:
-                uid = block.units[0]
-                solve(uid)
-                continue
-            states.update({sid: _empty(T0, 101325.0) for sid in block.tears})
-            accelerator, width = Accelerator(method="wegstein"), len(th.ids) + len(th.crystalline) + len(volatile) + 2
-            th.in_loop = True
-            for count in range(1, _PASSES + 1):
-                x = [v for sid in block.tears for v in row(states[sid])]
-                for uid in block.units:
-                    solve(uid)
-                g = [v for sid in block.tears for v in row(states[sid])]
-                scale = [s for k in range(0, len(g), width) for s in [max(sum(g[k:k + width - 2]), 1e-9)] * (width - 2) + g[k + width - 2:k + width]]
-                residual = max(abs(a - b) / s for a, b, s in zip(x, g, scale))
-                if residual <= _TOLERANCE:
-                    th.in_loop = False
-                    for uid in block.units:
-                        solve(uid)
-                    issues.append(Issue(Severity.INFO, "recycle_converged", "issues.recycle_converged", Target("stream", block.tears[0]),
-                                        {"streams": block.tears, "iterations": count, "method": "wegstein", "passes": count}))
-                    break
-                try:
-                    new = accelerator.next(x, g)
-                    states.update({sid: back(new[k * width:(k + 1) * width]) for k, sid in enumerate(block.tears)})
-                except (ValueError, ArithmeticError):
-                    pass  # the plain pass stands
-            else:
-                return {}, [Issue(Severity.ERROR, "recycle_not_converged", "issues.recycle_not_converged", Target("stream", block.tears[0]),
-                                  {"target": block.tears[0], "streams": block.tears, "iterations": _PASSES, "residual": float(f"{residual:.3g}")})]
+            if problem := solve_block(block, th, states, solve, issues):
+                return {}, [problem]
         uid = None
         if inlet_details is not None:
             for sid, state in states.items():

@@ -55,6 +55,8 @@ class SimulationResult:
     # State omitted from display results, kept only for a subsequent selected run.
     inlet_details: dict[str, Any] = field(default_factory=dict)
     executed: tuple[str, ...] = ()
+    plan: dict[str, Any] | None = None
+    expansion: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

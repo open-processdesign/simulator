@@ -1,52 +1,67 @@
 import type { EngineResult } from "@/engine/bootstrap";
+import type { ScopePlan } from "@/engine/protocol";
 import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "./RunProvider";
-import { fresh, freshness, type Freshness } from "./runIdentity";
+import { freshness, type Freshness } from "./runIdentity";
 
-export type Boundary = { unit: string; inlets: string[]; outlets: string[] };
 export type Base = { doc: Flowsheet; results: RunResults; runId: number; inletDetails?: EngineResult["inlet_details"] };
 
-export function boundaryFor(doc: Flowsheet, unit: string): Boundary | undefined {
-  const selected = doc.units.find(u => u.id === unit);
-  if (!selected || selected.type === "feed" || selected.type === "product") return;
-  return {
-    unit,
-    inlets: doc.streams.filter(s => s.to.unit === unit).map(s => s.id),
-    outlets: doc.streams.filter(s => s.from.unit === unit).map(s => s.id),
-  };
-}
+const same = (a: string[], b?: string[]) => a.length === b?.length && a.every((id, i) => id === b[i]);
 
-/** A selected response must match the boundary before it can be displayed. */
-export function overlay(base: Base | undefined, delta: RunResults, scope: Boundary, executed?: string[]): RunResults {
-  const { unit, outlets } = scope;
-  const local = (records?: Record<string, unknown>) => Object.keys(records ?? {}).every(id => id === unit);
-  if (executed?.length !== 1 || executed[0] !== unit || !local(delta.units) || !local(delta.traces)
-    || !local(delta.profiles) || Object.keys(delta.streams).length !== outlets.length
-    || outlets.some(id => !Object.hasOwn(delta.streams, id)) || delta.balance || delta.study || !delta.converged
-    || base && (base.results.engine !== delta.engine || base.results.engine_version !== delta.engine_version)) {
-    throw new Error("Unexpected selected run response");
+/** Compare the published delta and execution order with the confirmed preview. */
+export function overlay(previous: RunResults | undefined, delta: RunResults, scope: ScopePlan, answer: EngineResult): RunResults {
+  const { units, streams, recycles } = scope;
+  const local = (ids: string[], records?: Record<string, unknown>) => Object.keys(records ?? {}).every(id => ids.includes(id));
+  if (JSON.stringify(scope) !== JSON.stringify(answer.plan) || !same(units, answer.executed)
+    || !local(units, delta.units) || !local([...units, ...recycles], delta.traces) || !local(units, delta.profiles)
+    || !local(streams.map(id => "stream/" + id), answer.traces)
+    || Object.keys(delta.streams).length !== streams.length || !local(streams, delta.streams)
+    || delta.balance || delta.study || !delta.converged
+    || previous && (previous.engine !== delta.engine || previous.engine_version !== delta.engine_version)) {
+    throw new Error("Unexpected scoped run response");
   }
-  const units = { ...base?.results.units };
-  const profiles = { ...base?.results.profiles };
-  delete units[unit];
-  delete profiles[unit];
+  const retained = <T>(records: Record<string, T> | undefined, ids: string[]) =>
+    Object.fromEntries(Object.entries(records ?? {}).filter(([id]) => !ids.includes(id)));
   return {
     engine: delta.engine, engine_version: delta.engine_version, converged: true, timestamp: delta.timestamp,
-    units: { ...units, ...delta.units }, streams: { ...base?.results.streams, ...delta.streams },
-    profiles: { ...profiles, ...delta.profiles }, traces: delta.traces,
+    units: { ...retained(previous?.units, units), ...delta.units },
+    streams: { ...previous?.streams, ...delta.streams },
+    profiles: { ...retained(previous?.profiles, units), ...delta.profiles },
+    traces: { ...retained(previous?.traces, [...units, ...recycles]), ...delta.traces },
   };
 }
 
-export function scopedMarks(base: Base | undefined, scope: Boundary, solved: Flowsheet, doc: Flowsheet): Freshness {
-  const original = base ? freshness(base.doc, doc) : fresh;
-  const change = freshness(solved, doc);
-  const units = new Set(original.units);
-  const streams = new Set(original.streams);
-  if (change.units.has(scope.unit)) units.add(scope.unit);
-  else units.delete(scope.unit);
-  for (const outlet of scope.outlets) {
-    if (change.streams.has(outlet)) streams.add(outlet);
-    else streams.delete(outlet);
+/** Retain the freshness of other branches and invalidate material descendants. */
+export function scopedMarks(before: Freshness, scope: ScopePlan, doc: Flowsheet): Freshness {
+  const units = new Set(before.units);
+  const streams = new Set(before.streams);
+  const after = new Set(scope.outlets);
+  const links = new Map<string, typeof doc.streams>();
+  const targets = new Map(doc.streams.map(s => [s.id, s.to.unit]));
+  for (const s of doc.streams) {
+    const outgoing = links.get(s.from.unit) ?? [];
+    outgoing.push(s);
+    links.set(s.from.unit, outgoing);
   }
-  return { status: change.status === "stale" ? "stale" : "partial", units, streams };
+  for (const sid of after) {
+    const target = targets.get(sid);
+    if (target === undefined || scope.units.includes(target)) continue;
+    units.add(target);
+    for (const s of links.get(target) ?? []) {
+      streams.add(s.id);
+      after.add(s.id);
+    }
+  }
+  for (const uid of scope.units) units.delete(uid);
+  for (const sid of scope.streams) streams.delete(sid);
+  return { status: "partial", units, streams };
+}
+
+export function afterEdit(marks: Freshness, solved: Flowsheet, doc: Flowsheet): Freshness {
+  const change = freshness(solved, doc);
+  return {
+    status: change.status === "stale" ? "stale" : "partial",
+    units: new Set([...marks.units, ...change.units]),
+    streams: new Set([...marks.streams, ...change.streams]),
+  };
 }

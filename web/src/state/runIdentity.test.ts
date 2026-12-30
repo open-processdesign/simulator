@@ -1,4 +1,4 @@
-import { boundaryFor, scopedMarks, overlay } from "./selected";
+import { afterEdit, scopedMarks, overlay } from "./selected";
 import type { RunResults } from "./RunProvider";
 import { expect, it } from "vitest";
 import { emptyFlowsheet, type Flowsheet, type Stream } from "@/opd/types";
@@ -72,27 +72,37 @@ const results: RunResults = {
   streams: { S2: { molar_enthalpy: { value: 0, unit: "J/mol" }, molar_flow: { value: 1, unit: "mol/s" } } },
   balance: { overall: {}, units: {}, components: {} },
 };
-const base = { doc: line, results, runId: 1 };
-const scope = { unit: "H", inlets: ["S2"], outlets: ["S3"] };
 
-it("lists the selected boundary and excludes feeds and products", () => {
-  expect(boundaryFor(heat(line), "H")).toEqual(scope);
-  expect(boundaryFor(line, "P")).toEqual({ unit: "P", inlets: ["S1"], outlets: ["S2"] });
-  for (const id of ["F", "T", "gone"]) expect(boundaryFor(line, id)).toBeUndefined();
-});
+const scope = { units: ["H"], inlets: [{ stream: "S2", source: "P", kind: "full" }] as const,
+  outlets: ["S3"], streams: ["S3"], recycles: [] };
+const plan = { ...scope, inlets: [...scope.inlets] };
 
-it("keeps the pump, refreshes only H and S3, and never promotes mixed results to full", () => {
+it("keeps the pump, refreshes H and S3, and invalidates descendants only", () => {
   const delta = { ...results, units: { H: {} }, streams: { S3: {} }, traces: { H: { steps: [] } }, balance: undefined };
-  const shown = overlay(base, delta, scope, ["H"]);
+  const answer = { engine: delta.engine, engine_version: delta.engine_version, issues: [], document: {}, converged: true,
+    plan, executed: ["H"] };
+  const shown = overlay(results, delta, plan, answer);
   expect(shown.units.P).toBe(results.units.P);
   expect(shown.balance).toBeUndefined();
   expect(results.balance).toBeDefined();
-  expect(() => overlay(base, delta, scope, ["P", "H"])).toThrow();
-  expect(() => overlay(base, { ...delta, balance: results.balance }, scope, ["H"])).toThrow();
-  expect(scopedMarks(base, scope, heat(line), heat(line))).toEqual({
-    status: "partial", units: new Set(["T"]), streams: new Set(),
+  expect(() => overlay(results, delta, plan, { ...answer, executed: ["P", "H"] })).toThrow();
+  expect(() => overlay(results, delta, plan, { ...answer, plan: { ...plan, outlets: [] } })).toThrow();
+  expect(() => overlay(results, { ...delta, balance: results.balance }, plan, answer)).toThrow();
+  const marks = scopedMarks(freshness(line, heat(line)), plan, heat(line));
+  expect(marks).toEqual({ status: "partial", units: new Set(["T"]), streams: new Set() });
+  expect(afterEdit(marks, heat(line), line)).toEqual({
+    status: "partial", units: new Set(["H", "T"]), streams: new Set(["S3"]),
   });
-  expect(scopedMarks(base, scope, heat(line), line)).toEqual({
-    status: "partial", units: new Set(["H"]), streams: new Set(["S3"]),
-  });
+});
+
+it("retains independent values and stale descendants from another scope", () => {
+  const joined = { ...line, units: [...line.units, { id: "other", type: "heater" }] };
+  const first = scopedMarks(freshness(joined, joined), plan, joined);
+  const other = { units: ["other"], inlets: [], outlets: [], streams: [], recycles: [] };
+  const answer = { engine: results.engine, engine_version: results.engine_version, issues: [], document: {},
+    converged: true, plan: other, executed: ["other"] };
+  const delta = { ...results, units: { other: {} }, streams: {}, balance: undefined };
+  const shown = overlay(results, delta, other, answer);
+  expect(shown.units.P).toBe(results.units.P);
+  expect(scopedMarks(first, other, joined)).toEqual(first);
 });

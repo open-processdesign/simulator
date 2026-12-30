@@ -3952,3 +3952,43 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - The maintainer runs the browser suite, including the new
   shortcut-column preview and report-gate check. Directional and group
   runs remain with T1568.
+
+## 2026-12-30 - T1568, group and directional runs - ChatGPT
+
+- D1059 adds Run group, Run upstream and Run downstream to Simulation on
+  desktop and phone. The same reference adapter response provides the
+  preview, including direct and computed inlet sources. Directional scopes
+  include their selected unit. Execution must match the confirmed plan.
+- V03 exercised two feed branches, a mixer and an independent train.
+  The stale S5 from P2 caused a refusal before any unit step. The accepted
+  larger plan ran P2, HEAT and MIX and outlet S6 carried 200 mol/s.
+  A changed Set source on another branch also invalidates a computed inlet.
+  Web state tests cover independent values, downstream staleness, mixed
+  provenance, wrong trace rejection and dropped late replies.
+- V04 checked the cut at HDA T-101 and ran its complete recycle scope.
+  The simplified HDA and Pitzer salt works reused their full-run recycle
+  iterations. Contained Set, Adjust, formula and optimisation studies
+  also matched the full run.
+- Against full solves at identical inputs, all listed cases had maximum
+  temperature error 0 K and maximum relative error 0. Outlet flows below
+  are in mol/s and rounded for display. Limits are in D1059.
+
+| Example | Scope | Boundary outlet flows (mol/s) |
+| --- | --- | --- |
+| Benzene-toluene | Group and upstream | S3 100 |
+| Benzene-toluene | Downstream | S4 40.400, S5 59.600 |
+| DME Unit 200 | Group and upstream | S7 93.028 |
+| DME Unit 200 | Downstream | S8 93.028 |
+| Simplified HDA | Group, upstream and downstream | S8 49.425, S10 35.575 |
+| HDA plant T-101 | Downstream | S15 28.716, S16 85.090 |
+| Salt works | Upstream | S3 48.802, S6 1.626, S9 5.257 |
+
+- Passed 133 affected engine tests. TypeScript, production build and budget
+  passed at 411/420 kB startup and 179/180 kB texts. The offline build
+  used engine sources after the compiled pack fetch failed. The full web
+  suite had 1,166 passes, 1 skip and the 14 known CRLF failures in guides
+  and rate units.
+- Next / blockers - The maintainer runs the updated browser workflow.
+  There is no T-102 in the supplied HDA examples. Opaque equipment links
+  have no reference adapter solver and remain refused. This is software
+  equivalence and carries no equipment validation claim.

@@ -86,9 +86,9 @@ export function tableSelection(doc: Flowsheet, source: RunResults | null, identi
   const labels = new Map(doc[view.source].map(o => [o.id, o.label ?? ""]));
   const ids = view.ids.filter(id => (id + " " + (labels.get(id) ?? "")).toLowerCase().includes(view.filter.trim().toLowerCase()));
   const scope = identity.scope;
-  const selected = scope === "full" ? [] : view.source === "units" ? [scope.unit] : scope.outlets;
-  const fromSelected = ids.some(id => selected.includes(id));
-  const fromFull = ids.some(id => !selected.includes(id));
+  const selected = scope === "full" ? [] : scope[view.source];
+  const runs = new Set(ids.map(id => scope === "full" || selected.includes(id) ? identity.id
+    : scope.sources?.[view.source][id] ?? scope.runId ?? identity.id));
   const records = ids.map(id => {
     const current = source && labels.has(id) && Object.hasOwn(source[view.source], id);
     const vf = source?.streams[id]?.vapor_fraction?.value;
@@ -106,9 +106,9 @@ export function tableSelection(doc: Flowsheet, source: RunResults | null, identi
     return direction * (x - y);
   });
   const reason = !records.length || !fields.length ? "empty" : fields.length !== view.fields.length ? "missing"
-    : records.find(r => r.reason)?.reason ?? (fromSelected && fromFull ? "mixed"
+    : records.find(r => r.reason)?.reason ?? (runs.size > 1 ? "mixed"
       : records.some(r => r.values.some(n => n === undefined || !Number.isFinite(n))) ? "missing" : null);
-  return { records, fields, reason, view, identity, runId: scope !== "full" && !fromSelected ? scope.runId ?? identity.id : identity.id };
+  return { records, fields, reason, view, identity, runId: runs.values().next().value ?? identity.id };
 }
 
 export type ResultSelection = ReturnType<typeof tableSelection>;

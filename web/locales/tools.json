@@ -5025,7 +5025,7 @@
   "scope": {
     "selection": ["Select one equipment unit.", "Tek bir ekipman seçin."],
     "loop": ["Recycle loop · {{cause}}", "Geri dönüş döngüsü · {{cause}}"],
-    "stale": ["Refresh {{stream}} from {{source}} with Run all.", "Tümünü çalıştırarak {{source}} çıkışındaki {{stream}} akımını güncelleyin."],
+    "stale": ["Stale inlet {{stream}} from {{source}}.", "{{source}} çıkışındaki {{stream}} girişi eski."],
     "controller": ["Controller · {{cause}}", "Kontrolör · {{cause}}"],
     "design": ["Design specification · {{cause}}", "Tasarım şartı · {{cause}}"],
     "formula": ["Formula · {{cause}}", "Formül · {{cause}}"],
@@ -5035,5 +5035,14 @@
     "preview": ["Run all for a plant balance.", "Tesis denkliği için tümünü çalıştırın."],
     "history": ["{{date}} · Recalculated {{unit}} and {{outlet}} only.", "{{date}} · Yalnızca {{unit}} ve {{outlet}} yeniden hesaplandı."],
     "previous": ["Other values from full run #{{runId}}.", "Diğer değerler {{runId}} numaralı tam çözümden."]
+  },
+  "scope_run": {
+    "group": ["Run group", "Grubu çalıştır"],
+    "upstream": ["Run upstream", "Öncesiyle çalıştır"],
+    "downstream": ["Run downstream", "Sonrasıyla çalıştır"],
+    "expand": ["Preview larger scope", "Geniş kapsamı göster"],
+    "selection": ["Select equipment.", "Ekipman seçin."],
+    "feed": ["Current input", "Güncel girdi"],
+    "full": ["Last full run", "Son tam çözüm"]
   }
 }

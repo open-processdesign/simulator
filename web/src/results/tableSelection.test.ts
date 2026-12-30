@@ -38,7 +38,7 @@ it("restores order, conversion, basis and precision for exactly the visible head
 
 it("refuses unavailable phase, stale, missing and mixed sources", () => {
   const partial = { ...results, streams: { S1: results.streams.S1 } };
-  const scoped = { ...run, scope: { unit: "H", inlets: ["S1"], outlets: ["S2", "S3"], runId: 1 } };
+  const scoped = { ...run, scope: { units: ["H"], inlets: [], streams: ["S2", "S3"], outlets: ["S2", "S3"], recycles: [], runId: 1 } };
   const cases = [build({ ...view, phase: "liquid" }), build(view, partial), build({ ...view, fields: ["pressure"] }),
     build(view, results, scoped), build(view, null)];
   expect(cases.map(t => t.reason)).toEqual(["phaseMissing", "stale", "missing", "mixed", "stale"]);
@@ -50,4 +50,15 @@ it("keeps signed unrounded equipment values for later export", () => {
   const table = build({ ...initialView("units", results, "METRIC"), digits: 2 });
   expect(table.records[0].values).toEqual([-1.234567]);
   expect(tableTsv(table, "en", "Unit")).toBe("Unit\tDuty [kW]\nH\t-1.23");
+});
+
+it("keeps the run IDs of earlier scoped values", () => {
+  const scoped = {
+    ...run, id: 3, scope: {
+      units: ["H"], inlets: [], streams: ["S3"], outlets: ["S3"], recycles: [], runId: 1,
+      sources: { units: {}, streams: { S2: 2 } },
+    },
+  };
+  expect(build({ ...view, ids: ["S1", "S2"] }, results, scoped).reason).toBe("mixed");
+  expect(build({ ...view, ids: ["S2"] }, results, scoped).runId).toBe(2);
 });

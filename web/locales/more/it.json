@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Calcola gruppo",
+    "Run upstream": "Calcola a monte",
+    "Run downstream": "Calcola a valle",
+    "Preview larger scope": "Vedi ambito esteso",
+    "Select equipment.": "Seleziona le apparecchiature.",
+    "Current input": "Ingresso attuale",
+    "Last full run": "Ultimo calcolo completo",
+    "Stale inlet {{stream}} from {{source}}.": "L’ingresso {{stream}} da {{source}} non è aggiornato.",
   "Run the full flowsheet to export.": "Esegui tutto il diagramma per esportare.",
   "Results or export settings changed. Export again.": "I risultati o le impostazioni sono cambiati. Esporta di nuovo.",
   "Excel export failed.": "Esportazione Excel non riuscita.",
@@ -7854,7 +7862,7 @@
   "ribbon_extra.pending": "Disponibile in una versione successiva.",
   "scope.selection": "Seleziona un’apparecchiatura.",
   "scope.loop": "Circuito di riciclo · {{cause}}",
-  "scope.stale": "Esegui tutto per aggiornare {{stream}} da {{source}}.",
+  "scope.stale": "L’ingresso {{stream}} da {{source}} non è aggiornato.",
   "scope.controller": "Regolatore · {{cause}}",
   "scope.design": "Specifica di progetto · {{cause}}",
   "scope.formula": "Formula · {{cause}}",

@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Groep berekenen",
+    "Run upstream": "Stroomopwaarts berekenen",
+    "Run downstream": "Stroomafwaarts berekenen",
+    "Preview larger scope": "Groter bereik bekijken",
+    "Select equipment.": "Selecteer apparatuur.",
+    "Current input": "Huidige invoer",
+    "Last full run": "Laatste volledige run",
+    "Stale inlet {{stream}} from {{source}}.": "Inlaat {{stream}} uit {{source}} is verouderd.",
   "Run the full flowsheet to export.": "Voer het hele stroomschema uit om te exporteren.",
   "Results or export settings changed. Export again.": "Resultaten of instellingen zijn gewijzigd. Exporteer opnieuw.",
   "Excel export failed.": "Exporteren naar Excel mislukt.",
@@ -7799,7 +7807,7 @@
   "ribbon_extra.pending": "Beschikbaar in een latere versie.",
   "scope.selection": "Selecteer één apparaat.",
   "scope.loop": "Recyclinglus · {{cause}}",
-  "scope.stale": "Bereken alles om {{stream}} uit {{source}} te vernieuwen.",
+  "scope.stale": "Inlaat {{stream}} uit {{source}} is verouderd.",
   "scope.controller": "Regelaar · {{cause}}",
   "scope.design": "Ontwerpspecificatie · {{cause}}",
   "scope.formula": "Formule · {{cause}}",

@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "グループを計算",
+    "Run upstream": "上流を計算",
+    "Run downstream": "下流を計算",
+    "Preview larger scope": "拡張範囲を確認",
+    "Select equipment.": "装置を選択してください。",
+    "Current input": "現在の入力",
+    "Last full run": "前回の全体計算",
+    "Stale inlet {{stream}} from {{source}}.": "{{source}} からの入口流 {{stream}} は古い状態です。",
   "Run the full flowsheet to export.": "エクスポートするにはフローシート全体を実行してください。",
   "Results or export settings changed. Export again.": "結果または設定が変わりました。再度エクスポートしてください。",
   "Excel export failed.": "Excelへのエクスポートに失敗しました。",
@@ -7840,7 +7848,7 @@
   "ribbon_extra.pending": "後のリリースで利用できます。",
   "scope.selection": "装置を1つ選択してください。",
   "scope.loop": "リサイクルループ · {{cause}}",
-  "scope.stale": "全体を実行して {{source}} からの {{stream}} を更新してください。",
+  "scope.stale": "{{source}} からの入口流 {{stream}} は古い状態です。",
   "scope.controller": "コントローラー · {{cause}}",
   "scope.design": "設計仕様 · {{cause}}",
   "scope.formula": "数式 · {{cause}}",

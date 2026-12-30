@@ -137,6 +137,9 @@ const toggle = (key: "grid" | "names" | "snap" | "map" | "navOpen" | "dockOpen",
   define(name, "workspace", () => setWorkspace({ [key]: !getWorkspace()[key] }));
 
 /** Stable IDs are the keys. Name keys are translated by each surface. */
+const scopedRun = (label: string) => define<SolveContext & { reason?: string }, undefined>(label, "objects",
+  ({ action }) => action(), ctx => ctx.reason ?? solveGuard(ctx));
+
 export const commands = {
   copy: define<CanvasContext, Objects>("menu.copy", "objects", (ctx, objects) => ctx.copy(objects), writableObjects, ["Ctrl+C"]),
   duplicate: define<CanvasContext, Objects>("menu.duplicate", "objects", (ctx, objects) => ctx.duplicate(objects), unlockedObjects, ["Ctrl+D"]),
@@ -222,8 +225,11 @@ export const commands = {
   cashFlow: analysis("cash_flow"),
   diagnostics: analysis("diagnostics"),
   run: define<SolveContext, undefined>("actions.run", "document", ({ action }) => action(), solveGuard),
-  selected: define<SolveContext & { reason?: string }, undefined>("ribbon_extra.selected_run", "objects",
-    ({ action }) => action(), ctx => ctx.reason ?? solveGuard(ctx)),
+  selected: scopedRun("ribbon_extra.selected_run"),
+  runGroup: scopedRun("scope_run.group"),
+  runUpstream: scopedRun("scope_run.upstream"),
+  runDownstream: scopedRun("scope_run.downstream"),
+  expandScope: scopedRun("scope_run.expand"),
   checkInputs: define<SolveContext, undefined>("run_identity.check", "document", ({ action }) => {
     window.location.hash = "#/flowsheet";
     setWorkspace({ dockOpen: true, dockTab: "messages" });

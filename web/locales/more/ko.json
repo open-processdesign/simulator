@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "그룹 계산",
+    "Run upstream": "상류 계산",
+    "Run downstream": "하류 계산",
+    "Preview larger scope": "확장 범위 보기",
+    "Select equipment.": "장치를 선택하세요.",
+    "Current input": "현재 입력",
+    "Last full run": "마지막 전체 계산",
+    "Stale inlet {{stream}} from {{source}}.": "{{source}}의 유입 스트림 {{stream}}이 오래되었습니다.",
   "Run the full flowsheet to export.": "내보내려면 전체 흐름도를 실행하세요.",
   "Results or export settings changed. Export again.": "결과 또는 설정이 변경되었습니다. 다시 내보내세요.",
   "Excel export failed.": "Excel 내보내기에 실패했습니다.",
@@ -7837,7 +7845,7 @@
   "ribbon_extra.pending": "후속 릴리스에서 제공됩니다.",
   "scope.selection": "장치 하나를 선택하세요.",
   "scope.loop": "재순환 루프 · {{cause}}",
-  "scope.stale": "전체를 실행하여 {{source}}에서 나오는 {{stream}}을 갱신하세요.",
+  "scope.stale": "{{source}}의 유입 스트림 {{stream}}이 오래되었습니다.",
   "scope.controller": "제어기 · {{cause}}",
   "scope.design": "설계 사양 · {{cause}}",
   "scope.formula": "수식 · {{cause}}",

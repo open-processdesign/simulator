@@ -52,8 +52,8 @@ export interface CanvasContext {
 }
 
 type DocumentContext = ReturnType<typeof useFlowsheet>;
-export interface SpreadsheetContext {
-  exports: Pick<NonNullable<ReturnType<typeof useExports>>, "csv" | "excel"> | null;
+export interface SpreadsheetContext<K extends "csv" | "excel" = "csv" | "excel"> {
+  exports: Pick<NonNullable<ReturnType<typeof useExports>>, K> | null;
   spreadsheetReason?: string;
 }
 export interface OutputContext extends SpreadsheetContext {
@@ -130,7 +130,7 @@ const addAvailable: Guard<CanvasContext, AddUnit> = (ctx, { to }) => {
 const add = (name: string, targetKind: Command<CanvasContext, AddUnit>["targetKind"]) =>
   define<CanvasContext, AddUnit>(name, targetKind, (ctx, { to, type }) => { if (type) ctx.addUnit(to, type); }, addAvailable);
 const outputsAvailable = ({ exports }: OutputContext) => exports ? undefined : "command_status.results";
-const spreadsheetAvailable = ({ exports, spreadsheetReason }: SpreadsheetContext) =>
+const spreadsheetAvailable = ({ exports, spreadsheetReason }: SpreadsheetContext<"csv"> | SpreadsheetContext<"excel">) =>
   exports ? undefined : spreadsheetReason ?? "command_status.results";
 export type ResultRoutes = {
   results: RunResults | null; current: boolean; traces: boolean; instruments: boolean; equipment: boolean; assignment: boolean;
@@ -188,8 +188,8 @@ export const commands = {
     (ctx) => readOnly(ctx.readOnly) ?? (ctx.canRedo ? undefined : "command_status.history"), ["Ctrl+Y", "Ctrl+Shift+Z", "Ctrl+Shift+Y"]),
   next: define<OutputContext, undefined>("command.next", "document", ({ next }) => next?.(),
     ({ next }) => next ? undefined : "command_status.input"),
-  csv: define<SpreadsheetContext, undefined>("csv.export", "document", ({ exports }) => exports?.csv(), spreadsheetAvailable),
-  excel: define<SpreadsheetContext, undefined>("xlsx.export", "document", ({ exports }) => exports?.excel(), spreadsheetAvailable),
+  csv: define<SpreadsheetContext<"csv">, undefined>("csv.export", "document", ({ exports }) => exports?.csv(), spreadsheetAvailable),
+  excel: define<SpreadsheetContext<"excel">, undefined>("xlsx.export", "document", ({ exports }) => exports?.excel(), spreadsheetAvailable),
   pdf: define<OutputContext, undefined>("report.pdf", "document", ({ exports }) => exports?.report("pdf"), outputsAvailable),
   word: define<OutputContext, undefined>("report.docx", "document", ({ exports }) => exports?.report("docx"), outputsAvailable),
   datasheets: define<OutputContext, undefined>("datasheet.button", "document", ({ exports }) => exports?.datasheets(), outputsAvailable),
@@ -244,6 +244,8 @@ export const commands = {
   optimiser: analysis("optimiser"),
   compare: analysis("compare"),
   processes: analysis("processes"),
+  runHistory: route("run_history.title", "#/analysis/revisions"),
+  compareRuns: route("run_history.compare", "#/analysis/runs"),
   regression: analysis("regression"),
   uncertainty: analysis("uncertainty"),
   dynamics: analysis("dynamics"),

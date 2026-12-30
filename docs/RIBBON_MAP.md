@@ -40,7 +40,7 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R21 | partial | T132/T281–T285; `report/export.ts`, `report/render.ts`, `results/DocumentsSection.tsx`; `report/report.test.ts`, `report/datasheet.test.ts` | PDF via print, Word, drawing and datasheets already work. Bind preview/print/files/sheets to shared selection and charts, with pagination and wide-table verification. | T1571 |
 | R22 | partial | T169/T170/T171/T271/T280/T1020/T1021/T1561; `components/FileMenu.tsx`, `ribbonTools.ts`, `analysis/AnalysisPage.tsx` | Workspace tabs route to the current drawing, property, analysis, reporting and help surfaces. File lifecycle, port-aware edits and discovery expansion remain. | T1561, T1572 |
 | R23 | partial | T169/T170; `flowsheet/QuickFind.tsx`, `components/TopBar.tsx`, `web/src/lib/commands.ts` | Canvas find and fixed quick access use the shared command keys and executors. Bilingual workspace search and pin/unpin/reset preferences remain in T1572. | T1560, T1572 |
-| R24 | partial | T316/T317; `state/revisions.ts`, `analysis/Revisions.tsx`, `ProcessComparison.tsx`; `analysis/revisions.test.tsx`, `compare.test.tsx` | Input revisions are keyed by process name and strip results. Add document-scoped run history and pins with stable identity, compatible A/B and delta/percent differences, and zero-reference handling. | T1573 |
+| R24 | implemented | D1064 extends `state/revisions.ts`, `analysis/Revisions.tsx` and `ProcessComparison.tsx` with document-scoped terminal snapshots, pins, names, read-only results and A/B, delta and percent columns. | Exact IDs and compatible quantities only. Scope, method, phase, component or unit conflicts and undefined percentages are labeled. CSV uses the comparison matrix. XLSX selection export requires a current full result. | T1573 |
 | R25 | partial | T1017/T1022–T1024/T1029; `web/e2e/accessibility.spec.ts`, `large.spec.ts`, `views.spec.ts`, `web/src/opd/upgrade.test.ts` | Add the ribbon-specific release matrix and same-device performance measurements, with independent use recorded or pending. Keep feature checks with their owning tasks. | T1574 and V owners below |
 
 Totals for R01-R25 in state order are **3 exists / 19 partial / 0 in progress / 3 missing / 0 blocked / 0 out of scope**.
@@ -127,7 +127,7 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Simulation | Recycles | implemented | The Solver drawer lists actual tear streams, methods and observed pass residuals. |
 | Simulation | Convergence | implemented | The Solver drawer shows elapsed time, state, recorded iterations and residuals, and links to the issues. |
 | Simulation | Solver settings | partial | The Solver drawer shows the effective recycle tolerance and limit. Analysis Diagnostics settings apply to its own check. |
-| Simulation | History | partial | Analysis Revisions saves input versions, including auto-kept versions after success. Add run outcomes and scope (T1573). |
+| Simulation | History / Compare runs | implemented | Opens the lazy browser run history or saved-run comparison. The phone More sheet uses the same commands (T1573). |
 | Flowsheet | PFD/P&ID | exists | FlowsheetPage drawing switch. |
 | Flowsheet | Search unit gallery | exists | Palette search and canvas QuickFind. |
 | Flowsheet | Connect / reconnect stream | partial | FlowsheetPage port connection and stream insertion paths. Add an explicit endpoint reattach path with port validation (T1572). |
@@ -156,7 +156,7 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Results | Utilities | exists | Results Economics and Analysis Utilities for supported data. |
 | Results | Economics | exists | Results Economics and Analysis Costs/Cash Flow. |
 | Results | Profile | exists | Results ProfileCharts for emitted profiles. General chart entry is in T1567. |
-| Results | Compare | partial | Analysis ProcessComparison/ProfileComparison/Revisions. Add compatible pinned-run differences (T1573). |
+| Results | History / Compare runs | implemented | Opens the same dated, read-only snapshots and stable-ID comparison as Simulation, including on the phone (T1573). |
 | Results | Messages | exists | Summary/IssueList and Dock Messages. |
 | Results | Calculation trace | exists | Results TraceView, StepWindow and value-level links (T1410). |
 | Plots | New XY | missing | XYChart draws supplied arrays. User-selected mapping is in T1567. |
@@ -246,10 +246,10 @@ At the initial inventory, no existing test covered a V case in full. **9 have pa
 | V04 | Simplified HDA and HDA T-101 replay complete recycles and reject a cut. T-102 is absent from the HDA examples. The scoped reply has no plant balance. Browser report-gate coverage awaits the maintainer run. | T1563/T1564/T1575, T1568/T1571/T1574 |
 | V05 | State tests cover replacement during a run, late replies, repeated Stop, scoped cancellation and restart. The rigorous-column browser test captures cancellation and restart readiness. | T1569 browser replay |
 | V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
-| V07 | Partial. `results/csv.test.ts`, `report/report.test.ts`, `report/languages.test.ts` cover values, locale or formats separately. Same-source four-format and workbook readback checks are missing. | T1566/T1571 |
+| V07 | Partial. `results/csv.test.ts`, `report/report.test.ts`, `report/languages.test.ts` cover values, locale or formats separately. T1573 tests conversion before saved-run differences and uses the existing localized CSV selection encoder. Historical XLSX requires a shared export source. | T1566/T1571/T1573 |
 | V08 | None for exported workbook edge cases; `feeds/feeds.test.tsx` is import coverage. | T1566 |
 | V09 | Partial. `web/e2e/views.spec.ts` and `flowsheet/phone.test.tsx` cover phone use. Full width/zoom matrix and before/after captures are absent. | T1561/T1574 |
 | V10 | Partial. `web/e2e/accessibility.spec.ts` covers axe and keyboard, `flowsheet/phone.test.tsx` phone interactions, `state/Documents.test.tsx` read-only state. Add ribbon traversal, touch, screen reader and guarded-edit entry points. | T1560/T1561/T1572/T1574 |
-| V11 | Partial. `web/e2e/simulation.spec.ts`, `state/Documents.test.tsx` and `opd/upgrade.test.ts` cover round trip, isolation and old-file loading. Add two-document layout and scoped-output persistence. | T1573/T1574 |
+| V11 | Partial. `analysis/revisions.test.tsx` covers same-name documents, switching, reload and old revision records. `state/RunProvider.test.tsx` checks scoped response persistence. The updated `web/e2e/simulation.spec.ts` compares two real runs after an edit and reload. Maintainer execution and the two-document layout replay are pending. | T1573/T1574 |
 | V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets; `report/report.test.ts` checks wide tables. Measure dense results, plots and reports as one workflow. | T1574 |
 | V13 | None. Earlier first-use feedback (T1333) did not cover this task sequence. Independent trial stays pending until observed. | T1574 |

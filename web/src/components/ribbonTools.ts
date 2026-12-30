@@ -140,6 +140,8 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       workspaceTool(RotateCcw, commands.resetStart),
       workspaceTool(StepForward, commands.solveStep),
       workspaceTool(Play, commands.resumeSolve),
+    ]), group("run-history", "run_history.title", [
+      workspaceTool(RotateCcw, commands.runHistory), workspaceTool(TableProperties, commands.compareRuns),
     ])]),
     page("flowsheet", "steps.flowsheet", [group("drawing", "ribbon.drawing", canvas ? [
       workspaceTool(Network, commands.pfd, { code: t("pid.pfd"), pressed: workspace.drawing === "pfd" }),
@@ -157,6 +159,8 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       ...(routes.equipment ? [resultTool(ClipboardList, commands.equipment)] : []),
       ...(!routes.assignment ? [resultTool(ChartSpline, commands.economics)] : []),
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
+    ]), group("run-history", "run_history.title", [
+      workspaceTool(RotateCcw, commands.runHistory), workspaceTool(TableProperties, commands.compareRuns),
     ])]),
     page("plots", "ribbon_extra.plots", [group("plots", "ribbon_extra.plots", [
       chart, resultTool(ChartSpline, commands.profiles), workspaceTool(ChartSpline, commands.phase), workspaceTool(ChartSpline, commands.pumpCurve),

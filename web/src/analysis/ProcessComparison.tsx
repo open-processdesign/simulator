@@ -4,16 +4,20 @@ import { Button } from "@/components/ui/button";
 import { useEngine } from "@/engine/EngineProvider";
 import { issueText } from "@/flowsheet/SidePanel";
 import { formatNumber } from "@/lib/format";
+import { commands } from "@/lib/commands";
 import type { Flowsheet } from "@/opd/types";
+import { downloadText, selectionCsv } from "@/results/csv";
 import { resultName } from "@/results/UnitResults";
 import { useDocuments } from "@/state/Documents";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { parseDocument } from "@/state/persistence";
 import type { RunResults } from "@/state/RunProvider";
+import { useRevisions, useRevisionStorage, type Revision } from "@/state/revisions";
 import { useUnits } from "@/units/UnitSetProvider";
 import { FlowsheetTables } from "./ModelComparison";
 import { diffProcesses, type Difference, type Side } from "./processDiff";
 import { Card } from "./shared";
+import { CHANGED_THRESHOLD, compareRuns, type ComparisonRow } from "./runComparison";
 
 const byId = <T extends { id: string }>(a: T[], b: T[]) => [...a, ...b.filter((x) => !a.some((y) => y.id === x.id))];
 
@@ -152,4 +156,94 @@ export function DifferenceTable({ a, b, names, rows }: { a: Flowsheet; b: Flowsh
       </table>
     </div>
   );
+}
+
+export function CompareSavedRuns() {
+  const { t, i18n } = useTranslation();
+  const document = useDocuments()?.book.active;
+  const saved = useRevisions().filter(r => document && r.document === document && r.results);
+  const readable = useRevisionStorage();
+  const [before, setBefore] = useState("");
+  const [after, setAfter] = useState("");
+  const [changed, setChanged] = useState(false);
+  const a = saved.find(r => r.id === before) ?? saved[1];
+  const b = saved.find(r => r.id === after) ?? saved[0];
+  if (!readable) return <p role="alert" className="text-sm text-error">{t("run_history.storage")}</p>;
+  if (saved.length < 2) return <p className="text-sm text-muted">{t("run_history.need_two")}</p>;
+  const pick = (side: "A" | "B", value: string, update: (id: string) => void) => <label className="flex items-center gap-2 text-sm">
+    {side}
+    <select value={value} onChange={e => update(e.target.value)} className="min-w-0 max-w-full rounded-sm border border-border-strong bg-surface px-2 py-1">
+      {saved.map(r => <option key={r.id} value={r.id}>
+        {r.note ? `${r.note} · ` : ""}{new Date(r.time).toLocaleString(i18n.resolvedLanguage)} · #{r.run?.request}
+      </option>)}
+    </select>
+  </label>;
+  return <div className="flex flex-col gap-3">
+    <div className="flex flex-wrap gap-3">
+      {pick("A", a.id, setBefore)}
+      {pick("B", b.id, setAfter)}
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={changed} onChange={e => setChanged(e.target.checked)} />
+        {t("run_history.changed")} ({CHANGED_THRESHOLD.toExponential()} × max(|A|, |B|))
+      </label>
+    </div>
+    {a === b ? <p className="text-sm text-muted">{t("run_history.need_two")}</p> : <>
+      <p className="text-sm text-muted">A · {scopeLabel(a, t)} · {a.run?.method} / {a.run?.basis}<br />
+        B · {scopeLabel(b, t)} · {b.run?.method} / {b.run?.basis}</p>
+      <SavedValues a={a} b={b} changed={changed} />
+    </>}
+  </div>;
+}
+
+export function scopeLabel(r: Revision, t: ReturnType<typeof useTranslation>["t"]) {
+  const scope = r.run?.scope;
+  return scope === "full" ? t("run_history.full") : scope && t("run_history.selected", {
+    units: scope.units.join(", "), streams: scope.streams.join(", "),
+  });
+}
+
+export function SavedValues({ a, b, changed = false }: { a: Revision; b?: Revision; changed?: boolean }) {
+  const { t, i18n } = useTranslation();
+  const { set } = useUnits();
+  const compared = useMemo(() => compareRuns(a, b, set), [a, b, set]);
+  const rows = changed ? compared.rows.filter(row => row.changed) : compared.rows;
+  const headers = [t("analysis.diagnostics.quantity"), t("run_history.unit"), ...(b ? ["A", "B", "B − A", "%"] : [t("menu.results")])];
+  const field = (r: ComparisonRow) => r.field === "mole_fraction" ? `x ${r.component}`
+    : r.field === "mass_fraction" ? `w ${r.component}` : r.field === "species" ? `m ${r.component}`
+    : [r.field && (r.side === "streams" ? t(`properties.${r.field}`, { defaultValue: resultName(t, r.field) }) : resultName(t, r.field)), r.component].filter(Boolean).join(" · ");
+  const item = (r: ComparisonRow) => [t(r.side === "units" ? "dock.units" : "dock.streams"), r.id, field(r)].filter(Boolean).join(" · ");
+  const reason = (r: ComparisonRow) => r.reason ? t(`run_history.${r.reason}`) : null;
+  const percentReason = (r: ComparisonRow) => r.percentReason ? t(`run_history.${r.percentReason}`) : reason(r);
+  const digits = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumSignificantDigits: 6 });
+  const shown = (q?: ComparisonRow["a"]) => q ? digits.format(q.value) : null;
+  const unit = (r: ComparisonRow) => r.a && r.b && r.a.unit !== r.b.unit ? `${r.a.unit} / ${r.b.unit}` : (r.a?.unit ?? r.b?.unit ?? "").replace(/^1$/, "–");
+  const numbers = (r: ComparisonRow) => [r.a?.value ?? null, ...(b ? [
+    r.b?.value ?? null, r.delta?.value ?? reason(r), r.percent ?? percentReason(r),
+  ] : [])];
+  const csv = () => {
+    const matrix = [headers, ...rows.map(r => [item(r), unit(r) + (r.delta && r.delta.unit !== "1" && r.delta.unit !== unit(r) ? ` (Δ ${r.delta.unit})` : ""), ...numbers(r)])];
+    downloadText(selectionCsv(matrix, i18n.resolvedLanguage), "run-comparison.csv");
+  };
+  return <div className="flex flex-col gap-2">
+    {compared.differentScopes && <p className="text-sm text-warn-text">{t("run_history.scopes")}</p>}
+    {compared.differentMethods && <p className="text-sm text-warn-text">{t("run_history.method")}</p>}
+    {compared.differentComponents && <p className="text-sm text-warn-text">{t("run_history.components")}</p>}
+    {!!b && <div><Button size="sm" variant="secondary" disabled={!rows.length}
+      onClick={() => commands.csv.run({ exports: { csv } }, undefined)}>{t("csv.export")}</Button></div>}
+    {rows.length ? <div className="overflow-x-auto">
+      <table aria-label={b ? t("run_history.compare") : t("run_history.show")} className="w-full text-sm">
+        <thead><tr>{headers.map((h, i) => <th key={h} scope="col" className={i ? "px-2 py-1 text-right" : "px-2 py-1 text-left"}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map(r => <tr key={r.key} className="border-b border-border">
+          <th scope="row" className="px-2 py-1 text-left font-normal">{item(r)}</th>
+          <td className="px-2 text-right">{unit(r)}</td>
+          <td className="num px-2 text-right">{shown(r.a) ?? (!b ? reason(r) : null) ?? "—"}</td>
+          {b && <>
+            <td className="num px-2 text-right">{shown(r.b) ?? "—"}</td>
+            <td className="num px-2 text-right">{r.delta ? r.delta.unit === "1" ? shown(r.delta) : `${shown(r.delta)} ${r.delta.unit}` : reason(r) ?? "—"}</td>
+            <td className="num px-2 text-right">{r.percent === undefined ? percentReason(r) ?? "—" : formatNumber(r.percent, i18n.resolvedLanguage, 4)}</td>
+          </>}
+        </tr>)}</tbody>
+      </table>
+    </div> : <p className="text-sm text-muted">{t("dock.empty")}</p>}
+  </div>;
 }

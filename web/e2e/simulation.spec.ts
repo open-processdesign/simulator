@@ -108,6 +108,21 @@ test("runs again after an input changes, and says when results are old", async (
   await page.locator('input[name=thermo-package][value=SRK]').check();
   await expect(page.getByTestId("run-state")).not.toHaveText("Current");
   await run(page);
+  await page.getByRole("tab", { name: "Simulation", exact: true }).click();
+  const ribbon = page.getByRole("toolbar", { name: "Commands" });
+  const compare = ribbon.getByRole("button", { name: "Compare runs", exact: true });
+  if (await compare.isVisible()) await compare.click();
+  else {
+    await ribbon.getByRole("button", { name: "History", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Compare runs", exact: true }).click();
+  }
+  const comparison = page.getByRole("table", { name: "Compare runs" });
+  await expect(comparison.getByRole("columnheader", { name: "B − A" })).toBeVisible();
+  await expect(page.getByText("Different property methods").first()).toBeVisible();
+  await expect(page.getByText("Historical results · Read only")).toBeVisible();
+  await page.reload();
+  await expect(comparison).toBeVisible();
+  await expect(page.getByTestId("run-state")).not.toHaveText("Current");
 });
 
 test("opens the settings of a new unit on its first missing input", async ({ page }) => {

@@ -2,8 +2,44 @@ import { expect, test } from "@playwright/test";
 import { LANGUAGES } from "../src/i18n/languages";
 import { isRtl, scriptOf } from "../src/i18n/scripts";
 import { chooseLanguage, openExample, savedFile, watchErrors } from "./app";
+import en from "../locales/en.json" with { type: "json" };
+import tr from "../locales/tr.json" with { type: "json" };
 
 const VIEWS = ["flowsheet", "components", "thermo", "results", "analysis"];
+
+test.describe("Analysis texts (T1576)", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("waits for the tool's texts on a direct link and on a language change", async ({ page }) => {
+    let releaseEnglish!: () => void;
+    let releaseTurkish!: () => void;
+    const english = new Promise<void>((resolve) => { releaseEnglish = resolve; });
+    const turkish = new Promise<void>((resolve) => { releaseTurkish = resolve; });
+    await page.route(/\/assets\/analysis-(en|tr)-[^/]+\.json$/, async (route) => {
+      await (route.request().url().includes("analysis-en-") ? english : turkish);
+      await route.continue();
+    });
+    const main = page.locator("main");
+    try {
+      const requested = page.waitForRequest(/\/assets\/analysis-en-.*\.json$/);
+      await page.goto("./#/analysis/vessel");
+      await requested;
+      await expect(main.getByRole("status")).toHaveText(en.run.opening);
+      await expect(main.getByRole("heading", { level: 1 })).toHaveCount(0);
+      releaseEnglish();
+      await expect(main.getByText(en.analysis.vessel.intro)).toBeVisible();
+
+      await chooseLanguage(page, "tr");
+      await expect(main.getByRole("status")).toHaveText(tr.run.opening);
+      await expect(main).not.toContainText("analysis.vessel.intro");
+      releaseTurkish();
+      await expect(main.getByText(tr.analysis.vessel.intro)).toBeVisible();
+    } finally {
+      releaseEnglish();
+      releaseTurkish();
+    }
+  });
+});
 
 for (const language of LANGUAGES) {
   test(`every view opens without an error (${language})`, async ({ page }) => {

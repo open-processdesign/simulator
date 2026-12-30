@@ -3792,3 +3792,25 @@ zero and negative values, and mark isolated points. V06 checks stage
 positions, temperature conversion and composition against source values,
 with explicit empty-stage and one-stage fixtures. Equipment validation
 status is unchanged.
+
+## D1061 - Load Analysis texts with the route (T1576)
+
+Resolve the 15 catalogs as before. At build time, scan source outside the
+Analysis directory and follow its imports into Analysis, excluding the gated
+route import. Literal Analysis keys and key prefixes stay in the startup
+catalog. A generated segment matches any key consistent with its literal
+parts. The build rejects references with no matching key or family. Keep
+language-specific plural forms together. Emit the remaining texts as one
+hashed JSON file per language.
+
+The route starts its code and active locale fetch together. It waits before
+rendering, including on a direct tool link or after a language change.
+The existing view error boundary retries a failed text fetch. The offline
+shell holds the Analysis texts of English and Turkish. When the browser has
+time, and after a change of language, the page fetches those of its own
+language ahead, and the service worker keeps them. All 15 in the shell would
+cost every visitor about 850 kB more.
+
+Budget the largest of all 15 startup catalogs at 150 kB gzip and the
+largest Analysis catalog separately at 80 kB gzip. The startup JS/CSS limit
+is 420 kB.

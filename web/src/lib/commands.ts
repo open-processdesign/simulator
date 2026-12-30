@@ -16,6 +16,7 @@ import { canConnect, type Endpoint } from "@/state/flowsheet";
 import type { Alignment, Axis } from "@/flowsheet/align";
 
 export const PREVIEW_UNIT = "opd:preview-unit";
+export const REPORT_START = "opd:report-start";
 export const OPEN_FIND = "opd:open-find";
 export const START_TOUR = "opd:start-tour";
 export const WORKSPACE_ACTION = "opd:workspace-action";
@@ -183,6 +184,12 @@ const result = (section: string, eligible: (ctx: ResultRoutes) => boolean) => de
   `results.sections.${section}.title`, "workspace", () => { window.location.hash = `#/results/${section}`; },
   (ctx) => eligible(ctx) ? undefined : "command_status.results");
 
+const reportStart = (name: string, mode: string) => define<ResultRoutes, undefined>(name, "workspace", () => {
+  const path = `#/results/report/${mode}`;
+  if (window.location.hash === path) window.dispatchEvent(new Event(REPORT_START));
+  else window.location.hash = path;
+}, ({ results }) => results || mode === "full" || mode === "templates" ? undefined : "command_status.results");
+
 const toggle = (key: "grid" | "names" | "snap" | "map" | "navOpen" | "dockOpen", name: string) =>
   define(name, "workspace", () => setWorkspace({ [key]: !getWorkspace()[key] }));
 
@@ -301,6 +308,17 @@ export const commands = {
   equipment: result("equipment", ({ equipment, current }) => equipment && current),
   economics: result("economics", ({ assignment }) => !assignment),
   report: result("report", ({ current }) => current),
+  reportQuick: reportStart("report_publish.summary", "summary"),
+  reportDesign: reportStart("report.design", "full"),
+  reportTemplates: reportStart("report_publish.templates", "templates"),
+  reportSheets: reportStart("datasheet.button", "sheets"),
+  reportStreams: reportStart("results.stream_table", "streams"),
+  reportDrawing: reportStart("file.drawing", "drawing"),
+  reportInstruments: reportStart("results.sections.instruments.title", "instruments"),
+  reportPreview: reportStart("xy_chart.preview", "preview"),
+  reportPdf: reportStart("report.pdf", "pdf"),
+  reportWord: reportStart("report.docx", "word"),
+  reportPrint: reportStart("report_publish.print", "print"),
   instruments: result("instruments", ({ instruments }) => instruments),
   chart: define<undefined, ChartRequest | undefined>("ribbon_extra.chart", "workspace", (_, source) => {
     window.dispatchEvent(new CustomEvent(OPEN_CHART, { detail: source }));

@@ -3906,3 +3906,28 @@ freshness rules use both versions of the connection graph. Coordinate
 edits leave run inputs intact. Symbol rotation and flipping need persisted
 transforms for symbols, ports and routes. Guess reset and step/resume
 depend on engine support.
+## D1065 - Freeze one scoped report before publication (T1571)
+
+The designer captures one eligible run and prepares ordered, localized text,
+tables and figures. Preview and print use identical HTML. Word consumes the
+same blocks, and equipment sheets are built as report sections. A new run,
+document, selection, design, units, language or chart dataset invalidates
+publication until the user refreshes. Check again after async encoding and
+after print fonts have loaded.
+
+Full plant sections require a current full run. A scoped run uses only IDs
+calculated by that response. Inherited results stay out of its tables and
+sheets. Keep the calculated scope, run and browser document identity, method,
+run date, display units and preliminary-design notice with the report.
+Pinned charts keep their own run and date. Resolve live charts using their
+existing source, and show the reason when the source is unavailable.
+
+Start from a short summary, full technical report, selected equipment sheets,
+or a custom report. Keep up to 12 named templates in the browser. Templates
+carry section toggles and order, A4 page format and all/selected scope rules.
+They carry no object IDs, result values, author or project. Refuse template
+writes if browser storage rejects them. Missing enabled sections stay visible
+with reasons. Use 18 mm normal or 12 mm narrow margins. Across sheets repeat
+the identifier and unit columns when present. A stream slice fits four streams
+in portrait and seven in landscape. Repeated table headings and page numbers
+use each format's native pagination.

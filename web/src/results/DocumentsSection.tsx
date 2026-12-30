@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
+import { Button } from "@/components/ui/button";
+import { commandButton, commands } from "@/lib/commands";
 import type { Flowsheet } from "@/opd/types";
 import type { RunResults } from "@/state/RunProvider";
 import { setWorkspace, useWorkspace } from "@/state/workspace";
@@ -9,7 +11,7 @@ import { equipmentTable, lineTable } from "./lists";
 import { ListTable } from "./ListTable";
 
 /** Design margins, the same for both lists and the design report. */
-export function MarginFields() {
+export function MarginFields({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const { margins } = useWorkspace();
   const margin = (key: keyof Margins, k: string) => (
@@ -17,7 +19,7 @@ export function MarginFields() {
   );
   return (
     <>
-      <div className="grid max-w-3xl gap-2 sm:grid-cols-3">
+      <div className={`grid max-w-3xl gap-2 ${compact ? "" : "sm:grid-cols-3"}`}>
         {margin("pressure", "fraction")}
         {margin("minimum_pressure", "pressure_difference")}
         {margin("temperature", "temperature_difference")}
@@ -33,10 +35,13 @@ export function DocumentsSection({ doc, results, kind }: { doc: Flowsheet; resul
   const units = useUnits();
   const { margins } = useWorkspace();
   const list = (kind === "equipment" ? equipmentTable : lineTable)(doc, results, margins, t, units, i18n.resolvedLanguage);
+  const report = commandButton(kind === "equipment" ? commands.reportSheets : commands.reportStreams,
+    { results, current: true, traces: false, instruments: false, equipment: kind === "equipment", assignment: !!doc.assignment }, undefined);
   return (
     <div className="flex flex-col gap-3">
       <MarginFields />
       <ListTable list={list} doc={doc} title={t(`results.sections.${kind}.title`)} file={kind === "equipment" ? "equipment-list" : "line-list"} />
+      <div><Button variant="secondary" onClick={report.onClick}>{report.label}</Button></div>
     </div>
   );
 }

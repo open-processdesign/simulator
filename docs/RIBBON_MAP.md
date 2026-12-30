@@ -36,8 +36,8 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R17 | implemented | Lazy Solver drawer in `analysis/Diagnostics.tsx`, shared Messages list, engine runtime diagnostics | First execution order, elapsed time, tear streams, effective method and recorded passes, tolerance and residuals. No estimated progress. Issues open their unit or stream and focus a supplied field when available. | T1569 |
 | R18 | implemented | T1570, D1063, `results/ChartEditor.test.tsx`, `e2e/custom-table.spec.ts` | The chart window lists selected tables, unit profiles, sensitivity, pump curves, binary phase diagrams and phase envelopes. It explains missing results, keeps series gaps, checks log values and Y dimensions, and preserves keyboard inspection when the drawing is thinned. | T1570 |
 | R19 | partial | T1570, D1063, `results/workbook.test.ts`, `results/read_workbook.py`, `e2e/custom-table.spec.ts` | Definitions and separate pinned values travel in the OPD file. Export SVG, 2× PNG, browser image clipboard, full CSV and editable Excel scatter charts. The full workbook adds a stream matrix. Report selection is stored for T1571. Standalone plot PDF and desktop Excel verification remain open. | T1570, T1571 |
-| R20 | partial | T285; `results/DesignReport.tsx`, `report/parts.ts`; `report/report.test.ts` | Available sections can be toggled in fixed order. Add reorderable templates and preview bound to a selected revision, with refresh when it changes. | T1571 |
-| R21 | partial | T132/T281–T285; `report/export.ts`, `report/render.ts`, `results/DocumentsSection.tsx`; `report/report.test.ts`, `report/datasheet.test.ts` | PDF via print, Word, drawing and datasheets already work. Bind preview/print/files/sheets to shared selection and charts, with pagination and wide-table verification. | T1571 |
+| R20 | implemented | `results/DesignReport.tsx`, `report/template.ts`, `report/scoped.tsx` | One ordered section list with keyboard buttons, four start sets and 12 browser-local templates. Missing sections show a reason. Preview captures a current run and requires refresh after a source or design change. | T1571 |
+| R21 | implemented | `report/export.ts`, `report/render.ts`, `report/scoped.test.ts` | Preview, PDF/print, Word and selected equipment sheets use the same localized blocks. Register charts from the Plots tab. At 25 streams the fixture has seven portrait or four landscape table slices. The Chromium page count and phone checks await the maintainer's browser run. | T1571 |
 | R22 | implemented; browser tests passed | `components/FileMenu.tsx`, `components/ribbonTools.ts`, `state/Documents.tsx`, `lib/commands.ts` | File lifecycle, Help routes, selection alignment and distribution, and stream reconnection have shared command paths. Symbol transforms and solver control remain dependencies. | T1572 |
 | R23 | implemented; browser tests passed | `flowsheet/QuickFind.tsx`, `flowsheet/WorkspaceCommands.tsx`, `lib/commandSearch.ts`, `lib/commandPrefs.ts` | Bilingual command and object search, browser-local quick access and shortcut settings. | T1572 |
 | R24 | implemented | D1064 extends `state/revisions.ts`, `analysis/Revisions.tsx` and `ProcessComparison.tsx` with document-scoped terminal snapshots, pins, names, read-only results and A/B, delta and percent columns. | Exact IDs and compatible quantities only. Scope, method, phase, component or unit conflicts and undefined percentages are labeled. CSV uses the comparison matrix. XLSX selection export requires a current full result. | T1573 |
@@ -69,7 +69,7 @@ are fixed across desktop tabs. Run checks inputs before starting the full flowsh
 | Results | Summary, Streams, Unit results, Balance, Equipment list, Economics and canvas Messages. The shortcut pair opens the dock on the drawing and the existing full sections elsewhere. |
 | Plots | Existing Profiles, Phase diagram and Pump curve. |
 | Analysis | Studies (Sensitivity, Targets, Optimiser, Uncertainty, Dynamics), mixture and process studies (Model comparison, Process comparison, Regression), and costs (Heat exchanger network, Cash flow). |
-| Reports | Design report, Instrument list when present, and CSV, PDF, Word and Datasheets. |
+| Reports | Short summary, design report, templates, unit sheets, selected stream report, drawing, instrument list, preview, CSV, Excel, PDF, Word and print. |
 | View | Stream overlays, Names, Symbols, Grid, Snap, Minimap, Fit, Layers, Reset workspace, Explorer, Dock, Units/properties and Focus mode where their panels exist. |
 | Tools | Canvas Quick Find, Data library and Validation center. |
 | Help | Lessons, Tour and Report an issue. |
@@ -179,19 +179,19 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Analysis | Dynamic studies | exists | `dynamics` and `dynamic_plant`. |
 | Analysis | Energy | exists | `exchanger_network`, `exergy`, `utilities` and Results Heat. |
 | Analysis | Economic analysis | exists | `costs` and `cash_flow`. |
-| Reports | Quick report | exists | CommandBar/PhoneBar PDF and Word via useExports. |
-| Reports | Design report | partial | Results DesignReport has section selection. Reorder, scope and preview are in T1571. |
-| Reports | Templates | missing | Fixed sections and remembered hidden parts only (T1571). |
-| Reports | Unit datasheets | exists | CommandBar/useExports and Results UnitResults. Shared selection is in T1571. |
-| Reports | Stream report | partial | Stream section in report and Results line list. Standalone selected stream report is in T1571. |
-| Reports | Drawing | exists | Report parts for flowsheet/P&ID and separate drawing export. |
-| Reports | Instrument list | exists | Results InstrumentList and report optional part. |
-| Reports | Preview | partial | Browser print renders HTML. Add preview shared by all report formats (T1571). |
-| Reports | Excel | missing | No workbook output (T1566). |
-| Reports | CSV | exists | useExports downloads results CSV. Selected scope and safety checks are in T1566. |
-| Reports | PDF | exists | report/export → printable HTML/browser PDF. |
-| Reports | Word | exists | report/export → DOCX. |
-| Reports | Print | exists | Browser print in report/render. Shared preview action is in T1571. |
+| Reports | Quick report | implemented | Opens the short summary start set. |
+| Reports | Design report | implemented | Opens the full technical report start set. |
+| Reports | Templates | implemented | Opens browser-local template management. |
+| Reports | Unit datasheets | implemented | Opens the equipment sheets start set with selected equipment. |
+| Reports | Stream report | implemented | Opens the stream report with the selected streams. |
+| Reports | Drawing | implemented | Opens the flowsheet and P&ID sections in the report designer. |
+| Reports | Instrument list | implemented | Opens the instrument section when the process has P&ID objects. |
+| Reports | Preview | implemented | Shows the frozen report markup, shared by the other report commands. |
+| Reports | Excel | implemented | Typed XLSX through the Results workbook (T1566). |
+| Reports | CSV | implemented | Results CSV via the existing spreadsheet command (T1566). |
+| Reports | PDF | implemented | Opens the preview and Save as PDF through the print dialog. |
+| Reports | Word | implemented | Opens the preview and Word publication from the same source. |
+| Reports | Print | implemented | Opens the preview and print dialog with a last freshness check. |
 | View | Explorer | exists | CommandBar View shows/hides NavPane. |
 | View | Right pane | exists | View toggle and FlowsheetPage inspector/palette. |
 | View | Results drawer | exists | View toggle and Dock. |
@@ -243,15 +243,15 @@ At the initial inventory, no existing test covered a V case in full. **9 have pa
 | V01 | Partial. `flowsheet/workspace.test.tsx` tests input focus and pre-run messages; `flowsheet/menu.test.tsx` tests feed focus; `pid/pid.test.tsx` exercises P&ID. The two-feed FEED-2 case and disabled-output explanation are absent. | T1561/T1562, T1574 replay |
 | V02 | Engine coverage edits the heater duty and verifies the single execution trace and identical-input full results. The state tests cover pump freshness and stale answers. The browser spec covers heater and shortcut-column previews. | T1563/T1575, T1574 browser replay |
 | V03 | Scoped adapter test checks two feeds, a mixer, a stale side feed, explicit expansion, and no execution before confirmation. State tests cover independent results and downstream staleness. | T1568 |
-| V04 | Simplified HDA and HDA T-101 replay complete recycles and reject a cut. T-102 is absent from the HDA examples. The scoped reply has no plant balance. Browser report-gate coverage awaits the maintainer run. | T1563/T1564/T1575, T1568/T1571/T1574 |
+| V04 | Simplified HDA and HDA T-101 replay complete recycles and reject a cut. T-102 is absent from the HDA examples. The report fixture verifies scope labels and excludes inherited stream results and the plant balance. Browser report-gate coverage awaits the maintainer run. | T1563/T1564/T1575, T1568/T1571/T1574 |
 | V05 | State tests cover replacement during a run, late replies, repeated Stop, scoped cancellation and restart. The rigorous-column browser test captures cancellation and restart readiness. | T1569 browser replay |
 | V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
-| V07 | Partial. `results/csv.test.ts`, `report/report.test.ts`, `report/languages.test.ts` cover values, locale or formats separately. T1573 tests conversion before saved-run differences and uses the existing localized CSV selection encoder. Historical XLSX requires a shared export source. | T1566/T1571/T1573 |
+| V07 | T1571 compares converted preview and print tables with DOCX XML in English and Turkish. T1566 covers typed XLSX and selection CSV. T1573 verifies conversion before saved-run differences. Historical XLSX requires a shared export source. | T1566/T1571/T1573 |
 | V08 | None for exported workbook edge cases; `feeds/feeds.test.tsx` is import coverage. | T1566 |
 | V09 | Partial. `web/e2e/views.spec.ts` and `flowsheet/phone.test.tsx` cover phone use. Full width/zoom matrix and before/after captures are absent. | T1561/T1574 |
 | V10 | Command tests cover a locked stream across menu, ribbon and bilingual QuickFind. `web/e2e/ribbon.spec.ts` adds keyboard-only Turkish command execution and workspace reset on an English page. Maintainer browser/touch and screen-reader checks remain. | T1572/T1574 |
 | V11 | Document tests cover Save, Discard and Cancel on dirty close, a local saved copy, separate document histories and legacy draft restore. The maintainer's two-document browser replay remains pending. | T1572/T1573/T1574 |
-| V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets; `report/report.test.ts` checks wide tables. Measure dense results, plots and reports as one workflow. | T1574 |
+| V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets. T1571 checks 25 streams in both orientations and adds a Chromium PDF page-count assertion. Measure dense results, plots and reports as one workflow. | T1574 |
 | V13 | None. Earlier first-use feedback (T1333) did not cover this task sequence. Independent trial stays pending until observed. | T1574 |
 
 ## T1572 workspace command audit

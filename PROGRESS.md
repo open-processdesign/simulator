@@ -4150,5 +4150,12 @@ A fold at every calculation step shows the range of use with its source, what el
   line-ending failures in rateUnit.test.ts and guides.test.ts.
 - Claude ran the browser tests: chart to preview, Word, a PDF of 15 pages,
   phone and scoped run passed, and the PDF pages were looked at.
+- The PDF command opens the design; the PDF comes from its preview. The font
+  test of `e2e/views.spec.ts` follows that path.
+- Correction by Claude: since T1568 the translations into 13 languages had been
+  written outside `texts`, where the app does not read them, so new texts were
+  shown in English. They were moved, and a test refuses such entries. 233 older
+  texts (equipment windows, 3D plant, templates, custom table) have no
+  translation yet and stay English.
 - Next / blockers - Printing from Safari and Firefox was not tried. The
   end-to-end dense workflow timing and memory comparison remains T1574.

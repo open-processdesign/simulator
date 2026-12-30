@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { useExports } from "@/components/useExports";
+import { commandButton, commands } from "@/lib/commands";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { setWorkspace } from "@/state/workspace";
 import { UNIT_SETS } from "@/units/units";
 import { useUnits } from "@/units/UnitSetProvider";
-import { cellsFor, fieldsFor, initialView, readView, tableSelection, tableTsv, type TableView } from "./tableSelection";
+import { cellsFor, fieldsFor, initialView, readView, tableMatrix, tableSelection, tableTsv, type ResultSelection, type TableView } from "./tableSelection";
+
+function SelectedDownloads({ table, corner }: { table: ResultSelection; corner: string }) {
+  const exports = useExports({ table, corner, matrix: () => tableMatrix(table, corner) });
+  const context = { exports, spreadsheetReason: table.reason ? "table_view." + table.reason : "xlsx.full" };
+  return <>{[commands.excel, commands.csv].map(command => {
+    const { label, ...button } = commandButton(command, context, undefined);
+    return <Button key={command.name} variant="secondary" {...button}>{command === commands.csv ? "CSV" : label}</Button>;
+  })}</>;
+}
 
 function Choices({ title, choices, selected, change }: {
   title: string; choices: Map<string, string>; selected: string[]; change: (keys: string[]) => void;
@@ -115,11 +126,13 @@ export function SelectedTable() {
           onChange={e => change({ [k]: e.target.checked })} />{t("table_view." + k)}
       </label>)}
       <Button onClick={copy} disabled={!!table.reason}>{t("table_view.copy")}</Button>
+      <SelectedDownloads table={table} corner={corner} />
     </div>
     <div className="flex flex-wrap gap-2 text-muted" role="status">
       {!table.reason && <span>{t("table_view.run", { id: table.runId })}</span>}
       {notice && <span>{t("table_view." + notice)}</span>}
       {table.reason && <span className="text-warn-text">{t("table_view." + table.reason)}</span>}
+      {!table.reason && !snapshot.full && <span className="text-warn-text">{t("xlsx.full")}</span>}
     </div>
     <div className="overflow-auto rounded-md border border-border bg-surface">
       <table aria-label={t("results.sections.tables.title")} className="w-full whitespace-nowrap text-right">

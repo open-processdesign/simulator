@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "شغّل مخطط التدفق بالكامل للتصدير.",
+  "Results or export settings changed. Export again.": "تغيّرت النتائج أو إعدادات التصدير. أعد التصدير.",
+  "Excel export failed.": "تعذر تصدير Excel.",
   "The selected object is no longer in this document.": "العنصر المحدد لم يعد موجودًا في هذا المستند.",
   "This document is read-only.": "هذا المستند للقراءة فقط.",
   "The flowsheet clipboard is empty.": "حافظة مخطط التدفق فارغة.",

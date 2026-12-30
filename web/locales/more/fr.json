@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "Exécutez le schéma complet pour exporter.",
+  "Results or export settings changed. Export again.": "Les résultats ou les réglages ont changé. Relancez l’export.",
+  "Excel export failed.": "Échec de l’export Excel.",
   "The selected object is no longer in this document.": "L’objet sélectionné ne figure plus dans ce document.",
   "This document is read-only.": "Ce document est en lecture seule.",
   "The flowsheet clipboard is empty.": "Le presse-papiers du schéma de procédé est vide.",

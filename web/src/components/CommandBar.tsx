@@ -9,6 +9,7 @@ import type { Step } from "@/steps";
 import { FileMenu } from "./FileMenu";
 import { WorkflowNav } from "./WorkflowNav";
 import { useRibbonTools, type RibbonGroup, type RibbonTool } from "./ribbonTools";
+import { useOutputCommands } from "./useOutputCommands";
 
 function Tool({ tool, menu, onChoose }: { tool: RibbonTool; menu?: boolean; onChoose?: () => void }) {
   const { icon: Icon, label, title, disabled, pressed, code, onClick } = tool;
@@ -114,7 +115,8 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
   const { t, i18n } = useTranslation();
   const compact = useCompact();
   const { focus } = useCanvas();
-  const { pages, next } = useRibbonTools(step, compact);
+  const output = useOutputCommands();
+  const { pages, next } = useRibbonTools(step, compact, output);
   const [normal, setNormal] = useState("home");
   const [context, setContext] = useState(false);
   const [inline, setInline] = useState(Infinity);

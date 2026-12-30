@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "내보내려면 전체 흐름도를 실행하세요.",
+  "Results or export settings changed. Export again.": "결과 또는 설정이 변경되었습니다. 다시 내보내세요.",
+  "Excel export failed.": "Excel 내보내기에 실패했습니다.",
   "The selected object is no longer in this document.": "선택한 개체가 이 문서에 더 이상 없습니다.",
   "This document is read-only.": "이 문서는 읽기 전용입니다.",
   "The flowsheet clipboard is empty.": "흐름도 클립보드가 비어 있습니다.",

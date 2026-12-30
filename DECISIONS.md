@@ -3712,3 +3712,20 @@ from a two-phase bulk state.
 The selection keeps unrounded converted values, unit kinds and provenance
 for downstream uses. Screen and TSV share one localized matrix including
 headings, precision and order. Escape formula-like headings in TSV.
+
+## D1057 - Typed workbook and selection CSV (T1566)
+
+Only the current converged full snapshot may supply a file. Recheck the
+snapshot, language, unit set and custom view before releasing the workbook.
+Apply the existing selection refusal reasons for missing, unavailable and
+mixed values. The full workbook includes populated result sheets. A custom
+export contains its selected table with run provenance in Excel, and the
+same ordered numeric matrix in CSV. Keep the legacy result CSV layout.
+
+Use typed OOXML cells with unrounded converted values and separate units.
+A blank is missing, a calculation status is text, and zero is numeric.
+Keep labels as literal strings in Excel and escape spreadsheet-active
+text in CSV. Use Excel worksheet and ZIP32 limits and refuse over-limit
+output. The independent reader compares written values with snapshot
+fixtures at the chosen display basis. This is export verification and
+does not change the validation status of process calculations.

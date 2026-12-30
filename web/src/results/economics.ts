@@ -1,5 +1,22 @@
-import type { EconomicsInputs } from "@/opd/types";
-import type { Trace } from "@/state/RunProvider";
+import type { EconomicsInputs, Flowsheet } from "@/opd/types";
+import type { RunResults, Trace } from "@/state/RunProvider";
+import { equipmentPurchaseCost, TURTON_BASE_CEPCI } from "./equipmentCost";
+
+export function economicsCostBasis(doc: Flowsheet, unitResults?: RunResults["units"]) {
+  const input = doc.economics ?? {};
+  const selected = new Set(input.costed_unit_ids);
+  const eligible = new Map(doc.units.filter(({ type }) => type === "pump" || type === "heat_exchanger")
+    .map(unit => [unit.id, unit]));
+  const estimates = new Map([...new Set([...eligible.keys(), ...selected])].map(id =>
+    [id, equipmentPurchaseCost(eligible.get(id)?.type ?? "", unitResults?.[id])]));
+  const selectedEstimates = [...selected].map(id => estimates.get(id));
+  const complete = selectedEstimates.length > 0 && selectedEstimates.every(item => item?.status === "ready");
+  const total = complete ? selectedEstimates.reduce((sum, item) => sum + item.cost, 0) : undefined;
+  const basis = input.equipment_cost_source === "turton"
+    ? { ...input, currency: "USD", reference_cepci: TURTON_BASE_CEPCI, reference_purchase_cost: total }
+    : input;
+  return { basis, selected, eligible, estimates, total };
+}
 
 /** Constant annual, end-of-year, pre-tax cash flow with CAPEX at time zero. */
 export const calculateEconomics = (input: EconomicsInputs) => economicsWithSteps(input)?.results ?? null;

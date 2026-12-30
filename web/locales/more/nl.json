@@ -1,6 +1,9 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Run the full flowsheet to export.": "Voer het hele stroomschema uit om te exporteren.",
+  "Results or export settings changed. Export again.": "Resultaten of instellingen zijn gewijzigd. Exporteer opnieuw.",
+  "Excel export failed.": "Exporteren naar Excel mislukt.",
   "The selected object is no longer in this document.": "Het geselecteerde object staat niet meer in dit document.",
   "This document is read-only.": "Dit document is alleen-lezen.",
   "The flowsheet clipboard is empty.": "Het klembord van het stroomschema is leeg.",

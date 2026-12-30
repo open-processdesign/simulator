@@ -5024,5 +5024,11 @@
     "mixed": ["Select results from one run or run all.", "Tek bir çözümden sonuç seçin veya tümünü çalıştırın."],
     "phaseMissing": ["No separate phase result. Select overall or a single-phase stream.", "Ayrı faz sonucu yok. Toplamı veya tek fazlı bir akım seçin."],
     "run": ["Run #{{id}}", "Çözüm #{{id}}"]
+  },
+  "xlsx": {
+    "export": ["Excel", "Excel"],
+    "full": ["Run the full flowsheet to export.", "Dışa aktarmak için tüm akış şemasını çalıştırın."],
+    "changed": ["Results or export settings changed. Export again.", "Sonuçlar veya dışa aktarma ayarları değişti. Yeniden dışa aktarın."],
+    "failed": ["Excel export failed.", "Excel dışa aktarımı başarısız."]
   }
 }

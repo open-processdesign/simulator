@@ -15,7 +15,7 @@ import { useSelection } from "@/state/SelectionProvider";
 import { OVERLAYS, useWorkspace } from "@/state/workspace";
 import type { Step } from "@/steps";
 import { OVERLAY_ICON } from "./overlayIcons";
-import { useOutputCommands } from "./useOutputCommands";
+import type { useOutputCommands } from "./useOutputCommands";
 
 type Button = ReturnType<typeof commandButton>;
 export type RibbonTool = Omit<Button, "onClick"> & { onClick?: Button["onClick"]; icon: LucideIcon; pressed?: boolean; code?: string };
@@ -28,7 +28,7 @@ const workspaceTool = (icon: LucideIcon, command: Parameters<typeof commandButto
   options?: ToolOptions) => tool(icon, commandButton(command, undefined, undefined), options);
 
 /** Desktop and phone use the same destinations and live command guards. */
-export function useRibbonTools(step: Step, compact: boolean) {
+export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<typeof useOutputCommands>) {
   const { t } = useTranslation();
   const { actions } = useCanvas();
   const { doc } = useFlowsheet();
@@ -38,7 +38,6 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const ready = status.state === "ready";
   const busy = run.state === "running";
   const workspace = useWorkspace();
-  const output = useOutputCommands();
   const canvas = step === "flowsheet" ? actions : null;
   const target = existingObjects(doc, selection ? [selection] : canvas?.selected ?? []);
   const object = target.length === 1 ? target[0] : undefined;
@@ -65,8 +64,10 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const streams = step === "flowsheet" ? workspaceTool(Waves, commands.streams) : resultTool(Waves, commands.resultsStreams, { label: t("dock.streams") });
   const units = step === "flowsheet" ? workspaceTool(ListChecks, commands.units) : resultTool(ListChecks, commands.resultsUnits, { label: t("dock.units") });
   const report = resultTool(FileText, commands.report, { label: t("command.report") });
+  const excel = tool(TableProperties, output(commands.excel));
   const exports = group("formats", "command.report", [
     tool(Download, output(commands.csv), { label: "CSV" }),
+    excel,
     tool(FileText, output(commands.pdf), { label: "PDF" }),
     tool(FileType, output(commands.word), { label: "Word" }),
     tool(ClipboardList, output(commands.datasheets)),
@@ -79,14 +80,14 @@ export function useRibbonTools(step: Step, compact: boolean) {
   const home = page("home", "ribbon.home", [
     group("shortcuts", "ribbon.quick", [
       selected,
-      streams, units, pending(ChartSpline, t("ribbon_extra.chart")), pending(TableProperties, "Excel"), report,
+      streams, units, pending(ChartSpline, t("ribbon_extra.chart")), excel, report,
     ]),
     ...(canvas ? [group("edit", "studio.edit", [
       tool(Copy, canvas.bind(commands.copy, equipment)),
       tool(ClipboardPaste, canvas.bind(commands.paste, undefined)),
       tool(CopyPlus, canvas.bind(commands.duplicate, equipment)),
       tool(Trash2, canvas.bind(commands.remove, target)),
-    ])] : [exports]),
+    ])] : [{ ...exports, tools: exports.tools.filter(item => item !== excel) }]),
   ]);
   const view = [
     ...(canvas ? [

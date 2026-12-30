@@ -124,7 +124,8 @@ it("round-trips V07/V08 with openpyxl and Python's CSV reader", async context =>
     xlsx: await base64(await writeWorkbook(special)),
     sheets: Object.fromEntries(names.map(name => [name, { A1: "=1+1", A2: "@İç", B2: 0, C2: null, D2: negative }])) });
   const read = spawnSync(python, [script], { input: JSON.stringify(cases), encoding: "utf8" });
-  if (read.status === 77 || (python === "python" && (read.error as NodeJS.ErrnoException)?.code === "ENOENT")) {
+  // Without a chosen interpreter the check is optional. CI sets one, so there it must run.
+  if (!process.env.OPD_WORKBOOK_PYTHON && (read.status === 77 || read.error)) {
     context.skip("Python with openpyxl is unavailable");
   }
   expect(read.error).toBeUndefined();

@@ -4225,3 +4225,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Corrected: the flowsheet page scrolled sideways at 1080 px. After a change of page the ribbon went on measuring the groups of the page before, because both pages had the same tab and the same number of groups, so it folded too few of them.
 - Tested: the browser check of T1574 now judges all eight sizes instead of two; none scrolls sideways. It failed before the correction (20 px here, 26 px on GitHub).
 - Next / blockers: V10 touch and V12 with workbook, charts and report; V13 and a real screen reader need a person.
+- Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1514, T1515 · Claude (Duet)
+- The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
+- Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
+- Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.

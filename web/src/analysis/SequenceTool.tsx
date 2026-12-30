@@ -70,6 +70,10 @@ export function SequenceTool() {
     return feeds[source] ? fromStream(blank, feeds[source]) : blank;
   });
   const [left, setLeft] = useState<string[]>([]);
+  /** Options of the engine that no published example confirms (T1514, T1515). */
+  const [second, setSecond] = useState("");
+  const [joined, setJoined] = useState<string[]>([]);
+  const [heat, setHeat] = useState<"" | "first" | "second">("");
   const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
   const set = (part: Partial<Inputs>) => { setInputs({ ...inputs, ...part }); };
   const cost = (part: Partial<CostSettings>) => set({ costs: { ...inputs.costs, ...part } });
@@ -82,23 +86,41 @@ export function SequenceTool() {
     [next[k], next[k + by]] = [next[k + by], next[k]];
     set({ rows: next });
   };
+  const others = Object.keys(feeds).filter((s) => s !== source);
+  const extraFeed = source && others.includes(second) ? feeds[second] : undefined;
+  /** Neighbours that leave together form one product; the lightest of them carries its purity and recovery. */
+  const groups = chosen.reduce<Row[][]>((all, r, k) => {
+    if (k > 0 && joined.includes(chosen[k - 1].id)) all[all.length - 1].push(r); else all.push([r]);
+    return all;
+  }, []);
+  const mixed = groups.length < chosen.length;
+  // The engine couples two columns of three single products from one feed.
+  const canCouple = chosen.length === 3 && !mixed && !extraFeed;
+  const option = (key: string, o: Record<string, unknown> = {}) => t(`sequence_picker.${key}`, o);
   const sum = chosen.reduce((s, r) => s + (r.fraction ?? 0), 0);
   const share = (v: number | null) => v !== null && v > 0 && v < 1;
   const blocked = rows.length < MIN ? t("analysis.need_components", { count: MIN })
     : chosen.length < MIN || chosen.length > MAX ? name("choose", { min: MIN, max: MAX })
     : inputs[inputs.thermal] === null || !inputs.pressure || !inputs.molar_flow || chosen.some((r) => !r.fraction) ? name("feed_incomplete")
     : Math.abs(sum - 1) > 1e-6 ? name("not_one")
-    : chosen.some((r) => !share(r.purity) || !share(r.recovery)) ? name("target_range") : undefined;
+    : chosen.some((r) => !share(r.purity) || !share(r.recovery)) ? name("target_range")
+    : groups.length < 2 ? option("one_product") : undefined;
   const running = session.state === "running";
 
   const start = () => {
     if (!client || blocked) return;
     const q = (value: number, unit: string) => ({ value, unit });
+    const feed = { [inputs.thermal]: q(inputs[inputs.thermal]!, inputs.thermal === "temperature" ? "K" : "1"), pressure: q(inputs.pressure!, "Pa"),
+        molar_flow: q(inputs.molar_flow!, "mol/s"), mole_fractions: Object.fromEntries(chosen.map((r) => [r.id, r.fraction!])) };
+    const other = extraFeed && { ...(extraFeed.vapor_fraction && (!extraFeed.temperature || (extraFeed.vapor_fraction.value > 0 && extraFeed.vapor_fraction.value < 1))
+      ? { vapor_fraction: extraFeed.vapor_fraction } : { temperature: extraFeed.temperature }), pressure: extraFeed.pressure, molar_flow: extraFeed.molar_flow,
+      mole_fractions: Object.fromEntries(chosen.map((r) => [r.id, extraFeed.mole_fractions?.[r.id] ?? 0])) };
     void compare(id, client, doc, {
       components: chosen.map((r) => r.id),
-      feed: { [inputs.thermal]: q(inputs[inputs.thermal]!, inputs.thermal === "temperature" ? "K" : "1"), pressure: q(inputs.pressure!, "Pa"),
-        molar_flow: q(inputs.molar_flow!, "mol/s"), mole_fractions: Object.fromEntries(chosen.map((r) => [r.id, r.fraction!])) },
-      targets: chosen.map((r) => ({ component: r.id, purity: r.purity, recovery: r.recovery })),
+      ...(other ? { feeds: [feed, other] } : { feed }),
+      ...(mixed ? { product_groups: groups.map(([first, ...rest]) => ({ components: [first, ...rest].map((r) => r.id), purity: first.purity, recovery: first.recovery })) }
+        : { targets: chosen.map((r) => ({ component: r.id, purity: r.purity, recovery: r.recovery })) }),
+      ...(heat && canCouple ? { heat_integration: { donor: heat } } : {}),
       ...(inputs.column_pressure ? { pressure: inputs.column_pressure } : {}), reflux_ratio_factor: inputs.factor,
     }, inputs.costs);
   };
@@ -147,6 +169,20 @@ export function SequenceTool() {
           </div>
         )}
         <p className="text-xs text-subtle">{name("order_help")}</p>
+        <FieldHeading>{option("options")}</FieldHeading>
+        {source && others.length > 0 && <Choice label={option("second_feed")} value={second} onChange={setSecond}
+          options={[{ value: "", label: option("none") }, ...others.map((s) => ({ value: s, label: s }))]} />}
+        {chosen.slice(0, -1).map((r, k) => (
+          <label key={r.id} className="flex items-center gap-1.5 text-sm">
+            <input type="checkbox" className="shrink-0 accent-[var(--opd-accent)]" checked={joined.includes(r.id)}
+              onChange={(e) => setJoined(e.target.checked ? [...joined, r.id] : joined.filter((x) => x !== r.id))} />
+            {option("together", { a: known.get(r.id), b: known.get(chosen[k + 1].id) })}
+          </label>
+        ))}
+        {mixed && <p className="text-xs text-subtle">{option("together_help")}</p>}
+        {canCouple && <Choice label={option("heat")} value={heat} onChange={(v) => setHeat(v as typeof heat)}
+          options={[{ value: "", label: option("none") }, { value: "second", label: option("second_heats") }, { value: "first", label: option("first_heats") }]} />}
+        {(extraFeed || mixed || (heat && canCouple)) && <p role="note" className="text-xs text-warn-text">{option("options_unproven")}</p>}
         <FieldHeading>{name("columns")}</FieldHeading>
         <QuantityField label={name("column_pressure")} name="pressure" value={inputs.column_pressure ?? inputs.pressure ?? undefined}
           onCommit={(v) => set({ column_pressure: v !== null && v > 0 ? v : null })} />

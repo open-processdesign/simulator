@@ -234,6 +234,21 @@ An existing destination can satisfy a command even when it lives outside the rib
 - The spec's grey tab strip differs from the soft-black T170 strip in the design system and CommandBar. The white toolbar and named light surfaces, orange roles, Geist typography, spacing and radii already match the tokens. Existing chrome also has a dark-theme override. Keep token-based chrome and the approved settings-window behavior. The design system allows a soft shadow for floating elements. The spec mentions only floating menus.
 - The proposed tab order and collapsing groups differ from File/Home/View/context and scroll overflow. Treat tab/group behavior as a feature delta, keeping the explorer, right inspector, dock, phone bar and the non-auto-opening context tab.
 
+## T1554 equipment specification handoff
+
+D1067 adds specifications to the existing reference-engine solve and
+selected-run pathways. The existing Run and Run selected commands serve
+the new inputs. Add the choices to the existing heater/cooler, splitter
+and pump windows with the engine keys in D1067. Remaining web work includes
+quantity kinds for temperature differences, outlet rates, pressure ratio
+and shaft power, plus localized result and trace labels. Browser workflow
+coverage follows that wiring.
+
+Until the windows offer them, a missing input is still reported with the old
+names only. When the fields exist, drop `ask` in the two `_one_of` calls of
+`reference.py` and write `required.json` anew with
+`python engine/tests/test_window_inputs.py`.
+
 ## V01–V13 test inventory
 
 At the initial inventory, no existing test covered a V case in full. **9 have partial coverage** (V01, V02, V04, V06–V07, V09–V12). **4 have no direct test** (V03, V05, V08, V13).
@@ -253,18 +268,3 @@ At the initial inventory, no existing test covered a V case in full. **9 have pa
 | V11 | Partial. `analysis/revisions.test.tsx` covers same-name documents, switching, reload and old revision records. `state/RunProvider.test.tsx` checks scoped response persistence. The updated `web/e2e/simulation.spec.ts` compares two real runs after an edit and reload. Maintainer execution and the two-document layout replay are pending. | T1573/T1574 |
 | V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets. T1571 checks 25 streams in both orientations and adds a Chromium PDF page-count assertion. Measure dense results, plots and reports as one workflow. | T1574 |
 | V13 | None. Earlier first-use feedback (T1333) did not cover this task sequence. Independent trial stays pending until observed. | T1574 |
-
-## T1554 equipment specification handoff
-
-D1067 adds specifications to the existing reference-engine solve and
-selected-run pathways. The existing Run and Run selected commands serve
-the new inputs. Add the choices to the existing heater/cooler, splitter
-and pump windows with the engine keys in D1067. Remaining web work includes
-quantity kinds for temperature differences, outlet rates, pressure ratio
-and shaft power, plus localized result and trace labels. Browser workflow
-coverage follows that wiring.
-
-Until the windows offer them, a missing input is still reported with the old
-names only. When the fields exist, drop `ask` in the two `_one_of` calls of
-`reference.py` and write `required.json` anew with
-`python engine/tests/test_window_inputs.py`.

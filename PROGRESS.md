@@ -4072,6 +4072,26 @@ A fold at every calculation step shows the range of use with its source, what el
   passed on the PC, except the Arabic print font, which fails there without
   this change too.
 
+## 2026-12-30 - T1570, keep and export charts - ChatGPT
+
+- D1063 stores chart definitions in the drawing metadata of the document. Old
+  files open unchanged, and a saved chart does not make results stale. Live
+  charts follow the current eligible run; pinned charts keep their own series
+  with the run and its date. A removed source is named and is never replaced.
+- The gallery lists the selected table, column and reactor profiles,
+  sensitivity, pump curve and phase data, with the reason where one is
+  unavailable. Titles, limits, log axes, points, grid, legend and a second Y
+  axis can be set.
+- Output as SVG, PNG, image on the clipboard, CSV and XLSX with a chart that
+  refers to the cells. The full results workbook has a sheet with one column
+  per stream.
+- The exported workbook was opened in Microsoft Excel without repair: one
+  series, one legend entry, cell references intact. The PNG was inspected.
+- Web tests, build, budgets and the browser tests of charts, ribbon and
+  simulation passed on the PC, except the 14 known line-ending failures. Start
+  414.1/420 kB, startup texts 142.6/150 kB, Analysis texts 68.3/80 kB.
+- Next / blockers - A chart selected for the report is only registered; T1571
+  puts it into the report. The clipboard image was not tested in a browser.
 ## 2026-12-30 - T1573, browser run history - ChatGPT
 
 - D1064 extends the revision store with browser document IDs, dated input

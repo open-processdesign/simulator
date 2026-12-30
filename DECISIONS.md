@@ -3840,6 +3840,32 @@ Budget the largest of all 15 startup catalogs at 150 kB gzip and the
 largest Analysis catalog separately at 80 kB gzip. The startup JS/CSS limit
 is 420 kB.
 
+## D1063 - Document charts and cell-backed exports (T1570)
+
+Store chart definitions under versioned `drawing.charts` metadata in the
+OPD document. A definition names its source, keys, display units, axis and
+style settings, and optional report selection. Frozen fields and run
+provenance are stored by chart ID, independently of definitions. The editor
+writes only drawing metadata. The run input identity excludes this metadata.
+
+Live plots re-resolve current eligible values by source identity. The selected
+table keeps its configured objects and fields. If the selected table changes,
+the user must explicitly choose it again. A removed unit or field is named.
+Pump curves require the current eligible parent solve. Phase data is tied to
+the document, components, method, and analysis identity. The binary bubble
+and dew columns both use the engine's scan grid. The separate equilibrium
+vapour-composition column is retained as source data.
+
+Keep up to 16 definitions and 8 plotted series per chart. Store up to 6 pins,
+20,000 source cells per pin and 1 MiB of frozen snapshots per document. Refuse
+the pin when any limit is exceeded. Pinning preserves all source columns,
+groups, display units, gaps and the calculation identity and date.
+
+Refuse nonpositive log-axis values with a count, and require different
+quantities for the two Y axes. Preserve source order and gaps. Thin the SVG
+plot where needed and keep the full data for CSV and XLSX. The Excel scatter
+series refer to cells in the workbook. Report registration stores a selection
+on the definition for T1571.
 ## D1064 - Document run snapshots (T1573)
 
 Use browser document IDs persisted beside the open documents and keep terminal

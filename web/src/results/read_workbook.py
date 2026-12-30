@@ -8,6 +8,7 @@ import sys
 
 try:
     from openpyxl import load_workbook
+    from openpyxl.chart import ScatterChart
 except ModuleNotFoundError as error:
     if error.name != "openpyxl":
         raise
@@ -35,6 +36,17 @@ def check_case(case):
             expected = case["matrices"][sheet.title]
             actual = list(sheet.iter_rows(values_only=True))
             assert [list(row) for row in actual] == expected, (case["name"], sheet.title)
+
+    if "chart" in case:
+        chart, = book["Chart"]._charts
+        assert isinstance(chart, ScatterChart) and chart.display_blanks == "gap"
+        actual = [(series.xVal.numRef.f, series.yVal.numRef.f, series.tx.strRef.f)
+                  for group in chart._charts for series in group.series]
+        assert actual == [tuple(references) for references in case["chart"]]
+        assert len(chart._charts) == 2 and chart._charts[1].y_axis.axId == 40
+        assert chart.x_axis.scaling.logBase == 10
+        assert chart.x_axis.scaling.min == 1
+        assert chart.x_axis.scaling.max == 1300
 
     if "csv" in case:
         separator = ";" if case["lang"] == "tr" else ","

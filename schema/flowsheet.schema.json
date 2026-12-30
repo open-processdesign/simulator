@@ -196,6 +196,17 @@
       "required": ["notes"],
       "description": "Drawing and editor settings; ignored by the solver.",
       "properties": {
+        "charts": {
+          "type": "object",
+          "description": "Versioned chart definitions and optional frozen series, used only by the editor.",
+          "required": ["version", "definitions", "pinned"],
+          "properties": {
+            "version": { "const": 1 },
+            "definitions": { "type": "array", "maxItems": 16, "items": { "type": "object" } },
+            "pinned": { "type": "object", "maxProperties": 6, "additionalProperties": { "type": "object" } }
+          },
+          "additionalProperties": false
+        },
         "auto_thermo": { "const": true, "description": "Follow the browser's property-method recommendation. Absence means manual selection." },
         "layers": { "type": "object", "additionalProperties": false,
           "properties": { "equipment": { "$ref": "#/$defs/layer" }, "pipes": { "$ref": "#/$defs/layer" },

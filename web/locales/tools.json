@@ -5103,6 +5103,148 @@
       "Çalıştırma kapsamı değişti."
     ]
   },
+  "xy_keep": {
+    "saved": [
+      "Saved charts",
+      "Kayıtlı grafikler"
+    ],
+    "rename": [
+      "Rename",
+      "Yeniden adlandır"
+    ],
+    "title": [
+      "Chart title",
+      "Grafik başlığı"
+    ],
+    "name": [
+      "Chart name",
+      "Grafik adı"
+    ],
+    "axis_title": [
+      "Axis title",
+      "Eksen başlığı"
+    ],
+    "min": [
+      "Minimum",
+      "En küçük"
+    ],
+    "max": [
+      "Maximum",
+      "En büyük"
+    ],
+    "auto": [
+      "Auto",
+      "Otomatik"
+    ],
+    "log": [
+      "Logarithmic",
+      "Logaritmik"
+    ],
+    "points": [
+      "Points only",
+      "Yalnız noktalar"
+    ],
+    "legend": [
+      "Legend",
+      "Gösterge"
+    ],
+    "grid": [
+      "Grid",
+      "Izgara"
+    ],
+    "format": [
+      "Chart format",
+      "Grafik biçimi"
+    ],
+    "run": [
+      "Run",
+      "Çalışma"
+    ],
+    "live": [
+      "Live chart",
+      "Canlı grafik"
+    ],
+    "pinned": [
+      "Pinned chart",
+      "Sabitlenmiş grafik"
+    ],
+    "pin": [
+      "Pin this run",
+      "Bu çalışmayı sabitle"
+    ],
+    "report": [
+      "Add to report",
+      "Rapora ekle"
+    ],
+    "remove_report": [
+      "Remove from report selection",
+      "Rapor seçiminden çıkar"
+    ],
+    "report_pending": [
+      "Selected for a future report. The report does not display this chart yet.",
+      "İlerideki rapor için seçildi. Grafik henüz raporda görünmüyor."
+    ],
+    "copy_image": [
+      "Copy image",
+      "Görseli kopyala"
+    ],
+    "clipboard": [
+      "Image clipboard is unavailable in this browser or permission was denied.",
+      "Bu tarayıcıda görsel panosu kullanılamıyor veya izin verilmedi."
+    ],
+    "files": [
+      "Chart exports",
+      "Grafik dışa aktarımları"
+    ],
+    "missing": [
+      "Source unavailable ({{name}}). Choose a new source.",
+      "Kaynak kullanılamıyor ({{name}}). Yeni bir kaynak seçin."
+    ],
+    "other_quantity": [
+      "Y₂ must use a different quantity from Y.",
+      "Y₂, Y ekseninden farklı bir büyüklük kullanmalı."
+    ],
+    "series_limit": [
+      "Use at most {{series}} series.",
+      "En çok {{series}} seri kullanın."
+    ],
+    "bad_log": [
+      "{{axis}} has {{n}} zero or negative values. Use a linear axis.",
+      "{{axis}} ekseninde {{n}} sıfır veya negatif değer var. Doğrusal eksen kullanın."
+    ],
+    "bad_limits": [
+      "Enter increasing limits and positive limits for logarithmic axes.",
+      "Sınırları artan sırada girin. Logaritmik eksenlerde sınırlar pozitif olmalı."
+    ],
+    "limit": [
+      "This document can hold {{charts}} saved charts.",
+      "Bu belge {{charts}} grafik saklayabilir."
+    ],
+    "pin_limit": [
+      "Pin limit reached. Use up to {{pins}} pinned charts, {{cells}} cells per chart and 1 MiB total.",
+      "Sabitleme sınırına ulaşıldı. En çok {{pins}} grafik, grafik başına {{cells}} hücre ve toplam 1 MiB saklanabilir."
+    ],
+    "invalid_book": [
+      "The saved chart collection could not be read.",
+      "Kayıtlı grafikler okunamadı."
+    ],
+    "changed": [
+      "The chart changed during export. Export it again.",
+      "Dışa aktarım sırasında grafik değişti. Yeniden dışa aktarın."
+    ],
+    "file_error": [
+      "The chart file could not be created.",
+      "Grafik dosyası oluşturulamadı."
+    ],
+    "previous": [
+      "Previous",
+      "Önceki"
+    ],
+    "next": [
+      "Next",
+      "Sonraki"
+    ]
+  },
   "run_history": {
     "title": [
       "History",

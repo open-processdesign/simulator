@@ -36,6 +36,25 @@ def test_load_accepts_json_string():
     assert load(FLASH.read_text()).name == "Benzene-toluene flash drum"
 
 
+def test_chart_book_is_optional_editor_metadata():
+    raw = flash_dict()
+    original = load(raw)
+    drawing = raw.setdefault("drawing", {"notes": []})
+    drawing["charts"] = {
+        "version": 1,
+        "definitions": [{
+            "id": "chart-1", "name": "Saved profile", "source": {"kind": "profile", "unitId": raw["units"][0]["id"]},
+            "x": "pressure", "y": ["temperature"], "units": "SI",
+        }],
+        "pinned": {},
+    }
+    loaded = load(raw)
+    assert loaded.to_dict() == raw
+    assert loaded.units == original.units and loaded.streams == original.streams
+    assert loaded.thermo == original.thermo and check_references(loaded) == []
+    jsonschema.validate(raw, SCHEMA)
+
+
 def test_optional_economics_assumptions_round_trip_as_a_draft():
     raw = flash_dict()
     raw["economics"] = {"currency": "USD", "reference_purchase_cost": 100000, "discount_rate": 0.08}

@@ -1,10 +1,11 @@
-import { useId, useState } from "react";
+import { useId, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { formatExponent, formatNumber } from "@/lib/format";
 
 export type XYPoint = [number, number];
-export interface Line { id: string; name: string; color: string; points: XYPoint[]; dashed?: boolean; /** Separate points, e.g. measured data. */ dots?: boolean; /** Left out of the legend. */ quiet?: boolean; segments?: XYPoint[][] }
+export interface Line { id: string; name: string; color: string; points: XYPoint[]; dashed?: boolean; /** Separate points, e.g. measured data. */ dots?: boolean; /** Left out of the legend. */ quiet?: boolean; segments?: XYPoint[][]; right?: boolean }
 export interface Mark { x: number; y: number; label: string }
+export type AxisOptions = { min?: number; max?: number; log?: boolean };
 
 export const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
@@ -31,10 +32,61 @@ function pointSymbol(index: number) {
 function niceTicks(min: number, max: number, count: number): number[] {
   const raw = (max - min || 1) / count;
   const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= raw)!;
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= raw);
+  if (!step || !Number.isFinite(step)) return [min, max];
   const out: number[] = [];
-  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9 * step; v += step) out.push(Number(v.toPrecision(12)));
-  return out;
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9 * step && out.length < 12; v += step) out.push(Number(v.toPrecision(12)));
+  return [...new Set(out)];
+}
+
+const identity = (v: number) => v;
+
+function axis(values: number[], options?: AxisOptions, range?: [number, number]) {
+  const scale = options?.log ? Math.log10 : identity;
+  const invert = options?.log ? (v: number) => 10 ** v : identity;
+  let lo = Infinity, hi = -Infinity;
+  for (const value of values) {
+    const v = scale(value);
+    lo = Math.min(lo, v);
+    hi = Math.max(hi, v);
+  }
+  if (!Number.isFinite(lo)) [lo, hi] = [0, 1];
+  const pad = ((hi - lo) || (options?.log ? 1 : Math.abs(hi) || 1)) * 0.06;
+  let min = options?.min === undefined ? lo - pad : scale(options.min);
+  let max = options?.max === undefined ? hi + pad : scale(options.max);
+  if (options?.min === undefined && min >= max) min = max - (pad || 1);
+  if (options?.max === undefined && max <= min) max = min + (pad || 1);
+  if (range) [min, max] = range.map(scale);
+  const position = (v: number) => (scale(v) / 2 - min / 2) / (max / 2 - min / 2);
+  const ticks = options?.log && max - min >= 1
+    ? Array.from({ length: Math.ceil((Math.floor(max) - Math.ceil(min) + 1) / Math.ceil((max - min) / 5)) },
+      (_, i) => 10 ** (Math.ceil(min) + i * Math.ceil((max - min) / 5)))
+    : niceTicks(min, max, 5).map(invert);
+  return { position, ticks, middle: invert(min / 2 + max / 2), at: (fraction: number) => invert(min * (1 - fraction) + max * fraction) };
+}
+
+/** Thin only the drawing. Preserve segment boundaries and order, with local Y extrema. */
+export function displaySegments(segments: XYPoint[][], budget = 600): XYPoint[][] {
+  const total = segments.reduce((n, segment) => n + segment.length, 0);
+  if (total <= budget) return segments;
+  const buckets = Math.max(1, Math.floor(budget / 8));
+  const step = Math.ceil(total / buckets);
+  const stride = Math.ceil(segments.length / buckets);
+  return segments.flatMap((segment, index) => {
+    if (index % stride !== 0 && index !== segments.length - 1 && segment.length < step) return [];
+    if (segment.length <= 4) return [segment];
+    const picked: XYPoint[] = [];
+    for (let start = 0; start < segment.length; start += step) {
+      const end = Math.min(segment.length, start + step) - 1;
+      let low = start, high = start;
+      for (let i = start + 1; i <= end; i++) {
+        if (segment[i][1] < segment[low][1]) low = i;
+        if (segment[i][1] > segment[high][1]) high = i;
+      }
+      for (const i of new Set([start, Math.min(low, high), Math.max(low, high), end])) picked.push(segment[i]);
+    }
+    return [picked];
+  });
 }
 
 const decimals = (ticks: number[]) =>
@@ -55,10 +107,13 @@ function Legend({ lines, inspect }: { lines: Line[]; inspect: boolean }) {
 }
 
 /** Lines with their own x values on common axes; the pointer shows the nearest point of every line. */
-export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRange, square = false, inspect = false, integerX = false, xValues }: {
+export function XYChart({ title, xLabel, yLabel, yRightLabel, lines, marks = [], xRange, yRange, square = false, inspect = false,
+  integerX = false, xValues, xOptions, yOptions, rightOptions, grid = true, legend = true, svgRef, thin = false }: {
   title: string; xLabel: string; yLabel: string; lines: Line[]; marks?: Mark[];
   xRange?: [number, number]; yRange?: [number, number]; square?: boolean; inspect?: boolean; integerX?: boolean;
   xValues?: readonly (number | null | undefined)[];
+  yRightLabel?: string; xOptions?: AxisOptions; yOptions?: AxisOptions; rightOptions?: AxisOptions;
+  grid?: boolean; legend?: boolean; svgRef?: Ref<SVGSVGElement>; thin?: boolean;
 }) {
   const { i18n } = useTranslation();
   const lang = i18n.resolvedLanguage;
@@ -66,39 +121,48 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
   const [hover, setHover] = useState<number | null>(null);
   const [pointIndex, setPointIndex] = useState(0);
   const W = square ? 480 : 620, H = square ? 460 : 380;
-  const all = lines.flatMap((l) => l.points);
-  const span = (values: number[]): [number, number] => {
-    const lo = Math.min(...values), hi = Math.max(...values), pad = (hi - lo || Math.abs(hi) || 1) * 0.06;
-    return [lo - pad, hi + pad];
-  };
-  const xData = xValues?.filter(isNumber) ?? all.map((p) => p[0]);
-  const [x0, x1] = xRange ?? span(xData);
-  const [y0, y1] = yRange ?? span(all.map((p) => p[1]));
-  const xTicks = niceTicks(x0, x1, 5);
-  const stageTicks = integerX ? [...new Set(xData)] : [];
-  const xt = integerX ? stageTicks.length <= 6 ? stageTicks : xTicks.filter(Number.isInteger) : xTicks;
-  const yt = niceTicks(y0, y1, 5);
+  const xData = xValues?.filter(isNumber) ?? lines.flatMap(l => l.points.map(p => p[0]));
+  const xAxis = axis(xData, xOptions, xRange);
+  const yAxis = axis(lines.filter(l => !l.right).flatMap(l => l.points.map(p => p[1])), yOptions, yRange);
+  const rightAxis = yRightLabel ? axis(lines.filter(l => l.right).flatMap(l => l.points.map(p => p[1])), rightOptions) : undefined;
+  const stageTicks = integerX && !xOptions?.log ? [...new Set(xData)] : [];
+  const inPlot = (v: number) => v >= -1e-9 && v <= 1 + 1e-9;
+  const xt = stageTicks.length ? (stageTicks.length <= 6 ? stageTicks : xAxis.ticks.filter(Number.isInteger))
+    .filter(n => inPlot(xAxis.position(n))) : xAxis.ticks;
+  const yt = yAxis.ticks;
   // Long numbers, such as a pressure in Pa, need a wider margin than the 62 of the others.
   const tickText = (v: number, ticks: number[]) =>
     inspect && v !== 0 && (Math.abs(v) < 1e-4 || Math.abs(v) >= 1e7)
       ? formatExponent(v, lang, 3) : formatNumber(v, lang, decimals(ticks));
   const longest = Math.max(0, ...yt.map((v) => tickText(v, yt).length));
-  const m = { l: Math.max(62, 28 + 6.7 * longest), r: 16, t: 12, b: 44 };
-  const sx = (v: number) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
-  const sy = (v: number) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const xPadding = inspect ? Math.max(16, 4 + 3.5 * (xt.length ? tickText(xt.at(-1)!, xt).length : 0)) : 16;
+  const rightMargin = rightAxis ? Math.max(62, 28 + 6.7 * Math.max(0, ...rightAxis.ticks.map(v => tickText(v, rightAxis.ticks).length))) : xPadding;
+  const m = { l: Math.max(62, 28 + 6.7 * longest), r: rightMargin, t: 12, b: 44 };
+  const sx = (v: number) => m.l + xAxis.position(v) * (W - m.l - m.r);
+  const sy = (v: number, right?: boolean) => m.t + (1 - (right && rightAxis ? rightAxis : yAxis).position(v)) * (H - m.t - m.b);
+  const drawing = lines.map(l => {
+    const segments = l.segments ?? [l.points];
+    return thin ? displaySegments(segments) : segments;
+  });
   const nearest = (l: Line, x: number) => l.points.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a));
   const text = { fontSize: 11, fill: "var(--opd-text-muted)" };
-  const inspected = inspect ? lines.flatMap((line) => line.points.map((point) => ({ line, point }))) : [];
-  const active = inspected[pointIndex] ?? inspected[0];
-  const readout = active && `${active.line.name} · ${xLabel} ${active.point[0].toLocaleString(lang, { maximumSignificantDigits: 6 })} · ${yLabel} ${active.point[1].toLocaleString(lang, { maximumSignificantDigits: 6 })}`;
+  const count = inspect ? lines.reduce((n, line) => n + line.points.length, 0) : 0;
+  let index = pointIndex < count ? pointIndex : 0;
+  const activeLine = inspect ? lines.find(line => {
+    if (index < line.points.length) return true;
+    index -= line.points.length;
+    return false;
+  }) : undefined;
+  const active = activeLine?.points[index];
+  const readout = active && `${activeLine!.name} · ${xLabel} ${active[0].toLocaleString(lang, { maximumSignificantDigits: 6 })} · ${activeLine!.right ? yRightLabel : yLabel} ${active[1].toLocaleString(lang, { maximumSignificantDigits: 6 })}`;
   return (
     <figure className="relative m-0 flex flex-col gap-2" style={{ maxWidth: W * 1.2 }}>
-      <Legend lines={lines} inspect={inspect} />
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={title}>
+      {legend && <Legend lines={lines} inspect={inspect} />}
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={title}>
         <clipPath id={clip}><rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} /></clipPath>
         {yt.map((v) => (
           <g key={v}>
-            <line x1={m.l} x2={W - m.r} y1={sy(v)} y2={sy(v)} stroke="var(--opd-border)" />
+            {grid && <line x1={m.l} x2={W - m.r} y1={sy(v)} y2={sy(v)} stroke="var(--opd-border)" />}
             <text x={m.l - 8} y={sy(v)} dy="0.32em" textAnchor="end" fontFamily="var(--opd-font-num)" {...text}>{tickText(v, yt)}</text>
           </g>
         ))}
@@ -109,38 +173,43 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
           </g>
         ))}
         <line x1={m.l} x2={W - m.r} y1={H - m.b} y2={H - m.b} stroke="var(--opd-border-strong)" />
-        <text x={(m.l + W - m.r) / 2} y={H - 6} textAnchor="middle" {...text}>{xLabel}</text>
-        <text transform={`translate(12 ${(m.t + H - m.b) / 2}) rotate(-90)`} textAnchor="middle" {...text}>{yLabel}</text>
+        <text data-axis-label="" x={(m.l + W - m.r) / 2} y={H - 6} textAnchor="middle" {...text}>{xLabel}</text>
+        <text data-axis-label="" transform={`translate(12 ${(m.t + H - m.b) / 2}) rotate(-90)`} textAnchor="middle" {...text}>{yLabel}</text>
+        {rightAxis && <>
+          {rightAxis.ticks.map(v => <text key={v} x={W - m.r + 8} y={sy(v, true)} dy="0.32em"
+            fontFamily="var(--opd-font-num)" {...text}>{tickText(v, rightAxis.ticks)}</text>)}
+          <text data-axis-label="" transform={`translate(${W - 12} ${(m.t + H - m.b) / 2}) rotate(90)`} textAnchor="middle" {...text}>{yRightLabel}</text>
+        </>}
         <g clipPath={`url(#${clip})`}>
-          {lines.filter((l) => !l.dots).map((l) =>
-            (l.segments ?? [l.points]).map((segment, i) => (!l.segments || segment.length > 1) &&
+          {lines.map((l, j) => !l.dots &&
+            drawing[j].map((segment, i) => (!l.segments || segment.length > 1) &&
               <polyline key={`${l.id}-${i}`} fill="none" stroke={l.color} strokeWidth={2} strokeLinejoin="round" strokeDasharray={l.dashed ? "5 4" : undefined}
-                points={segment.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ")} />))}
+                points={segment.map(([x, y]) => `${sx(x)},${sy(y, l.right)}`).join(" ")} />))}
+          {inspect && lines.flatMap((l, i) => drawing[i].flatMap((s, j) => s.map(([x, y], k) =>
+            <text key={`${l.id}-${j}-${k}`} x={sx(x)} y={sy(y, l.right)} dy="0.33em" textAnchor="middle" fontSize={13}
+              fill={l.color} stroke="var(--opd-surface)" strokeWidth={2} paintOrder="stroke">{pointSymbol(i)}</text>)))}
+          {!inspect && lines.flatMap((l, j) => l.dots ? drawing[j].flat().map(([x, y], k) => (
+            <circle key={`${l.id}-${k}`} cx={sx(x)} cy={sy(y, l.right)} r={3.5} fill="var(--opd-surface)" stroke={l.color} strokeWidth={1.75} />
+          )) : [])}
+          {hover !== null && <line data-chart-interaction="" x1={sx(hover)} x2={sx(hover)} y1={m.t} y2={H - m.b} stroke="var(--opd-text-subtle)" pointerEvents="none" />}
+          {active && <circle data-chart-interaction="" cx={sx(active[0])} cy={sy(active[1], activeLine?.right)} r={8} fill="none" stroke="var(--opd-text)" pointerEvents="none" />}
         </g>
-        {inspect && lines.flatMap((l, i) => l.points.map(([x, y], k) =>
-          <text key={`${l.id}-${k}`} x={sx(x)} y={sy(y)} dy="0.33em" textAnchor="middle" fontSize={13}
-            fill={l.color} stroke="var(--opd-surface)" strokeWidth={2} paintOrder="stroke">{pointSymbol(i)}</text>))}
-        {lines.filter((l) => l.dots).flatMap((l) => l.points.map(([x, y], k) => (
-          <circle key={`${l.id}-${k}`} cx={sx(x)} cy={sy(y)} r={3.5} fill="var(--opd-surface)" stroke={l.color} strokeWidth={1.75} />
-        )))}
         {marks.map((p, k) => (
           <g key={k}>
             <circle cx={sx(p.x)} cy={sy(p.y)} r={4.5} fill="var(--opd-surface)" stroke="var(--opd-text)" strokeWidth={1.5} />
-            <text x={sx(p.x)} y={sy(p.y) + (sy(p.y) > H - m.b - 40 ? -26 : 20)} textAnchor={p.x > (x0 + x1) / 2 ? "end" : "start"} fontSize={11} fill="var(--opd-text)"
+            <text x={sx(p.x)} y={sy(p.y) + (sy(p.y) > H - m.b - 40 ? -26 : 20)} textAnchor={p.x > xAxis.middle ? "end" : "start"} fontSize={11} fill="var(--opd-text)"
               stroke="var(--opd-surface)" strokeWidth={3} paintOrder="stroke">{p.label}</text>
           </g>
         ))}
-        {hover !== null && <line x1={sx(hover)} x2={sx(hover)} y1={m.t} y2={H - m.b} stroke="var(--opd-text-subtle)" pointerEvents="none" />}
-        {active && <circle cx={sx(active.point[0])} cy={sy(active.point[1])} r={8} fill="none" stroke="var(--opd-text)" pointerEvents="none" />}
-        <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="transparent" onMouseLeave={() => setHover(null)}
+        <rect data-chart-interaction="" x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="transparent" onMouseLeave={() => setHover(null)}
           onMouseMove={(e) => {
             const box = e.currentTarget.getBoundingClientRect();
-            setHover(x0 + ((e.clientX - box.left) / box.width) * (x1 - x0));
+            setHover(xAxis.at((e.clientX - box.left) / box.width));
           }} />
       </svg>
       {hover !== null && (
         <div role="tooltip" className={`pointer-events-none absolute top-8 rounded-sm border border-border bg-surface px-2 py-1 text-xs shadow-[var(--opd-shadow)] ${inspect ? "max-w-[82%] break-all" : ""}`}
-          style={hover > (x0 + x1) / 2 ? { left: "13%" } : { right: "5%" }}>
+          style={hover > xAxis.middle ? { left: "13%" } : { right: "5%" }}>
           {lines.filter((l) => l.points.length > (inspect ? 0 : 2)).map((l) => {
             const [x, y] = nearest(l, hover);
             return (
@@ -154,10 +223,10 @@ export function XYChart({ title, xLabel, yLabel, lines, marks = [], xRange, yRan
         </div>
       )}
       {active && <div className="min-w-0 text-xs">
-        {inspected.length > 1 && <input type="range" className="w-full accent-accent-strong" min={0} max={inspected.length - 1}
-          value={pointIndex < inspected.length ? pointIndex : 0} aria-label={title} aria-valuetext={readout}
+        {count > 1 && <input type="range" className="w-full accent-accent-strong" min={0} max={count - 1}
+          value={pointIndex < count ? pointIndex : 0} aria-label={title} aria-valuetext={readout}
           onChange={event => setPointIndex(event.currentTarget.valueAsNumber)} />}
-        <p className="num break-words text-muted" tabIndex={inspected.length === 1 ? 0 : undefined}>{readout}</p>
+        <p className="num break-words text-muted" tabIndex={count === 1 ? 0 : undefined}>{readout}</p>
       </div>}
     </figure>
   );

@@ -223,7 +223,7 @@ export function withAutomaticMethod(doc: Flowsheet, enabled: boolean): Flowsheet
   }
   if (!doc.drawing?.auto_thermo) return doc;
   const { drawing: { auto_thermo: _marker, ...drawing }, ...rest } = doc;
-  return drawing.notes.length || drawing.layers ? { ...rest, drawing } : rest;
+  return drawing.notes.length || drawing.layers || drawing.charts ? { ...rest, drawing } : rest;
 }
 
 /** New user-created processes start in automatic mode. Importers use emptyFlowsheet instead. */

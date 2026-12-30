@@ -98,8 +98,44 @@ test("creates an XY chart from the rigorous column's engine profile", async ({ p
   await expect(rows.nth(1).getByRole("cell").first()).toHaveText("1");
   await expect(rows.last().getByRole("cell").first()).toHaveText("21");
   expect(Number(await rows.nth(1).getByRole("cell").last().textContent())).toBeCloseTo(93.90, 1);
-  await chart.getByRole("checkbox", { name: "Temperature [°C]" }).uncheck();
+  await chart.getByRole("checkbox", { name: "Temperature [°C]", exact: true }).uncheck();
   await chart.getByRole("checkbox", { name: "x benzene [–]", exact: true }).check();
   await chart.getByText("Show table", { exact: true }).click();
   expect(Number(await rows.last().getByRole("cell").last().textContent())).toBeCloseTo(0.0184, 3);
+
+  await chart.getByRole("textbox", { name: "Chart name" }).fill("Column composition");
+  await chart.getByRole("button", { name: "Pin this run", exact: true }).click();
+  await expect(chart.getByText(/Pinned chart/)).toBeVisible();
+  await chart.getByRole("button", { name: "Add to report", exact: true }).click();
+  await expect(chart.getByText(/report does not display this chart yet/)).toBeVisible();
+  const svgDownload = page.waitForEvent("download");
+  await chart.getByRole("button", { name: "SVG", exact: true }).click();
+  const svg = await readFile(await (await svgDownload).path(), "utf8");
+  expect(svg).toContain("#ffffff");
+  expect(svg).toContain("Pinned chart");
+  expect(svg).toContain("x benzene");
+  expect(svg).not.toContain("var(--");
+
+  const pngDownload = page.waitForEvent("download");
+  await chart.getByRole("button", { name: "PNG (2×)", exact: true }).click();
+  const png = await readFile(await (await pngDownload).path());
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.readUInt32BE(16)).toBe(1240);
+
+  const xlsxDownload = page.waitForEvent("download");
+  await chart.getByRole("button", { name: "XLSX", exact: true }).click();
+  const xlsx = await readFile(await (await xlsxDownload).path());
+  expect(xlsx.includes(Buffer.from("xl/charts/chart1.xml"))).toBe(true);
+
+  await chart.getByRole("button", { name: "Duplicate", exact: true }).click();
+  await expect(chart.getByRole("combobox", { name: "Saved charts" }).locator("option:checked")).toHaveText("Column composition (2)");
+  await chart.getByRole("button", { name: "Delete", exact: true }).click();
+  await chart.getByRole("combobox", { name: "Saved charts" }).selectOption({ label: "Column composition" });
+  await expect(chart.getByText(/Pinned chart/)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("opd.documents.v1"))).toContain("Column composition");
+  await page.reload();
+  await page.getByRole("tab", { name: "Plots", exact: true }).click();
+  await page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Create chart", exact: true }).click();
+  await chart.getByRole("combobox", { name: "Saved charts" }).selectOption({ label: "Column composition" });
+  await expect(chart.getByText(/Pinned chart/)).toBeVisible();
 });

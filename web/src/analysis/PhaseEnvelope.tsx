@@ -6,6 +6,9 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart } from "./charts";
 import { Card, KeyFigures, ToolLayout, useCalculation } from "./shared";
+import { captureChartAnalysis } from "@/results/chartAnalysis";
+import { useRun } from "@/state/RunProvider";
+import { ChartFromAnalysis } from "./ChartFromAnalysis";
 
 /** Mole fractions of a form, starting with those of the first feed. */
 export function useFeedFractions() {
@@ -20,11 +23,15 @@ export function useFeedFractions() {
 export function PhaseEnvelope() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
+  const { document } = useRun();
   const { outcome, run, ready } = useCalculation("diagram");
   const [fractions, setFractions] = useFeedFractions();
   const used = doc.components.filter((c) => (fractions[c.id] ?? 0) > 0);
   return (
-    <ToolLayout outcome={outcome} ready={ready} onRun={() => void run(doc, { type: "envelope", mole_fractions: fractions })}
+    <ToolLayout outcome={outcome} ready={ready} onRun={() => {
+      const publish = captureChartAnalysis(document, doc, { kind: "envelope", fractions });
+      void run(doc, { type: "envelope", mole_fractions: fractions }).then(publish);
+    }}
       blocked={!["PR", "PRSV", "TCPR", "SRK", "PCSAFT", "CPA"].includes(doc.thermo.package) ? t("issues.envelope_needs_eos") : used.length < 2 ? t("issues.envelope_needs_mixture") : undefined}
       inputs={<>
         {doc.components.map((c) => (
@@ -53,6 +60,7 @@ function Envelope({ result }: { result: AnalysisResult }) {
         { label: t("analysis.envelope.cricondentherm"), kind: "temperature", value: result.cricondentherm?.temperature.value ?? null },
         { label: t("analysis.envelope.cricondenbar"), kind: "pressure", value: result.cricondenbar?.pressure.value ?? null }]} />
       <Card title={t("analysis.envelope.title")}>
+        <ChartFromAnalysis kind="envelope" result={result} />
         <XYChart title={t("analysis.envelope.title")} xRange={[Math.min(...xs), Math.max(...xs)]}
           xLabel={`${t("flowsheet.specs.temperature")} [${units.unit("temperature")}]`} yLabel={`${t("flowsheet.specs.pressure")} [${units.unit("pressure")}]`}
           lines={[{ id: "bubble", name: t("analysis.phase.bubble"), color: "var(--opd-series-1)", points: points.slice(Math.max(split - 1, 0)).reverse() },

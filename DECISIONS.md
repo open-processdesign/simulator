@@ -3987,6 +3987,7 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 
 - The maintainer ended Duet's work on 31 December 2026 and handed its open rows (T1510–T1512, T1514, T1515, T1519, T1539, T1554, T1574) and its files to ChatGPT, input windows included. D1005 and D1006 no longer apply.
 - No new features: open rows are finished, results are compared with published cases, faults are repaired.
+
 ## D1008 — Options of the sequence comparison on its page (T1514, T1515)
 
 - The form offers what the engine already solves: a second feed taken from another stream of the flowsheet, neighbouring components that leave in one product, and heat from the condenser of one column to the reboiler of the other. All start switched off, and a request without them is the same as before.

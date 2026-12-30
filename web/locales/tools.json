@@ -5035,5 +5035,13 @@
     "preview": ["Run all for a plant balance.", "Tesis denkliği için tümünü çalıştırın."],
     "history": ["{{date}} · Recalculated {{unit}} and {{outlet}} only.", "{{date}} · Yalnızca {{unit}} ve {{outlet}} yeniden hesaplandı."],
     "previous": ["Other values from full run #{{runId}}.", "Diğer değerler {{runId}} numaralı tam çözümden."]
+  },
+  "xy_chart": {
+    "units": ["Some values use different units.", "Bazı değerlerin birimleri farklı."],
+    "source": ["Choose a table, profile or sensitivity result.","Bir tablo, profil veya duyarlılık sonucu seçin."],
+    "axes": ["Choose X and at least one Y quantity.","X ve en az bir Y büyüklüğü seçin."],
+    "dimensions": ["Incompatible Y quantities: {{first}} and {{second}}.","Uyumsuz Y büyüklükleri: {{first}} ve {{second}}."],
+    "points": ["No XY points in the selection.","Seçimde XY noktası yok."],
+    "preview": ["Preview","Önizleme"]
   }
 }

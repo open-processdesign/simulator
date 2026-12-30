@@ -42,6 +42,7 @@ it("refuses unavailable phase, stale, missing and mixed sources", () => {
   const cases = [build({ ...view, phase: "liquid" }), build(view, partial), build({ ...view, fields: ["pressure"] }),
     build(view, results, scoped), build(view, null)];
   expect(cases.map(t => t.reason)).toEqual(["phaseMissing", "stale", "missing", "mixed", "stale"]);
+  expect(cases.map(t => t.sourceReason)).toEqual(["phaseMissing", "stale", null, "mixed", "stale"]);
   for (const table of cases) expect(tableTsv(table, "en", "Stream")).toBeNull();
   expect(build({ ...view, ids: ["S1"], phase: "liquid" }, partial, scoped).runId).toBe(1);
 });

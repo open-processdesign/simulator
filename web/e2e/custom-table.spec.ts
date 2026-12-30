@@ -38,7 +38,18 @@ test("reopens a custom table and refuses unavailable phase values", async ({ pag
   const custom = page.getByRole("main");
   const excel = custom.getByRole("button", { name: "Excel", exact: true });
   const csv = custom.getByRole("button", { name: "CSV", exact: true });
+  const create = custom.getByRole("button", { name: "Create chart", exact: true });
   await expect(copy).toBeEnabled();
+  await create.click();
+  const chart = page.getByRole("dialog", { name: "Create chart" });
+  await chart.getByText("Show table", { exact: true }).click();
+  await expect(chart.getByRole("table").getByRole("rowheader").first()).toHaveText("S2");
+  await expect(chart.getByRole("combobox", { name: "X", exact: true }).locator("option"))
+    .toHaveText(["Temperature [K]", "Pressure [Pa]", "Mass flow [kg/s]"]);
+  await chart.getByRole("slider").press("ArrowRight");
+  await chart.getByRole("button", { name: "Create chart", exact: true }).click();
+  await expect(chart.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  await chart.getByRole("button", { name: "Close", exact: true }).click();
   const tableDownload = page.waitForEvent("download");
   await excel.click();
   expect((await tableDownload).suggestedFilename()).toMatch(/-table\.xlsx$/);
@@ -52,6 +63,10 @@ test("reopens a custom table and refuses unavailable phase values", async ({ pag
   await expect(excel).toBeDisabled();
   await expect(csv).toBeDisabled();
   await expect(page.getByText(/No separate phase result/).first()).toBeVisible();
+  await create.click();
+  await expect(chart.getByRole("status")).toContainText("No separate phase result");
+  await expect(chart.getByRole("img")).toHaveCount(0);
+  await chart.press("Escape");
   await page.getByRole("combobox", { name: "Phase" }).selectOption("overall");
   await chooseLanguage(page, "tr");
   await expect(page.getByRole("table", { name: "Özel tablo" })).toContainText("Kütle debisi [kg/s]");
@@ -61,5 +76,30 @@ test("reopens a custom table and refuses unavailable phase values", async ({ pag
   const phoneDownload = page.waitForEvent("download");
   await page.getByRole("dialog").getByRole("button", { name: "Excel", exact: true }).click();
   expect((await phoneDownload).suggestedFilename()).toMatch(/-results\.xlsx$/);
+  await page.getByRole("banner").getByRole("button", { name: "More" }).click();
+  await page.getByRole("dialog", { name: "More" }).getByRole("button", { name: "Create chart", exact: true }).click();
+  await expect(chart.getByRole("button", { name: "Sensitivity", exact: true })).toBeVisible();
+  expect(await chart.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test("creates an XY chart from the rigorous column's engine profile", async ({ page }) => {
+  await page.goto("./");
+  await openExample(page, "Benzene–toluene rigorous column");
+  await run(page);
+  await page.goto("./#/results/profiles");
+  const profile = page.getByRole("region", { name: "Profiles of T-1" });
+  await profile.getByRole("button", { name: "Create chart" }).click();
+  const chart = page.getByRole("dialog", { name: "Create chart" });
+  await chart.getByRole("combobox", { name: "Units" }).selectOption("METRIC");
+  await chart.getByText("Show table", { exact: true }).click();
+  const rows = chart.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(22);
+  await expect(rows.nth(1).getByRole("cell").first()).toHaveText("1");
+  await expect(rows.last().getByRole("cell").first()).toHaveText("21");
+  expect(Number(await rows.nth(1).getByRole("cell").last().textContent())).toBeCloseTo(93.90, 1);
+  await chart.getByRole("checkbox", { name: "Temperature [°C]" }).uncheck();
+  await chart.getByRole("checkbox", { name: "x benzene [–]", exact: true }).check();
+  await chart.getByText("Show table", { exact: true }).click();
+  expect(Number(await rows.last().getByRole("cell").last().textContent())).toBeCloseTo(0.0184, 3);
 });

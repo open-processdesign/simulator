@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Some values use different units.": "Alcuni valori hanno unità diverse.",
+  "Choose a table, profile or sensitivity result.": "Scegli una tabella, un profilo o un risultato di sensibilità.",
+  "Choose X and at least one Y quantity.": "Scegli X e almeno una grandezza Y.",
+  "Incompatible Y quantities: {{first}} and {{second}}.": "Grandezze Y incompatibili: {{first}} e {{second}}.",
+  "No XY points in the selection.": "Nessun punto XY nella selezione.",
+  "Preview": "Anteprima",
   "Run the full flowsheet to export.": "Esegui tutto il diagramma per esportare.",
   "Results or export settings changed. Export again.": "I risultati o le impostazioni sono cambiati. Esporta di nuovo.",
   "Excel export failed.": "Esportazione Excel non riuscita.",

@@ -3952,3 +3952,25 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - The maintainer runs the browser suite, including the new
   shortcut-column preview and report-gate check. Directional and group
   runs remain with T1568.
+
+## 2026-12-30 - ChatGPT - T1567
+
+- D1058 adds one lazy XY editor to the desktop ribbon, phone More sheet,
+  custom table, unit profile and context menu, and completed sensitivity
+  results. Missing sources link to Results or Sensitivity. The editor uses
+  eligible snapshots, keeps numeric order and units, refuses mixed runs or
+  incompatible Y quantities, and draws gaps and isolated markers. The
+  equivalent table and keyboard point reader use the same numeric values.
+- The rigorous benzene-toluene example returned 21 stages for T-1. Stage 1
+  was 367.053505 K (93.903505 Celsius), with liquid benzene fraction 0.972339.
+  Stage 21 was 397.494642 K (124.344642 Celsius), with fraction 0.018441.
+  V06 display coverage includes one stage and a missing temperature between
+  populated stages. Equipment validation status is unchanged.
+- TypeScript and production build passed. The full web suite had 1,166
+  passes, one skip and the 14 known rate-unit and guide CRLF failures.
+  Gzip budgets passed at 411/420 kB startup and 178.5/180 kB texts. The
+  offline build used local engine sources after the pack fetch failed.
+  UTF-8 checks passed for the changes and chart strings in all 15 languages.
+- Next / blockers - Maintainer runs the two Playwright cases in
+  `web/e2e/custom-table.spec.ts`. Chart storage, formats, galleries and
+  output files remain in T1570.

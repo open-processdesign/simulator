@@ -8,7 +8,7 @@ import { PhoneBar } from "@/components/PhoneBar";
 import { TopBar } from "@/components/TopBar";
 import { ComponentsPage } from "@/pages/ComponentsPage";
 import { FlowsheetPage } from "@/flowsheet/FlowsheetPage";
-import { AnalysisPage, loadViews, ResultsPage, SelectedRun, ThermoPage } from "@/views";
+import { AnalysisPage, ChartEditor, loadViews, ResultsPage, SelectedRun, ThermoPage } from "@/views";
 import { useEngine } from "@/engine/EngineProvider";
 import { stepFromHash, type Step } from "@/steps";
 import { ShareBanner } from "@/components/ShareBanner";
@@ -24,6 +24,7 @@ import { commands, executeCommand, PREVIEW_UNIT } from "@/lib/commands";
 import { matchesCommandKey } from "@/lib/shortcuts";
 import { CommandStatus } from "@/components/CommandStatus";
 import { ViewGuard } from "@/components/CrashScreen";
+import { OPEN_CHART, type ChartRequest } from "@/results/chartSource";
 
 export function App() {
   const { t } = useTranslation();
@@ -31,10 +32,16 @@ export function App() {
   const documentState = useFlowsheet();
   const { readOnly: shared, doc } = documentState;
   const [selectedRun, setSelectedRun] = useState<{ unit: string; generation: number }>();
+  const [chart, setChart] = useState<{ request?: ChartRequest; generation: number }>();
   useEffect(() => {
     const show = (event: Event) => setSelectedRun({ unit: (event as CustomEvent<string>).detail, generation: documentState.generation });
+    const openChart = (event: Event) => setChart({ request: (event as CustomEvent<ChartRequest>).detail, generation: documentState.generation });
     window.addEventListener(PREVIEW_UNIT, show);
-    return () => window.removeEventListener(PREVIEW_UNIT, show);
+    window.addEventListener(OPEN_CHART, openChart);
+    return () => {
+      window.removeEventListener(PREVIEW_UNIT, show);
+      window.removeEventListener(OPEN_CHART, openChart);
+    };
   }, [documentState.generation]);
   const compact = useCompact();
   const phone = usePhone();
@@ -69,6 +76,7 @@ export function App() {
       {selectedRun?.generation === documentState.generation && <Suspense fallback={null}>
         <SelectedRun key={selectedRun.unit} unit={selectedRun.unit} close={() => setSelectedRun(undefined)} />
       </Suspense>}
+      {chart?.generation === documentState.generation && <ChartEditor request={chart.request} close={() => setChart(undefined)} />}
       <ShareBanner />
       <AssignmentBanner />
       <div className="app-body flex min-h-0 flex-1">

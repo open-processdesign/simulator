@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Some values use different units.": "Beberapa nilai memakai satuan berbeda.",
+  "Choose a table, profile or sensitivity result.": "Pilih tabel, profil, atau hasil sensitivitas.",
+  "Choose X and at least one Y quantity.": "Pilih X dan minimal satu besaran Y.",
+  "Incompatible Y quantities: {{first}} and {{second}}.": "Besaran Y tidak kompatibel: {{first}} dan {{second}}.",
+  "No XY points in the selection.": "Tidak ada titik XY dalam pilihan.",
+  "Preview": "Pratinjau",
   "Run the full flowsheet to export.": "Jalankan seluruh diagram alir untuk mengekspor.",
   "Results or export settings changed. Export again.": "Hasil atau setelan ekspor berubah. Ekspor ulang.",
   "Excel export failed.": "Ekspor Excel gagal.",

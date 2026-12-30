@@ -1,9 +1,17 @@
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from "@/lib/format";
+import { isNumber, lineSegments } from "@/analysis/charts";
+import { commandButton, commands } from "@/lib/commands";
+import { formatNumber as numberText } from "@/lib/format";
 import type { Flowsheet } from "@/opd/types";
 import type { Profile } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
+import { nativeField } from "./chartData";
+
+const formatNumber = (value: number, lang?: string, digits?: number) =>
+  isNumber(value) ? numberText(value, lang, digits) : "–";
+const displayValue = (units: ReturnType<typeof useUnits>, kind: string, value: number) =>
+  isNumber(value) ? units.toDisplay(kind, value) : NaN;
 
 /**
  * Column stage profiles as two small multiples (one y-axis each, never dual-axis):
@@ -17,13 +25,14 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
   const [table, setTable] = useState(false);
   const lang = i18n.resolvedLanguage;
   const isStage = profile.axis.name === "stage";
-  const stages = isStage ? profile.axis.values : profile.axis.values.map((v) => units.toDisplay(profile.axis.name, v));
-  const axisLabel = isStage ? t("profiles.stage") : `${t(`flowsheet.specs.${profile.axis.name}`, { defaultValue: profile.axis.name })} [${units.unit(profile.axis.name)}]`;
-  const temps = profile.series.temperature?.values.map((v) => units.toDisplay("temperature", v)) ?? [];
+  const axis = nativeField("@axis", profile.axis.name, profile.axis, units.set, isStage);
+  const stages = axis.values.map(value => value ?? NaN);
+  const axisLabel = isStage ? t("profiles.stage") : `${t(`flowsheet.specs.${profile.axis.name}`, { defaultValue: profile.axis.name })} [${axis.unit}]`;
+  const temps = profile.series.temperature?.values.map((v) => displayValue(units, "temperature", v)) ?? [];
   // Rate-based columns: the vapour and the interface have temperatures of their own.
   const others = (["vapor", "interface"] as const).flatMap((phase, k) => {
     const values = profile.series[`${phase}_temperature`]?.values;
-    return values ? [{ id: phase, name: t(`unit_models.temperature_${phase}`), color: `var(--opd-series-${k + 2})`, values: values.map((v) => units.toDisplay("temperature", v)) }] : [];
+    return values ? [{ id: phase, name: t(`unit_models.temperature_${phase}`), color: `var(--opd-series-${k + 2})`, values: values.map((v) => displayValue(units, "temperature", v)) }] : [];
   });
   const ofLiquid = others.length ? t("unit_models.temperature_liquid") : t("flowsheet.specs.temperature");
   const second = profile.series.second_liquid?.values;
@@ -40,9 +49,12 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
     <section aria-label={t("profiles.title", { id: unitId })} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold"><span className="num">{unitId}</span> · {t(isStage ? "profiles.title_short" : "profiles.title_length")}</h3>
-        <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => setTable((v) => !v)}>
-          {table ? t("profiles.show_chart") : t("profiles.show_table")}
-        </button>
+        <div className="flex flex-wrap justify-end gap-3">
+          <ProfileChartAction unitId={unitId} profile={profile} />
+          <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => setTable((v) => !v)}>
+            {table ? t("profiles.show_chart") : t("profiles.show_table")}
+          </button>
+        </div>
       </div>
       {table ? (
         <div className="max-h-80 overflow-auto">
@@ -64,8 +76,8 @@ export function ProfileCharts({ unitId, profile, doc }: { unitId: string; profil
                   <td className="num px-2 py-0.5">{isStage ? s : formatNumber(s, lang, 4)}</td>
                   <td className="num px-2 py-0.5 text-right">{formatNumber(temps[j], lang, 2)}</td>
                   {others.map((o) => <td key={o.id} className="num px-2 py-0.5 text-right">{formatNumber(o.values[j], lang, 2)}</td>)}
-                  {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(units.toDisplay("molar_flow", profile.series.liquid_flow?.values[j] ?? 0), lang, 3)}</td>}
-                  {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(units.toDisplay("molar_flow", profile.series.vapor_flow?.values[j] ?? 0), lang, 3)}</td>}
+                  {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(displayValue(units, "molar_flow", profile.series.liquid_flow?.values[j]), lang, 3)}</td>}
+                  {isStage && <td className="num px-2 py-0.5 text-right">{formatNumber(displayValue(units, "molar_flow", profile.series.vapor_flow?.values[j]), lang, 3)}</td>}
                   {second && <td className="num px-2 py-0.5 text-right">{formatNumber(second[j], lang, 4)}</td>}
                   {comps.map((c) => <td key={c.id} className="num px-2 py-0.5 text-right">{formatNumber(c.values[j], lang, 4)}</td>)}
                 </tr>
@@ -106,17 +118,21 @@ function HeatCurves({ unitId, profile, duties, axisLabel }: { unitId: string; pr
   const units = useUnits();
   const [table, setTable] = useState(false);
   const lang = i18n.resolvedLanguage;
-  const hot = profile.series.hot_temperature.values.map((v) => units.toDisplay("temperature", v));
-  const cold = profile.series.cold_temperature.values.map((v) => units.toDisplay("temperature", v));
-  const dts = profile.series.hot_temperature.values.map((v, j) => units.toDisplay("lmtd", v - profile.series.cold_temperature.values[j]));
+  const hot = profile.series.hot_temperature.values.map((v) => displayValue(units, "temperature", v));
+  const cold = profile.series.cold_temperature.values.map((v) => displayValue(units, "temperature", v));
+  const dts = hot.map((v, j) => isNumber(v) && isNumber(cold[j])
+    ? units.toDisplay("lmtd", profile.series.hot_temperature.values[j] - profile.series.cold_temperature.values[j]) : NaN);
   const tUnit = units.unit("temperature");
   return (
     <section aria-label={t("profiles.title", { id: unitId })} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold"><span className="num">{unitId}</span> · {t("profiles.title_heat")}</h3>
-        <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => setTable((v) => !v)}>
-          {table ? t("profiles.show_chart") : t("profiles.show_table")}
-        </button>
+        <div className="flex flex-wrap justify-end gap-3">
+          <ProfileChartAction unitId={unitId} profile={profile} />
+          <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => setTable((v) => !v)}>
+            {table ? t("profiles.show_chart") : t("profiles.show_table")}
+          </button>
+        </div>
       </div>
       {table ? (
         <div className="max-h-80 overflow-auto">
@@ -159,6 +175,11 @@ function HeatCurves({ unitId, profile, duties, axisLabel }: { unitId: string; pr
   );
 }
 
+function ProfileChartAction({ unitId, profile }: { unitId: string; profile: Profile }) {
+  const { label, ...button } = commandButton(commands.chart, undefined, { source: { kind: "profile", unitId }, expected: profile });
+  return <button type="button" className="text-xs text-accent-strong hover:underline" {...button}>{label}</button>;
+}
+
 type Series = { id: string; name: string; color: string; values: number[] };
 
 function niceTicks(min: number, max: number, count = 5): number[] {
@@ -191,11 +212,13 @@ function LineChart({ title, stages, series, digits, lang, stageLabel, yMin, yMax
   const clip = useId();
   const [hover, setHover] = useState<number | null>(null);
   const W = 460, H = 220, m = { l: 48, r: series.length > 1 && series.length <= 4 ? 84 : 12, t: 10, b: 30 };
-  const all = series.flatMap((s) => s.values);
-  const lo = yMin ?? Math.min(...all), hi = yMax ?? Math.max(...all);
+  const all = series.flatMap((s) => s.values.filter(isNumber));
+  const lo = yMin ?? (all.length ? Math.min(...all) : 0), hi = yMax ?? (all.length ? Math.max(...all) : 1);
   const pad = yMin === undefined ? (hi - lo || 1) * 0.08 : 0;
   const y0 = lo - pad, y1 = hi + pad;
-  const sx = (s: number) => m.l + ((s - stages[0]) / (stages[stages.length - 1] - stages[0] || 1)) * (W - m.l - m.r);
+  const axis = stages.filter(isNumber);
+  const xSpan = axis[axis.length - 1] - axis[0];
+  const sx = (s: number) => m.l + (xSpan ? (s - axis[0]) / xSpan : 0.5) * (W - m.l - m.r);
   const sy = (v: number) => m.t + (1 - (v - y0) / (y1 - y0 || 1)) * (H - m.t - m.b);
   const yTicks = useMemo(() => niceTicks(y0, y1, 4), [y0, y1]);
   const step = yTicks.length > 1 ? yTicks[1] - yTicks[0] : 1;
@@ -203,13 +226,14 @@ function LineChart({ title, stages, series, digits, lang, stageLabel, yMin, yMax
   const xStep = (stages[stages.length - 1] - stages[0]) / 6 || 1;
   const xDecimals = Math.min(4, Math.max(0, -Math.floor(Math.log10(xStep)) + 1));
   const integerAxis = stages.every((v) => Number.isInteger(v));
-  const xTicks = useMemo(() => niceTicks(stages[0], stages[stages.length - 1], 6).filter((v) => !integerAxis || Number.isInteger(v)), [stages, integerAxis]);
+  const xTicks = axis.length ? niceTicks(axis[0], axis[axis.length - 1], 6).filter((v) => !integerAxis || Number.isInteger(v)) : [];
+  if (!axis.length || !all.length) return null;
 
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const rect = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * W;
-    let best = 0;
-    stages.forEach((s, j) => { if (Math.abs(sx(s) - px) < Math.abs(sx(stages[best]) - px)) best = j; });
+    let best = stages.findIndex(isNumber);
+    stages.forEach((s, j) => { if (isNumber(s) && Math.abs(sx(s) - px) < Math.abs(sx(stages[best]) - px)) best = j; });
     setHover(best);
   };
 
@@ -243,18 +267,19 @@ function LineChart({ title, stages, series, digits, lang, stageLabel, yMin, yMax
         ))}
         <text x={(m.l + W - m.r) / 2} y={H - 2} textAnchor="middle" fontSize={10} fill="var(--opd-text-muted)">{stageLabel}</text>
         <g clipPath={`url(#${clip})`}>
-          {series.map((s) => (
-            <polyline key={s.id} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
-              points={s.values.map((v, j) => `${sx(stages[j])},${sy(v)}`).join(" ")} />
-          ))}
+          {series.flatMap((s) => lineSegments(stages, s.values).map((segment, k) => segment.length === 1
+            ? <circle key={`${s.id}-${k}`} cx={sx(segment[0][0])} cy={sy(segment[0][1])} r={3} fill={s.color} />
+            : <polyline key={`${s.id}-${k}`} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
+              points={segment.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ")} />))}
         </g>
-        {series.length > 1 && series.length <= 4 && endLabels(series.map((s) => ({ id: s.id, name: s.name, y: sy(s.values[s.values.length - 1]) }))).map((l) => (
+        {series.length > 1 && series.length <= 4 && endLabels(series.filter(s => isNumber(s.values[stages.length - 1]))
+          .map((s) => ({ id: s.id, name: s.name, y: sy(s.values[stages.length - 1]) }))).map((l) => (
           <text key={l.id} x={W - m.r + 6} y={l.y} dy="0.32em" fontSize={10} fill="var(--opd-text-muted)">{l.name}</text>
         ))}
         {hover !== null && (
           <g pointerEvents="none">
             <line x1={sx(stages[hover])} x2={sx(stages[hover])} y1={m.t} y2={H - m.b} stroke="var(--opd-text-subtle)" strokeWidth={1} />
-            {series.map((s) => (
+            {series.filter(s => isNumber(s.values[hover])).map((s) => (
               <circle key={s.id} cx={sx(stages[hover])} cy={sy(s.values[hover])} r={4} fill={s.color} stroke="var(--opd-surface)" strokeWidth={2} />
             ))}
           </g>

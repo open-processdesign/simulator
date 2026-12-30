@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Some values use different units.": "部分数值的单位不同。",
+  "Choose a table, profile or sensitivity result.": "请选择表格、分布曲线或灵敏度分析结果。",
+  "Choose X and at least one Y quantity.": "请选择 X 和至少一个 Y 量。",
+  "Incompatible Y quantities: {{first}} and {{second}}.": "Y 轴量纲不兼容：{{first}} 和 {{second}}。",
+  "No XY points in the selection.": "所选数据中没有 XY 点。",
+  "Preview": "预览",
   "Run the full flowsheet to export.": "请运行整个流程图后再导出。",
   "Results or export settings changed. Export again.": "结果或导出设置已更改，请重新导出。",
   "Excel export failed.": "Excel 导出失败。",

@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Some values use different units.": "कुछ मानों की इकाइयाँ अलग हैं।",
+  "Choose a table, profile or sensitivity result.": "तालिका, प्रोफ़ाइल या संवेदनशीलता परिणाम चुनें।",
+  "Choose X and at least one Y quantity.": "X और कम से कम एक Y राशि चुनें।",
+  "Incompatible Y quantities: {{first}} and {{second}}.": "असंगत Y राशियाँ: {{first}} और {{second}}।",
+  "No XY points in the selection.": "चयन में कोई XY बिंदु नहीं है।",
+  "Preview": "पूर्वावलोकन",
   "Run the full flowsheet to export.": "निर्यात के लिए पूरी प्रवाह योजना चलाएँ।",
   "Results or export settings changed. Export again.": "परिणाम या निर्यात सेटिंग बदल गईं। फिर से निर्यात करें।",
   "Excel export failed.": "Excel निर्यात विफल रहा।",

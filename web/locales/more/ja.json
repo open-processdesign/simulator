@@ -1,6 +1,12 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+  "Some values use different units.": "単位が異なる値があります。",
+  "Choose a table, profile or sensitivity result.": "表、プロファイル、または感度分析の結果を選択してください。",
+  "Choose X and at least one Y quantity.": "X と少なくとも 1 つの Y の量を選択してください。",
+  "Incompatible Y quantities: {{first}} and {{second}}.": "Y 軸の量が互換性を持ちません（{{first}} と {{second}}）。",
+  "No XY points in the selection.": "選択範囲に XY 点がありません。",
+  "Preview": "プレビュー",
   "Run the full flowsheet to export.": "エクスポートするにはフローシート全体を実行してください。",
   "Results or export settings changed. Export again.": "結果または設定が変わりました。再度エクスポートしてください。",
   "Excel export failed.": "Excelへのエクスポートに失敗しました。",

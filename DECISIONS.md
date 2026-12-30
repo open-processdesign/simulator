@@ -3982,3 +3982,10 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 - **Checks.** Limits written before the comparison: 1e-6 of the reboiler duty for the energy balance, 1e-6 K, equality with the plain column for inputs of zero. NPSH of water at 20 °C against IAPWS-IF97 within 0.2 %.
 - **Not validated.** No published example was compared for any of these inputs, nor for the heater offsets, splitter flows, pressure ratio and shaft power of D1067 (the saturated R-134a point stands alone). The windows say so.
 - **Splitter.** Its window has one choice of basis. A change of basis carries the flows of the last run over; without a run the fields start empty.
+
+## D1008 — Options of the sequence comparison on its page (T1514, T1515)
+
+- The form offers what the engine already solves: a second feed taken from another stream of the flowsheet, neighbouring components that leave in one product, and heat from the condenser of one column to the reboiler of the other. All start switched off, and a request without them is the same as before.
+- A mixed product takes purity and recovery from the row of its lightest component; ranges for its composition are not offered. The coupling of two columns appears only for three single products from one feed, as the engine demands.
+- As long as one of them is chosen the form says "Not validated"; the result of a coupling says so too. No published example confirms these options.
+- T1519 (solvent or decanter) stays without a form: its request is another one, with a named solvent and a residue-curve check before it.

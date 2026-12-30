@@ -4220,3 +4220,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - Fault found and left open: the flowsheet page scrolls 26 px sideways at 1080 px. The numbers of all sizes are in the log of the browser check (line `V09`); only 1920 and 1366 px are judged.
 - Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
 - Next / blockers: V13 by the maintainer. The maintainer ended this round after T1574. T1514 and T1515 are written and tested locally on the branch `duet/T1515-sequence-options` (D1008, no pull request yet): rebase it on `main`, open the pull request, wait for the checks. T1519 needs its own request form and is not started; T1510–T1512 (speed of four and five components) are not started.
+- Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1514, T1515 · Claude (Duet)
+- The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
+- Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
+- Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.

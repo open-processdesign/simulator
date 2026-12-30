@@ -3,6 +3,7 @@ import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet, Unit } from "@/opd/types";
 import { unitDef } from "../catalog";
 import { missingInputs, specGroups } from "../missingInputs";
+import { portSpecName } from "../portSpec";
 import { issueText } from "../SidePanel";
 import { issuesForUnit } from "../useIssues";
 
@@ -12,9 +13,8 @@ export interface Todo { text: string; fields: string[]; port?: string; /** Put r
 /** Issues of a unit that its property method causes. */
 const METHOD = new Set(["multiphase_package", "gibbs_requires_ideal", "brine_method"]);
 
-const inputName = (t: TFunction, name: string) => name.startsWith("split_")
-  ? t("flowsheet.split_to", { port: t(`flowsheet.ports.${name.slice(6)}`) })
-  : t([`flowsheet.specs.${name}`, `unit_models.${name}`, `quantities.${name}`], { defaultValue: name.replace(/_/g, " ") });
+const inputName = (t: TFunction, name: string) => portSpecName(t, name)
+  ?? t([`flowsheet.specs.${name}`, `unit_models.${name}`, `quantities.${name}`], { defaultValue: name.replace(/_/g, " ") });
 
 /** What a unit still needs, in words; empty when it is ready. The engine decides; until it has answered, the form does. */
 export function unitTodo(t: TFunction, unit: Unit, doc: Flowsheet, issues: EngineIssue[] | null): Todo[] {

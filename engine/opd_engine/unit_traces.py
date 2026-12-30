@@ -295,4 +295,5 @@ def _rigorous(products, results, feeds, draws, solved, partial, trials, target, 
             "reflux_rate": results["reflux_rate"], "reflux_enthalpy": q(solved.HL[0], "J/mol"),
             "condenser_duty": results["condenser_duty"], "reboiler_duty": results["reboiler_duty"],
         }, table([("stage", "1"), ("inlet_flow", "mol/s"), ("total_outlet_flow", "mol/s"), ("h", "J/mol")], rows)),
+        *([step("column.surroundings", around)] if (around := {k: results[k] for k in ("power", "surroundings_duty") if k in results}) else []),
     ], ["felder", "wang_henke"])

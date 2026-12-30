@@ -4209,3 +4209,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - Took over ChatGPT's open rows and files (D1006). The purge search now works on designs with rigorous columns: both orders were tried at 0.15, 0.16 and 0.17, all trials met the limits of D992, and the partial annual cost fell from 860,020 to 845,808 USD (direct) and from 1,073,796 to 1,058,463 USD (indirect). The long replay finished in 424 s with 49 solves. Tests cover the start values and the steps of the search.
 - The best point lies on the upper limit, no feed price is in the objective, and the results stay not validated.
 - Next / blockers: capital of reactor, separator and stabilizer, and a form in the app, are still open in T1539. Next in line is the rest of T1554.
+
+## 2026-12-31 · T1554 · Claude (Duet)
+- The windows of heater, splitter, pump and rigorous column offer the inputs of D1067 and D1007, in 15 languages (13 of them machine translation). New in the engine: a pump that is switched off, NPSH available, and for the column condenser subcooling, its own pressure drop, both pump pressures and heat loss.
+- Tested: energy and mass balances of the column with each input, equality for zero inputs, refusals, the windows, required inputs. Not tried: a published example for any of these inputs, and the look of the windows in a real browser.
+- Next / blockers: published comparisons per input; splitter flows with solids are still refused; the other equipment types were not compared with the maintainer's windows. Next task: T1574.

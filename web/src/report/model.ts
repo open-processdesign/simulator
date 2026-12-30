@@ -3,6 +3,7 @@
  * browser's print dialog) and as a Word file (`docx`, MIT, loaded only when used). All
  * numbers come from the last run; text is in the current language and unit set.
  */
+import { portSpecName } from "@/flowsheet/portSpec";
 import type { TFunction } from "i18next";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { issueText } from "@/flowsheet/SidePanel";
@@ -57,10 +58,9 @@ export function buildReport(doc: Flowsheet, results: RunResults, issues: EngineI
   ];
 
   const unitName = (name: string) =>
-    name.startsWith("split_") ? t("flowsheet.split_to", { port: t(`flowsheet.ports.${name.slice(6)}`) })
-      : name.startsWith("extent_") ? t("flowsheet.extent_n", { n: name.slice(7) })
+    portSpecName(t, name) ?? (name.startsWith("extent_") ? t("flowsheet.extent_n", { n: name.slice(7) })
       : name.startsWith("equilibrium_constant_") ? `${t("flowsheet.specs.equilibrium_constant")} ${name.slice(21)}`
-      : t(`flowsheet.specs.${name}`, { defaultValue: name });
+      : t(`flowsheet.specs.${name}`, { defaultValue: name }));
 
   return {
     title: doc.name,

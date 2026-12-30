@@ -236,18 +236,13 @@ An existing destination can satisfy a command even when it lives outside the rib
 
 ## T1554 equipment specification handoff
 
-D1067 adds specifications to the existing reference-engine solve and
-selected-run pathways. The existing Run and Run selected commands serve
-the new inputs. Add the choices to the existing heater/cooler, splitter
-and pump windows with the engine keys in D1067. Remaining web work includes
-quantity kinds for temperature differences, outlet rates, pressure ratio
-and shaft power, plus localized result and trace labels. Browser workflow
-coverage follows that wiring.
-
-Until the windows offer them, a missing input is still reported with the old
-names only. When the fields exist, drop `ask` in the two `_one_of` calls of
-`reference.py` and write `required.json` anew with
-`python engine/tests/test_window_inputs.py`.
+The windows offer all inputs of D1067 since D1007: subcooling, superheat and
+temperature change of the heater, molar and mass flows of the splitter,
+pressure ratio and shaft power of the pump. The pump can be switched off and
+rates its suction on request. The rigorous column takes condenser subcooling,
+a pressure drop of its condenser, the pressures behind both pumps and a heat
+loss. Each window says "Not validated" as long as such an input is used.
+A missing input is now reported with all names that the window offers.
 
 ## V01–V13 test inventory
 

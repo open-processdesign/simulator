@@ -2,6 +2,7 @@
  * Unit catalogue for the canvas. Ports and spec groups follow the reference engine's
  * conventions (DECISIONS.md D013); the engine remains the judge of what is complete.
  */
+import { SPLIT_UNITS, splitBasis } from "./portSpec";
 import { MODEL_SPEC_UNITS, MODEL_UNITS } from "./models";
 import { STEEL_ROUGHNESS } from "./models/types";
 
@@ -29,8 +30,10 @@ export interface UnitDef {
 const PRESSURE_REQUIRED: SpecGroup = { key: "outlet_pressure", options: ["pressure", "pressure_drop"] };
 const PRESSURE_OPTIONAL: SpecGroup = { ...PRESSURE_REQUIRED, optional: true };
 const THERMAL: SpecGroup = { key: "thermal", options: ["temperature", "duty", "vapor_fraction"] };
+const HEATER_THERMAL: SpecGroup = { ...THERMAL, options: [...THERMAL.options, "subcooling", "superheat", "temperature_change"] };
 const TEMPERATURE: SpecGroup = { key: "thermal", options: ["temperature"] };
 const PRESSURE_UP: SpecGroup = { key: "pressure_up", options: ["pressure", "pressure_increase"] };
+const PUMP_UP: SpecGroup = { ...PRESSURE_UP, options: [...PRESSURE_UP.options, "pressure_ratio", "shaft_power"] };
 const EFFICIENCY: SpecGroup = { key: "efficiency", options: ["efficiency"], optional: true };
 const CONTACT_COLUMN_GROUPS: SpecGroup[] = [
   { key: "number_of_stages", options: ["number_of_stages"] }, TEMPERATURE,
@@ -58,7 +61,7 @@ export const UNITS: UnitDef[] = [
     outlets: ["vapor", "liquid"], groups: CONTACT_COLUMN_GROUPS, available: true },
   { type: "liquid_liquid_extractor", category: "separation", prefix: "LLE", inlets: ["heavy_liquid_in", "light_liquid_in"],
     outlets: ["light_liquid", "heavy_liquid"], groups: CONTACT_COLUMN_GROUPS, available: true },
-  { type: "heater", category: "heat", prefix: "H", inlets: ["in"], outlets: ["out"], groups: [THERMAL, PRESSURE_OPTIONAL], available: true },
+  { type: "heater", category: "heat", prefix: "H", inlets: ["in"], outlets: ["out"], groups: [HEATER_THERMAL, PRESSURE_OPTIONAL], available: true },
   { type: "air_cooler", category: "heat", prefix: "AC", inlets: ["in"], outlets: ["out"],
     groups: [{ key: "thermal", options: ["temperature", "duty", "bundle_width"] }, PRESSURE_OPTIONAL], available: true },
   { type: "valve", category: "pressure", prefix: "V", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED], available: true },
@@ -68,7 +71,7 @@ export const UNITS: UnitDef[] = [
       { key: "hot_dp", options: ["hot_pressure_drop"], optional: true },
       { key: "cold_dp", options: ["cold_pressure_drop"], optional: true },
     ], available: true },
-  { type: "pump", category: "pressure", prefix: "P", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_UP, EFFICIENCY], available: true },
+  { type: "pump", category: "pressure", prefix: "P", inlets: ["in"], outlets: ["out"], groups: [PUMP_UP, EFFICIENCY], available: true },
   { type: "compressor", category: "pressure", prefix: "C", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_UP, EFFICIENCY], available: true },
   { type: "expander", category: "pressure", prefix: "X", inlets: ["in"], outlets: ["out"], groups: [PRESSURE_REQUIRED, EFFICIENCY], available: true },
   { type: "polytropic_compressor", category: "pressure", prefix: "CP", inlets: ["in"], outlets: ["out"],
@@ -129,6 +132,18 @@ export const SPEC_UNITS: Record<string, string> = {
   vapor_fraction: "1",
   molar_flow: "mol/s",
   pressure_increase: "Pa",
+  subcooling: "K",
+  superheat: "K",
+  temperature_change: "K",
+  pressure_ratio: "1",
+  shaft_power: "W",
+  condenser_subcooling: "K",
+  condenser_pressure_drop: "Pa",
+  reflux_pump_pressure: "Pa",
+  bottoms_pump_pressure: "Pa",
+  heat_loss_area: "m2",
+  heat_loss_coefficient: "W/m2/K",
+  ambient_temperature: "K",
   efficiency: "1",
   shaft_design_factor: "1",
   driver_efficiency: "1",
@@ -179,5 +194,6 @@ export const SPEC_UNITS: Record<string, string> = {
 };
 
 export function specUnit(name: string): string {
-  return SPEC_UNITS[name] ?? MODEL_SPEC_UNITS[name] ?? (name.startsWith("split_") ? "1" : "");
+  const basis = splitBasis(name);
+  return SPEC_UNITS[name] ?? MODEL_SPEC_UNITS[name] ?? (basis ? SPLIT_UNITS[basis] : "");
 }

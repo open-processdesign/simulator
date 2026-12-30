@@ -20,6 +20,26 @@ export interface TableView {
   descending: boolean;
 }
 
+const activeViews = new Map<string, TableView>();
+
+export function rememberTable(document: string, view: TableView) {
+  activeViews.delete(document);
+  activeViews.set(document, view);
+  if (activeViews.size > 12) activeViews.delete(activeViews.keys().next().value!);
+}
+
+export function tableView(doc: Flowsheet, document: string) {
+  try {
+    return activeViews.get(document) ?? readView(localStorage.getItem(tableViewKey(doc)));
+  } catch { return null; }
+}
+
+export const tableViewKey = (doc: Flowsheet) => "opd.table.v1." + JSON.stringify([doc.name, doc.components.map(c => c.id)]);
+
+/** Formatting-only edits do not change which records and quantities a chart follows. */
+export const tableSourceKey = ({ source, ids, fields, basis, phase, filter, sort, descending }: TableView) =>
+  JSON.stringify([source, ids, fields, basis, phase, filter.trim(), sort, descending]);
+
 export type TableField = {
   key: string; label: string; unit: string; kind: Kind;
   /** Original units for adapter fields without a registered conversion. */

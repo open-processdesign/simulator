@@ -9,6 +9,10 @@ import { XYChart } from "./charts";
 import { RecordedCurve } from "./RecordedCurve";
 import { useSolvedStream } from "./SafetyTools";
 import { Card, KeyFigures, ToolLayout, pointsOf, useCalculation } from "./shared";
+import { captureChartAnalysis } from "@/results/chartAnalysis";
+import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { useRun } from "@/state/RunProvider";
+import { ChartFromAnalysis } from "./ChartFromAnalysis";
 
 /** An example curve (m³/h, m, %, m) so that the tool can be tried; users enter their pump's own. */
 const EXAMPLE = [[0, 52], [36, 50, 45, 1.5], [72, 45, 68, 2.2], [108, 37, 76, 3.2], [144, 26, 70, 4.6], [180, 12, 55, 6.5]];
@@ -38,6 +42,8 @@ export function PumpCurve() {
   const units = useUnits();
   const { outcome, run, ready } = useCalculation("pumps");
   const { stream, solved, blocked: notSolved, picker } = useSolvedStream();
+  const { doc } = useFlowsheet();
+  const { document, identity } = useRun();
   const lang = i18n.resolvedLanguage;
   const show = (kind: string, si: number) => Number(units.toDisplay(kind, si).toPrecision(6)).toLocaleString(lang, { useGrouping: false, maximumFractionDigits: 6 });
   const [text, setText] = useState(() => EXAMPLE.map(([q, h, e, n]) =>
@@ -62,7 +68,10 @@ export function PumpCurve() {
   const load = async (picked: File | undefined) => { if (picked) setText(await picked.text()); };
 
   return (
-    <ToolLayout outcome={outcome} ready={ready} blocked={blocked} onRun={() => void run(solved, request())}
+    <ToolLayout outcome={outcome} ready={ready} blocked={blocked} onRun={() => {
+      const publish = captureChartAnalysis(document, doc, { kind: "pump", stream }, identity?.id);
+      void run(solved, request()).then(publish);
+    }}
       inputs={<>
         {picker}
         <label className="flex flex-col gap-1 text-sm text-muted">
@@ -109,6 +118,7 @@ export function PumpCurve() {
               figure("npsh_margin", "length", 2), figure("stream_flow", "volumetric_flow"), figure("roughness", "roughness"),
             ]} />}
             <Card title={t("analysis.pump.chart")}>
+              <ChartFromAnalysis kind="pump" result={r} />
               <XYChart title={t("analysis.pump.chart")} xLabel={t("analysis.pump.flow_axis", { unit: units.unit("volumetric_flow") })}
                 yLabel={t("analysis.pump.head_axis", { unit: units.unit("length") })} marks={point}
                 lines={[

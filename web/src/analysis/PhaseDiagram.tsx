@@ -7,11 +7,15 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useUnits } from "@/units/UnitSetProvider";
 import { XYChart, type Line } from "./charts";
 import { Card, Choice, ToolLayout, useCalculation } from "./shared";
+import { captureChartAnalysis } from "@/results/chartAnalysis";
+import { useRun } from "@/state/RunProvider";
+import { ChartFromAnalysis } from "./ChartFromAnalysis";
 
 /** T–x–y and P–x–y diagrams of a pair, each with its x–y diagram. */
 export function PhaseDiagram() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
+  const { document } = useRun();
   const { outcome, run, ready } = useCalculation("diagram");
   const [type, setType] = useState<"txy" | "pxy">("txy");
   const [pair, setPair] = useState([doc.components[0]?.id ?? "", doc.components[1]?.id ?? ""]);
@@ -21,7 +25,8 @@ export function PhaseDiagram() {
   const options = doc.components.map((c) => ({ value: c.id, label: c.name }));
   const submit = () => {
     setAsked({ type, name: doc.components.find((c) => c.id === pair[0])?.name ?? pair[0] });
-    void run(doc, { type, i: pair[0], j: pair[1], ...(type === "txy" ? { pressure } : { temperature }) });
+    const publish = captureChartAnalysis(document, doc, { kind: "phase", type, pair, constant: type === "txy" ? pressure : temperature });
+    void run(doc, { type, i: pair[0], j: pair[1], ...(type === "txy" ? { pressure } : { temperature }) }).then(publish);
   };
   return (
     <ToolLayout outcome={outcome} ready={ready} onRun={submit}
@@ -50,13 +55,14 @@ function Diagrams({ result, type, name }: { result: AnalysisResult; type: "txy" 
     c[x].values.flatMap((v, k) => (v === null || c[y].values[k] === null ? [] : [[v, map(c[y].values[k]!)] as [number, number]]));
   const lines: Line[] = [
     { id: "bubble", name: t("analysis.phase.bubble"), color: "var(--opd-series-1)", points: points("x", "bubble") },
-    { id: "dew", name: t("analysis.phase.dew"), color: "var(--opd-series-2)", points: points("y", "dew") }];
+    { id: "dew", name: t("analysis.phase.dew"), color: "var(--opd-series-2)", points: points("x", "dew") }];
   const azeotropes = (result.azeotropes ?? []).map((a) => ({ x: a.x.value, value: a[kind].value }));
   const label = (a: { x: number; value: number }) =>
     `${t("analysis.azeotrope")} ${formatNumber(a.x, i18n.resolvedLanguage, 3)} · ${formatNumber(show(a.value), i18n.resolvedLanguage, units.digits(kind))} ${units.unit(kind)}`;
   return (
     <div className="grid gap-4 2xl:grid-cols-2">
       <Card title={t(`analysis.phase.${type}`)}>
+        <ChartFromAnalysis kind="phase" result={result} />
         <XYChart title={t(`analysis.phase.${type}`)} lines={lines} xRange={[0, 1]} xLabel={t("analysis.phase.fraction", { name })}
           yLabel={`${t(`flowsheet.specs.${kind}`)} [${units.unit(kind)}]`} marks={azeotropes.map((a) => ({ x: a.x, y: show(a.value), label: label(a) }))} />
       </Card>

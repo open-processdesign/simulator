@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useExports } from "@/components/useExports";
@@ -9,7 +9,7 @@ import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { setWorkspace } from "@/state/workspace";
 import { UNIT_SETS } from "@/units/units";
 import { useUnits } from "@/units/UnitSetProvider";
-import { cellsFor, fieldsFor, initialView, readView, tableMatrix, tableSelection, tableTsv, type ResultSelection, type TableView } from "./tableSelection";
+import { cellsFor, fieldsFor, initialView, rememberTable, tableView, tableViewKey, tableMatrix, tableSelection, tableTsv, type ResultSelection, type TableView } from "./tableSelection";
 
 function SelectedDownloads({ table, corner }: { table: ResultSelection; corner: string }) {
   const exports = useExports({ table, corner, matrix: () => tableMatrix(table, corner) });
@@ -55,18 +55,15 @@ function Choices({ title, choices, selected, change }: {
 }
 
 const control = "block h-8 max-w-full rounded-sm border border-border-strong bg-surface px-2 text-text";
-const saved = (key: string) => {
-  try { return readView(localStorage.getItem(key)); } catch { return null; }
-};
-
 export function SelectedTable() {
   const { t, i18n } = useTranslation();
   const { setSelection } = useSelection();
   const { doc } = useFlowsheet();
-  const { snapshot, lastSuccess } = useRun();
+  const { snapshot, lastSuccess, document } = useRun();
   const units = useUnits();
-  const key = "opd.table.v1." + JSON.stringify([doc.name, doc.components.map(c => c.id)]);
-  const [view, setView] = useState<TableView>(() => saved(key) ?? initialView("streams", snapshot.display!, units.set));
+  const key = tableViewKey(doc);
+  const [view, setView] = useState<TableView>(() => tableView(doc, document) ?? initialView("streams", snapshot.display!, units.set));
+  useEffect(() => { rememberTable(document, view); }, [document, view]);
   const [notice, setNotice] = useState("");
   const change = (patch: Partial<TableView>) => { setView({ ...view, ...patch }); setNotice(""); };
   if (!lastSuccess) return null;

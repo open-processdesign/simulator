@@ -160,6 +160,14 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
     ])]),
     page("plots", "ribbon_extra.plots", [group("plots", "ribbon_extra.plots", [
       chart, resultTool(ChartSpline, commands.profiles), workspaceTool(ChartSpline, commands.phase), workspaceTool(ChartSpline, commands.pumpCurve),
+      workspaceTool(ChartSpline, commands.phaseEnvelope),
+    ]), group("saved-charts", "xy_keep.saved", [
+      ...[commands.charts.open, commands.charts.save, commands.charts.rename, commands.charts.duplicate,
+        commands.charts.delete, commands.charts.pin, commands.charts.report]
+        .map(command => tool(ChartSpline, commandButton(command, undefined, undefined))),
+    ]), group("chart-files", "xy_keep.files", [
+      ...[commands.charts.svg, commands.charts.png, commands.charts.image, commands.charts.csv, commands.charts.xlsx]
+        .map(command => tool(Download, commandButton(command, undefined, undefined))),
     ])]),
     page("analysis", "steps.analysis", [
       group("studies", "analysis.groups.study", [commands.sensitivity, commands.targets, commands.optimiser, commands.uncertainty, commands.dynamics]

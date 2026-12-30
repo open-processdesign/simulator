@@ -66,7 +66,7 @@ export function parseDocument(text: string): ParseResult {
 }
 
 /** File name from the process name: "Benzene column" → "benzene-column.opd.json". */
-export function fileName(doc: Flowsheet): string {
+export function fileName(doc: Pick<Flowsheet, "name">): string {
   const base = doc.name.replace(/ı/g, "i").replace(/İ/g, "I").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "flowsheet";
   return `${base}.opd.json`;

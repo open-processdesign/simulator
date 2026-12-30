@@ -97,6 +97,7 @@ export type ScopePreview = {
 };
 
 interface RunContextValue {
+  document: string;
   snapshot: ReturnType<typeof snapshot>;
   run: RunState;
   identity: RunIdentity | null;
@@ -347,7 +348,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
   const source = useMemo(() => snapshot(doc, current?.identity ?? null, current?.run ?? idle, lastSuccess, marks),
     [doc, current, lastSuccess, marks]);
   return <RunContext.Provider value={{
-    snapshot: source,
+    document, snapshot: source,
     run: current?.run ?? idle, identity: current?.identity ?? null, runStatus, stale: !!lastSuccess && runStatus !== "solved",
     freshness: marks, lastSuccess, inputCheck, checkInputs, start: () => start(), inspectScope, startScope: start, cancel,
     canRestart: repeat.current?.document === document, restart, clearResults,

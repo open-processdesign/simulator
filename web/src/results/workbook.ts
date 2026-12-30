@@ -136,6 +136,7 @@ function resultSheets({ doc, results }: FullSnapshot, t: Labels, units: Display,
   const unitCols = [t("flowsheet.unit"), t("flowsheet.label"), t("flowsheet.type"), ...cols];
   return [
     pack([t("flowsheet.stream"), t("flowsheet.label"), t("results.from_to"), ...cols], streams, "Streams"),
+    streamMatrix(doc, results, t, units),
     pack([t("flowsheet.stream"), t("flowsheet.id"), t("components.name"), t("table_view.basis"), ...cols.slice(1)], composition, "Composition"),
     pack([t("flowsheet.stream"), t("table_view.phase"), ...cols], phases, "Phases"),
     pack(unitCols, equipment, "Equipment"),
@@ -146,6 +147,35 @@ function resultSheets({ doc, results }: FullSnapshot, t: Labels, units: Display,
     pack([t("flowsheet.unit"), ...cols, ...cols],
       profileRows(results.profiles, t, units), "Profiles"),
   ];
+}
+
+function streamMatrix(doc: FullSnapshot["doc"], results: FullSnapshot["results"], t: Labels, units: Display) {
+  const ids = doc.streams.map(s => s.id).filter(id => Object.hasOwn(results.streams, id));
+  const row = (label: string, kind: string, value: (id: string) => number | undefined): SheetCell[] =>
+    [label, units.unit(kind), ...ids.map(id => {
+      const v = value(id);
+      return finite(v === undefined ? v : units.toDisplay(kind, v));
+    })];
+  const rows = [
+    ...(["temperature", "pressure", "molar_flow", "vapor_fraction"] as const).map(key =>
+      row(resultName(t, key), key, id => results.streams[id][key]?.value)),
+    ...propertyRows(results.streams, doc.components).map(p =>
+      row(t("properties." + p.key, { name: p.component?.name }), p.quantity ?? "fraction", p.value)),
+    ...doc.components.flatMap(c => [
+      row("x " + c.name, "fraction", id => results.streams[id].mole_fractions?.[c.id]),
+      row(c.name + " · " + resultName(t, "molar_flow"), "molar_flow", id => {
+        const state = results.streams[id];
+        const share = state.mole_fractions?.[c.id], flow = state.molar_flow?.value;
+        return share === undefined || flow === undefined ? undefined : share * flow;
+      }),
+      row(c.name + " · " + t("properties.mass_flow"), "mass_flow", id => {
+        const state = results.streams[id];
+        const share = state.mass_fractions?.[c.id], flow = state.mass_flow?.value;
+        return share === undefined || flow === undefined ? undefined : share * flow;
+      }),
+    ]),
+  ];
+  return pack([t("csv.quantity"), t("results.unit_col"), ...ids], ids.length ? rows : [], "Stream Matrix");
 }
 
 function balanceSheets(components: FullSnapshot["doc"]["components"], results: FullSnapshot["results"],

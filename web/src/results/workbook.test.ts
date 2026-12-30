@@ -8,6 +8,9 @@ import { emptyFlowsheet, type Quantity } from "@/opd/types";
 import { balanceLimits } from "@/state/balanceLimits";
 import type { RunIdentity } from "@/state/runIdentity";
 import { selectionCsv } from "./csv";
+import { chartRows, chartSheets } from "./chartFiles";
+import type { ChartField, ChartValues } from "./chartSource";
+import { displaySegments, lineSegments } from "@/analysis/charts";
 import { fieldsFor, initialView, tableMatrix, tableSelection } from "./tableSelection";
 import { resultsWorkbook, workbookSheets, type FullSnapshot } from "./workbook";
 import { sheetNames, writeWorkbook } from "./xlsx";
@@ -85,6 +88,8 @@ it("round-trips V07/V08 with openpyxl and Python's CSV reader", async context =>
         matrices: matrices(workbookSheets(full, i18n.t, set, lang)), sheets: {
         Overview: { B2: processName, B3: identity.finishedAt, B4: 17, B5: scope, B7: set },
         Streams: { A2: id, B2: "@etiket", D2: property, E2: displayT, F2: tUnit, E3: null },
+        "Stream Matrix": { C1: id, D1: "Other", A2: property, B2: tUnit, C2: displayT, D2: metric ? 299.12 - 273.15 : 299.12,
+          C3: null, C5: 0, C7: 1, C8: metric ? 7.2 : 2, C9: null },
         Composition: { A2: id, C2: "Su", E2: 1 },
         Phases: { A2: id, D2: 0 },
         Equipment: { A2: "H", E2: displayQ, F2: power },
@@ -123,6 +128,29 @@ it("round-trips V07/V08 with openpyxl and Python's CSV reader", async context =>
     csv: selectionCsv([special[0].headers, ...special[0].rows], "tr"),
     xlsx: await base64(await writeWorkbook(special)),
     sheets: Object.fromEntries(names.map(name => [name, { A1: "=1+1", A2: "@İç", B2: 0, C2: null, D2: negative }])) });
+  const indices = Array.from({ length: 1300 }, (_, i) => i + 1);
+  const x: ChartField = { key: "x", label: "Stage", kind: "stage", unit: "", values: indices };
+  const y: ChartField = { key: "y", label: "=Measurement", kind: "temperature", unit: "°C",
+    values: indices.map(i => i === 2 ? null : i === 3 ? 0 : negative) };
+  const y2: ChartField = { key: "other", label: "Bileşim", kind: "fraction", unit: "1", values: indices.map(() => 1) };
+  const values: ChartValues = { run: { id: 17, document: "case", date: identity.finishedAt! }, fields: [x, y, y2] };
+  const segments = displaySegments(lineSegments(x.values, y.values));
+  expect(segments).toHaveLength(2);
+  expect(segments.flat().length).toBeLessThan(indices.length);
+  const sheets = chartSheets(values, { source: { kind: "profile", unitId: "T-1" }, units: "METRIC",
+    x: "x", y: ["y"], y2: ["other"], format: { x: { log: true, min: 1, max: 1300 } } },
+  { title: long, x: "Stage", y: "Temperature [°C]", right: "Mole fraction" }, x, [y, y2], i18n.t, true);
+  const chartData = chartRows(values, i18n.t);
+  cases.push({ name: "V06/V07/V08/V12 chart", lang: "tr", table: "Chart Data",
+    csv: selectionCsv([chartData.headers, ...chartData.rows], "tr"),
+    xlsx: await base64(await writeWorkbook(sheets)), matrices: matrices(sheets),
+    chart: [
+      ["'Chart Data'!$A$2:$A$1301", "'Chart Data'!$B$2:$B$1301", "'Chart Data'!$B$1"],
+      ["'Chart Data'!$A$2:$A$1301", "'Chart Data'!$C$2:$C$1301", "'Chart Data'!$C$1"],
+    ],
+    sheets: { Chart: { B2: long, B3: 17, B4: identity.finishedAt },
+      "Chart Data": { B1: "=Measurement [°C]", A1301: 1300, B2: negative, B3: null, B4: 0, C1301: 1, D2: 17 } },
+  });
   const read = spawnSync(python, [script], { input: JSON.stringify(cases), encoding: "utf8" });
   // Without a chosen interpreter the check is optional. CI sets one, so there it must run.
   if (!process.env.OPD_WORKBOOK_PYTHON && (read.status === 77 || read.error)) {
@@ -130,5 +158,5 @@ it("round-trips V07/V08 with openpyxl and Python's CSV reader", async context =>
   }
   expect(read.error).toBeUndefined();
   expect(read.status, read.stderr).toBe(0);
-  expect(read.stdout).toContain("openpyxl checked 9 workbooks");
+  expect(read.stdout).toContain("openpyxl checked 10 workbooks");
 });

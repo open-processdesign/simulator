@@ -28,6 +28,7 @@ export interface DrawingRecord {
   layers?: Partial<Record<Layer, LayerState>>;
   /** Browser preference for following the property-method suggestion. */
   auto_thermo?: true;
+  charts?: import("@/results/chartSource").ChartBook;
 }
 
 const EMPTY: DrawingRecord = { notes: [] };

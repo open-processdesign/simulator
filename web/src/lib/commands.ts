@@ -11,7 +11,7 @@ import type { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { useExports } from "@/components/useExports";
 import { openReport } from "@/reportIssue/openReport";
 import type { RunResults } from "@/state/RunProvider";
-import { OPEN_CHART, type ChartRequest } from "@/results/chartSource";
+import { canCopyImage, OPEN_CHART, type ChartRequest } from "@/results/chartSource";
 
 export const PREVIEW_UNIT = "opd:preview-unit";
 export const OPEN_FIND = "opd:open-find";
@@ -62,6 +62,10 @@ export interface OutputContext extends SpreadsheetContext {
 }
 
 type SolveContext = { ready: boolean; busy: boolean; action: () => void };
+type ChartAction = { run: () => void; reason?: string };
+const chartAction = (action: string, name: string) => define<ChartAction | undefined, undefined>(name, "workspace",
+  context => context ? context.run() : window.dispatchEvent(new CustomEvent(OPEN_CHART, { detail: { action } })),
+  context => context?.reason ?? (action === "image" && !canCopyImage() ? "xy_keep.clipboard" : undefined));
 const solveGuard = ({ ready, busy }: SolveContext) => busy ? "run.running" : !ready ? "engine.loading" : undefined;
 const openSolver = () => {
   window.location.hash = "#/flowsheet";
@@ -221,6 +225,20 @@ export const commands = {
   chart: define<undefined, ChartRequest | undefined>("ribbon_extra.chart", "workspace", (_, source) => {
     window.dispatchEvent(new CustomEvent(OPEN_CHART, { detail: source }));
   }),
+  charts: {
+    open: chartAction("open", "xy_keep.saved"),
+    save: chartAction("save", "actions.save"),
+    rename: chartAction("rename", "xy_keep.rename"),
+    duplicate: chartAction("duplicate", "menu.duplicate"),
+    delete: chartAction("delete", "menu.delete"),
+    pin: chartAction("pin", "xy_keep.pin"),
+    report: chartAction("report", "xy_keep.report"),
+    svg: chartAction("svg", "SVG"),
+    png: chartAction("png", "PNG (2×)"),
+    image: chartAction("image", "xy_keep.copy_image"),
+    csv: chartAction("csv", "CSV"),
+    xlsx: chartAction("xlsx", "XLSX"),
+  },
   sensitivity: analysis("sensitivity"),
   targets: analysis("targets"),
   optimiser: analysis("optimiser"),
@@ -257,6 +275,7 @@ export const commands = {
   solveStep: define("solver.step", "document", () => undefined, () => "solver.no_checkpoints"),
   resumeSolve: define("solver.resume", "document", () => undefined, () => "solver.no_checkpoints"),
   phase: analysis("phase"),
+  phaseEnvelope: analysis("envelope"),
   propertyData: analysis("properties"),
   pumpCurve: analysis("pump"),
   library: analysis("data_library"),

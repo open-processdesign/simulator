@@ -1,9 +1,10 @@
 import type { TFunction } from "i18next";
 import { isNumber, lineSegments, type Line } from "@/analysis/charts";
-import type { Flowsheet } from "@/opd/types";
-import type { Profile } from "@/state/RunProvider";
-import { conversion, type Kind, type UnitSet } from "@/units/units";
-import type { ChartField } from "./chartSource";
+import type { Column } from "@/engine/bootstrap";
+import type { Flowsheet, StudyVariable } from "@/opd/types";
+import type { Profile, StudyResults } from "@/state/RunProvider";
+import { conversion, kindOf, type Kind, type UnitSet } from "@/units/units";
+import type { AxisFormat, ChartDefinition, ChartField } from "./chartSource";
 import type { ResultSelection } from "./tableSelection";
 import { resultName } from "./UnitResults";
 
@@ -22,7 +23,10 @@ export function nativeField(key: string, label: string,
   return {
     key, label, kind: stage ? "stage" : kind ?? "unknown",
     unit: stage ? "" : data.unit === "1" ? "1" : display?.unit ?? data.unit,
-    values: data.values.map(value => isNumber(value) ? display?.toDisplay(value) ?? value : undefined),
+    values: data.values.map(value => {
+      const converted = isNumber(value) ? display?.toDisplay(value) ?? value : undefined;
+      return isNumber(converted) ? converted : null;
+    }),
   };
 }
 
@@ -70,12 +74,54 @@ export const fieldLabel = ({ label, unit }: ChartField) => unit ? `${label} [${u
 export const compatible = (a: ChartField, b: ChartField) =>
   a === b || (a.kind !== "unknown" && a.kind === b.kind && a.unit === b.unit);
 
-export function chartLines(x: ChartField, ys: ChartField[]): Line[] {
+export function chartLines(x: ChartField, ys: ChartField[], definition?: ChartDefinition): Line[] {
   return ys.map((y, index) => {
     const segments = lineSegments(x.values, y.values);
     return {
       id: y.key, name: y.label, color: `var(--opd-series-${(index % 8) + 1})`,
-      points: segments.flat(), segments,
+      points: segments.flat(), segments, dots: definition?.format?.points,
+      right: definition?.y2?.includes(y.key),
     };
   });
+}
+
+export const badLogCount = (axis: AxisFormat | undefined, fields: ChartField[]) => axis?.log
+  ? [...new Set(fields)].reduce((count, field) => count + field.values.filter(v => isNumber(v) && v <= 0).length, 0) : 0;
+
+export const validLimits = (axis?: AxisFormat) => !axis ||
+  [axis.min, axis.max].every(v => v === undefined || isNumber(v) && (!axis.log || v > 0))
+  && (axis.min === undefined || axis.max === undefined || axis.min < axis.max);
+
+export function studyShortLabel(t: TFunction, v: StudyVariable) {
+  return v.kind === "stream" && v.field.startsWith("recovery.") ? `${t("studyGoals.recovery")} · ${v.field.slice(9)}`
+    : v.kind === "stream" && v.field === "waste_mass" ? t("studyGoals.waste_mass")
+    : v.kind === "plant" && ["product_mass", "power", "npv"].includes(v.field) ? t(`studyGoals.${v.field}`)
+    : v.kind === "formula" ? v.id : v.kind === "plant" ? t(`analysis.study.plant.${v.id}.${v.field}`)
+    : t(`flowsheet.specs.${v.field}`, { defaultValue: t(`properties.${v.field}`, { defaultValue: v.field }) });
+}
+
+export function studyLabel(t: TFunction, v: StudyVariable) {
+  const label = studyShortLabel(t, v);
+  return v.kind === "unit" || v.kind === "stream" ? `${v.id} · ${label}` : label;
+}
+
+/** The sweep as columns for its existing data table, CSV, and chart. Failed rows keep their input. */
+export function sweepColumns(sweep: StudyResults["sensitivity"], label: (v: StudyVariable) => string): Record<string, Column> | undefined {
+  if (!sweep?.rows.length) return undefined;
+  const solved = sweep.rows.find(row => "outputs" in row);
+  return Object.fromEntries([["input", { label: label(sweep.input), unit: sweep.rows[0].input.unit,
+    values: sweep.rows.map(row => row.input.value) }],
+  ...sweep.outputs.map((v, index) => [`output_${index}`, { label: label(v), unit: solved?.outputs[index]?.unit ?? "1",
+    values: sweep.rows.map(row => "outputs" in row ? row.outputs[index]?.value ?? null : null) }])]);
+}
+
+const variableKey = ({ kind, id, field }: StudyVariable) => JSON.stringify([kind, id, field]);
+
+export function sensitivityFields(sweep: NonNullable<StudyResults["sensitivity"]>, t: TFunction, set: UnitSet) {
+  const data = sweepColumns(sweep, variable => studyLabel(t, variable));
+  if (!data || !sweep.rows.some(row => "outputs" in row)) return [];
+  const field = (key: string, column: Column, v: StudyVariable) =>
+    nativeField(key + variableKey(v), column.label ?? v.field, { ...column, quantity: kindOf(v.field) }, set);
+  return [field("input/", data.input, sweep.input),
+    ...sweep.outputs.map((output, index) => field("output/", data[`output_${index}`], output))];
 }

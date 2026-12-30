@@ -9,13 +9,12 @@ import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
 import { commandButton, commands } from "@/lib/commands";
-import type { Column } from "@/engine/bootstrap";
+import { studyLabel, studyShortLabel, sweepColumns } from "@/results/chartData";
 import { useEngine } from "@/engine/EngineProvider";
 import type { FlowsheetStudy, StudyVariable } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun, type StudyResults } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
-import { kindOf } from "@/units/units";
 import { XYChart } from "./charts";
 import { Card, Choice, KeyFigures, ToolLayout, type Outcome } from "./shared";
 import { inputOptions, keyOf, namesIn, outputOptions, spaced, withParts, type StudyOption } from "./study";
@@ -25,14 +24,9 @@ const field = "h-7 w-full rounded-sm border border-border-strong bg-surface px-1
 export function useNames() {
   const { t } = useTranslation();
   const units = useUnits();
-  const short = (v: StudyVariable) => v.kind === "stream" && v.field.startsWith("recovery.") ? `${t("studyGoals.recovery")} · ${v.field.slice(9)}`
-    : v.kind === "stream" && v.field === "waste_mass" ? t("studyGoals.waste_mass")
-    : v.kind === "plant" && ["product_mass", "power", "npv"].includes(v.field) ? t(`studyGoals.${v.field}`)
-    : v.kind === "formula" ? v.id : v.kind === "plant" ? t(`analysis.study.plant.${v.id}.${v.field}`)
-    : t(`flowsheet.specs.${v.field}`, { defaultValue: t(`properties.${v.field}`, { defaultValue: v.field }) });
   return {
-    short,
-    label: (v: StudyVariable) => (v.kind === "unit" || v.kind === "stream" ? `${v.id} · ${short(v)}` : short(v)),
+    short: (v: StudyVariable) => studyShortLabel(t, v),
+    label: (v: StudyVariable) => studyLabel(t, v),
     /** Display unit and value; a field without a unit kind keeps the engine's SI unit. */
     unit: (v: StudyVariable, si = "1") => { const u = units.unit(v.field); return u !== "–" ? u : si === "1" ? "" : si; },
     show: (v: StudyVariable, value: number) => units.toDisplay(v.field, value),
@@ -118,7 +112,7 @@ function StudyTool({ owns, parts, saved, inputs, children }: {
     void start();
   }, [pending, start]);
   const outcome: Outcome = run.state === "running" || pending ? { state: "running" } : run.state === "failed" ? { state: "failed", error: run.error }
-    : run.state === "done" && !stale && doc.study ? { state: "done", result: { ok: !!run.results?.study, issues: run.issues, columns: owns.includes("sensitivity") ? columnsOf(run.results?.study?.sensitivity, label) : undefined } } : { state: "idle" };
+    : run.state === "done" && !stale && doc.study ? { state: "done", result: { ok: !!run.results?.study, issues: run.issues, columns: owns.includes("sensitivity") ? sweepColumns(run.results?.study?.sensitivity, label) : undefined } } : { state: "idle" };
   const others = Object.keys(doc.study ?? {}).filter((k) => !owns.includes(k as keyof FlowsheetStudy));
   return (
     <ToolLayout outcome={outcome} ready={status.state === "ready" && run.state !== "running"}
@@ -136,15 +130,6 @@ function StudyTool({ owns, parts, saved, inputs, children }: {
       {() => run.state === "done" && run.results?.study && children(run.results.study)}
     </ToolLayout>
   );
-}
-
-/** The sweep as columns for the table and CSV; a point that failed has only its input. */
-function columnsOf(sweep: StudyResults["sensitivity"], label: (v: StudyVariable) => string): Record<string, Column> | undefined {
-  if (!sweep?.rows.length) return undefined;
-  const first = sweep.rows.find((r) => "outputs" in r);
-  return Object.fromEntries([["input", { label: label(sweep.input), unit: sweep.rows[0].input.unit, values: sweep.rows.map((r) => r.input.value) }],
-    ...sweep.outputs.map((v, k) => [`output_${k}`, { label: label(v), unit: first && "outputs" in first ? first.outputs[k].unit : "1",
-      values: sweep.rows.map((r) => ("outputs" in r ? r.outputs[k].value : null)) }])]);
 }
 
 export function useOptions() {
@@ -196,12 +181,8 @@ function Sweep({ sweep, names }: { sweep: NonNullable<StudyResults["sensitivity"
   const { t } = useTranslation();
   const { snapshot } = useRun();
   const solved = sweep.rows.flatMap((r) => ("error" in r ? [] : [r]));
-  const data = solved.length > 0 && snapshot.full?.results.study?.sensitivity === sweep ? columnsOf(sweep, names.label) : undefined;
-  const columns = data && Object.fromEntries([
-    [`input/${keyOf(sweep.input)}`, { ...data.input, quantity: kindOf(sweep.input.field) }],
-    ...sweep.outputs.map((output, i) => [`output/${keyOf(output)}`, { ...data[`output_${i}`], quantity: kindOf(output.field) }]),
-  ]);
-  const chart = columns && commandButton(commands.chart, undefined, { source: { kind: "sensitivity" }, expected: sweep, columns });
+  const chart = solved.length > 0 && snapshot.full?.results.study?.sensitivity === sweep
+    && commandButton(commands.chart, undefined, { source: { kind: "sensitivity" }, expected: sweep });
   const failed = sweep.rows.length - solved.length;
   const unit = (v: StudyVariable, si?: string) => { const u = names.unit(v, si); return names.label(v) + (u && ` [${u}]`); };
   const ends = sweep.rows.map((r) => names.show(sweep.input, r.input.value));

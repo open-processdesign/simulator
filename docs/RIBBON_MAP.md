@@ -34,8 +34,8 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R15 | partial | Engine previews and executes group and inclusive upstream/downstream scopes. Complete recycles and local studies use the full-run block and study solvers. Stale inlets name their source and offer an expanded preview. | Opaque equipment links are refused. HDA T-102 is absent from the examples. | T1568, D1059 |
 | R16 | implemented | Simulation ribbon and phone More, `RunProvider.tsx`, engine worker | Stop withdraws publication and either interrupts the solver or replaces its worker. Restart repeats the last scope with current inputs. Clear drops run results and overlays. Step and resume require checkpoints. Reset is gated because the engine stores no user-resettable guesses. | T1569 |
 | R17 | implemented | Lazy Solver drawer in `analysis/Diagnostics.tsx`, shared Messages list, engine runtime diagnostics | First execution order, elapsed time, tear streams, effective method and recorded passes, tolerance and residuals. No estimated progress. Issues open their unit or stream and focus a supplied field when available. | T1569 |
-| R18 | partial | `analysis/AnalysisPage.tsx`, `charts.tsx`, `results/ProfileChart.tsx`; `analysis/pump.test.tsx`, `results/profile.test.tsx` | Wrap supported analyses and profiles in a gallery/editor for compatible series, axes, log checks, gaps and keyboard inspection. | T1570 |
-| R19 | partial | `analysis/ProfileComparison.tsx` exports plotted series as CSV (T228, `analysis/profiles.test.tsx`). `analysis/DataTable.tsx` exports tool data. | Generalise full-series CSV and add plot definitions, image, clipboard, PDF, XLSX and report handoff from one source. Keep live and pinned charts distinct. | T1570, T1573 for persisted run history |
+| R18 | implemented | T1570, D1063, `results/ChartEditor.test.tsx`, `e2e/custom-table.spec.ts` | The chart window lists selected tables, unit profiles, sensitivity, pump curves, binary phase diagrams and phase envelopes. It explains missing results, keeps series gaps, checks log values and Y dimensions, and preserves keyboard inspection when the drawing is thinned. | T1570 |
+| R19 | partial | T1570, D1063, `results/workbook.test.ts`, `results/read_workbook.py`, `e2e/custom-table.spec.ts` | Definitions and separate pinned values travel in the OPD file. Export SVG, 2× PNG, browser image clipboard, full CSV and editable Excel scatter charts. The full workbook adds a stream matrix. Report selection is stored for T1571. Standalone plot PDF and desktop Excel verification remain open. | T1570, T1571 |
 | R20 | partial | T285; `results/DesignReport.tsx`, `report/parts.ts`; `report/report.test.ts` | Available sections can be toggled in fixed order. Add reorderable templates and preview bound to a selected revision, with refresh when it changes. | T1571 |
 | R21 | partial | T132/T281–T285; `report/export.ts`, `report/render.ts`, `results/DocumentsSection.tsx`; `report/report.test.ts`, `report/datasheet.test.ts` | PDF via print, Word, drawing and datasheets already work. Bind preview/print/files/sheets to shared selection and charts, with pagination and wide-table verification. | T1571 |
 | R22 | partial | T169/T170/T171/T271/T280/T1020/T1021/T1561; `components/FileMenu.tsx`, `ribbonTools.ts`, `analysis/AnalysisPage.tsx` | Workspace tabs route to the current drawing, property, analysis, reporting and help surfaces. File lifecycle, port-aware edits and discovery expansion remain. | T1561, T1572 |
@@ -161,14 +161,14 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Results | Calculation trace | exists | Results TraceView, StepWindow and value-level links (T1410). |
 | Plots | New XY | missing | XYChart draws supplied arrays. User-selected mapping is in T1567. |
 | Plots | Plot selection | missing | No table selection to chart path (T1567). |
-| Plots | Recent | missing | No recent user charts (T1570). |
-| Plots | Profiles | exists | Results ProfileCharts. Common gallery route in T1570. |
-| Plots | Phase | exists | Analysis `phase` and `envelope` views. Common gallery route in T1570. |
-| Plots | Equipment curve | exists | Analysis `pump` and `compressor_map`. Common gallery route in T1570. |
-| Plots | Sensitivity | exists | Analysis `sensitivity` and Results StudyTables. Common gallery route in T1570. |
-| Plots | Edit series | missing | Existing renderers get fixed series from their tool (T1570). |
-| Plots | Show data | partial | ProfileChart toggles a table and analyses have tool-specific data tables. Provide an equivalent table for every editable plot (T1570). |
-| Plots | Save image / data | partial | ProfileComparison exports series CSV and Analysis DataTables export tool data. Shared plot image and full-series export in T1570. |
+| Plots | Recent | exists | Open the document's saved charts in the gallery (T1570). |
+| Plots | Profiles | exists | Results ProfileCharts and the common gallery (T1570). |
+| Plots | Phase | exists | Analysis `phase` and `envelope` publish data and conditions to the gallery (T1570). |
+| Plots | Equipment curve | exists | The gallery accepts the existing Analysis pump curve. Compressor maps retain their Analysis view. |
+| Plots | Sensitivity | exists | The gallery uses an eligible sweep and keeps failed points as gaps (T1570). |
+| Plots | Edit series | exists | The shared XY editor selects and formats series (T1570). |
+| Plots | Show data | exists | The XY editor shows a paged numeric table and lets the user inspect points with the keyboard (T1570). |
+| Plots | Save image / data | exists | The chart window exports standalone SVG, 2× PNG, clipboard image, CSV and editable XLSX. File actions appear on desktop and phone (T1570). |
 | Analysis | Sensitivity | exists | AnalysisPage `sensitivity` → StudyTools. |
 | Analysis | Target | exists | `targets` → StudyTools. |
 | Analysis | Optimisation | exists | `optimiser` and `pareto`. |

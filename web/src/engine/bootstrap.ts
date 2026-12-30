@@ -452,7 +452,7 @@ export interface PartialResult { step: number; steps: number; columns: Record<st
 
 export interface Engine {
   calculate(name: Calculation, doc: unknown, request: unknown, onPartial?: (partial: PartialResult) => void, stop?: () => boolean): AnalysisResult;
-  simulate(doc: unknown, scope?: import("./protocol").SelectedRequest): EngineResult;
+  simulate(doc: unknown, scope?: import("./protocol").SelectedRequest, stop?: () => boolean): EngineResult;
   /** k_ij per component pair and its source (reads only `components` and `thermo`). */
   binaryParameters(doc: unknown): BinaryParameterRow[];
   /** Constants of the user-defined components (reads only `components`). */
@@ -475,6 +475,8 @@ export interface EngineIssue {
 }
 
 export interface EngineResult {
+  cancelled?: boolean;
+  diagnostics?: SolveDiagnostics;
   executed?: string[];
   plan?: import("./protocol").ScopePlan | null;
   expansion?: string[];
@@ -487,6 +489,13 @@ export interface EngineResult {
   issues: EngineIssue[];
   /** Steps that are not saved with the flowsheet: of the streams (T1409) or, in a run without results, of the solvers (T1408). */
   traces?: Record<string, Trace>;
+}
+
+export interface SolveDiagnostics {
+  order: string[];
+  loops: { tears: string[]; method: string; tolerance: number; limit: number; passes: number;
+    history: { pass: number; residual: number }[]; reason: string | null;
+    start: { stream: string; temperature: number; pressure: number; flow: number }[] }[];
 }
 
 const PACKAGE_ROOT = "/home/pyodide/opd_engine";
@@ -562,8 +571,8 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
     [lateMissing, lateThere] = pyodide.runPython(LATE_ON_DEMAND)(LATE_PACKAGE, options.late.fetch) as [() => boolean, () => void];
     if (options.names) pyodide.runPython(NAMES_ON_DEMAND)(options.names);
     return {
-      selected: runtime.selected_json as (doc: string, scope: string) => string,
-      simulate: runtime.simulate_json as (doc: string) => string,
+      selected: runtime.selected_json as (doc: string, scope: string, stop?: () => boolean) => string,
+      simulate: runtime.simulate_json as (doc: string, engine?: string, stop?: () => boolean) => string,
       tool: runtime.tool_json as (name: string, doc: string, request: string) => string,
       binaryParameters: runtime.binary_parameters_json as (doc: string) => string,
       componentProperties: runtime.component_properties_json as (doc: string) => string,
@@ -698,9 +707,13 @@ export async function bootEngine(pyodide: PyodideAPI, options: BootOptions): Pro
       await pause();
       pyodide.runPython(`import shutil, sys\nsys.pycache_prefix = None\nshutil.rmtree("${COMPILED}", ignore_errors=True)`);
     },
-    simulate(doc: unknown, scope?: import("./protocol").SelectedRequest): EngineResult {
-      if (scope) return JSON.parse(api.selected(JSON.stringify(doc), JSON.stringify(scope))) as EngineResult;
-      return JSON.parse(api.simulate(JSON.stringify(doc))) as EngineResult;
+    simulate(doc: unknown, scope?: import("./protocol").SelectedRequest, stop?: () => boolean): EngineResult {
+      const body = JSON.stringify(doc);
+      if (scope) {
+        const selection = JSON.stringify(scope);
+        return JSON.parse(stop ? api.selected(body, selection, stop) : api.selected(body, selection)) as EngineResult;
+      }
+      return JSON.parse(stop ? api.simulate(body, "reference", stop) : api.simulate(body)) as EngineResult;
     },
     validate(doc: unknown): EngineIssue[] {
       return JSON.parse(api.validate(JSON.stringify(doc))) as EngineIssue[];

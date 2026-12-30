@@ -7950,5 +7950,16 @@
   "Partly stale": "قديمة جزئيًا",
   "Stale": "قديمة",
   "Current": "حالية",
-  "Last successful run · {{date}}": "آخر تشغيل ناجح · {{date}}"
+  "Last successful run · {{date}}": "آخر تشغيل ناجح · {{date}}",
+  "Solver": "الحالّ",
+  "Stop": "إيقاف",
+  "Stopping…": "جارٍ الإيقاف…",
+  "Restart": "إعادة التشغيل",
+  "Clear results": "مسح النتائج",
+  "Reset start values": "إعادة ضبط قيم البدء",
+  "Step": "خطوة",
+  "Resume": "استئناف",
+  "No solver checkpoints.": "لا توجد نقاط استئناف للحالّ.",
+  "No stored solver guesses.": "لا توجد تخمينات بدء محفوظة.",
+  "The run scope changed.": "تغيّر نطاق التشغيل."
 }

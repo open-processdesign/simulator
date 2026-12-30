@@ -11,7 +11,7 @@ export type ScopePlan = {
 };
 export type SelectedRequest = ScopeSelection & { prior?: unknown; inlet_details?: Record<string, unknown>; preview?: boolean };
 export type WorkerRequest =
-  | { id: number; type: "simulate"; doc: unknown; scope?: SelectedRequest }
+  | { id: number; type: "simulate"; doc: unknown; scope?: SelectedRequest; stop?: string }
   | { id: number; type: "binary_parameters"; doc: unknown }
   | { id: number; type: "component_properties"; doc: unknown }
   | { id: number; type: "validate"; doc: unknown }

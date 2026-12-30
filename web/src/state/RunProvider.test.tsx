@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { EngineClient } from "@/engine/client";
 import { EngineProvider, useEngine } from "@/engine/EngineProvider";
 import { emptyFlowsheet, type Flowsheet } from "@/opd/types";
@@ -14,10 +14,14 @@ type Reply = Awaited<ReturnType<EngineClient["simulate"]>>;
 const solved: Reply = { ms: 1, result: { converged: true, engine: "test", engine_version: "test", issues: [],
   document: { results: { engine: "test", engine_version: "test", converged: true, streams: {}, units: {} } } } };
 
-async function setup() {
+afterEach(() => vi.unstubAllGlobals());
+
+async function setup(cooperative = false) {
+  vi.stubGlobal("crossOriginIsolated", cooperative);
   const answers: ((reply: Reply) => void)[] = [];
   const simulate = vi.fn<EngineClient["simulate"]>(() => new Promise<Reply>((resolve) => answers.push(resolve)));
-  const create = () => ({ ...fakeEngine(), simulate });
+  const terminate = vi.fn();
+  const create = vi.fn(() => ({ ...fakeEngine(), simulate, terminate }));
   const wrapper = ({ children }: { children: ReactNode }) => <EngineProvider create={create}>
     <FlowsheetProvider initial={doc}><RunProvider>{children}</RunProvider></FlowsheetProvider>
   </EngineProvider>;
@@ -25,7 +29,7 @@ async function setup() {
   await waitFor(() => expect(result.current.engine.state).toBe("ready"));
   const start = () => { act(() => { void result.current.start(); }); };
   const reply = async (index: number, value = solved) => { await act(async () => answers[index](value)); };
-  return { result, start, reply, simulate };
+  return { result, start, reply, simulate, terminate, create };
 }
 
 it("sends one solve for two clicks and retains the dated success after a failure", async () => {
@@ -62,6 +66,7 @@ it("never publishes a reply into a replacement document with identical physical 
   await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
   const old = result.current.identity;
   act(() => result.current.dispatch({ type: "replace", doc: { ...doc, name: "B" } }));
+  await waitFor(() => expect(result.current.engine.state).toBe("ready"));
   start();
   await waitFor(() => expect(simulate).toHaveBeenCalledTimes(2));
   expect(result.current.identity?.document).not.toBe(old?.document);
@@ -73,12 +78,15 @@ it("never publishes a reply into a replacement document with identical physical 
 });
 
 it("allows a restart after cancel and discards the late answer from the old request", async () => {
-  const { result, start, reply, simulate } = await setup();
+  const { result, start, reply, simulate, terminate, create } = await setup();
   start();
   await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
-  act(() => result.current.cancel());
+  act(() => { result.current.cancel(); result.current.cancel(); });
   expect(result.current.runStatus).toBe("cancelled");
-  start();
+  expect(terminate).toHaveBeenCalledTimes(1);
+  expect(create).toHaveBeenCalledTimes(2);
+  await waitFor(() => expect(result.current.engine.state).toBe("ready"));
+  act(() => { void result.current.restart(); });
   await waitFor(() => expect(simulate).toHaveBeenCalledTimes(2));
   await reply(1);
   await reply(0);
@@ -144,4 +152,47 @@ it("declines a preview after an edit before executing", async () => {
   act(() => pair.result.current.dispatch({ type: "set_package", package: "SRK" }));
   await expect(pair.result.current.startScope(preview)).resolves.toBe("discarded");
   expect(pair.simulate).toHaveBeenCalledTimes(1);
+});
+
+it("stops a scope once, waits for acknowledgement, and restarts from current inputs", async () => {
+  const revoke = vi.fn();
+  vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL: () => "blob:stop", revokeObjectURL: revoke }));
+  const pair = await setup(true);
+  const { result, reply, simulate, terminate } = pair;
+  const preview = await previewScope(pair, 0);
+  act(() => { void result.current.startScope(preview); });
+  expect(simulate.mock.calls[1][2]).toBe("blob:stop");
+  act(() => { result.current.cancel(); result.current.cancel(); });
+  expect(revoke).toHaveBeenCalledTimes(1);
+  expect(result.current.run).toEqual({ state: "running", stopping: true });
+  await expect(result.current.start()).resolves.toBe("discarded");
+  await reply(1, { ...scopeReply, result: { ...scopeReply.result, cancelled: true, converged: false } });
+  expect(result.current.runStatus).toBe("cancelled");
+  expect(terminate).not.toHaveBeenCalled();
+  act(() => result.current.dispatch({ type: "set_package", package: "SRK" }));
+  act(() => { void result.current.restart(); });
+  expect(simulate.mock.calls[2][0]).toMatchObject({ thermo: { package: "SRK" } });
+  expect(simulate.mock.calls[2][1]).toMatchObject({ ...selection, preview: true });
+  await reply(2, previewReply);
+  expect(simulate.mock.calls[3][1]).toMatchObject(selection);
+  await reply(3, scopeReply);
+  expect(result.current.lastSuccess?.identity).toMatchObject({ id: 2, method: "SRK" });
+});
+
+it("clears the full result and scoped overlay while retaining all physical inputs", async () => {
+  const pair = await setup();
+  const { result, start, reply, simulate } = pair;
+  start();
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
+  await reply(0);
+  const preview = await previewScope(pair, 1);
+  act(() => { void result.current.startScope(preview); });
+  await reply(2, scopeReply);
+  expect(result.current.snapshot.display).not.toBeNull();
+  const inputs = result.current.doc;
+  act(() => result.current.clearResults());
+  expect(result.current.runStatus).toBe("idle");
+  expect(result.current.lastSuccess).toBeNull();
+  expect(result.current.snapshot).toMatchObject({ full: null, objects: null, display: null });
+  expect(result.current.doc).toBe(inputs);
 });

@@ -27,6 +27,8 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from ..solve_monitor import checkpoint
+
 
 class ColumnError(Exception):
     """Input that makes the column infeasible or a solver failure; `code` is an issue code."""
@@ -150,6 +152,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
     HL, HV = [0.0] * N, [0.0] * N
     Qc = Qr = 0.0
     for it in range(1, max_iterations + 1):
+        checkpoint()
         L = totals(V)
         if min(L) <= 0 or min(V[1:]) <= 0:
             raise failed(it, "negative flow", "negative_flow")

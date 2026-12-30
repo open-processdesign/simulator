@@ -8,7 +8,9 @@ import { showOnCanvas, useSelection, type Selection } from "@/state/SelectionPro
 import { useExplanation } from "./useExplanation";
 
 /** Issues with a link to the unit or stream they concern (DESIGN_SYSTEM.md → Messages). */
-export function IssueList({ issues, checks, inputs = false }: { issues: EngineIssue[]; checks?: string[][]; inputs?: boolean }) {
+export function IssueList({ issues, checks, inputs = false, codes = false }: {
+  issues: EngineIssue[]; checks?: string[][]; inputs?: boolean; codes?: boolean;
+}) {
   const { t } = useTranslation();
   const { setSelection, setSettings } = useSelection();
   return (
@@ -18,12 +20,14 @@ export function IssueList({ issues, checks, inputs = false }: { issues: EngineIs
         const color = issue.severity === "error" ? "text-error" : issue.severity === "warning" ? "text-warn-text" : "text-info";
         const kind = issue.target?.kind;
         const target: Selection = issue.target?.id && (kind === "unit" || kind === "stream") ? { kind, id: issue.target.id } : null;
-        const input = inputs ? issueInput(issue) : null;
+        const input = inputs || issue.severity === "error" || issue.params?.spec || issue.params?.option || issue.params?.port
+          ? issueInput(issue, !inputs) : null;
         return (
           <li key={k} className="flex items-start gap-2 text-sm">
             <Icon aria-label={t(`results.severity.${issue.severity}`)} className={`mt-0.5 size-4 shrink-0 ${color}`} />
             <div className="flex-1">
               <span>{issueText(t, issue)}</span>
+              {codes && <code className="ml-2 text-xs text-muted">{issue.code}</code>}
               {checks?.[k]?.length ? (
                 <details className="mt-0.5 text-xs text-muted" open={issue.severity === "error"}>
                   <summary className="cursor-pointer">{t("assistant.title")}</summary>
@@ -33,8 +37,7 @@ export function IssueList({ issues, checks, inputs = false }: { issues: EngineIs
             </div>
             {(target || input) && (
               <button type="button" className="text-xs text-accent-strong hover:underline" onClick={() => {
-                if (input?.view === "flowsheet") setSettings({ ...input.target, tab: "inputs" });
-                if (input) goToNextInput(input, setSelection);
+                if (input) goToNextInput(input, setSelection, setSettings);
                 else showOnCanvas(setSelection, target);
               }}>
                 {target ? t("results.show_on_canvas", { id: target.id }) : t("steps.components")}
@@ -48,7 +51,7 @@ export function IssueList({ issues, checks, inputs = false }: { issues: EngineIs
 }
 
 /** The messages of a run or of the input checks, each with what to look at (T318). */
-export function ExplainedIssues({ issues, results }: { issues: EngineIssue[]; results: RunResults | null }) {
+export function ExplainedIssues({ issues, results, codes }: { issues: EngineIssue[]; results: RunResults | null; codes?: boolean }) {
   const explanation = useExplanation(issues, results);
-  return <IssueList issues={issues} checks={explanation?.diagnostics.map((d) => d.checks)} />;
+  return <IssueList issues={issues} checks={explanation?.diagnostics.map((d) => d.checks)} codes={codes} />;
 }

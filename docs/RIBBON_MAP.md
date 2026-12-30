@@ -25,8 +25,8 @@ Web paths below are relative to `web/src/` unless indicated. Existing task IDs i
 | R13 | implemented | T1567, D1058; `results/ChartEditor.tsx`, `results/ChartEditor.test.tsx`, `e2e/custom-table.spec.ts` | The ribbon, phone, selected table, unit profile and sensitivity share a lazy numeric XY editor. V06 covers stage numbers, temperature and composition units, gaps and single points. Browser verification is pending. | T1570 for saved definitions, formats, galleries and exports |
 | R14 | partial | T169/T170/T172/T1561; `ribbonTools.ts`, `FlowsheetPage.tsx`, `SettingsWindow.tsx`, `ribbon.test.tsx` | Unit, feed stream, calculated stream, group, block and P&ID instrument routes follow the object capabilities. Opens the T1552/T1553 editors, explains missing results and restores focus on selection loss. Output context follows the later table, plot and report tasks. | T1552, T1553, T1561, T1565, T1570, T1571 |
 | R15 | partial | Engine previews and executes group and inclusive upstream/downstream scopes. Complete recycles and local studies use the full-run block and study solvers. Stale inlets name their source and offer an expanded preview. | Opaque equipment links are refused. HDA T-102 is absent from the examples. | T1568, D1059 |
-| R16 | missing | `engine/protocol.ts`, `engine/engine.worker.ts`; `engine/stopSignal.test.ts` checks a stop mechanism used by supported analyses | Main simulation has no cancel, restart or checkpoint interface. Add honest stop/restart and distinct clear/reset behavior. Step/resume require a genuinely suspendable solver and stay gated. | T1569 |
-| R17 | partial | T291/T296/T1408; `analysis/Diagnostics.tsx`, `flowsheet/Dock.tsx`, `results/IssueList.tsx`; `analysis/diagnostics.test.tsx` | Existing recycle diagnostics run separately and messages can select objects. Expose the actual run's order, available iterations and residuals with field navigation. | T1569 |
+| R16 | implemented | Simulation ribbon and phone More, `RunProvider.tsx`, engine worker | Stop withdraws publication and either interrupts the solver or replaces its worker. Restart repeats the last scope with current inputs. Clear drops run results and overlays. Step and resume require checkpoints. Reset is gated because the engine stores no user-resettable guesses. | T1569 |
+| R17 | implemented | Lazy Solver drawer in `analysis/Diagnostics.tsx`, shared Messages list, engine runtime diagnostics | First execution order, elapsed time, tear streams, effective method and recorded passes, tolerance and residuals. No estimated progress. Issues open their unit or stream and focus a supplied field when available. | T1569 |
 | R18 | partial | `analysis/AnalysisPage.tsx`, `charts.tsx`, `results/ProfileChart.tsx`; `analysis/pump.test.tsx`, `results/profile.test.tsx` | Wrap supported analyses and profiles in a gallery/editor for compatible series, axes, log checks, gaps and keyboard inspection. | T1570 |
 | R19 | partial | `analysis/ProfileComparison.tsx` exports plotted series as CSV (T228, `analysis/profiles.test.tsx`). `analysis/DataTable.tsx` exports tool data. | Generalise full-series CSV and add plot definitions, image, clipboard, PDF, XLSX and report handoff from one source. Keep live and pinned charts distinct. | T1570, T1573 for persisted run history |
 | R20 | partial | T285; `results/DesignReport.tsx`, `report/parts.ts`; `report/report.test.ts` | Available sections can be toggled in fixed order. Add reorderable templates and preview bound to a selected revision, with refresh when it changes. | T1571 |
@@ -112,14 +112,14 @@ An existing destination can satisfy a command even when it lives outside the rib
 | Simulation | Run group | exists | Previews selected equipment, including units inside drawing blocks (T1568). |
 | Simulation | Run upstream | exists | Previews equipment ancestors through the chosen unit (T1568). |
 | Simulation | Run downstream | exists | Previews the chosen unit and all equipment descendants (T1568). |
-| Simulation | Step / resume | blocked | Next Input and calculation explanation are separate actions. Wait for validated checkpoint semantics in a suspendable solver (T1569 capability gate). |
-| Simulation | Stop | partial | Discard revokes publication immediately (T1562). Interrupting an in-flight solver remains in T1569. |
-| Simulation | Restart | missing | Run can start again after completion. Stop-aware restart is in T1569. |
-| Simulation | Clear results | missing | No explicit action independent of clearing inputs or resetting guesses (T1569). |
-| Simulation | Solve order | missing | Order is internal to the reference adapter (T1569). |
-| Simulation | Recycles | partial | Analysis Diagnostics has loops, tears and settings from a diagnostic run. Link actual-run loop data (T1569). |
-| Simulation | Convergence | partial | Analysis Diagnostics plots residuals and Dock/StatusBar show messages/status. Show current run's iterations, tolerance and reasons (T1569). |
-| Simulation | Solver settings | partial | Analysis Diagnostics method, tolerance and iteration limit affect its own run. Surface effective settings and only supported controls for the main run (T1569). |
+| Simulation | Step / resume | blocked | The reference solver cannot suspend and resume from a checkpoint. Both commands show that reason. |
+| Simulation | Stop | implemented | Poll the stop signal where shared memory is available. Replace the worker otherwise or after a two-second wait for acknowledgement. |
+| Simulation | Restart | implemented | Repeat the last scope with current inputs and a new run identity. Check scoped boundaries again before execution. |
+| Simulation | Clear results | implemented | Clear runtime results and overlays independently of inputs and guesses. |
+| Simulation | Solve order | implemented | The Solver drawer lists units in the order they first ran, as reported by the engine. |
+| Simulation | Recycles | implemented | The Solver drawer lists actual tear streams, methods and observed pass residuals. |
+| Simulation | Convergence | implemented | The Solver drawer shows elapsed time, state, recorded iterations and residuals, and links to the issues. |
+| Simulation | Solver settings | partial | The Solver drawer shows the effective recycle tolerance and limit. Analysis Diagnostics settings apply to its own check. |
 | Simulation | History | partial | Analysis Revisions saves input versions, including auto-kept versions after success. Add run outcomes and scope (T1573). |
 | Flowsheet | PFD/P&ID | exists | FlowsheetPage drawing switch. |
 | Flowsheet | Search unit gallery | exists | Palette search and canvas QuickFind. |
@@ -229,7 +229,7 @@ An existing destination can satisfy a command even when it lives outside the rib
 
 ## V01–V13 test inventory
 
-No existing test found covers a V case in full. **9 have partial coverage** (V01, V02, V04, V06–V07, V09–V12). **4 have no direct test** (V03, V05, V08, V13).
+At the initial inventory, no existing test covered a V case in full. **9 have partial coverage** (V01, V02, V04, V06–V07, V09–V12). **4 have no direct test** (V03, V05, V08, V13).
 
 | ID | Coverage at base | Gap owner |
 | --- | --- | --- |
@@ -237,7 +237,7 @@ No existing test found covers a V case in full. **9 have partial coverage** (V01
 | V02 | Engine coverage edits the heater duty and verifies the single execution trace and identical-input full results. The state tests cover pump freshness and stale answers. The browser spec covers heater and shortcut-column previews. | T1563/T1575, T1574 browser replay |
 | V03 | Scoped adapter test checks two feeds, a mixer, a stale side feed, explicit expansion, and no execution before confirmation. State tests cover independent results and downstream staleness. | T1568 |
 | V04 | Simplified HDA and HDA T-101 replay complete recycles and reject a cut. T-102 is absent from the HDA examples. The scoped reply has no plant balance. Browser report-gate coverage awaits the maintainer run. | T1563/T1564/T1575, T1568/T1571/T1574 |
-| V05 | None for switch/cancel/restart with a late main-run response. `state/Documents.test.tsx` covers ordinary run isolation. | T1562/T1569 |
+| V05 | State tests cover replacement during a run, late replies, repeated Stop, scoped cancellation and restart. The rigorous-column browser test captures cancellation and restart readiness. | T1569 browser replay |
 | V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
 | V07 | Partial. `results/csv.test.ts`, `report/report.test.ts`, `report/languages.test.ts` cover values, locale or formats separately. Same-source four-format and workbook readback checks are missing. | T1566/T1571 |
 | V08 | None for exported workbook edge cases; `feeds/feeds.test.tsx` is import coverage. | T1566 |

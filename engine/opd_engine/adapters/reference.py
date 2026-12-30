@@ -95,6 +95,7 @@ from thermo.interaction_parameters import IPDB
 from thermo.unifac import UNIFAC_RQ
 
 from .. import adapter as _adapter, flowsheet_solids as slurry, own_units, property_traces as _pt, solver_traces as _st, unit_models, unit_traces as _ut
+from ..solve_monitor import recycle
 from ..calc import exchanger_types
 from ..adapter import Capabilities, Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream, Unit, check_references, load
@@ -1611,6 +1612,7 @@ class ReferenceAdapter:
         if not block.is_loop:
             return solve_unit(block.units[0])
         log = _st.LoopLog(block.tears, self.recycle_method, self.tolerance, self.max_iterations)
+        recycle(log)
         loops[f"recycle/{block.tears[0]}"] = log
         problem = self._converge(block, fs, th, states, solve_unit, issues, log)
         if problem is not None and problem.code == "recycle_pressure_falls":
@@ -1677,6 +1679,7 @@ class ReferenceAdapter:
             fed = sum(states[s.id].F for s in fs.streams if s.to.unit in inside and s.from_.unit not in inside and s.id in states)
             moved_flow = max(abs(x[sid].F - g[sid].F) for sid in block.tears)
             log.rows.append((residual, moved_flow))
+            log.row_passes.append(passes)
             log.handed_over = acc.handed_over
             settled = not fed or moved_flow <= 1e-3 * fed
             if residual <= self.tolerance and settled:

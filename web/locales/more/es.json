@@ -7895,5 +7895,16 @@
   "Partly stale": "Parcialmente desactualizado",
   "Stale": "Desactualizado",
   "Current": "Actual",
-  "Last successful run · {{date}}": "Última ejecución correcta · {{date}}"
+  "Last successful run · {{date}}": "Última ejecución correcta · {{date}}",
+  "Solver": "Solver",
+  "Stop": "Detener",
+  "Stopping…": "Deteniendo…",
+  "Restart": "Reiniciar",
+  "Clear results": "Borrar resultados",
+  "Reset start values": "Restablecer valores iniciales",
+  "Step": "Paso",
+  "Resume": "Reanudar",
+  "No solver checkpoints.": "El solver no tiene puntos de reanudación.",
+  "No stored solver guesses.": "No hay estimaciones iniciales guardadas.",
+  "The run scope changed.": "Cambió el alcance del cálculo."
 }

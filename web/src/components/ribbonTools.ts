@@ -3,7 +3,7 @@ import { useEngine } from "@/engine/EngineProvider";
 import {
   ChartSpline, ClipboardList, ClipboardPaste, Copy, CopyPlus, Download, Expand, FileText, FileType,
   FlaskConical, Grid3x3, Layers, ListChecks, Magnet, Map, Maximize2, Network, PanelBottom, PanelLeft,
-  PanelRight, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
+  PanelRight, Play, RotateCcw, Settings2, Shapes, StepForward, TableProperties, Tag, Thermometer, Trash2, TriangleAlert,
   Waves, X, type LucideIcon,
 } from "lucide-react";
 import { commandButton, commands, PREVIEW_UNIT, existingObjects } from "@/lib/commands";
@@ -35,8 +35,8 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   const { actions } = useCanvas();
   const { doc } = useFlowsheet();
   const { selection } = useSelection();
-  const { run, snapshot, lastSuccess, checkInputs, cancel } = useRun();
-  const { status } = useEngine();
+  const { run, snapshot, lastSuccess, checkInputs, cancel, restart, canRestart, clearResults } = useRun();
+  const { status, solving } = useEngine();
   const ready = status.state === "ready";
   const busy = run.state === "running";
   const workspace = useWorkspace();
@@ -79,7 +79,7 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   const single = object?.kind === "unit" && ids.length === 1;
   const scoped = (icon: LucideIcon, command: typeof commands.selected, allowed: boolean, direction?: ScopeSelection["direction"]) =>
     tool(icon, commandButton(command, {
-      ready, busy, reason: allowed ? undefined : direction ? "scope.selection" : "scope_run.selection",
+      ready, busy: solving, reason: allowed ? undefined : direction ? "scope.selection" : "scope_run.selection",
       action: () => window.dispatchEvent(new CustomEvent(PREVIEW_UNIT, { detail: { command: command.name, unit_ids: ids, direction } })),
     }, undefined));
   const selected = scoped(StepForward, commands.selected, single, "selected");
@@ -125,10 +125,16 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   const pages = [
     home,
     page("simulation", "ribbon_extra.simulation", [group("diagnostics", "studio.diagnostics", [
-      selected, tool(ListChecks, commandButton(commands.checkInputs, { ready, busy, action: checkInputs }, undefined)),
-      ...(busy ? [tool(X, commandButton(commands.cancelRun, { ready, busy, action: cancel }, undefined))] : []),
-      workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
+      selected, tool(ListChecks, commandButton(commands.checkInputs, { ready, busy: solving, action: checkInputs }, undefined)),
+      workspaceTool(Settings2, commands.solver), workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
+    ]), group("control", "solver.panel", [
+      tool(X, commandButton(commands.cancelRun, { ready, busy, stopping: run.state === "running" && run.stopping, action: cancel }, undefined)),
+      tool(RotateCcw, commandButton(commands.restartRun, { ready, busy: solving, available: canRestart, action: restart }, undefined)),
+      tool(Trash2, commandButton(commands.clearResults, { busy, available: !!lastSuccess || run.state !== "idle", action: clearResults }, undefined)),
+      workspaceTool(RotateCcw, commands.resetStart),
+      workspaceTool(StepForward, commands.solveStep),
+      workspaceTool(Play, commands.resumeSolve),
     ]), group("scopes", "ribbon_extra.simulation", [
       scoped(Layers, commands.runGroup, ids.length > 0),
       scoped(Network, commands.runUpstream, single, "upstream"),

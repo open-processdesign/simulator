@@ -4013,3 +4013,33 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - Maintainer runs the two Playwright cases in
   `web/e2e/custom-table.spec.ts`. Chart storage, formats, galleries and
   output files remain in T1570.
+
+## 2026-12-30 - T1569, active solve control and diagnostics - ChatGPT
+
+- D1062 wires Stop, Restart and Clear results through the desktop and phone
+  ribbon. Stop requests interruption through the existing stop signal on
+  pages with shared memory. The worker is replaced when shared memory is
+  unavailable or after two seconds without acknowledgement. Engine loading
+  is visible during replacement. The cancelled run keeps the last good
+  snapshot. Scope restart rechecks boundaries and clear preserves inputs.
+- The lazy Diagnostics drawer shows actual unit order, wall and solver time,
+  recorded recycle passes and residuals, effective method and tolerance.
+  Its shared messages open the affected object and focus a named field when
+  present. A failed computed recycle opens its tear stream. The equipment
+  window currently exposes results for a computed stream. Step and Resume
+  require checkpoints. Reset Start Values requires stored solver guesses.
+- All four full solves matched the original saved results exactly, excluding
+  timestamps. The rigorous benzene-toluene column ran 6 units, DME Unit 200
+  ran 11, simplified HDA ran 11 and salt works ran 9. HDA's S11 reached
+  5.8202792694e-9 after 10 passes. Salt works' S8 reached 1.6866723417e-16
+  after 6 passes. Native rigorous-column cooperative cancellation returned
+  8.19 to 26.22 ms after the signal in three trials.
+- All 117 affected engine tests passed. The full web run had 1,170 passes,
+  one skip, 14 known line-ending failures and one Diagnostics compatibility
+  failure. The latter passed in the final 32-test focused replay. TypeScript,
+  production build and budget passed at 413/420 kB startup and 179/180 kB
+  texts. The offline build used the engine sources.
+- Next / blockers - The maintainer runs the new V05 Playwright case in
+  `web/e2e/simulation.spec.ts`. It checks real interruption and measures
+  browser cancellation and restart readiness. Equipment validation status
+  is unchanged.

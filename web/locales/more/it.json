@@ -7886,5 +7886,16 @@
   "Partly stale": "Parzialmente obsoleto",
   "Stale": "Obsoleto",
   "Current": "Aggiornato",
-  "Last successful run · {{date}}": "Ultimo calcolo riuscito · {{date}}"
+  "Last successful run · {{date}}": "Ultimo calcolo riuscito · {{date}}",
+  "Solver": "Solutore",
+  "Stop": "Ferma",
+  "Stopping…": "Arresto in corso…",
+  "Restart": "Riavvia",
+  "Clear results": "Cancella risultati",
+  "Reset start values": "Ripristina valori iniziali",
+  "Step": "Passo",
+  "Resume": "Riprendi",
+  "No solver checkpoints.": "Il solutore non ha punti di ripresa.",
+  "No stored solver guesses.": "Nessuna stima iniziale salvata.",
+  "The run scope changed.": "L’ambito del calcolo è cambiato."
 }

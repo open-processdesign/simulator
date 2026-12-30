@@ -7839,5 +7839,16 @@
   "Partly stale": "部分过时",
   "Stale": "已过时",
   "Current": "最新",
-  "Last successful run · {{date}}": "上次成功运行 · {{date}}"
+  "Last successful run · {{date}}": "上次成功运行 · {{date}}",
+  "Solver": "求解器",
+  "Stop": "停止",
+  "Stopping…": "正在停止…",
+  "Restart": "重新运行",
+  "Clear results": "清除结果",
+  "Reset start values": "重置初始值",
+  "Step": "单步",
+  "Resume": "继续",
+  "No solver checkpoints.": "求解器没有可恢复的检查点。",
+  "No stored solver guesses.": "没有保存的初始猜测值。",
+  "The run scope changed.": "计算范围已改变。"
 }

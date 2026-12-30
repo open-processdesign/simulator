@@ -7898,5 +7898,16 @@
   "Partly stale": "Częściowo nieaktualne",
   "Stale": "Nieaktualne",
   "Current": "Aktualne",
-  "Last successful run · {{date}}": "Ostatnie udane obliczenia · {{date}}"
+  "Last successful run · {{date}}": "Ostatnie udane obliczenia · {{date}}",
+  "Solver": "Solver",
+  "Stop": "Zatrzymaj",
+  "Stopping…": "Zatrzymywanie…",
+  "Restart": "Uruchom ponownie",
+  "Clear results": "Wyczyść wyniki",
+  "Reset start values": "Zresetuj wartości początkowe",
+  "Step": "Krok",
+  "Resume": "Wznów",
+  "No solver checkpoints.": "Solver nie ma punktów wznowienia.",
+  "No stored solver guesses.": "Brak zapisanych przybliżeń początkowych.",
+  "The run scope changed.": "Zakres obliczeń się zmienił."
 }

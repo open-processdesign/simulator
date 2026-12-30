@@ -22,7 +22,8 @@ class LoopLog:
     def __init__(self, tears: list[str], method: str, tolerance: float, limit: int) -> None:
         self.tears, self.method, self.tolerance, self.limit = tears, method, tolerance, limit
         self.start: list[tuple[float, float, float]] = []
-        self.rows: list[tuple[float, float]] = []
+        self.rows: list[tuple[float, ...]] = []
+        self.row_passes: list[int] = []
         self.refused = 0  # passes from an accelerated start that a unit could not calculate
         self.handed_over = False
         self.passes = 0

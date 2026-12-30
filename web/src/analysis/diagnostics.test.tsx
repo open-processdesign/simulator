@@ -5,6 +5,10 @@ import loopDocument from "../../../examples/hda-recycle-loop.opd.json";
 import { fakeEngine, renderWithApp } from "@/test/render";
 import type { Flowsheet } from "@/opd/types";
 import { AnalysisPage } from "./AnalysisPage";
+import { Dock } from "@/flowsheet/Dock";
+import { useRun } from "@/state/RunProvider";
+import { useSelection } from "@/state/SelectionProvider";
+import { setWorkspace } from "@/state/workspace";
 
 const unit = { type: "heater", given: ["temperature"], missing: [], surplus: [], open_ports: [], degrees: 0, status: "ok" };
 const loop = { units: ["M-1", "H-1"], tears: ["S11"], history: [1, 0.5, 0.25].map((residual) => ({ residual, stream: "S11", quantity: "methane" })),
@@ -48,4 +52,31 @@ it("shows how a recycle loop behaves (T296)", async () => {
 it("names the unit where the calculation stopped", async () => {
   await check({ units: [{ ...unit, id: "R-1" }], failed_unit: "R-1" });
   expect(screen.getByText(/stopped at R-1/)).toBeInTheDocument();
+});
+
+it("shows the failed run's reported residual and opens its tear stream from Messages", async () => {
+  const issue = { severity: "error" as const, code: "recycle_not_converged", message_key: "issues.recycle_not_converged",
+    target: { kind: "stream", id: "S11" }, params: { target: "S11", streams: ["S11"], iterations: 1, residual: 0.125 } };
+  const simulate: EngineClient["simulate"] = async () => ({
+    ms: 10,
+    result: { converged: false, engine: "reference", engine_version: "test", document: {}, issues: [issue],
+      diagnostics: { order: ["M-1", "H-1"], loops: [{ tears: ["S11"], method: "wegstein", tolerance: 1e-8,
+        limit: 1, passes: 1, history: [{ pass: 1, residual: 0.125 }], reason: "limit", start: [] }] } },
+  });
+  function Fixture() {
+    const { start } = useRun();
+    const { settings } = useSelection();
+    return <><button onClick={() => void start()}>Test solve</button><Dock issues={null} />
+      {settings && <output>{settings.kind}/{settings.id}/{settings.tab}</output>}</>;
+  }
+  setWorkspace({ dockOpen: true, dockTab: "diagnostics" });
+  renderWithApp(<Fixture />, loopDocument as unknown as Flowsheet, () => ({ ...fakeEngine(), simulate }));
+  await screen.findByRole("status");
+  fireEvent.click(screen.getByRole("button", { name: "Test solve" }));
+  expect(await screen.findByRole("row", { name: /1.25E-1/i })).toBeVisible();
+  const order = screen.getByRole("list", { name: "Order of the units" });
+  expect(within(order).getAllByRole("button").map(button => button.textContent)).toEqual(["M-1", "H-1"]);
+  fireEvent.click(screen.getByRole("tab", { name: /Messages/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Show S11/ }));
+  expect(screen.getByText("stream/S11/inputs")).toBeVisible();
 });

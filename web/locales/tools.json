@@ -5052,5 +5052,51 @@
     "dimensions": ["Incompatible Y quantities: {{first}} and {{second}}.","Uyumsuz Y büyüklükleri: {{first}} ve {{second}}."],
     "points": ["No XY points in the selection.","Seçimde XY noktası yok."],
     "preview": ["Preview","Önizleme"]
+  },
+  "solver": {
+    "panel": [
+      "Solver",
+      "Çözücü"
+    ],
+    "stop": [
+      "Stop",
+      "Durdur"
+    ],
+    "stopping": [
+      "Stopping…",
+      "Durduruluyor…"
+    ],
+    "restart": [
+      "Restart",
+      "Yeniden başlat"
+    ],
+    "clear": [
+      "Clear results",
+      "Sonuçları temizle"
+    ],
+    "reset": [
+      "Reset start values",
+      "Başlangıç değerlerini sıfırla"
+    ],
+    "step": [
+      "Step",
+      "Adım"
+    ],
+    "resume": [
+      "Resume",
+      "Sürdür"
+    ],
+    "no_checkpoints": [
+      "No solver checkpoints.",
+      "Çözücüde devam noktası yok."
+    ],
+    "no_guesses": [
+      "No stored solver guesses.",
+      "Kayıtlı başlangıç tahmini yok."
+    ],
+    "scope_changed": [
+      "The run scope changed.",
+      "Çalıştırma kapsamı değişti."
+    ]
   }
 }

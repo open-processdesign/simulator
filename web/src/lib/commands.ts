@@ -63,6 +63,10 @@ export interface OutputContext extends SpreadsheetContext {
 
 type SolveContext = { ready: boolean; busy: boolean; action: () => void };
 const solveGuard = ({ ready, busy }: SolveContext) => busy ? "run.running" : !ready ? "engine.loading" : undefined;
+const openSolver = () => {
+  window.location.hash = "#/flowsheet";
+  setWorkspace({ dockOpen: true, dockTab: "diagnostics" });
+};
 
 type Guard<C, T> = (context: C, target: T) => string | undefined;
 
@@ -228,6 +232,7 @@ export const commands = {
   exchangerNetwork: analysis("exchanger_network"),
   cashFlow: analysis("cash_flow"),
   diagnostics: analysis("diagnostics"),
+  solver: define("solver.panel", "workspace", openSolver),
   run: define<SolveContext, undefined>("actions.run", "document", ({ action }) => action(), solveGuard),
   selected: scopedRun("ribbon_extra.selected_run"),
   runGroup: scopedRun("scope_run.group"),
@@ -239,7 +244,18 @@ export const commands = {
     setWorkspace({ dockOpen: true, dockTab: "messages" });
     action();
   }, solveGuard),
-  cancelRun: define<SolveContext, undefined>("run_identity.discard", "document", ({ action }) => action()),
+  cancelRun: define<SolveContext & { stopping?: boolean }, undefined>("solver.stop", "document", ({ action }) => action(),
+    ({ busy, stopping }) => stopping ? "solver.stopping" : busy ? undefined : "status_bar.not_run"),
+  restartRun: define<SolveContext & { available: boolean }, undefined>("solver.restart", "document", ({ action }) => {
+    openSolver();
+    action();
+  }, (context) => solveGuard(context) ?? (context.available ? undefined : "status_bar.not_run")),
+  clearResults: define<{ busy: boolean; available: boolean; action: () => void }, undefined>(
+    "solver.clear", "document", ({ action }) => action(),
+    ({ busy, available }) => busy ? "run.running" : available ? undefined : "dock.empty"),
+  resetStart: define("solver.reset", "document", () => undefined, () => "solver.no_guesses"),
+  solveStep: define("solver.step", "document", () => undefined, () => "solver.no_checkpoints"),
+  resumeSolve: define("solver.resume", "document", () => undefined, () => "solver.no_checkpoints"),
   phase: analysis("phase"),
   propertyData: analysis("properties"),
   pumpCurve: analysis("pump"),

@@ -26,6 +26,8 @@ from scipy.optimize import brentq
 
 from ..adapter import Issue, Severity, Target
 from ..data.electrolytes import LALIBERTE, SOLIDS
+from ..solve_monitor import enter, recycle
+from ..solver_traces import LoopLog
 from .balance import balance_issues
 from .pitzer import MW_WATER, ElectrolyteError, Solution, Space, charge, equilibrate, partial_pressures, vapour_pressure
 from .recycle import Accelerator, Edge, solve_plan
@@ -479,6 +481,7 @@ def solve_unit(u: Any, inlets: dict[str, Any], outs: dict[str, str], fs: Any, th
     """Outlet states by port, and results. ValueError if the unit cannot be calculated."""
     from .reference import _empty, _State
 
+    enter(u.id)
     if u.type == "product":
         return {}, {}
     results: dict[str, Any] = {}
@@ -692,20 +695,26 @@ def solve_block(block, th, states, solve, issues) -> Issue | None:
 
     states.update({sid: _empty(T0, 101325.0) for sid in block.tears})
     accelerator, width = Accelerator(method="wegstein"), len(th.ids) + len(th.crystalline) + len(volatile) + 2
+    log = LoopLog(block.tears, "wegstein", _TOLERANCE, _PASSES)
+    recycle(log)
     th.in_loop = True
     for count in range(1, _PASSES + 1):
+        log.passes = count
         x = [v for sid in block.tears for v in row(states[sid])]
         for uid in block.units:
             solve(uid)
         g = [v for sid in block.tears for v in row(states[sid])]
         scale = [s for k in range(0, len(g), width) for s in [max(sum(g[k:k + width - 2]), 1e-9)] * (width - 2) + g[k + width - 2:k + width]]
         residual = max(abs(a - b) / s for a, b, s in zip(x, g, scale))
+        log.rows.append((residual,))
+        log.row_passes.append(count)
         if residual <= _TOLERANCE:
             th.in_loop = False
             for uid in block.units:
                 solve(uid)
             issues.append(Issue(Severity.INFO, "recycle_converged", "issues.recycle_converged", Target("stream", block.tears[0]),
                                 {"streams": block.tears, "iterations": count, "method": "wegstein", "passes": count}))
+            log.reason = "converged"
             break
         try:
             new = accelerator.next(x, g)
@@ -713,6 +722,7 @@ def solve_block(block, th, states, solve, issues) -> Issue | None:
         except (ValueError, ArithmeticError):
             pass  # the plain pass stands
     else:
+        log.reason = "limit"
         return Issue(Severity.ERROR, "recycle_not_converged", "issues.recycle_not_converged", Target("stream", block.tears[0]),
                           {"target": block.tears[0], "streams": block.tears, "iterations": _PASSES, "residual": float(f"{residual:.3g}")})
     return None

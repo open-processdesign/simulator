@@ -7,7 +7,6 @@ import { useRun } from "@/state/RunProvider";
 import { sectionFromHash } from "@/steps";
 import { PlantSection } from "@/plant3d/open";
 import { BalanceSection } from "./BalanceSection";
-import { DesignReport } from "./DesignReport";
 import { DocumentsSection } from "./DocumentsSection";
 import { EconomicsSection } from "./EconomicsSection";
 import { InstrumentList } from "./InstrumentList";
@@ -24,6 +23,7 @@ import { UnitResultCards } from "./UnitResults";
 import { RunHistory } from "./RunHistory";
 
 const AdviceSection = lazy(() => import("@/advice/AdviceSection").then((m) => ({ default: m.AdviceSection })));
+const DesignReport = lazy(() => import("./DesignReport").then((m) => ({ default: m.DesignReport })));
 const EvidenceSection = lazy(() => import("@/evidence/EvidenceSection").then((m) => ({ default: m.EvidenceSection })));
 
 /** Sections in the order of the list; a section without content is left out. */
@@ -51,7 +51,7 @@ function useSection() {
 export function ResultsPage() {
   const { t } = useTranslation();
   const { doc } = useFlowsheet();
-  const { run, lastSuccess, snapshot } = useRun();
+  const { run, lastSuccess, snapshot, document, identity } = useRun();
   const [wanted, go] = useSection();
 
   const done = run.state === "done" ? run : null;
@@ -81,7 +81,9 @@ export function ResultsPage() {
   if (!results && some(done?.traces)) views.steps = <TraceSection traces={done!.traces!} doc={doc} />;
   if (current && some(current.streams)) views.evidence = <Suspense fallback={null}><EvidenceSection doc={doc} results={current} go={go} /></Suspense>;
   if (doc.units.length) views.plant = <Suspense fallback={<p role="status" className="text-sm text-muted">{t("run.opening")}</p>}><PlantSection doc={doc} results={current} /></Suspense>;
-  if (current) views.report = <DesignReport doc={doc} results={current} />;
+  if (current || (snapshot.objects && identity && identity.scope !== "full") || wanted === "report") {
+    views.report = <Suspense fallback={null}><DesignReport key={document} doc={doc} /></Suspense>;
+  }
   if (doc.pid && doc.pid.instruments.length + doc.pid.valves.length > 0) views.instruments = <InstrumentList doc={doc} results={current} />;
   if (!doc.assignment) {
     views.economics = <EconomicsSection unitResults={current?.units} />;

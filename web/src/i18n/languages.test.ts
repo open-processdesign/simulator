@@ -5,7 +5,13 @@ import { LOCALES } from "./locales";
 
 const { en, ...others } = LOCALES;
 
+const files = import.meta.glob<Record<string, unknown>>("../../locales/more/*.json", { eager: true, import: "default" });
+
 describe("texts of every language (T1433)", () => {
+  it.each(Object.keys(files))("%s holds its translations where the app reads them", (file) => {
+    expect(Object.keys(files[file]).filter((key) => !["about", "texts", "plurals", "places"].includes(key))).toEqual([]);
+  });
+
   it.each(LANGUAGES.filter((l) => l !== "en"))("%s has all texts, and keeps placeholders, numbers, formulas and units", (language) => {
     expect(checkTexts(en, others[language as keyof typeof others], language, UNIT_WORDS[language]).map((p) => `${p.what} ${p.key}: ${p.detail}`)).toEqual([]);
   });

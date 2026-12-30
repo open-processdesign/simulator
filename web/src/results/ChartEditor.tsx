@@ -330,7 +330,6 @@ export function ChartEditor({ request, close }: { request?: ChartRequest; close:
         {actionButton("pin", () => save("pin"), keepReason, frozen ? t("xy_keep.live") : undefined)}
         {actionButton("report", () => save("report"), keepReason, saved?.report ? t("xy_keep.remove_report") : undefined)}
       </div>
-      {saved?.report && <p className="text-sm text-muted">{t("xy_keep.report_pending")}</p>}
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("xy_keep.files")}>
         {files.map(file => actionButton(file, () => void runExport(file),
           file === "image" && !canCopy ? "xy_keep.clipboard" : busy ? "xy_chart.axes" : undefined))}

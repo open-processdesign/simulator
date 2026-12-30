@@ -70,9 +70,9 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   const exports = group("formats", "command.report", [
     tool(Download, output(commands.csv), { label: "CSV" }),
     excel,
-    tool(FileText, output(commands.pdf), { label: "PDF" }),
-    tool(FileType, output(commands.word), { label: "Word" }),
-    tool(ClipboardList, output(commands.datasheets)),
+    resultTool(FileText, commands.reportPdf, { label: "PDF" }),
+    resultTool(FileType, commands.reportWord, { label: "Word" }),
+    resultTool(ClipboardList, commands.reportSheets),
   ]);
   const members = new Set(equipment.flatMap(({ kind, id }) => kind === "sub" ? [...unitsInside(doc, id)] : [id]));
   const ids = doc.units.filter(unit => members.has(unit.id) && unit.type !== "feed" && unit.type !== "product").map(unit => unit.id);
@@ -181,8 +181,15 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       group("costs", "analysis.groups.costs", [commands.exchangerNetwork, commands.cashFlow].map((command) => workspaceTool(ChartSpline, command))),
     ]),
     page("reports", "ribbon_extra.reports", [group("documents", "results.groups.documents", [
-      resultTool(FileText, commands.report), ...(routes.instruments ? [resultTool(ClipboardList, commands.instruments)] : []),
-    ]), exports]),
+      resultTool(FileText, commands.reportQuick), resultTool(FileText, commands.reportDesign), resultTool(ListChecks, commands.reportTemplates),
+      resultTool(ClipboardList, commands.reportSheets), resultTool(Waves, commands.reportStreams),
+      resultTool(Network, commands.reportDrawing),
+      ...(routes.instruments ? [resultTool(ClipboardList, commands.reportInstruments)] : []),
+    ]), group("formats", "command.report", [
+      resultTool(FileText, commands.reportPreview), tool(Download, output(commands.csv), { label: "CSV" }), excel,
+      resultTool(FileText, commands.reportPdf, { label: "PDF" }), resultTool(FileType, commands.reportWord, { label: "Word" }),
+      resultTool(FileText, commands.reportPrint),
+    ])]),
     page("view", "ribbon.view", view),
     page("tools", "ribbon_extra.tools", [group("tools", "ribbon_extra.tools", [
       ...(canvas ? [workspaceTool(Map, commands.search)] : []),

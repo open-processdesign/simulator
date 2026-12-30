@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Oblicz grupę",
+    "Run upstream": "Oblicz w górę procesu",
+    "Run downstream": "Oblicz w dół procesu",
+    "Preview larger scope": "Pokaż szerszy zakres",
+    "Select equipment.": "Wybierz urządzenia.",
+    "Current input": "Bieżące dane wejściowe",
+    "Last full run": "Ostatnie pełne obliczenie",
+    "Stale inlet {{stream}} from {{source}}.": "Wlot {{stream}} z {{source}} jest nieaktualny.",
   "Some values use different units.": "Niektóre wartości mają różne jednostki.",
   "Choose a table, profile or sensitivity result.": "Wybierz tabelę, profil lub wynik analizy wrażliwości.",
   "Choose X and at least one Y quantity.": "Wybierz X i co najmniej jedną wielkość Y.",
@@ -7872,7 +7880,7 @@
   "ribbon_extra.pending": "Dostępne w późniejszej wersji.",
   "scope.selection": "Wybierz jedno urządzenie.",
   "scope.loop": "Pętla recyrkulacji · {{cause}}",
-  "scope.stale": "Uruchom całość, aby odświeżyć {{stream}} z {{source}}.",
+  "scope.stale": "Wlot {{stream}} z {{source}} jest nieaktualny.",
   "scope.controller": "Regulator · {{cause}}",
   "scope.design": "Specyfikacja projektu · {{cause}}",
   "scope.formula": "Formuła · {{cause}}",

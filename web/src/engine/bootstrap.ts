@@ -476,6 +476,8 @@ export interface EngineIssue {
 
 export interface EngineResult {
   executed?: string[];
+  plan?: import("./protocol").ScopePlan | null;
+  expansion?: string[];
   inlet_details?: Record<string, unknown>;
   balance_limits?: { mass: number; energy: number };
   converged: boolean;

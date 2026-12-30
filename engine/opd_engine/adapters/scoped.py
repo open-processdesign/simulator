@@ -1,14 +1,15 @@
-"""Reference adapter execution and boundary checks for a selected unit."""
+"""Reference adapter execution and boundary checks for a selected subgraph."""
 
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
 from ..adapter import Issue, OPDDocument, Severity, SimulationResult, Target
-from ..models import Flowsheet, Stream, Unit
+from ..models import Flowsheet, Stream
 
 from . import reference as ref
 
@@ -107,23 +108,49 @@ def _upstream(doc: OPDDocument, inlet: Stream) -> tuple:
     """Compare only inputs and graph dependencies of this computed inlet."""
     units = {u["id"]: u for u in doc.get("units", [])}
     streams = doc.get("streams", [])
-    parents = {inlet.from_.unit}
-    pending = list(parents)
-    for uid in pending:
-        for stream in streams:
-            if stream["to"]["unit"] == uid:
-                source = stream["from"]["unit"]
-                if source not in parents:
-                    parents.add(source)
-                    pending.append(source)
+    links = {}
+    for stream in streams:
+        key = ("stream", stream["id"])
+        links.setdefault(("unit", stream["to"]["unit"]), []).append(key)
+        links.setdefault(key, []).append(("unit", stream["from"]["unit"]))
+
+    study = doc.get("study") or {}
+    all_inputs = [("unit", uid) for uid in units]
+    all_inputs += [("stream", stream["id"]) for stream in streams]
+    links[("plant", None)] = all_inputs
+
+    def node(variable):
+        if variable["kind"] == "plant" or variable.get("field", "").startswith("recovery."):
+            return ("plant", None)
+        return (variable["kind"], variable["id"])
+
+    def depend(target, variables):
+        links.setdefault(target, []).extend(map(node, variables))
+
+    for spec in study.get("sets", ()):
+        depend(node(spec["destination"]), [spec["source"]])
+    for spec in study.get("formulas", ()):
+        target = node(spec["destination"]) if spec.get("destination") else ("formula", spec["id"])
+        depend(target, spec.get("variables", {}).values())
+    adjusts = study.get("adjust", ())
+    for spec in adjusts:
+        depend(node(spec["variable"]), [v for other in adjusts for v in (other["observe"], other["variable"])])
+    if spec := study.get("optimize"):
+        variables = [entry["variable"] for entry in spec["variables"]]
+        observed = [spec["objective"], *(c["observe"] for c in spec.get("constraints", ()))]
+        for var in variables:
+            depend(node(var), [*observed, *variables])
+    affected = _walk(links, [("stream", inlet.id)])
+    parents = {id_ for kind, id_ in affected if kind == "unit"}
+    linked = {id_ for kind, id_ in affected if kind == "stream"}
 
     def physical(items):
         return [{k: v for k, v in item.items() if k != "label"} for item in items]
 
-    study = doc.get("study")
     return (doc.get("components"), doc.get("thermo"), study, doc.get("economics") if study else None,
-            physical(u for u in units.values() if u["id"] in parents),
-            physical(s for s in streams if s["from"]["unit"] in parents or s["to"]["unit"] in parents))
+            physical(u for uid, u in units.items() if uid in parents),
+            physical(s for s in streams if s["id"] in linked or s["from"]["unit"] in parents
+                     or s["to"]["unit"] in parents))
 
 
 def _scope_issue(code: str, kind: str, target: str | None, **params: Any) -> Issue:
@@ -140,155 +167,220 @@ def _references(value: Any, ids: set[str]) -> bool:
     return False
 
 
-def _couplings(fs: Flowsheet, unit: Unit, boundary: list[Stream]) -> list[Issue]:
-    def issue(code, cause):
-        return _scope_issue(code, "unit", unit.id, id=unit.id, cause=cause)
-    edges = [ref.Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
-    blocks = ref.solve_plan(list(dict.fromkeys(u.id for u in fs.units)), edges)
-    loop = next((b for b in blocks if unit.id in b.units and b.is_loop), None)
-    if loop:
-        return [issue("scope.loop", ", ".join(loop.units))]
+def _walk(links, seeds):
+    """Reachable objects, including the starting objects."""
+    found = set(seeds)
+    pending = list(found)
+    for node in pending:
+        for neighbour in links.get(node, ()):
+            if neighbour not in found:
+                found.add(neighbour)
+                pending.append(neighbour)
+    return found
+
+
+def _links(fs, reverse=False):
+    links = {}
+    for stream in fs.streams:
+        source = ("unit", stream.from_.unit)
+        target = ("unit", stream.to.unit)
+        if reverse:
+            source, target = target, source
+        key = ("stream", stream.id)
+        links.setdefault(source, []).append(key)
+        links.setdefault(key, []).append(target)
+    return links
+
+
+def _couplings(fs, units, produced, feeds):
+    """Keep complete study operations on the existing StudyRunner."""
     study = fs.study
-    stream_ids = {s.id for s in boundary}
-    feed_ids = {s.from_.unit for s in boundary if fs.unit(s.from_.unit) and fs.unit(s.from_.unit).type == "feed"}
-    unit_ids = {unit.id, *feed_ids}
+    unit_ids = {u.id for u in units}
+    uid = units[0].id
+    inside = {("unit", id_) for id_ in unit_ids} | {("stream", s.id) for s in produced}
+    inputs = inside | {("stream", s.id) for s in feeds}
+    upstream = _walk(_links(fs, reverse=True), inside)
+    downstream = _walk(_links(fs), inside)
+    issues = []
 
-    def reachable(reverse: bool) -> set[tuple[str, str]]:
-        links: dict[tuple[str, str], list[tuple[str, str]]] = {}
-        for s in fs.streams:
-            source, target = ("unit", s.from_.unit), ("unit", s.to.unit)
-            if reverse:
-                source, target = target, source
-            stream = ("stream", s.id)
-            links.setdefault(source, []).append(stream)
-            links.setdefault(stream, []).append(target)
-        pending = [("unit", unit.id)]
-        seen = set(pending)
-        for node in pending:
-            for connected in links.get(node, ()):
-                if connected not in seen:
-                    seen.add(connected)
-                    pending.append(connected)
-        return seen
+    def refuse(code, cause):
+        issues.append(_scope_issue(code, "unit", uid, id=uid, cause=cause))
 
-    def touches(*variables):
-        return any(v.kind in {"formula", "plant"} or v.kind == "unit" and v.id in unit_ids
-                   or v.kind == "stream" and v.id in stream_ids for v in variables)
-
-    found = []
+    filtered = None
     if study:
-        upstream, downstream = reachable(True), reachable(False)
+        formulas = {spec.id: spec for spec in study.formulas}
 
-        def surrounds(variable, observe):
-            return (variable.kind, variable.id) in upstream and (observe.kind, observe.id) in downstream
+        def dependencies(variable, seen):
+            node = (variable.kind, variable.id)
+            if variable.field.startswith("recovery."):
+                return {("plant", variable.id)}
+            if variable.kind == "formula" and variable.id in formulas and variable.id not in seen:
+                return {dep for var in formulas[variable.id].variables.values()
+                        for dep in dependencies(var, seen | {variable.id})}
+            return {node}
 
-        for spec in study.adjust:
-            if touches(spec.variable, spec.observe) or surrounds(spec.variable, spec.observe):
-                found.append(issue("scope.design", f"{spec.variable.id} / {spec.observe.id}"))
-        for spec in study.sets:
-            if touches(spec.source, spec.destination) or surrounds(spec.destination, spec.source):
-                found.append(issue("scope.controller", f"{spec.source.id} / {spec.destination.id}"))
-        for spec in study.formulas:
-            inputs = list(spec.variables.values())
-            if spec.destination:
-                inputs.append(spec.destination)
-            if touches(*inputs) or spec.destination and any(surrounds(spec.destination, v) for v in spec.variables.values()):
-                found.append(issue("scope.formula", spec.id))
-        if study.optimize:
-            found.append(issue("scope.optimise", study.optimize.objective.id))
-        if study.sensitivity and touches(study.sensitivity.variable, *study.sensitivity.observe):
-            found.append(issue("scope.study", study.sensitivity.variable.id))
+        def include(code, cause, read, write=(), *, observations=False):
+            reads = set().union(*(dependencies(v, set()) for v in read))
+            writes = {(v.kind, v.id) for v in write}
+            used = reads | writes
+            # Plant totals are inherently whole-flowsheet observations. Also check
+            # feedback that crosses the scope without naming a unit inside it.
+            touches = used & inputs or any(kind == "plant" for kind, _ in used)
+            crosses = bool(writes & upstream and reads & downstream)
+            if not touches and not crosses:
+                return False
+            if reads <= (inside if observations else inputs) and writes <= inputs:
+                return True
+            refuse(code, cause)
+            return False
 
-    # Coupled equipment options can name either end. Drawing-only P&ID
-    # instruments have no authority over process inputs.
-    linked_ids = {unit.id, *stream_ids}
+        kept = {
+            "adjust": [spec for spec in study.adjust if include("scope.design",
+                f"{spec.variable.id} / {spec.observe.id}", [spec.observe], [spec.variable], observations=True)],
+            "sets": [spec for spec in study.sets if include("scope.controller",
+                f"{spec.source.id} / {spec.destination.id}", [spec.source], [spec.destination])],
+            "formulas": [spec for spec in study.formulas if include("scope.formula", spec.id,
+                spec.variables.values(), [spec.destination] if spec.destination else [],
+                observations=spec.destination is None)],
+            "optimize": None,
+            "sensitivity": None,
+        }
+        if kept["adjust"] and len(kept["adjust"]) != len(study.adjust):
+            refuse("scope.design", ", ".join(spec.variable.id for spec in study.adjust))
+        # Constant indicators may be read by another formula or an objective.
+        kept["formulas"] += [spec for spec in study.formulas if not spec.variables and spec.destination is None]
+        if spec := study.optimize:
+            if include("scope.optimise", spec.objective.id, [spec.objective, *(c.observe for c in spec.constraints)],
+                       [entry.variable for entry in spec.variables], observations=True):
+                kept["optimize"] = spec
+        if spec := study.sensitivity:
+            if include("scope.study", spec.variable.id, spec.observe, [spec.variable], observations=True):
+                kept["sensitivity"] = spec
+        if any(kept.values()):
+            filtered = study.model_copy(update=kept)
+
+    # These opaque options have no execution contract in the reference
+    # adapter. Refuse even an enclosed link rather than ignore its meaning.
+    linked_ids = unit_ids | {s.id for s in fs.streams if s.from_.unit in unit_ids or s.to.unit in unit_ids}
     for other in fs.units:
         for key in ("controller", "design_spec", "energy_link", "energy_stream", "energy_source",
                     "energy_target", "heat_link", "heat_source", "heat_target"):
             value = other.options.get(key)
-            if value and (other.id == unit.id or _references(value, linked_ids)):
+            if value and (other.id in unit_ids or _references(value, linked_ids)):
                 named = value if isinstance(value, str) else other.id
                 code = {"controller": "scope.controller", "design_spec": "scope.design"}.get(key, "scope.energy")
-                found.append(issue(code, f"{other.id} / {named}" if named != other.id else named))
-    return found
+                refuse(code, f"{other.id} / {named}" if named != other.id else named)
+    return filtered, issues
 
 
 def simulate_scope(adapter: ref.ReferenceAdapter, doc: OPDDocument, unit_ids: list[str],
-                   prior: OPDDocument, details: dict[str, Any], preview: bool) -> SimulationResult:
-    """Check live boundary states and execute one unit without solving its neighbours."""
+                   prior: OPDDocument, details: dict[str, Any], preview: bool, direction: str) -> SimulationResult:
+    """Plan a subgraph and solve only its blocks with the ordinary executors."""
     doc = {key: value for key, value in doc.items() if key != "results"}
-
+    plan, expansion = None, ()
     executed = []
 
     def reply(issues, result=None, traces=None):
         output = {**doc, "results": result} if result is not None else doc
         return SimulationResult(result is not None, output, issues, adapter.name, adapter.version(),
-                                traces or {}, executed=tuple(executed))
+                                traces or {}, executed=tuple(executed), plan=plan, expansion=expansion)
 
     fs, parsed = adapter._parse(doc)
     if fs is None:
         return reply(parsed)
-    unit = fs.unit(unit_ids[0]) if len(unit_ids) == 1 else None
-    if unit is None or unit.type in {"feed", "product"}:
+    equipment = {u.id: u for u in fs.units if u.type not in {"feed", "product"}}
+    selected = set(unit_ids)
+    if (not selected or not selected <= equipment.keys()
+            or direction not in {"selected", "upstream", "downstream"}
+            or direction != "selected" and len(selected) != 1):
         return reply([_scope_issue("scope.selection", "unit", None)])
-    uid = unit.id
-    incoming = [s for s in fs.streams if s.to.unit == uid]
-    outgoing = [s for s in fs.streams if s.from_.unit == uid]
-    boundary = incoming + outgoing
-    ids = {s.id for s in boundary}
-    neighbours = {end.unit for s in boundary for end in (s.from_, s.to)}
+    ancestors = _links(fs, reverse=True)
+    if direction != "selected":
+        links = ancestors if direction == "upstream" else _links(fs)
+        nodes = _walk(links, [("unit", next(iter(selected)))])
+        selected = {id_ for kind, id_ in nodes if kind == "unit" and id_ in equipment}
+    units = [u for u in fs.units if u.id in selected]
+    incoming = [s for s in fs.streams if s.to.unit in selected and s.from_.unit not in selected]
+    produced = [s for s in fs.streams if s.from_.unit in selected]
+    outgoing = [s for s in produced if s.to.unit not in selected]
+    feeds = [s for s in incoming if (source := fs.unit(s.from_.unit)) and source.type == "feed"]
+    feed_ids = {s.id for s in feeds}
+    edges = [ref.Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
+    all_ids = list(dict.fromkeys(u.id for u in fs.units))
+    saline = fs.thermo.package == "PITZER"
+    blocks = [b for b in ref.solve_plan(all_ids, edges, () if saline else ref.with_start(fs.streams))
+              if selected.intersection(b.units)]
+    plan = {
+        "units": [uid for block in blocks for uid in block.units if uid in selected],
+        "inlets": [{"stream": s.id, "source": s.from_.unit, "kind": "feed" if s.id in feed_ids else "full"}
+                   for s in incoming],
+        "outlets": [s.id for s in outgoing],
+        "streams": [s.id for s in produced],
+        "recycles": [f"recycle/{b.tears[0]}" for b in blocks if b.is_loop and selected.issuperset(b.units)],
+    }
+    nearby = incoming + produced
+    ids = {s.id for s in nearby}
+    neighbours = {end.unit for s in nearby for end in (s.from_, s.to)}
     issues = [
         i for i in parsed if not i.target or i.target.kind in {"thermo", "component"}
         or i.target.kind == "stream" and i.target.id in ids
-        or i.target.kind == "unit" and (i.target.id == uid or
+        or i.target.kind == "unit" and (i.target.id in selected or
             i.code in {"duplicate_id", "port_used_twice"} and i.target.id in neighbours
             and (i.code == "duplicate_id" or ids.intersection(i.params["streams"])))
     ]
     if any(i.severity is Severity.ERROR for i in issues):
         return reply(issues)
-    coupled = _couplings(fs, unit, boundary)
-    if coupled:
+    for block in blocks:
+        if not selected.issuperset(block.units):
+            uid = next(uid for uid in block.units if uid in selected)
+            issues.append(_scope_issue("scope.loop", "unit", uid, id=uid, cause=", ".join(block.units)))
+    study, coupled = _couplings(fs, units, produced, feeds)
+    if coupled or any(i.severity is Severity.ERROR for i in issues):
         return reply(issues + coupled)
     if not fs.components:
         return reply(issues + [ref._error("no_components", "component", None)])
 
     ins, outs = ref._connections(fs)
     comp_ids = [c.id for c in fs.components]
-    method = ref._own_method(fs, unit) if unit.thermo else fs
-    feeds = [s for s in incoming if fs.unit(s.from_.unit).type == "feed"]
-    saline = fs.thermo.package == "PITZER"
+    methods = {u.id: ref._own_method(fs, u) for u in units if u.thermo}
     if saline:
         from . import brine
 
+        uid = units[0].id
         try:
             if adapter.own_units or fs.thermo.henry_components or fs.thermo.binary_parameters:
                 raise ValueError("Unsupported Pitzer options")
-            salts = brine.Salts(fs)
-            brine._specs(unit, ins.get(uid, {}), outs.get(uid, {}))
+            brine.Salts(fs)
+            for u in units:
+                uid = u.id
+                brine._specs(u, ins.get(uid, {}), outs.get(uid, {}))
             for s in feeds:
-                feed = fs.unit(s.from_.unit)
-                brine._specs(feed, {}, outs.get(feed.id, {}))
+                uid = s.from_.unit
+                brine._specs(fs.unit(uid), {}, outs.get(uid, {}))
                 if not s.state or s.state.vapor_fraction is not None or not s.state.mole_fractions:
                     raise ValueError(f"{s.id}: Specify feed flow, composition, temperature and pressure")
         except (ValueError, ArithmeticError, KeyError) as exc:
             return reply(issues + [brine._failure(uid, exc)])
     else:
-        issues += adapter._check_method(fs, [] if unit.thermo else [unit])
-        if unit.thermo:
-            issues += [replace(i, target=Target("unit", uid)) for i in adapter._check_method(method, [unit])]
-        if uid not in adapter.own_units:
-            issues += ref._check_unit(unit, ins.get(uid, {}), outs.get(uid, {}), comp_ids)
+        issues += adapter._check_method(fs, [u for u in units if not u.thermo])
+        for u in units:
+            if u.thermo:
+                issues += [replace(i, target=Target("unit", u.id))
+                           for i in adapter._check_method(methods[u.id], [u])]
+            if u.id not in adapter.own_units:
+                issues += ref._check_unit(u, ins.get(u.id, {}), outs.get(u.id, {}), comp_ids)
         issues += [ref._error(code, "unit", dest, target=dest, **params)
                    for code, dest, params in ref.freezing.check_destinations(fs) if params["stream"] in ids]
-    issues += ref._check_si(fs.model_copy(update={"units": [] if saline else [unit], "streams": feeds}))
+    issues += ref._check_si(fs.model_copy(update={"units": [] if saline else units, "streams": feeds}))
 
     old = prior.get("results", {})
     full = (old.get("converged") and old.get("engine") == adapter.name
             and (old.get("engine_version") == adapter.version()
                  or saline and "engine_version" not in old) and "balance" in old)
     states, solids = {}, {}
+    stale_sources = set()
     for s in incoming:
-        if s in feeds:
+        if s.id in feed_ids:
             issues += ref._check_feed_stream(s)
             if s.state:
                 if s.state.mole_fractions == {}:
@@ -315,60 +407,155 @@ def simulate_scope(adapter: ref.ReferenceAdapter, doc: OPDDocument, unit_ids: li
             elif part:
                 solids[s.id] = part
         except (KeyError, ValueError, TypeError, AttributeError):
-            issues.append(_scope_issue("scope.stale", "stream", s.id,
-                                     stream=s.id, source=s.from_.unit))
+            issues.append(_scope_issue("scope.stale", "stream", s.id, stream=s.id, source=s.from_.unit))
+            stale_sources.add(("unit", s.from_.unit))
+    if stale_sources and all(i.code == "scope.stale" for i in issues if i.severity is Severity.ERROR):
+        included = _walk(ancestors, stale_sources)
+        expansion = tuple(id_ for id_ in equipment if id_ in selected or ("unit", id_) in included)
+        if set(expansion) == selected:
+            expansion = ()
+
+    runner = None
+    if study and not any(i.severity is Severity.ERROR for i in issues):
+        try:
+            runner = ref.StudyRunner(doc, study)
+        except ref.StudyError as exc:
+            issues.append(ref._error("invalid_study", "thermo", None, detail=str(exc), reason=exc.reason))
     if preview or any(i.severity is Severity.ERROR for i in issues):
         return reply(issues)
 
-    if saline:
+    def solve(trial):
+        # Each StudyRunner trial starts from the same frozen boundary.
+        trial_fs = ref.load(trial) if runner else fs
+        trial_feeds = [trial_fs.stream(s.id) for s in feeds]
+        executed.clear()
+        if runner:
+            trial_issues = [issue for u in units if u.id not in adapter.own_units
+                            for issue in ref._check_unit(trial_fs.unit(u.id), ins.get(u.id, {}),
+                                                         outs.get(u.id, {}), comp_ids)] if not saline else []
+            trial_issues += [issue for s in trial_feeds for issue in ref._check_feed_stream(s)]
+            if any(i.severity is Severity.ERROR for i in trial_issues):
+                return reply(issues + trial_issues)
+        return _execute(adapter, trial, trial_fs, trial_feeds, produced, blocks, methods,
+                        ins, outs, states, solids, list(issues), executed, saline)
+
+    if runner:
         try:
-            for s in feeds:
-                states[s.id] = brine._feed(s, salts)[0]
+            result, _ = runner.run(solve)
+        except ref.StudyError as exc:
+            return reply(issues + [ref._error("invalid_study", "thermo", None, detail=str(exc), reason=exc.reason)])
+    else:
+        result = solve(doc)
+    return reply(result.issues, result.document.get("results"), result.traces)
+
+
+def _execute(adapter, doc, fs, feeds, produced, blocks, methods, ins, outs,
+             boundary_states, boundary_solids, issues, executed, saline):
+    states, solids = copy.deepcopy((boundary_states, boundary_solids))
+    uid = blocks[0].units[0]
+    entered = set()
+
+    def record(unit_id):
+        nonlocal uid
+        uid = unit_id
+        if uid not in entered:
+            entered.add(uid)
             executed.append(uid)
-            outlets, values = brine.solve_unit(unit, {port: states[sid] for port, sid in ins.get(uid, {}).items()},
-                                              outs.get(uid, {}), fs, salts)
-            output = {s.id: outlets[s.from_.port] for s in outgoing}
+
+    def reply(issues, result=None, traces=None):
+        return SimulationResult(result is not None, {**doc, "results": result} if result is not None else doc,
+                                issues, adapter.name, adapter.version(), traces or {})
+
+    if saline:
+        from . import brine
+
+        try:
+            salts = brine.Salts(fs)
+            results = {}
+            for s in feeds:
+                uid = s.from_.unit
+                states[s.id] = brine._feed(s, salts)[0]
+
+            def solve(uid):
+                record(uid)
+                outlets, values = brine.solve_unit(
+                    fs.unit(uid), {port: states[sid] for port, sid in ins.get(uid, {}).items()},
+                    outs.get(uid, {}), fs, salts)
+                states.update({outs[uid][port]: state for port, state in outlets.items()})
+                if values:
+                    results[uid] = values
+
+            for block in blocks:
+                if problem := brine.solve_block(block, salts, states, solve, issues):
+                    return reply(issues + [problem])
+            output = {s.id: states[s.id] for s in produced}
             streams = {sid: salts.properties(state) for sid, state in output.items()}
-            return reply(issues + brine._notes(salts, output), _results(adapter, streams, {uid: values} if values else {}))
+            return reply(issues + brine._notes(salts, output), _results(adapter, streams, results))
         except (ValueError, ArithmeticError, KeyError) as exc:
             return reply(issues + [brine._failure(uid, exc)])
 
     try:
         th = ref._Thermo(fs)
-        local = ref._Thermo(method) if unit.thermo else th
+        own = {}
+        for uid in methods:
+            method = ref._own_method(fs, fs.unit(uid))
+            own[uid] = method, ref._Thermo(method)
     except ValueError as exc:
         return reply(issues + [ref._error("unknown_component_data", "component", None, detail=str(exc))])
     issues += th.issues + ref._estimated_formation(fs)
-    issues += [replace(i, target=Target("unit", uid)) for i in local.issues if i not in th.issues]
+    for uid, (_, local) in own.items():
+        issues += [replace(i, target=Target("unit", uid)) for i in local.issues if i not in th.issues]
     try:
         solids.update(ref.slurry.feeds(fs.model_copy(update={"streams": feeds})))
+        live = any(ref.unit_models.handles_solids(u.type) for u in fs.units)
+        if live:
+            solids.update({sid: copy.deepcopy(adapter.solid_start[sid]) for block in blocks
+                           for sid in block.tears if sid in adapter.solid_start})
+        elif solids:
+            # Copied computed inlets seed the same passive routing used by the full solve.
+            edges = [ref.Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
+            included = {uid for block in blocks for uid in block.units}
+            solid_blocks = [b for b in ref.solve_plan(list(dict.fromkeys(u.id for u in fs.units)), edges)
+                            if included.intersection(b.units)]
+            solids = ref.slurry._route(fs, ins, outs, frozenset(adapter.own_units),
+                                       boundary=solids, blocks=solid_blocks)
     except ref.slurry.SolidsError as exc:
         return reply(issues + [exc.issue])
     for s in feeds:
         try:
-            feed = fs.unit(s.from_.unit)
-            # Flash a supplied boundary specification. No upstream equipment runs.
-            states[s.id] = ref._solve_feed(feed, {}, {"out": s.id}, th, fs)[0]["out"]
+            states[s.id] = ref._solve_feed(fs.unit(s.from_.unit), {}, {"out": s.id}, th, fs)[0]["out"]
         except Exception as exc:
             return reply(issues + [ref._error("calculation_failed", "stream", s.id, target=s.id,
                                              detail=f"{type(exc).__name__}: {exc}")])
 
-    results, profiles, traces, warnings, failed = {}, {}, {}, {}, {}
-    own = {uid: (method, local)} if unit.thermo else {}
-    solve_unit = unit_executor(adapter, fs, th, own, ins, outs, states, solids, True,
+    results, profiles, traces, warnings, failed, loops = {}, {}, {}, {}, {}, {}
+    solve_unit = unit_executor(adapter, fs, th, own, ins, outs, states, solids, live,
                                results, profiles, traces, warnings, failed)
-    executed.append(uid)
-    if problem := solve_unit(uid):
-        steps = _built_trace(failed.get(uid))
-        return reply(issues + [problem], traces={uid: steps} if steps else {})
-    if missing := [s.id for s in outgoing if s.id not in states]:
+
+    def solve(uid):
+        record(uid)
+        return solve_unit(uid)
+
+    for block in blocks:
+        if problem := adapter._solve_block(block, fs, th, states, solve, issues, loops, solids, live,
+                                           results, profiles, traces):
+            notes = {**{key: (log.build,) for key, log in loops.items()}, **failed}
+            return reply(issues + [problem], traces={key: steps for key, found in notes.items()
+                         if (steps := _built_trace(found))})
+    if missing := [s.id for s in produced if s.id not in states]:
         return reply(issues + [ref._error("calculation_failed", "unit", uid, target=uid,
                                          detail=f"Missing outlet states: {', '.join(missing)}")])
-    issues += warnings[uid] + ref._range_issues(fs, th, states)
-    if own:
-        issues += ref._range_issues(method, local, states)
+    for found in warnings.values():
+        issues += found
+    issues += ref._range_issues(fs, th, states)
+    for uid, (method, local) in own.items():
+        near = {sid: states[sid] for ports in (ins, outs) for sid in ports.get(uid, {}).values() if sid in states}
+        issues += ref._range_issues(method, local, near)
 
-    output = {s.id: states[s.id] for s in outgoing}
+    def local_for(sid):
+        return own.get(fs.stream(sid).from_.unit, (fs, th))[1]
+
+    output = {s.id: states[s.id] for s in produced}
     frozen = {s.id for s in ref.freezing.frozen_streams(fs)}
     streams, stream_traces = {}, {}
     for sid, st in output.items():
@@ -377,14 +564,15 @@ def simulate_scope(adapter: ref.ReferenceAdapter, doc: OPDDocument, unit_ids: li
         streams[sid] = {**ref._state_out(st, th.ids), **derived,
                         **({"solids": solids[sid]} if sid in solids else {})}
         if sid in frozen:
-            streams[sid].update(ref.freezing.solid_properties(local, st))
+            streams[sid].update(ref.freezing.solid_properties(local_for(sid), st))
         if derived and (steps := ref._ut._build(ref._pt.stream, (th, st, notes, derived))):
             stream_traces[f"stream/{sid}"] = steps
-    issues += ref.freezing.issues(fs, output, solids, lambda _: local)
-    steps = _built_trace(traces.get(uid))
+    issues += ref.freezing.issues(fs, output, solids, local_for)
+    traces.update({key: (log.build,) for key, log in loops.items()})
+    steps = {key: built for key, found in traces.items() if (built := _built_trace(found))}
     return reply(issues, _results(adapter, streams, results,
                                   **({"profiles": profiles} if profiles else {}),
-                                  **({"traces": {uid: steps}} if steps else {})), stream_traces)
+                                  **({"traces": steps} if steps else {})), stream_traces)
 
 
 def _results(adapter, streams, units, **details):

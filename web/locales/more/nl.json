@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Groep berekenen",
+    "Run upstream": "Stroomopwaarts berekenen",
+    "Run downstream": "Stroomafwaarts berekenen",
+    "Preview larger scope": "Groter bereik bekijken",
+    "Select equipment.": "Selecteer apparatuur.",
+    "Current input": "Huidige invoer",
+    "Last full run": "Laatste volledige run",
+    "Stale inlet {{stream}} from {{source}}.": "Inlaat {{stream}} uit {{source}} is verouderd.",
   "Some values use different units.": "Sommige waarden hebben verschillende eenheden.",
   "Choose a table, profile or sensitivity result.": "Kies een tabel, profiel of gevoeligheidsresultaat.",
   "Choose X and at least one Y quantity.": "Kies X en minimaal één Y-grootheid.",
@@ -7805,7 +7813,7 @@
   "ribbon_extra.pending": "Beschikbaar in een latere versie.",
   "scope.selection": "Selecteer één apparaat.",
   "scope.loop": "Recyclinglus · {{cause}}",
-  "scope.stale": "Bereken alles om {{stream}} uit {{source}} te vernieuwen.",
+  "scope.stale": "Inlaat {{stream}} uit {{source}} is verouderd.",
   "scope.controller": "Regelaar · {{cause}}",
   "scope.design": "Ontwerpspecificatie · {{cause}}",
   "scope.formula": "Formule · {{cause}}",

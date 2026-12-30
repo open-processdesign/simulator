@@ -149,3 +149,39 @@ test("previews and runs a shortcut column with both outlets", async ({ page }) =
   await expect(page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Report", exact: true })).toHaveAttribute("aria-disabled", "true");
   expect(errors).toEqual([]);
 });
+
+test("previews group and directional scopes before executing", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("./");
+  await openExample(page, "Benzene–toluene shortcut column");
+  await run(page);
+  await page.goto("./#/flowsheet");
+  const ribbon = page.getByRole("toolbar", { name: "Commands" });
+  await page.locator('.react-flow__node[data-id="H-1"]').click();
+  await page.getByRole("tab", { name: "Simulation", exact: true }).click();
+  await page.locator('.react-flow__node[data-id="P-1"]').click({ modifiers: ["Control"] });
+  await ribbon.getByRole("button", { name: "Run group", exact: true }).click();
+  const group = page.getByRole("dialog", { name: "Run group", exact: true });
+  await expect(group).toContainText("S1 → P-1 → H-1 → S3");
+  await group.getByRole("button", { name: "Close" }).click();
+  await page.locator('.react-flow__node[data-id="H-1"]').click();
+  for (const [name, order] of [
+    ["Run downstream", "S2 → H-1 → T-1 → S4, S5"],
+    ["Run upstream", "S1 → P-1 → H-1 → S3"],
+  ]) {
+    await ribbon.getByRole("button", { name, exact: true }).click();
+    const preview = page.getByRole("dialog", { name, exact: true });
+    await expect(preview).toContainText(order);
+    await expect(preview.getByText(name === "Run upstream" ? "(Current input)" : "(Last full run)")).toBeVisible();
+    if (name === "Run upstream") {
+      await preview.getByRole("button", { name, exact: true }).click();
+    } else {
+      await preview.getByRole("button", { name: "Close" }).click();
+    }
+    await expect(preview).toBeHidden();
+  }
+  await expect(page.getByText(/Recalculated P-1, H-1 and S2, S3 only/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "Home", exact: true }).click();
+  await expect(ribbon.getByRole("button", { name: "Report", exact: true })).toHaveAttribute("aria-disabled", "true");
+  expect(errors).toEqual([]);
+});

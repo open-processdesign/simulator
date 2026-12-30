@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "运行所选组",
+    "Run upstream": "运行上游",
+    "Run downstream": "运行下游",
+    "Preview larger scope": "预览扩大范围",
+    "Select equipment.": "请选择设备。",
+    "Current input": "当前输入",
+    "Last full run": "上次完整运行",
+    "Stale inlet {{stream}} from {{source}}.": "来自 {{source}} 的入口流 {{stream}} 已过时。",
   "Some values use different units.": "部分数值的单位不同。",
   "Choose a table, profile or sensitivity result.": "请选择表格、分布曲线或灵敏度分析结果。",
   "Choose X and at least one Y quantity.": "请选择 X 和至少一个 Y 量。",
@@ -7813,7 +7821,7 @@
   "ribbon_extra.pending": "将在后续版本中提供。",
   "scope.selection": "请选择一台设备。",
   "scope.loop": "循环回路 · {{cause}}",
-  "scope.stale": "运行全流程以刷新来自 {{source}} 的物流 {{stream}}。",
+  "scope.stale": "来自 {{source}} 的入口流 {{stream}} 已过时。",
   "scope.controller": "控制器 · {{cause}}",
   "scope.design": "设计规定 · {{cause}}",
   "scope.formula": "公式 · {{cause}}",

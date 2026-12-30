@@ -1,7 +1,15 @@
 import type { AnalysisResult, PartialResult, BinaryParameterRow, OwnComponentRow, Calculation, EngineIssue, EngineResult, Timing } from "./bootstrap";
 
 /** Messages from the page to the engine worker. */
-export type SelectedRequest = { unit_ids: string[]; prior?: unknown; inlet_details?: Record<string, unknown>; preview?: boolean };
+export type ScopeSelection = { unit_ids: string[]; direction?: "selected" | "upstream" | "downstream" };
+export type ScopePlan = {
+  units: string[];
+  inlets: { stream: string; source: string; kind: "feed" | "full" }[];
+  outlets: string[];
+  streams: string[];
+  recycles: string[];
+};
+export type SelectedRequest = ScopeSelection & { prior?: unknown; inlet_details?: Record<string, unknown>; preview?: boolean };
 export type WorkerRequest =
   | { id: number; type: "simulate"; doc: unknown; scope?: SelectedRequest }
   | { id: number; type: "binary_parameters"; doc: unknown }

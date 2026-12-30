@@ -22,6 +22,7 @@ import { WorkflowNav } from "@/components/WorkflowNav";
 import { useCompact, usePhone } from "@/lib/useCompact";
 import { commands, executeCommand, PREVIEW_UNIT } from "@/lib/commands";
 import { matchesCommandKey } from "@/lib/shortcuts";
+import type { ScopeSelection } from "@/engine/protocol";
 import { CommandStatus } from "@/components/CommandStatus";
 import { ViewGuard } from "@/components/CrashScreen";
 import { OPEN_CHART, type ChartRequest } from "@/results/chartSource";
@@ -31,10 +32,10 @@ export function App() {
   const [step, setStep] = useState<Step>(() => stepFromHash(window.location.hash));
   const documentState = useFlowsheet();
   const { readOnly: shared, doc } = documentState;
-  const [selectedRun, setSelectedRun] = useState<{ unit: string; generation: number }>();
+  const [selectedRun, setSelectedRun] = useState<{ selection: ScopeSelection & { command: string }; generation: number }>();
   const [chart, setChart] = useState<{ request?: ChartRequest; generation: number }>();
   useEffect(() => {
-    const show = (event: Event) => setSelectedRun({ unit: (event as CustomEvent<string>).detail, generation: documentState.generation });
+    const show = (event: Event) => setSelectedRun({ selection: (event as CustomEvent<ScopeSelection & { command: string }>).detail, generation: documentState.generation });
     const openChart = (event: Event) => setChart({ request: (event as CustomEvent<ChartRequest>).detail, generation: documentState.generation });
     window.addEventListener(PREVIEW_UNIT, show);
     window.addEventListener(OPEN_CHART, openChart);
@@ -74,7 +75,7 @@ export function App() {
       {phone ? !focus && <PhoneBar step={step} /> : <><TopBar /><CommandBar step={step} onStepChange={setStep} /></>}
       <CommandStatus />
       {selectedRun?.generation === documentState.generation && <Suspense fallback={null}>
-        <SelectedRun key={selectedRun.unit} unit={selectedRun.unit} close={() => setSelectedRun(undefined)} />
+        <SelectedRun key={JSON.stringify(selectedRun.selection)} initial={selectedRun.selection} close={() => setSelectedRun(undefined)} />
       </Suspense>}
       {chart?.generation === documentState.generation && <ChartEditor request={chart.request} close={() => setChart(undefined)} />}
       <ShareBanner />

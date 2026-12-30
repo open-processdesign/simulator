@@ -186,13 +186,16 @@ def carry(unit: Any, incoming: list[dict], ports: dict[str, str], custom: bool =
         raise SolidsError(unit.id, "Could not calculate finite solid flows and properties.") from exc
 
 
-def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset()) -> dict:
+def _route(fs: Any, ins: dict, outs: dict, custom: frozenset[str] = frozenset(),
+           *, boundary: dict | None = None, blocks=None) -> dict:
     """Calculate solid mass flows before either fluid solver runs."""
-    flows = feeds(fs)
+    flows = feeds(fs) if boundary is None else dict(boundary)
     if not flows:
         return {}
-    edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
-    for block in solve_plan([u.id for u in fs.units], edges):
+    if blocks is None:
+        edges = [Edge(s.id, s.from_.unit, s.to.unit) for s in fs.streams]
+        blocks = solve_plan([u.id for u in fs.units], edges)
+    for block in blocks:
         if block.is_loop and any(sid in flows for uid in block.units for sid in ins.get(uid, {}).values()):
             _loop(block, fs, ins, outs, flows, custom)
             continue

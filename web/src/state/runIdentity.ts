@@ -4,7 +4,9 @@ export interface RunIdentity {
   id: number;
   document: string;
   revision: number;
-  scope: "full" | (import("./selected").Boundary & { runId?: number });
+  scope: "full" | (import("@/engine/protocol").ScopePlan & {
+    runId?: number; sources?: Record<"units" | "streams", Record<string, number>>;
+  });
   startedAt: string;
   finishedAt?: string;
   method: ThermoPackage;

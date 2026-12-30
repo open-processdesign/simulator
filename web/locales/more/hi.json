@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "समूह चलाएँ",
+    "Run upstream": "अपस्ट्रीम चलाएँ",
+    "Run downstream": "डाउनस्ट्रीम चलाएँ",
+    "Preview larger scope": "बड़ा दायरा देखें",
+    "Select equipment.": "उपकरण चुनें।",
+    "Current input": "वर्तमान इनपुट",
+    "Last full run": "अंतिम पूर्ण रन",
+    "Stale inlet {{stream}} from {{source}}.": "{{source}} से आने वाला {{stream}} पुराना है।",
   "Some values use different units.": "कुछ मानों की इकाइयाँ अलग हैं।",
   "Choose a table, profile or sensitivity result.": "तालिका, प्रोफ़ाइल या संवेदनशीलता परिणाम चुनें।",
   "Choose X and at least one Y quantity.": "X और कम से कम एक Y राशि चुनें।",
@@ -7807,7 +7815,7 @@
   "ribbon_extra.pending": "बाद के संस्करण में उपलब्ध होगा।",
   "scope.selection": "एक उपकरण चुनें।",
   "scope.loop": "पुनर्चक्रण लूप · {{cause}}",
-  "scope.stale": "{{source}} से आने वाली {{stream}} को अपडेट करने के लिए पूरा संयंत्र चलाएँ।",
+  "scope.stale": "{{source}} से आने वाला {{stream}} पुराना है।",
   "scope.controller": "नियंत्रक · {{cause}}",
   "scope.design": "डिज़ाइन विनिर्देश · {{cause}}",
   "scope.formula": "सूत्र · {{cause}}",

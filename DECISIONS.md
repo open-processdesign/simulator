@@ -3748,6 +3748,35 @@ because its display properties omit those values. The same metadata channel
 preserves states hidden by the fluid result display at zero or very small
 flow. No restart data is written into OPD files.
 
+## D1059 - Execution scopes and boundary states (T1568)
+
+The reference adapter plans selected equipment, material ancestors through
+the selected unit, or material descendants from it. Feed and product nodes
+are boundary markers. A direct feed uses its current specification. A
+computed inlet needs a fresh state from the last successful full solve.
+The preview shows which units will run, in block order, and names each
+boundary inlet and its source and each boundary outlet. A stale source can
+be included by selecting the offered larger preview before running.
+A cut recycle or other indivisible dependency is refused. An internal
+recycle retains the full solver's tear order, initialization and convergence
+rules. Scoped results never authorize full reports or plant balances.
+
+Limits declared before comparison: relative 1e-6 on flows, pressure,
+enthalpy and duties (exact at a zero reference) and absolute 1e-4 K on
+temperature. The fluid recycle uses the full run's default scaled residual
+of 1e-8 and the same absolute flow-change check of 1e-3 times the flow
+feeding the loop. Pitzer uses its existing scaled residual of 1e-10.
+These comparisons check software equivalence.
+
+The scoped executor reuses StudyRunner for enclosed Sets, Adjusts, formulas
+and optimisation. Couplings across the scope are refused. A plant total or
+plant-wide component recovery needs the full process. Free-form controller,
+design and energy-link options have no reference-adapter execution contract
+and are refused by name. The two sides of a heat exchanger run together in
+the existing unit step. Scoped runs preserve independent values and their
+run IDs even across several scopes. Computed boundary inputs still come
+only from the last full solve. The execution response must match the plan
+shown by the engine before the web app publishes it.
 ## D1058 - Numeric XY chart sources (T1567)
 
 Resolve custom tables against the eligible object snapshot. Refuse stale,

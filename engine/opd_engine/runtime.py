@@ -1434,17 +1434,18 @@ def azeotrope_split(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
 
 
 def selected_json(doc_json: str, scope_json: str) -> str:
-    """Execute one supported unit. Never fall back to a plant solve."""
+    """Preview or execute the requested equipment scope."""
     from .adapters.reference import ReferenceAdapter
 
     scope = json.loads(scope_json)
     unit_ids = scope["unit_ids"]
     result = ReferenceAdapter().simulate_scope(
         json.loads(doc_json), unit_ids, scope.get("prior"), scope.get("inlet_details"),
-        preview=scope.get("preview", False),
+        preview=scope.get("preview", False), direction=scope.get("direction", "selected"),
     )
     return json.dumps({"converged": result.converged, "engine": result.engine,
                        "engine_version": result.engine_version, "document": result.document,
                        "issues": [_issue_dict(i) for i in result.issues],
-                       "traces": result.traces, "executed": result.executed},
+                       "traces": result.traces, "executed": result.executed,
+                       "plan": result.plan, "expansion": result.expansion},
                       allow_nan=False)

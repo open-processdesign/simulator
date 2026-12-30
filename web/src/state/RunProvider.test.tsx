@@ -95,28 +95,53 @@ it("accepts a reply after a display-only edit", async () => {
   expect(result.current.runStatus).toBe("solved");
 });
 
-it("ignores a late selected answer and leaves the full solve available as history", async () => {
-  const { result, start, reply, simulate } = await setup();
+const selection = { unit_ids: ["H"], direction: "downstream" } as const;
+const plan = { units: ["H"], inlets: [], outlets: [], streams: [], recycles: [] };
+const previewReply: Reply = { ...solved, result: { ...solved.result, converged: false, document: {}, plan } };
+const scopeReply: Reply = { ...solved, result: { ...solved.result, executed: ["H"], plan } };
+
+async function previewScope(run: Awaited<ReturnType<typeof setup>>, index: number) {
+  const inspecting = run.result.current.inspectScope({ ...selection, unit_ids: [...selection.unit_ids] });
+  await waitFor(() => expect(run.simulate).toHaveBeenCalledTimes(index + 1));
+  expect(run.simulate.mock.calls[index][1]).toMatchObject({ unit_ids: ["H"], direction: "downstream", preview: true });
+  await run.reply(index, previewReply);
+  return (await inspecting)!;
+}
+
+it("drops a late directional answer and retains the full solve as history", async () => {
+  const pair = await setup();
+  const { result, start, reply, simulate } = pair;
   start();
   await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
   await reply(0);
   const base = result.current.lastSuccess;
-  act(() => { void result.current.startUnit("H"); });
-  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(2));
-  expect(simulate.mock.calls[1]).toEqual([doc, expect.objectContaining({ unit_ids: ["H"], prior: expect.any(Object) })]);
+  const preview = await previewScope(pair, 1);
+  act(() => { void result.current.startScope(preview); });
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(3));
+  expect(simulate.mock.calls[2]).toEqual([doc, expect.objectContaining({ unit_ids: ["H"], prior: expect.any(Object) })]);
   act(() => result.current.dispatch({ type: "set_package", package: "SRK" }));
-  await reply(1, { ...solved, result: { ...solved.result, executed: ["H"] } });
+  await reply(2, scopeReply);
   expect(result.current.lastSuccess).toBe(base);
   expect(result.current.snapshot.full).toBeNull();
   expect(result.current.runStatus).toBe("cancelled");
 });
 
-it("publishes only a selected snapshot when direct feeds need no full baseline", async () => {
-  const { result, reply, simulate } = await setup();
-  act(() => { void result.current.startUnit("H"); });
-  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(1));
-  await reply(0, { ...solved, result: { ...solved.result, executed: ["H"] } });
-  expect(result.current.identity?.scope).toMatchObject({ unit: "H" });
+it("publishes a scoped snapshot without a full baseline", async () => {
+  const pair = await setup();
+  const { result, reply, simulate } = pair;
+  const preview = await previewScope(pair, 0);
+  act(() => { void result.current.startScope(preview); });
+  await waitFor(() => expect(simulate).toHaveBeenCalledTimes(2));
+  await reply(1, scopeReply);
+  expect(result.current.identity?.scope).toMatchObject({ units: ["H"] });
   expect(result.current.runStatus).toBe("partial");
   expect(result.current.snapshot.full).toBeNull();
+});
+
+it("declines a preview after an edit before executing", async () => {
+  const pair = await setup();
+  const preview = await previewScope(pair, 0);
+  act(() => pair.result.current.dispatch({ type: "set_package", package: "SRK" }));
+  await expect(pair.result.current.startScope(preview)).resolves.toBe("discarded");
+  expect(pair.simulate).toHaveBeenCalledTimes(1);
 });

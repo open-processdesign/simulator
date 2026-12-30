@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Jalankan grup",
+    "Run upstream": "Jalankan hulu",
+    "Run downstream": "Jalankan hilir",
+    "Preview larger scope": "Lihat cakupan lebih luas",
+    "Select equipment.": "Pilih peralatan.",
+    "Current input": "Input saat ini",
+    "Last full run": "Simulasi penuh terakhir",
+    "Stale inlet {{stream}} from {{source}}.": "Aliran masuk {{stream}} dari {{source}} sudah usang.",
   "Some values use different units.": "Beberapa nilai memakai satuan berbeda.",
   "Choose a table, profile or sensitivity result.": "Pilih tabel, profil, atau hasil sensitivitas.",
   "Choose X and at least one Y quantity.": "Pilih X dan minimal satu besaran Y.",
@@ -7817,7 +7825,7 @@
   "ribbon_extra.pending": "Tersedia pada rilis mendatang.",
   "scope.selection": "Pilih satu peralatan.",
   "scope.loop": "Loop resirkulasi · {{cause}}",
-  "scope.stale": "Jalankan semua untuk memperbarui {{stream}} dari {{source}}.",
+  "scope.stale": "Aliran masuk {{stream}} dari {{source}} sudah usang.",
   "scope.controller": "Pengendali · {{cause}}",
   "scope.design": "Spesifikasi desain · {{cause}}",
   "scope.formula": "Rumus · {{cause}}",

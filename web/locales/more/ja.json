@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "グループを計算",
+    "Run upstream": "上流を計算",
+    "Run downstream": "下流を計算",
+    "Preview larger scope": "拡張範囲を確認",
+    "Select equipment.": "装置を選択してください。",
+    "Current input": "現在の入力",
+    "Last full run": "前回の全体計算",
+    "Stale inlet {{stream}} from {{source}}.": "{{source}} からの入口流 {{stream}} は古い状態です。",
   "Some values use different units.": "単位が異なる値があります。",
   "Choose a table, profile or sensitivity result.": "表、プロファイル、または感度分析の結果を選択してください。",
   "Choose X and at least one Y quantity.": "X と少なくとも 1 つの Y の量を選択してください。",
@@ -7846,7 +7854,7 @@
   "ribbon_extra.pending": "後のリリースで利用できます。",
   "scope.selection": "装置を1つ選択してください。",
   "scope.loop": "リサイクルループ · {{cause}}",
-  "scope.stale": "全体を実行して {{source}} からの {{stream}} を更新してください。",
+  "scope.stale": "{{source}} からの入口流 {{stream}} は古い状態です。",
   "scope.controller": "コントローラー · {{cause}}",
   "scope.design": "設計仕様 · {{cause}}",
   "scope.formula": "数式 · {{cause}}",

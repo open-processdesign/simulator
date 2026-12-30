@@ -1489,9 +1489,9 @@ class ReferenceAdapter:
 
     def simulate_scope(self, doc: OPDDocument, unit_ids: list[str],
                        prior: OPDDocument | None = None, details: dict[str, Any] | None = None,
-                       *, preview: bool = False) -> SimulationResult:
+                       *, preview: bool = False, direction: str = "selected") -> SimulationResult:
         from .scoped import simulate_scope
-        return simulate_scope(self, doc, unit_ids, prior or {}, details or {}, preview)
+        return simulate_scope(self, doc, unit_ids, prior or {}, details or {}, preview, direction)
 
     def _simulate(self, doc: OPDDocument) -> SimulationResult:
         issues = self.validate(doc)
@@ -1542,26 +1542,8 @@ class ReferenceAdapter:
                                    unit_results, profiles, traces, unit_warnings, failed)
 
         for block in blocks:
-            if not block.is_loop:
-                problem = solve_unit(block.units[0])
-            else:
-                loops[f"recycle/{block.tears[0]}"] = log = _st.LoopLog(block.tears, self.recycle_method, self.tolerance, self.max_iterations)
-                problem = self._converge(block, fs, th, states, solve_unit, issues, log)
-                if problem is not None and problem.code == "recycle_pressure_falls":
-                    log.reason = "pressure_falls"
-                if problem is None and live:
-                    problem = _settle_solids(block, solids, solve_unit)
-                if problem is None and not live:
-                    # The loop left out the search for other steady states of its tanks and columns: only the warning is wanted (D643, D497).
-                    for uid in block.units:
-                        unit = fs.unit(uid)
-                        searched = "temperature" not in unit.specs if unit.type == "cstr" else unit.options.get("steady_state", "first") != "first"
-                        if searched and uid not in self.own_units:
-                            kept = [(table, dict(table)) for table in (states, unit_results, profiles, traces)]
-                            solve_unit(uid)
-                            for table, before in kept:
-                                table.clear()
-                                table.update(before)
+            problem = self._solve_block(block, fs, th, states, solve_unit, issues, loops, solids, live,
+                                        unit_results, profiles, traces)
             if problem is not None:
                 issues.append(problem)
                 notes = {**{key: (log.build,) for key, log in loops.items()}, **failed}
@@ -1623,6 +1605,30 @@ class ReferenceAdapter:
         }
         return SimulationResult(True, out, issues, self.name, self.version(), stream_traces,
                                 inlet_details=inlet_details(states, th.ids))
+
+    def _solve_block(self, block, fs, th, states, solve_unit, issues, loops, solids, live,
+                     unit_results, profiles, traces):
+        if not block.is_loop:
+            return solve_unit(block.units[0])
+        log = _st.LoopLog(block.tears, self.recycle_method, self.tolerance, self.max_iterations)
+        loops[f"recycle/{block.tears[0]}"] = log
+        problem = self._converge(block, fs, th, states, solve_unit, issues, log)
+        if problem is not None and problem.code == "recycle_pressure_falls":
+            log.reason = "pressure_falls"
+        if problem is None and live:
+            problem = _settle_solids(block, solids, solve_unit)
+        if problem is None and not live:
+            # The loop left out the search for other steady states of its tanks and columns: only the warning is wanted (D643, D497).
+            for uid in block.units:
+                unit = fs.unit(uid)
+                searched = "temperature" not in unit.specs if unit.type == "cstr" else unit.options.get("steady_state", "first") != "first"
+                if searched and uid not in self.own_units:
+                    kept = [(table, dict(table)) for table in (states, unit_results, profiles, traces)]
+                    solve_unit(uid)
+                    for table, before in kept:
+                        table.clear()
+                        table.update(before)
+        return problem
 
     def _converge(self, block: Block, fs: Flowsheet, th: "_Thermo", states: dict[str, _State],
                   solve_unit: Callable[[str], Issue | None], issues: list[Issue], log: _st.LoopLog) -> Issue | None:

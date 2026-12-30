@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Gruppe berechnen",
+    "Run upstream": "Vorgelagerte berechnen",
+    "Run downstream": "Nachgelagerte berechnen",
+    "Preview larger scope": "Größeren Umfang anzeigen",
+    "Select equipment.": "Anlagen wählen.",
+    "Current input": "Aktuelle Eingabe",
+    "Last full run": "Letzter Gesamtlauf",
+    "Stale inlet {{stream}} from {{source}}.": "Zulauf {{stream}} aus {{source}} ist veraltet.",
   "Some values use different units.": "Einige Werte haben unterschiedliche Einheiten.",
   "Choose a table, profile or sensitivity result.": "Tabelle, Profil oder Sensitivitätsergebnis wählen.",
   "Choose X and at least one Y quantity.": "X und mindestens eine Y-Größe wählen.",
@@ -7804,7 +7812,7 @@
   "ribbon_extra.pending": "In einer späteren Version verfügbar.",
   "scope.selection": "Eine Apparatur auswählen.",
   "scope.loop": "Rückführschleife · {{cause}}",
-  "scope.stale": "Für {{stream}} aus {{source}} die gesamte Anlage neu berechnen.",
+  "scope.stale": "Zulauf {{stream}} aus {{source}} ist veraltet.",
   "scope.controller": "Regler · {{cause}}",
   "scope.design": "Auslegungsvorgabe · {{cause}}",
   "scope.formula": "Formel · {{cause}}",

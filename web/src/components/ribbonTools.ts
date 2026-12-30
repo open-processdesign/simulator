@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { commandButton, commands, PREVIEW_UNIT, existingObjects } from "@/lib/commands";
 import { pidOf } from "@/pid/model";
+import type { ScopeSelection } from "@/engine/protocol";
+import { unitsInside } from "@/subflowsheets/model";
 import { useCanvas } from "@/state/canvas";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
@@ -72,12 +74,15 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
     tool(FileType, output(commands.word), { label: "Word" }),
     tool(ClipboardList, output(commands.datasheets)),
   ]);
-  const selectedUnit = object?.kind === "unit" && doc.units.find(unit => unit.id === object.id);
-  const canSelect = selectedUnit && selectedUnit.type !== "feed" && selectedUnit.type !== "product";
-  const selected = tool(StepForward, commandButton(commands.selected, {
-    ready, busy, reason: canSelect ? undefined : "scope.selection",
-    action: () => window.dispatchEvent(new CustomEvent(PREVIEW_UNIT, { detail: object?.id })),
-  }, undefined));
+  const members = new Set(equipment.flatMap(({ kind, id }) => kind === "sub" ? [...unitsInside(doc, id)] : [id]));
+  const ids = doc.units.filter(unit => members.has(unit.id) && unit.type !== "feed" && unit.type !== "product").map(unit => unit.id);
+  const single = object?.kind === "unit" && ids.length === 1;
+  const scoped = (icon: LucideIcon, command: typeof commands.selected, allowed: boolean, direction?: ScopeSelection["direction"]) =>
+    tool(icon, commandButton(command, {
+      ready, busy, reason: allowed ? undefined : direction ? "scope.selection" : "scope_run.selection",
+      action: () => window.dispatchEvent(new CustomEvent(PREVIEW_UNIT, { detail: { command: command.name, unit_ids: ids, direction } })),
+    }, undefined));
+  const selected = scoped(StepForward, commands.selected, single, "selected");
   const home = page("home", "ribbon.home", [
     group("shortcuts", "ribbon.quick", [
       selected,
@@ -124,6 +129,10 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       ...(busy ? [tool(X, commandButton(commands.cancelRun, { ready, busy, action: cancel }, undefined))] : []),
       workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
+    ]), group("scopes", "ribbon_extra.simulation", [
+      scoped(Layers, commands.runGroup, ids.length > 0),
+      scoped(Network, commands.runUpstream, single, "upstream"),
+      scoped(StepForward, commands.runDownstream, single, "downstream"),
     ])]),
     page("flowsheet", "steps.flowsheet", [group("drawing", "ribbon.drawing", canvas ? [
       workspaceTool(Network, commands.pfd, { code: t("pid.pfd"), pressed: workspace.drawing === "pfd" }),

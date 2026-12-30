@@ -1,6 +1,14 @@
 {
  "about": "Machine translation, not reviewed. Each English text of the app and its translation; see D923 in DECISIONS.md.",
  "texts": {
+    "Run group": "Calculer le groupe",
+    "Run upstream": "Calculer en amont",
+    "Run downstream": "Calculer en aval",
+    "Preview larger scope": "Voir le périmètre étendu",
+    "Select equipment.": "Sélectionnez des équipements.",
+    "Current input": "Entrée actuelle",
+    "Last full run": "Dernier calcul complet",
+    "Stale inlet {{stream}} from {{source}}.": "L’entrée {{stream}} de {{source}} est obsolète.",
   "Some values use different units.": "Certaines valeurs ont des unités différentes.",
   "Choose a table, profile or sensitivity result.": "Sélectionnez une table, un profil ou un résultat de sensibilité.",
   "Choose X and at least one Y quantity.": "Choisissez X et au moins une grandeur Y.",
@@ -7808,7 +7816,7 @@
   "ribbon_extra.pending": "Disponible dans une version ultérieure.",
   "scope.selection": "Sélectionnez un équipement.",
   "scope.loop": "Boucle de recyclage · {{cause}}",
-  "scope.stale": "Lancez le calcul complet pour actualiser {{stream}} issu de {{source}}.",
+  "scope.stale": "L’entrée {{stream}} de {{source}} est obsolète.",
   "scope.controller": "Régulateur · {{cause}}",
   "scope.design": "Spécification de conception · {{cause}}",
   "scope.formula": "Formule · {{cause}}",

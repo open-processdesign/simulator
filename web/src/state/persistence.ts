@@ -74,12 +74,17 @@ export function fileName(doc: Pick<Flowsheet, "name">): string {
 
 /** Save as a file the user can keep, share and open again (results are not saved). */
 export function downloadDocument(doc: Flowsheet): void {
+  downloadDocumentAs(doc);
+}
+
+export function downloadDocumentAs(doc: Flowsheet, name?: string): void {
   const { results: _results, ...rest } = doc;
   const blob = new Blob([plain(JSON.stringify(rest, null, 2)) + "\n"], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = fileName(doc);
+  const requested = name?.trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-");
+  a.download = requested ? /\.json$/i.test(requested) ? requested : requested + ".opd.json" : fileName(doc);
   document.body.appendChild(a);
   a.click();
   a.remove();

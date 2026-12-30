@@ -3885,6 +3885,27 @@ kelvin. Use 100 × (B − A) / A for eligible nonzero references. The changed
 filter uses 1e-6 × max(|A|, |B|) in canonical units. These are software
 comparison rules and do not validate equipment.
 
+## D1066 - Workspace commands and browser-local preferences (T1572)
+
+Use registry IDs for search and shortcut preferences. QuickFind indexes
+English and Turkish names alongside the active UI language and resolves
+the same guarded bindings as the desktop ribbon and phone tools. Preserve
+fixed Save, Undo and Redo controls. Pins, shortcuts and layout use browser
+storage independently of the process file.
+
+Keep a saved baseline per open process. Dirty close can download and keep
+the current revision, discard to its saved baseline, or leave the tab and
+its history open. Recent entries show names and dates. Reopen the browser
+copy when available and ask for a file when it is missing.
+
+Alignment and distribution move drawing coordinates in one undo step.
+Reconnection preserves stream identity, its unchanged endpoint and all
+unrelated connections. The port must exist in the right direction and be
+free. Feed input stays with its feed when the source changes. The solver
+freshness rules use both versions of the connection graph. Coordinate
+edits leave run inputs intact. Symbol rotation and flipping need persisted
+transforms for symbols, ports and routes. Guess reset and step/resume
+depend on engine support.
 ## D1067 - Equipment outlet specifications (T1554)
 
 One thermal specification fixes the outlet of the shared heater/cooler model.

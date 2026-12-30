@@ -1,61 +1,68 @@
-import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { useEffect, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { analysisTexts } from "@/i18n/analysisTexts";
+import { searchEntries, type SearchEntry } from "@/lib/commandSearch";
 
-import { commands as workspaceCommands, executeCommand, OPEN_FIND } from "@/lib/commands";
-import { matchesCommandKey } from "@/lib/shortcuts";
+export interface FindItem extends SearchEntry {
+  label: string;
+  name: string;
+  shortcut?: string;
+  reason?: string;
+  run: () => void;
+}
 
-type FindItem = { label: string; run: () => void };
-
-export function QuickFind({ commands, label }: { commands: FindItem[]; label?: string }) {
+export function QuickFind({ items, dialog, close }: {
+  items: FindItem[]; dialog: RefObject<HTMLDialogElement | null>; close: () => void;
+}) {
   const { t, i18n } = useTranslation();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
-  const open = () => { setQuery(""); dialog.current?.showModal(); };
+  const [catalogs, setCatalogs] = useState<"loading" | "ready" | "failed">("loading");
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (matchesCommandKey(workspaceCommands.find, e, true)) {
-        e.preventDefault();
-        executeCommand(workspaceCommands.find, open, undefined);
-      }
-    };
-    window.addEventListener("keydown", key);
-    window.addEventListener(OPEN_FIND, open);
-    return () => {
-      window.removeEventListener("keydown", key);
-      window.removeEventListener(OPEN_FIND, open);
-    };
-  }, []);
-  const keys = workspaceCommands.find.keys[0];
-  const normalize = (s: string) => s.toLocaleLowerCase(i18n.resolvedLanguage);
-  const matches = commands.filter(c => normalize(c.label).includes(normalize(query.trim())));
-  const execute = (command: FindItem) => { dialog.current?.close(); command.run(); };
-  return <>
-    <button type="button" title={t("studio.find") + ` (${keys})`} aria-label={label ?? `${t("studio.find")} ${keys.replace("+", " ")}`} onClick={() => executeCommand(workspaceCommands.find, open, undefined)}>
-      {label ? <><Search size={20} /><span>{label}</span></> : <><Search size={16} /><kbd>{keys.replace("+", " ")}</kbd></>}
-    </button>
-    <dialog ref={dialog} aria-label={t("studio.find")} className="quick-find" onClick={e => {
-      if (e.target === dialog.current) dialog.current.close();
-    }}>
-      <div onKeyDown={e => {
-        if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
-        e.preventDefault();
-        const list = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("input, [data-command]"));
-        list[(list.indexOf(document.activeElement as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]?.focus();
-      }}>
-        <div className="flex items-center gap-2 border-b border-border p-3">
-          <Search size={18} />
-          <input autoFocus type="search" aria-label={t("studio.find")} placeholder={t("studio.find")} value={query}
-            className="min-w-0 flex-1 p-1" onChange={e => setQuery(e.target.value)}
-            onKeyDown={e => { if (e.key === "Enter" && matches.length) execute(matches[0]); }} />
-          <button aria-label={t("studio.close")} onClick={() => dialog.current?.close()}><X size={18} /></button>
-        </div>
-        <div className="max-h-[50dvh] overflow-auto p-2">
-          {!matches.length && <p className="p-3 text-muted">{t("studio.none")}</p>}
-          {matches.map((item, i) => <button key={i} data-command className="block w-full rounded-md px-3 py-2 text-left hover:bg-surface-muted focus:bg-accent-soft"
-            onClick={() => execute(item)}>{item.label}</button>)}
-        </div>
-      </div>
-    </dialog>
-  </>;
+    let active = true;
+    void i18n.loadLanguages(["en", "tr"]).then(() => Promise.all([analysisTexts("en"), analysisTexts("tr")])).then(
+      () => { if (active) setCatalogs("ready"); },
+      () => { if (active) setCatalogs("failed"); },
+    );
+    return () => { active = false; };
+  }, [i18n]);
+  const indexed = items.map(item => ({
+    ...item, names: [...item.names, ...["en", "tr"].map(lng => i18n.t(item.name, { lng, defaultValue: item.label }))],
+  }));
+  const matches = searchEntries(indexed, query) as FindItem[];
+  const execute = (item: FindItem) => {
+    if (item.reason) return;
+    dialog.current?.close();
+    close();
+    item.run();
+  };
+  return <div onKeyDown={e => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) ||
+      (e.target instanceof HTMLInputElement && ["Home", "End"].includes(e.key))) return;
+    e.preventDefault();
+    const list = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("input, [data-command]"));
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    const direction = e.key === "ArrowDown" ? 1 : -1;
+    list[e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : (at + direction + list.length) % list.length]?.focus();
+  }}>
+    <input autoFocus type="search" aria-label={t("studio.find")} placeholder={t("studio.find")} value={query}
+      className="w-full border-b border-border p-3" onChange={e => setQuery(e.target.value)}
+      onKeyDown={e => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing && matches[0]) {
+          e.preventDefault();
+          execute(matches[0]);
+        }
+      }} />
+    <div className="max-h-[50dvh] overflow-auto p-2">
+      {catalogs === "failed" && <p role="status" className="p-2 text-muted">{t("workspace_cmd.search_error")}</p>}
+      {!matches.length && <p role="status" className="p-3 text-muted">{t(catalogs === "loading" ? "run.opening" : "studio.none")}</p>}
+      {matches.map(item => <button key={`${item.kind}:${item.id}`} data-command={item.id} type="button"
+        aria-disabled={item.reason ? true : undefined} className="block w-full rounded-md px-3 py-2 text-start hover:bg-surface-muted focus:bg-accent-soft"
+        onClick={() => execute(item)}>
+        <span className="flex justify-between gap-2">
+          <span>{item.label}</span>{item.shortcut && <kbd className="shrink-0 text-xs">{item.shortcut}</kbd>}
+        </span>
+        <small className="block text-muted">{item.place}{item.reason ? ` · ${item.reason}` : ""}</small>
+      </button>)}
+    </div>
+  </div>;
 }

@@ -5,18 +5,23 @@ import { pidOf } from "@/pid/model";
 import { subOf } from "@/subflowsheets/model";
 import { unitDef } from "@/flowsheet/catalog";
 import { downloadDocument } from "@/state/persistence";
-import { getWorkspace, setWorkspace, OVERLAYS, type Overlay } from "@/state/workspace";
+import { DEFAULT_WORKSPACE, getWorkspace, setWorkspace, OVERLAYS, type Overlay } from "@/state/workspace";
 import type { SettingsTab } from "@/state/SelectionProvider";
 import type { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { useExports } from "@/components/useExports";
 import { openReport } from "@/reportIssue/openReport";
 import type { RunResults } from "@/state/RunProvider";
 import { canCopyImage, OPEN_CHART, type ChartRequest } from "@/results/chartSource";
+import { canConnect, type Endpoint } from "@/state/flowsheet";
+import type { Alignment, Axis } from "@/flowsheet/align";
 
 export const PREVIEW_UNIT = "opd:preview-unit";
 export const REPORT_START = "opd:report-start";
 export const OPEN_FIND = "opd:open-find";
 export const START_TOUR = "opd:start-tour";
+export const WORKSPACE_ACTION = "opd:workspace-action";
+export const requestWorkspace = (action: string, value?: unknown) =>
+  window.dispatchEvent(new CustomEvent(WORKSPACE_ACTION, { detail: { action, value } }));
 
 type ObjectKind = "unit" | "stream" | "sub" | "note" | "instrument";
 export type ObjectRef = { kind: ObjectKind; id: string };
@@ -24,6 +29,8 @@ export type Objects = readonly ObjectRef[];
 export type Point = { x: number; y: number };
 export type AddTarget = { at: Point } | { stream: string } | { unit: string; port: string };
 type AddUnit = { to: AddTarget; type?: string };
+export type Reconnect = { id: string; end?: "from" | "to"; port?: Endpoint };
+type ArrangeSelection = { objects: Objects; direction?: Alignment | Axis };
 
 export interface CanvasContext {
   doc: Flowsheet;
@@ -43,6 +50,9 @@ export interface CanvasContext {
   keep: (id: string) => void;
   dissolve: (id: string) => void;
   arrange: () => void;
+  align?: (objects: Objects, direction: Alignment | Axis) => void;
+  reconnect?: (id: string, end: "from" | "to", port: Endpoint) => void;
+  locate?: (object: ObjectRef) => void;
   fit: (fromMenu?: boolean) => void;
   toggleSide: () => void;
   toggleFocus: () => void;
@@ -109,11 +119,22 @@ export const existingObjects = (doc: Flowsheet, objects: Objects) => objects.fil
 const readOnly = (locked: boolean) => locked ? "command_status.read_only" : undefined;
 const objectAvailable: Guard<CanvasContext, Objects> = ({ doc }, objects) =>
   !objects.length ? "studio.pick" : objects.some((object) => !exists(doc, object)) ? "command_status.gone" : undefined;
-const writableObjects: Guard<CanvasContext, Objects> = (ctx, objects) => objectAvailable(ctx, objects) ?? readOnly(ctx.readOnly);
+const writableObjects: Guard<CanvasContext, Objects> = (ctx, objects) =>
+  objectAvailable(ctx, objects) ?? readOnly(ctx.readOnly || !!ctx.doc.assignment);
 const unlockedObjects: Guard<CanvasContext, Objects> = (ctx, objects) =>
   writableObjects(ctx, objects) ?? objects.map(({ kind }) => layerReason(ctx.doc, layers[kind])).find(Boolean);
+const equipmentOnly: Guard<CanvasContext, Objects> = (_, objects) =>
+  objects.some(o => o.kind !== "unit" && o.kind !== "sub") ? "studio.pick" : undefined;
 const equipmentAvailable = ({ doc, readOnly: locked }: CanvasContext) =>
   readOnly(locked) ?? layerReason(doc, "equipment");
+const objectKind = (...kinds: ObjectKind[]): Guard<CanvasContext, Objects> => (ctx, objects) =>
+  objectAvailable(ctx, objects) ?? (objects.length === 1 && kinds.includes(objects[0].kind) ? undefined : "studio.pick");
+const blockAvailable = objectKind("sub");
+const settingsAvailable = objectKind("unit", "stream");
+export const resetLayout = () => {
+  const { colors, symbolStyle, margins, hiddenParts, hiddenRules, ...layout } = DEFAULT_WORKSPACE;
+  setWorkspace(layout);
+};
 const addAvailable: Guard<CanvasContext, AddUnit> = (ctx, { to }) => {
   const guard = equipmentAvailable(ctx);
   if (guard || "at" in to) return guard;
@@ -129,7 +150,27 @@ const addAvailable: Guard<CanvasContext, AddUnit> = (ctx, { to }) => {
   }
 };
 const add = (name: string, targetKind: Command<CanvasContext, AddUnit>["targetKind"]) =>
-  define<CanvasContext, AddUnit>(name, targetKind, (ctx, { to, type }) => { if (type) ctx.addUnit(to, type); }, addAvailable);
+  define<CanvasContext, AddUnit>(name, targetKind, (ctx, { to, type }) => {
+    if (type) ctx.addUnit(to, type);
+    else requestWorkspace("add", { to, name });
+  }, addAvailable);
+const arrangeSelection = (kind: "align" | "distribute", count: number) =>
+  define<CanvasContext, ArrangeSelection>(`workspace_cmd.${kind}`, "objects",
+    (ctx, { objects, direction }) => {
+      if (direction) ctx.align?.(objects, direction);
+      else requestWorkspace(kind, objects);
+    }, (ctx, { objects }) => unlockedObjects(ctx, objects) ??
+      equipmentOnly(ctx, objects) ?? (objects.length < count ? "studio.pick" : undefined));
+const reconnectReason: Guard<CanvasContext, Reconnect> = (ctx, { id, end, port }) => {
+  if (!id) return "studio.pick";
+  const blocked = unlockedObjects(ctx, [{ kind: "stream", id }]) ?? layerReason(ctx.doc, "equipment");
+  if (blocked) return blocked;
+  const stream = ctx.doc.streams.find(s => s.id === id)!;
+  if (!end || !port) return undefined;
+  const next = { ...stream, [end]: port };
+  return canConnect(ctx.doc, next.from, next.to, id) ? undefined : "workspace_cmd.port";
+};
+const action = (name: string, id: string) => define<undefined, undefined>(name, "workspace", () => requestWorkspace(id));
 const outputsAvailable = ({ exports }: OutputContext) => exports ? undefined : "command_status.results";
 const spreadsheetAvailable = ({ exports, spreadsheetReason }: SpreadsheetContext<"csv"> | SpreadsheetContext<"excel">) =>
   exports ? undefined : spreadsheetReason ?? "command_status.results";
@@ -157,8 +198,14 @@ const scopedRun = (label: string) => define<SolveContext & { reason?: string }, 
   ({ action }) => action(), ctx => ctx.reason ?? solveGuard(ctx));
 
 export const commands = {
-  copy: define<CanvasContext, Objects>("menu.copy", "objects", (ctx, objects) => ctx.copy(objects), writableObjects, ["Ctrl+C"]),
-  duplicate: define<CanvasContext, Objects>("menu.duplicate", "objects", (ctx, objects) => ctx.duplicate(objects), unlockedObjects, ["Ctrl+D"]),
+  copy: define<CanvasContext, Objects>("menu.copy", "objects", (ctx, objects) => ctx.copy(objects),
+    (ctx, objects) => writableObjects(ctx, objects) ?? equipmentOnly(ctx, objects), ["Ctrl+C"]),
+  cut: define<CanvasContext, Objects>("workspace_cmd.cut", "objects", (ctx, objects) => {
+    ctx.copy(objects);
+    ctx.remove(objects);
+  }, (ctx, objects) => unlockedObjects(ctx, objects) ?? equipmentOnly(ctx, objects) ?? layerReason(ctx.doc, "pipes"), ["Ctrl+X"]),
+  duplicate: define<CanvasContext, Objects>("menu.duplicate", "objects", (ctx, objects) => ctx.duplicate(objects),
+    (ctx, objects) => unlockedObjects(ctx, objects) ?? equipmentOnly(ctx, objects), ["Ctrl+D"]),
   remove: define<CanvasContext, Objects>("menu.delete", "objects", (ctx, objects) => ctx.remove(objects), unlockedObjects, ["Delete", "Backspace"]),
   add: add("menu.add", "document"),
   addAfter: add("menu.add_after", "objects"),
@@ -167,16 +214,18 @@ export const commands = {
     (ctx) => readOnly(ctx.readOnly) ?? layerReason(ctx.doc, "notes")),
   selectAll: define<CanvasContext, undefined>("menu.select_all", "document", (ctx) => ctx.selectAll(),
     (ctx) => ctx.doc.units.length ? undefined : "studio.pick"),
-  makeBlock: define<CanvasContext, Objects>("sub.make", "objects", (ctx, objects) => ctx.makeBlock(objects), unlockedObjects),
-  openBlock: define<CanvasContext, Objects>("sub.open", "objects", (ctx, [object]) => ctx.enter(object.id), objectAvailable),
-  keepBlock: define<CanvasContext, Objects>("sub.keep", "objects", (ctx, [object]) => ctx.keep(object.id), objectAvailable),
-  dissolveBlock: define<CanvasContext, Objects>("sub.dissolve", "objects", (ctx, [object]) => ctx.dissolve(object.id), unlockedObjects),
-  settings: define<CanvasContext, Objects>("menu.settings", "objects", (ctx, [object]) => ctx.open(object), objectAvailable),
+  makeBlock: define<CanvasContext, Objects>("sub.make", "objects", (ctx, objects) => ctx.makeBlock(objects),
+    (ctx, objects) => unlockedObjects(ctx, objects) ?? equipmentOnly(ctx, objects)),
+  openBlock: define<CanvasContext, Objects>("sub.open", "objects", (ctx, [object]) => ctx.enter(object.id), blockAvailable),
+  keepBlock: define<CanvasContext, Objects>("sub.keep", "objects", (ctx, [object]) => ctx.keep(object.id), blockAvailable),
+  dissolveBlock: define<CanvasContext, Objects>("sub.dissolve", "objects", (ctx, [object]) => ctx.dissolve(object.id),
+    (ctx, objects) => blockAvailable(ctx, objects) ?? unlockedObjects(ctx, objects)),
+  settings: define<CanvasContext, Objects>("menu.settings", "objects", (ctx, [object]) => ctx.open(object), settingsAvailable),
   results: define<CanvasContext, Objects>("menu.results", "objects", (ctx, [object]) => ctx.open(object, "results"),
-    (ctx, objects) => objectAvailable(ctx, objects) ?? (ctx.hasResults(objects[0]) ? undefined : "command_status.results")),
-  drawing: define<CanvasContext, Objects>("menu.drawing", "objects", (ctx, [object]) => ctx.open(object, "drawing"), objectAvailable),
+    (ctx, objects) => settingsAvailable(ctx, objects) ?? (ctx.hasResults(objects[0]) ? undefined : "command_status.results")),
+  drawing: define<CanvasContext, Objects>("menu.drawing", "objects", (ctx, [object]) => ctx.open(object, "drawing"), objectKind("unit")),
   instrument: define<CanvasContext, Objects>("phone.settings", "objects",
-    (ctx, [object]) => ctx.inspectInstrument?.(object.id), objectAvailable),
+    (ctx, [object]) => ctx.inspectInstrument?.(object.id), objectKind("instrument")),
   paste: define<CanvasContext, undefined>("menu.paste", "document", (ctx) => ctx.paste(),
     (ctx) => equipmentAvailable(ctx) ?? (ctx.canPaste ? undefined : "command_status.clipboard"), ["Ctrl+V"]),
   arrange: define<CanvasContext, undefined>("studio.arrange", "document", (ctx) => ctx.arrange(),
@@ -186,9 +235,40 @@ export const commands = {
   focus: define<CanvasContext, undefined>("studio.focus", "workspace", (ctx) => ctx.toggleFocus()),
   left: define<CanvasContext, undefined>("studio.left", "workspace", (ctx) => ctx.toggleLeft()),
   layers: define<CanvasContext, undefined>("drawing.panel", "workspace", (ctx) => ctx.layers()),
-  reset: define<CanvasContext, undefined>("studio.reset", "workspace", (ctx) => ctx.reset()),
+  reset: define<CanvasContext | undefined, undefined>("studio.reset", "workspace", ctx => ctx ? ctx.reset() : resetLayout()),
+  align: arrangeSelection("align", 2),
+  distribute: arrangeSelection("distribute", 3),
+  reconnect: define<CanvasContext, Reconnect>("workspace_cmd.reconnect", "objects", (ctx, target) => {
+    if (target.end && target.port) ctx.reconnect?.(target.id, target.end, target.port);
+    else requestWorkspace("reconnect", target.id);
+  }, reconnectReason),
+  source: define<CanvasContext, Objects>("workspace_cmd.source", "objects", (ctx, [object]) => {
+    ctx.locate?.({ kind: "unit", id: ctx.doc.streams.find(s => s.id === object.id)!.from.unit });
+  }, (ctx, objects) => objectAvailable(ctx, objects) ?? (objects[0].kind !== "stream" ? "studio.pick" : undefined)),
+  target: define<CanvasContext, Objects>("workspace_cmd.target", "objects", (ctx, [object]) => {
+    ctx.locate?.({ kind: "unit", id: ctx.doc.streams.find(s => s.id === object.id)!.to.unit });
+  }, (ctx, objects) => objectAvailable(ctx, objects) ?? (objects[0].kind !== "stream" ? "studio.pick" : undefined)),
   find: define<() => void, undefined>("studio.find", "workspace", (open) => open(), undefined, ["Ctrl+K"]),
-  save: define<DocumentContext, undefined>("file.save", "document", ({ doc }) => downloadDocument(doc)),
+  save: define<DocumentContext, undefined>("file.save", "document", ({ doc }) => {
+    downloadDocument(doc);
+    requestWorkspace("saved", doc);
+  }),
+  newFile: action("file.new", "newFile"),
+  openFile: action("file.open", "openFile"),
+  examples: action("file.examples", "examples"),
+  recent: action("workspace_cmd.recent", "recent"),
+  saveAs: action("workspace_cmd.save_as", "saveAs"),
+  makeCopy: action("workspace_cmd.make_copy", "makeCopy"),
+  import: action("documents.import", "openFile"),
+  export: define<{ doc: Flowsheet }, undefined>("file.drawing", "document", () => requestWorkspace("export"),
+    ({ doc }) => doc.units.length ? undefined : "studio.pick"),
+  print: action("workspace_cmd.print", "print"),
+  documentInfo: action("workspace_cmd.info", "documentInfo"),
+  closeFile: action("studio.close", "closeFile"),
+  shortcuts: action("workspace_cmd.shortcuts", "shortcuts"),
+  quickAccess: action("ribbon.quick", "quickAccess"),
+  version: action("workspace_cmd.version", "version"),
+  methodSources: action("workspace_cmd.methods", "methodSources"),
   undo: define<DocumentContext, undefined>("studio.undo", "document", (ctx) => ctx.undo(),
     (ctx) => readOnly(ctx.readOnly) ?? (ctx.canUndo ? undefined : "command_status.history"), ["Ctrl+Z"]),
   redo: define<DocumentContext, undefined>("studio.redo", "document", (ctx) => ctx.redo(),
@@ -306,6 +386,13 @@ export const commands = {
   reportIssue: define("report_issue.menu", "workspace", () => openReport()),
 };
 
+const ids = new Map<object, string>();
+for (const [id, command] of Object.entries(commands)) {
+  if (id !== "charts") ids.set(command, id);
+}
+for (const [id, command] of Object.entries(commands.charts)) ids.set(command, `charts.${id}`);
+export const commandId = (command: object) => ids.get(command);
+
 export function executeCommand<C, T>(command: Command<C, T>, context: C, target: T): boolean {
   const reason = command.available(context, target);
   if (!reason) {
@@ -321,7 +408,7 @@ export function commandButton<C, T>(command: Command<C, T>, context: C, target: 
   const description = reason ? i18n.t(reason) : undefined;
   const label = i18n.t(command.name);
   return {
-    label, disabled: !!reason, "aria-description": description, title: description ?? command.keys[0] ?? label,
+    id: commandId(command), label, disabled: !!reason, "aria-description": description, title: description ?? command.keys[0] ?? label,
     onClick: () => executeCommand(command, current(), target),
   };
 }

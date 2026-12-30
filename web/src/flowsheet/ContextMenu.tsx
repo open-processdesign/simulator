@@ -7,6 +7,7 @@ import { CATEGORIES, UNITS } from "./catalog";
 import { Tile } from "./Palette";
 
 export type MenuItem = "separator" | {
+  id?: string;
   label: string;
   icon: LucideIcon;
   /** Shortcut shown at the right. */
@@ -70,11 +71,11 @@ export function ContextMenu({ menu, onClose }: {
       return;
     }
     const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-    if (!step) return;
+    if (!step && e.key !== "Home" && e.key !== "End") return;
     e.preventDefault();
     const buttons = [...root.current!.querySelectorAll<HTMLElement>("button:enabled")];
     const index = buttons.indexOf(document.activeElement as HTMLElement);
-    buttons[(index + step + buttons.length) % buttons.length]?.focus();
+    buttons[e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (index + step + buttons.length) % buttons.length]?.focus();
   };
 
   const choose = (action?: () => void) => { onClose(); action?.(); };
@@ -106,7 +107,7 @@ export function ContextMenu({ menu, onClose }: {
     body = menu.items.map((item, i) => item === "separator"
       ? <div key={i} role="separator" className="my-1 border-t border-border" />
       : (
-        <button key={i} type="button" role="menuitem" disabled={item.disabled} aria-description={item["aria-description"]} title={item.disabled ? item.title : undefined}
+        <button key={i} type="button" role="menuitem" disabled={item.disabled} data-command={item.id} aria-description={item["aria-description"]} title={item.disabled ? item.title : undefined}
           aria-haspopup={item.onPick ? "menu" : undefined}
           onClick={() => (item.onPick ? setPicking(item) : choose(item.onSelect))}
           className={cn("flex h-7 w-full items-center gap-2 rounded-sm px-2 text-left text-sm focus:bg-accent-soft focus:outline-none disabled:opacity-45 enabled:hover:bg-accent-soft",

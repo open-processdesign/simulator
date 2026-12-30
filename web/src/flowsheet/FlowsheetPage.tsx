@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
-import { ChartSpline, PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { ChartSpline, PanelLeft, PanelRight, Maximize2, Network, Search, X } from "lucide-react";
 import { PhoneTools } from "./PhoneTools";
 import { PanelGrip } from "./PanelGrip";
-import { QuickFind } from "./QuickFind";
 import { arrange, besideOthers } from "./arrange";
-import { STEPS } from "@/steps";
 import {
   Background, Position, ViewportPortal, MiniMap, Controls, MarkerType, ReactFlow, ReactFlowProvider, useReactFlow,
   type Connection, type Edge, type NodeChangeset, type EdgeChangeset,
@@ -16,7 +14,7 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { canConnect, defaultPosition } from "@/state/flowsheet";
 import { copyUnits, pasteUnits, type Clip } from "@/state/clipboard";
 import { nextId } from "@/state/flowsheet";
-import { commandButton, commands, executeCommand, type AddTarget, type CanvasContext, type Command, type ObjectRef, type Objects } from "@/lib/commands";
+import { commandButton, commands, executeCommand, resetLayout, type AddTarget, type CanvasContext, type Command, type ObjectRef, type Objects } from "@/lib/commands";
 import { matchesCommandKey } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { DRAG_TYPE } from "./Palette";
@@ -26,7 +24,7 @@ import { Explorer } from "./Explorer";
 import { RightPanel, type RightTab } from "./RightPanel";
 import { setCanvas, useCanvas } from "@/state/canvas";
 import { useCompact, usePhone } from "@/lib/useCompact";
-import { ContextMenu, DrawingPanel, PidPanel, SettingsWindow } from "@/views";
+import { ContextMenu, DrawingPanel, PidPanel, SettingsWindow, SubPanel } from "@/views";
 import { symbolDef, symbolKey } from "./icons";
 import { boxesOf, type Box } from "./route";
 import { Obstacles, StreamEdge, type StreamEdgeType } from "./StreamEdge";
@@ -36,7 +34,7 @@ import { GoalGallery } from "@/goals/DesignGoals";
 import { SidePanel } from "./SidePanel";
 import { useSelection, type SettingsTab } from "@/state/SelectionProvider";
 import { useRun } from "@/state/RunProvider";
-import { DEFAULT_WORKSPACE, setWorkspace, useWorkspace } from "@/state/workspace";
+import { setWorkspace, useWorkspace } from "@/state/workspace";
 import { formatNumber } from "@/lib/format";
 import { useUnits } from "@/units/UnitSetProvider";
 import type { Stream } from "@/opd/types";
@@ -48,7 +46,6 @@ import { NoteLine } from "@/drawing/NoteShapes";
 import { addNote, drawingOf, editNote, fixedLayer, layerOf, removeNote, targetPoint, type NoteKind } from "@/drawing/model";
 import { OUTSIDE, OUTSIDE_PREFIX, OutsideNode, SUB_PREFIX, SubNode, type OutsideNodeType, type SubNodeType } from "@/subflowsheets/SubNode";
 import { BLOCK_TYPE, blockOf, blocks as savedBlocks, insertBlock, saveBlock } from "@/subflowsheets/blocks";
-import { SubPanel } from "@/subflowsheets/SubPanel";
 import { SUB_WIDTH, dissolveSub, editSub, makeSub, pathTo, portTop, portsOf, sheetFor, sheetView, subHeight, subOf, unitsInside, type SheetEnd } from "@/subflowsheets/model";
 import { pipesOf, tapsOfUnits } from "@/pid/pipes";
 import { BUBBLE } from "@/pid/symbols";
@@ -561,6 +558,11 @@ function FlowsheetEditor() {
         menuItem(commands.dissolveBlock, objectsOf([], [id]), Ungroup),
       ]),
       menuItem(commands.makeBlock, objectsOf(ids, subs), Group),
+      ...(ids.length + subs.length > 1 ? [
+        menuItem(commands.align, { objects: objectsOf(ids, subs) }, Shapes),
+        menuItem(commands.distribute, { objects: objectsOf(ids, subs) }, Shapes),
+      ] : []),
+      menuItem(commands.cut, objectsOf(ids, subs), Copy),
       "separator",
       menuItem(commands.copy, objectsOf(ids, subs), Copy),
       menuItem(commands.duplicate, objectsOf(ids, subs), CopyPlus),
@@ -626,6 +628,9 @@ function FlowsheetEditor() {
     show(e, `${id} · ${stream.from.unit} → ${stream.to.unit}`, [
       menuItem(commands.settings, [{ kind: "stream", id }], Settings2, { keys: t("menu.double_click") }),
       menuItem(commands.results, [{ kind: "stream", id }], ListChecks),
+      menuItem(commands.source, [{ kind: "stream", id }], Network),
+      menuItem(commands.target, [{ kind: "stream", id }], Network),
+      menuItem(commands.reconnect, { id }, Network),
       ...instruments,
       "separator",
       addMenuItem(commands.insert, { stream: id }, "through"),
@@ -648,6 +653,7 @@ function FlowsheetEditor() {
       menuItem(commands.fit, true, Maximize, { label: t("menu.fit") }),
       { label: t(pidMode ? "pid.pfd_long" : "pid.pid_long"), icon: Gauge, onSelect: commandButton(pidMode ? commands.pfd : commands.pid, undefined, undefined).onClick },
       menuItem(commands.layers, undefined, Layers),
+      menuItem(commands.reset, undefined, Settings2),
       { label: grid ? t("menu.grid_off") : t("menu.grid_on"), icon: Grid3x3, onSelect: commandButton(commands.grid, undefined, undefined).onClick },
     ]);
   };
@@ -745,17 +751,34 @@ function FlowsheetEditor() {
     makeBlock: (objects) => makeBlock(...splitObjects(objects)),
     enter, keep, dissolve,
     remove, paste: pasteClipboard, arrange: autoLayout,
+    align: (objects, direction) => {
+      void import("./applyAlignment").then(({ applyAlignment }) => {
+        if (latest.current.doc === doc) applyAlignment(doc, id => flow.getNode(id), dispatch, objects, direction);
+      });
+    },
+    reconnect: (id, end, port) => dispatch({ type: "reconnect", id, end, port }),
+    locate: (object) => {
+      if (object.kind === "unit") {
+        inspect(object.id);
+        setTimeout(() => void flow.fitView({ nodes: [{ id: object.id }], maxZoom: 1 }), 0);
+      } else if (object.kind === "stream") {
+        reveal();
+        setSelection({ kind: "stream", id: object.id });
+      }
+    },
     fit: (fromMenu) => { if (fromMenu) void flow.fitView({ maxZoom: 1, padding: 0.12 }); else fit(); },
     toggleSide: toggleRight, toggleFocus: () => setZen(!zen), toggleLeft, layers: openLayers,
     reset: () => {
-      const { colors, symbolStyle, margins, hiddenParts, hiddenRules, ...layout } = DEFAULT_WORKSPACE;
-      setWorkspace(layout); setZen(false); showLeft(false); showRight(!compact);
+      resetLayout(); setZen(false); showLeft(false); showRight(!compact);
     },
   };
   const latest = useRef(context);
   latest.current = context;
   const bind = <T,>(command: Command<CanvasContext, T>, to: T) => commandButton(command, latest.current, to, () => latest.current);
-  const publish = () => setCanvas({ actions: { selected, sideOpen: right, bind } });
+  const publish = () => setCanvas({ actions: { selected, sideOpen: right, bind,
+    locate: object => latest.current.locate?.(object),
+    center: () => flow.screenToFlowPosition({ x: innerWidth / 2, y: innerHeight / 2 }),
+  } });
   useEffect(publish, [doc, readOnly, selection, group, blocks, right, results, picked, pidMode]);
   useEffect(() => () => setCanvas({ actions: null, focus: false }), []);
 
@@ -767,7 +790,7 @@ function FlowsheetEditor() {
         executeCommand(commands.paste, latest.current, undefined);
         return;
       }
-      const command = [commands.copy, commands.duplicate, commands.remove].find((candidate) => matchesCommandKey(candidate, event));
+      const command = [commands.copy, commands.cut, commands.duplicate, commands.remove].find((candidate) => matchesCommandKey(candidate, event));
       if (!command || (command === commands.copy && window.getSelection()?.toString())) return;
       if (command === commands.remove && event.target instanceof Element && event.target.closest(".nokey, [role=menu]")) return;
       const objects = command === commands.remove ? [
@@ -785,27 +808,11 @@ function FlowsheetEditor() {
   }, [nodes, edges, marks, notes, blocks]);
 
   const invoke = <T,>(command: Command<CanvasContext, T>, to: T) => bind(command, to).onClick;
-  const switchDrawing = pidMode ? commands.pfd : commands.pid;
-  const findCommand = (command: Command<CanvasContext, undefined>) => ({ label: t(command.name), run: invoke(command, undefined) });
   const find = (label?: string) => (
-    <QuickFind label={label} commands={[
-      findCommand(commands.fit),
-      findCommand(commands.focus),
-      { label: t(switchDrawing.name), run: commandButton(switchDrawing, undefined, undefined).onClick },
-      ...(phone ? [] : [findCommand(commands.left)]),
-      findCommand(commands.side),
-      findCommand(commands.layers),
-      ...(!readOnly && !empty && !fixed.equipment ? [findCommand(commands.arrange)] : []),
-      findCommand(commands.reset),
-      ...STEPS.map(step => ({ label: t(`steps.${step}`), run: () => { location.hash = "/" + step; } })),
-      ...doc.units.map(u => ({ label: [u.id, u.label, t(`units.${u.type}`)].filter(Boolean).join(" · "), run: () => {
-        inspect(u.id);
-        void flow.fitView({ nodes: [{ id: u.id }], maxZoom: 1 });
-      } })),
-      ...doc.streams.map(s => ({ label: s.id + " · " + s.from.unit + " → " + s.to.unit, run: () => {
-        reveal(); setSelection({ kind: "stream", id: s.id });
-      } })),
-    ]} />
+    <button type="button" title={t("studio.find") + " (Ctrl+K)"} aria-label={label ?? `${t("studio.find")} Ctrl K`}
+      onClick={commandButton(commands.search, undefined, undefined).onClick}>
+      {label ? <><Search size={20} /><span>{label}</span></> : <><Search size={16} /><kbd>Ctrl K</kbd></>}
+    </button>
   );
 
   return (

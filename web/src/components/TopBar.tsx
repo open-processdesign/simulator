@@ -28,6 +28,7 @@ export function TopBar() {
         <Quick icon={Undo2} {...commandButton(commands.undo, doc, undefined)} keys={commands.undo.keys[0]} />
         <Quick icon={Redo2} {...commandButton(commands.redo, doc, undefined)} keys={commands.redo.keys[0]} />
       </div>
+      <div id="quick-access-pins" className="flex min-w-0 max-w-36 items-center overflow-x-auto empty:hidden" />
       <div className="flex min-w-0 flex-1 justify-center"><ProcessName /></div>
 
       <label className="flex shrink-0 items-center">

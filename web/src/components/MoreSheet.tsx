@@ -9,8 +9,9 @@ import { commandButton, commands } from "@/lib/commands";
 import type { Step } from "@/steps";
 import { OfflineInfo } from "./OfflineInfo";
 import { LanguageSelect, UnitSetSelect } from "./Preferences";
-import { useRibbonTools } from "./ribbonTools";
+import { useCommandBindings } from "./useCommandBindings";
 import type { useOutputCommands } from "./useOutputCommands";
+import { usePrefs } from "@/lib/commandPrefs";
 
 function Row({ icon: Icon, label, pressed, disabled, title, onClick, "aria-description": reason }: {
   icon: LucideIcon; label: string; pressed?: boolean; disabled?: boolean; title?: string; "aria-description"?: string; onClick: () => void;
@@ -40,7 +41,9 @@ export function MoreSheet({ step, onClose, output }: {
 }) {
   const { t } = useTranslation();
   const redo = commandButton(commands.redo, useFlowsheet(), undefined);
-  const { next, pages } = useRibbonTools(step, true, output);
+  const { next, pages, files, other } = useCommandBindings(step, true, output);
+  const { quick } = usePrefs();
+  const tools = [...other, ...files, ...pages.flatMap(page => page.groups.flatMap(group => group.tools))];
   const root = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement>(null);
   const act = (button: Pick<ReturnType<typeof commandButton>, "label" | "disabled" | "title" | "aria-description"> & { onClick?: () => void }) =>
@@ -62,6 +65,12 @@ export function MoreSheet({ step, onClose, output }: {
           <button type="button" aria-label={t("studio.close")} onClick={onClose}><X aria-hidden className="size-5" /></button>
         </header>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
+          {quick.length > 0 && <Section title={t("ribbon.quick")}>
+            {quick.map(id => {
+              const item = tools.find(tool => tool.id === id);
+              return item && <Row key={id} {...item} {...act(item)} />;
+            })}
+          </Section>}
           <Section title={t("studio.edit")}>
             <Row {...next} {...act(next)} />
             <Row icon={Redo2} {...act(redo)} />

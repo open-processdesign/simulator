@@ -10,16 +10,18 @@ import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { DEFAULT_WORKSPACE, setWorkspace } from "@/state/workspace";
 import { renderWithApp } from "@/test/render";
 import { loadContextMenu } from "@/views";
+import { en, tr } from "@/i18n/locales";
+import type { Flowsheet } from "@/opd/types";
 
 const doc = {
   ...emptyFlowsheet("Command test"),
   units: [{ id: "FEED-1", type: "feed" }, { id: "F-1", type: "flash" }],
 };
 
-function setup(readOnly = false) {
+function setup(readOnly = false, initial: Flowsheet = doc) {
   let current!: ReturnType<typeof useFlowsheet>;
   function Probe() { current = useFlowsheet(); return <input aria-label="Native editing" />; }
-  const { container } = renderWithApp(<><App /><Probe /></>, doc, undefined, { readOnly });
+  const { container } = renderWithApp(<><App /><Probe /></>, initial, undefined, { readOnly });
   return {
     node: (id = "F-1") => container.querySelector(`.react-flow__node[data-id="${id}"]`)!,
     get state() { return current; },
@@ -112,5 +114,34 @@ describe("workspace commands", () => {
     expect(fireEvent.keyDown(input, { key: "k", ctrlKey: true })).toBe(false);
     expect(status()).toBeEmptyDOMElement();
     expect(status()).toHaveAttribute("aria-live", "polite");
+  });
+
+  it.each([false, true])("shares reconnect eligibility between search, ribbon and context menu (locked: %s)", async locked => {
+    i18n.addResourceBundle("tr", "translation", tr, true, true);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ analysis: en.analysis })));
+    const stream = { id: "S1", from: { unit: "FEED-1", port: "out" }, to: { unit: "F-1", port: "in" } };
+    const app = setup(false, { ...doc, streams: [stream], drawing: setLayer(drawingOf(doc), "pipes", { locked }) });
+    // React Flow gives edges no geometry in jsdom. Use the stream label's real canvas event path.
+    const label = document.createElement("span");
+    label.dataset.stream = stream.id;
+    app.node().closest(".react-flow")!.parentElement!.append(label);
+    fireEvent.contextMenu(label);
+    const menu = screen.getByRole("menu");
+    const menuAction = menu.querySelector('[data-command="reconnect"]')!;
+    expect(menuAction).toBeInTheDocument();
+    if (locked) expect(menuAction).toBeDisabled();
+    else expect(menuAction).toBeEnabled();
+    fireEvent.keyDown(menu, { key: "Escape" });
+    fireEvent.click(screen.getByRole("tab", { name: /^Flowsheet$/ }));
+    const ribbonAction = screen.getByRole("toolbar").querySelector('[data-command="reconnect"]')!;
+    expect(ribbonAction).toBeInTheDocument();
+    expect(ribbonAction.hasAttribute("aria-disabled")).toBe(locked);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const palette = await screen.findByRole("dialog", { name: "Search commands and objects" });
+    fireEvent.change(within(palette).getByRole("searchbox"), { target: { value: "Akimi yeniden bagla" } });
+    const hit = await within(palette).findByRole("button", { name: /^Reconnect stream/ });
+    expect(hit.hasAttribute("aria-disabled")).toBe(locked);
+    if (locked) expect(hit).toHaveTextContent(i18n.t("drawing.locked"));
+    vi.unstubAllGlobals();
   });
 });

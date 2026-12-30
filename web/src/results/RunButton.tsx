@@ -13,8 +13,7 @@ import { commandButton, commands } from "@/lib/commands";
  * Primary action: run the flowsheet. On the canvas the results open in the bottom panel, so the
  * flowsheet stays in view (T161); from another view, and for assignments, the Results view opens.
  */
-export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm" | "md"; tour?: string; iconOnly?: boolean }) {
-  const { t } = useTranslation();
+export function useRunCommand() {
   const { status, solving } = useEngine();
   const { run, start } = useRun();
   const { doc } = useFlowsheet();
@@ -34,6 +33,12 @@ export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm"
       window.location.hash = outcome === "solved" && !doc.assignment ? "#/results/streams" : "#/results";
     }
   } }, undefined);
+  return { button, busy };
+}
+
+export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm" | "md"; tour?: string; iconOnly?: boolean }) {
+  const { t } = useTranslation();
+  const { button, busy } = useRunCommand();
   return (
     <Button
       size={size}

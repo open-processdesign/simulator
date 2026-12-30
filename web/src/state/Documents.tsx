@@ -1,27 +1,26 @@
-import type { DwsimResult } from "@/dwsim/read";
+import type { Converted } from "./documentImports";
 import { setCanvas } from "./canvas";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { FilePlus2, Files, FolderOpen, X, Lock, RotateCcw, Check, Loader2, AlertCircle } from "lucide-react";
-import { ExampleLibrary } from "@/components/ExampleLibrary";
+import { FilePlus2, Files, FolderOpen, X, Lock, RotateCcw, Check, Loader2, AlertCircle, Library } from "lucide-react";
 import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import { FlowsheetProvider, useFlowsheet } from "./FlowsheetProvider";
 import { RunProvider, useRun } from "./RunProvider";
 import type { RunStatus } from "./runIdentity";
 import { SelectionProvider } from "./SelectionProvider";
-import { BOOK_KEY, loadDraft, parseDocument, downloadDocument } from "./persistence";
-import { parseDocuments } from "@/assignment/classroom";
+import { BOOK_KEY, loadDraft, parseDocument, downloadDocumentAs } from "./persistence";
 import { readShareHash, decodeShare } from "./share";
 import { stepFromHash } from "@/steps";
 import i18n from "@/i18n";
+import { commands, executeCommand, WORKSPACE_ACTION } from "@/lib/commands";
 
 export { BOOK_KEY };
-type Sheet = { id: string; doc: Flowsheet; readOnly: boolean; status: RunStatus };
+type Sheet = { id: string; doc: Flowsheet; readOnly: boolean; status: RunStatus; saved: Flowsheet | null };
 const statusKey = (s: RunStatus) => s === "solved" ? "run_identity.current"
   : s === "partial" || s === "cancelled" ? `run_identity.${s}` : `documents.${s}`;
 type Book = { sheets: Sheet[]; active: string };
 const sheet = (doc: Flowsheet, readOnly = false): Sheet => ({
-  id: crypto.getRandomValues(new Uint32Array(4)).join("-"), doc, readOnly, status: "idle",
+  id: crypto.getRandomValues(new Uint32Array(4)).join("-"), doc, readOnly, status: "idle", saved: doc,
 });
 function restore(): Book {
   try {
@@ -32,6 +31,7 @@ function restore(): Book {
         const parsed = parseDocument(JSON.stringify(entry));
         if (!parsed.ok) continue;
         const item = sheet(parsed.doc);
+        if (raw.dirty?.[index]) item.saved = null;
         const id = raw.ids?.[index];
         if (typeof id === "string" && id && !sheets.some(s => s.id === id)) item.id = id;
         sheets.push(item);
@@ -43,7 +43,7 @@ function restore(): Book {
   return { sheets: [first], active: first.id };
 }
 
-const isBlank = (s: Sheet) => !s.readOnly && s.doc.units.length === 0 && s.doc.components.length === 0;
+const isBlank = (s: Sheet) => !s.readOnly && s.saved === s.doc && s.doc.units.length === 0 && s.doc.components.length === 0;
 
 interface Desk {
   book: Book;
@@ -51,6 +51,7 @@ interface Desk {
   importFiles: (files: File[]) => Promise<void>;
   activate: (id: string) => void;
   close: (s: Sheet) => void;
+  save: (s: Sheet, name?: string) => void;
   reopen?: () => void;
   storageError: boolean;
   notice: string;
@@ -58,16 +59,20 @@ interface Desk {
 }
 /** Files the program opens as a process: its own, and flowsheets saved by DWSIM (T1026). */
 export const OPEN_TYPES = ".json,application/json,.dwxmz,.dwxml";
-const DWSIM_FILE = /\.dwxm[lz]$/i;
-interface Converted { file: string; result: DwsimResult }
 const DwsimSummary = lazy(() => import("@/dwsim/DwsimSummary").then(m => ({ default: m.DwsimSummary })));
+const DirtyClose = lazy(() => import("./DirtyClose"));
+const ExampleLibrary = lazy(() => import("@/components/ExampleLibrary").then(m => ({ default: m.ExampleLibrary })));
+const DocumentOverview = lazy(() => import("./DocumentOverview"));
+const remember = (item: Sheet, doc: Flowsheet) => {
+  if (!item.readOnly) void import("./recentDocuments").then(m => m.rememberRecent(item.id, doc));
+};
 
 const Context = createContext<Desk | null>(null);
 export const useDocuments = () => useContext(Context);
 
 // Keep each history, run and selection mounted. Only the visible editor owns keyboard listeners.
 function Session({ id, visible, update, children }: {
-  id: string; visible: boolean; update: (item: Sheet) => void; children: ReactNode;
+  id: string; visible: boolean; update: (item: Omit<Sheet, "saved">) => void; children: ReactNode;
 }) {
   const { doc, readOnly } = useFlowsheet();
   const { runStatus: status } = useRun();
@@ -79,16 +84,18 @@ export function Documents({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [book, setBook] = useState(restore);
   const [last, setLast] = useState<Sheet | null>(null);
+  const [closing, setClosing] = useState<string>();
+  const [examples, setExamples] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [notice, setNotice] = useState("");
   const [converted, setConverted] = useState<Converted[]>([]);
   const views = useRef(new Map<string, string>());
   const active = useRef(book.active);
-  const update = useCallback((item: Sheet) => {
+  const update = useCallback((item: Omit<Sheet, "saved">) => {
     setBook(b => {
       const before = b.sheets.find(s => s.id === item.id);
       if (!before || (before.doc === item.doc && before.readOnly === item.readOnly && before.status === item.status)) return b;
-      return { ...b, sheets: b.sheets.map(s => s.id === item.id ? item : s) };
+      return { ...b, sheets: b.sheets.map(s => s.id === item.id ? { ...s, ...item } : s) };
     });
   }, []);
   useEffect(() => {
@@ -97,6 +104,7 @@ export function Documents({ children }: { children: ReactNode }) {
       try {
         localStorage.setItem(BOOK_KEY, JSON.stringify({
           docs: saved.map(s => s.doc), ids: saved.map(s => s.id), index: Math.max(0, saved.findIndex(s => s.id === book.active)),
+          dirty: saved.map(s => s.saved !== s.doc),
         }));
         setStorageError(false);
       } catch { setStorageError(true); }
@@ -139,9 +147,29 @@ export function Documents({ children }: { children: ReactNode }) {
     navigate(id);
     setBook(b => ({ ...b, active: id }));
   };
-  const close = (target: Sheet) => {
-    if (!target.readOnly && !isBlank(target) && !window.confirm(t("documents.confirm", { name: target.doc.name }))) return;
-    if (!target.readOnly && !isBlank(target)) setLast({ ...target, status: "idle" });
+  const save = (target: Sheet, name?: string) => {
+    downloadDocumentAs(target.doc, name);
+    recordSave(target);
+  };
+  const recordSave = (target: Sheet) => {
+    remember(target, target.doc);
+    setBook(b => ({ ...b, sheets: b.sheets.map(s => s.id === target.id ? { ...s, saved: target.doc } : s) }));
+  };
+  useEffect(() => {
+    const saved = (e: Event) => {
+      const { action, value } = (e as CustomEvent).detail;
+      const active = book.sheets.find(s => s.id === book.active);
+      if (action === "saved" && active?.doc === value) recordSave(active!);
+      if (action === "examples") setExamples(true);
+    };
+    window.addEventListener(WORKSPACE_ACTION, saved);
+    return () => window.removeEventListener(WORKSPACE_ACTION, saved);
+  }, [book]);
+  const finishClose = (target: Sheet, kept: Flowsheet | null) => {
+    if (kept && !target.readOnly && !isBlank(target)) {
+      setLast({ ...target, doc: kept, saved: kept, status: "idle" });
+      remember(target, kept);
+    }
     const index = book.sheets.indexOf(target);
     const sheets = book.sheets.filter(s => s.id !== target.id);
     if (!sheets.length) sheets.push(sheet(newFlowsheet(t("file.untitled"))));
@@ -150,30 +178,25 @@ export function Documents({ children }: { children: ReactNode }) {
     views.current.delete(target.id);
     setBook({ sheets, active: id });
   };
+  const close = (target: Sheet) => {
+    if (!target.readOnly && target.doc !== target.saved) setClosing(target.id);
+    else finishClose(target, target.saved);
+  };
   const importFiles = async (files: File[]) => {
-    const docs: Flowsheet[] = [];
-    const errors: string[] = [];
-    const converted: Converted[] = [];
-    for (const file of files) {
-      try {
-        if (DWSIM_FILE.test(file.name)) {
-          // Its reader is loaded only for such a file.
-          const { readDwsim } = await import("@/dwsim/read");
-          const result = await readDwsim(new Uint8Array(await file.arrayBuffer()), file.name).catch(() => null);
-          if (result) { docs.push(result.doc); converted.push({ file: file.name, result }); }
-          else errors.push(t("file.error_dwsim", { file: file.name }));
-          continue;
-        }
-        const parsed = parseDocuments(await file.text());
-        if (parsed.ok) docs.push(...parsed.docs);
-        else errors.push(t(`file.error_${parsed.reason}`, { file: file.name }));
-      } catch { errors.push(t("documents.readError", { file: file.name })); }
-    }
-    open(docs);
+    const from = location.hash;
+    const { readProcessFiles } = await import("./documentImports");
+    const { docs, errors, converted } = await readProcessFiles(files, t);
+    const items = docs.map(doc => sheet(doc));
+    // A page chosen while the files were read stays open.
+    const chosen = location.hash;
+    append(items);
+    if (chosen !== from) location.hash = chosen;
+    items.forEach(item => remember(item, item.doc));
     setConverted(converted);
     setNotice(errors.join(" · "));
   };
-  return <Context.Provider value={{ book, open, activate, close, importFiles, notice, storageError, dismiss: () => setNotice(""),
+  const pending = book.sheets.find(s => s.id === closing);
+  return <Context.Provider value={{ book, open, activate, close, save, importFiles, notice, storageError, dismiss: () => setNotice(""),
     reopen: last ? () => { append([last]); setLast(null); } : undefined }}>
     {book.sheets.map(s => <FlowsheetProvider key={s.id} initial={s.doc} readOnly={s.readOnly}>
       <RunProvider historyId={s.id} historyError={() => setNotice(t("run_history.storage"))}><SelectionProvider>
@@ -183,6 +206,12 @@ export function Documents({ children }: { children: ReactNode }) {
     {converted[0] && <Suspense fallback={null}>
       <DwsimSummary key={converted[0].file + converted.length} {...converted[0]} onClose={() => setConverted(c => c.slice(1))} />
     </Suspense>}
+    {pending && <Suspense fallback={null}><DirtyClose name={pending.doc.name} answer={answer => {
+      if (answer === "save") downloadDocumentAs(pending.doc);
+      if (answer !== "cancel") finishClose(pending, answer === "save" ? pending.doc : pending.saved);
+      setClosing(undefined);
+    }} /></Suspense>}
+    {examples && <Suspense fallback={null}><ExampleLibrary open={open} close={() => setExamples(false)} /></Suspense>}
   </Context.Provider>;
 }
 
@@ -191,7 +220,7 @@ export function DocumentTabs() {
   const { t } = useTranslation();
   const list = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
-  const overview = useRef<HTMLDialogElement>(null);
+  const [overview, showOverview] = useState(false);
   const [dragging, setDragging] = useState(false);
   useLayoutEffect(() => {
     list.current?.querySelector<HTMLElement>("[aria-selected=true]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -208,7 +237,7 @@ export function DocumentTabs() {
       onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={() => setDragging(false)}
       onDrop={e => { e.preventDefault(); setDragging(false); void importFiles([...e.dataTransfer.files]); }}>
-      <button aria-label={t("documents.overview")} title={t("documents.overview")} onClick={() => overview.current?.showModal()}><Files size={16} /></button>
+      <button aria-label={t("documents.overview")} title={t("documents.overview")} onClick={() => showOverview(true)}><Files size={16} /></button>
       <div ref={list} role="tablist" aria-label={t("documents.title")}>
         {book.sheets.map((s, i) => {
           const Icon = s.readOnly ? Lock : s.status === "running" ? Loader2 : s.status === "solved" ? Check
@@ -234,7 +263,8 @@ export function DocumentTabs() {
       </div>
       <button aria-label={t("documents.new")} title={t("documents.new")} onClick={add}><FilePlus2 size={16} /></button>
       <button aria-label={t("documents.import")} title={t("documents.import")} onClick={() => picker.current?.click()}><FolderOpen size={16} /></button>
-      <ExampleLibrary open={open} />
+      <button type="button" aria-label={t("library.title")} title={t("library.title")}
+        onClick={() => executeCommand(commands.examples, undefined, undefined)}><Library size={16} /></button>
       {reopen && <button aria-label={t("documents.reopen")} title={t("documents.reopen")} onClick={reopen}><RotateCcw size={15} /></button>}
       <input ref={picker} type="file" hidden multiple accept={OPEN_TYPES} onChange={e => {
         void importFiles(Array.from(e.target.files ?? [])); e.target.value = "";
@@ -244,21 +274,12 @@ export function DocumentTabs() {
       {desk.storageError && t("documents.storage")} {desk.notice}
       {desk.notice && <button onClick={desk.dismiss}>{t("file.dismiss")}</button>}
     </div>}
-    <dialog className="quick-find" ref={overview} aria-label={t("documents.overview")}>
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <h2 className="font-semibold">{t("documents.overview")}</h2>
-        <button aria-label={t("studio.close")} onClick={() => overview.current?.close()}><X size={18} /></button>
-      </div>
-      <div className="max-h-[60dvh] overflow-auto p-3">
-        {book.sheets.map(s => <div key={s.id} className="flex items-center gap-2 border-b border-border p-2">
-          <button className="flex min-w-0 flex-1 flex-col text-left hover:text-accent-strong" onClick={() => { overview.current?.close(); activate(s.id); }}>
-            <strong dir="auto" className="max-w-full truncate">{label(s)}</strong>
-            <span className="text-xs text-muted">{s.doc.thermo.package} · {t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length })} · {t(statusKey(s.status))}</span>
-          </button>
-          <button className="text-xs text-accent-strong" onClick={() => downloadDocument(s.doc)}>{t("file.save")}</button>
-          <button className="text-xs text-muted hover:text-text" aria-label={t("documents.close", { name: label(s) })} onClick={() => close(s)}><X size={16} aria-hidden /></button>
-        </div>)}
-      </div>
-    </dialog>
+    {overview && <Suspense fallback={null}>
+      <DocumentOverview rows={book.sheets.map(s => ({
+        id: s.id, name: label(s), method: s.doc.thermo.package,
+        size: t("status_bar.size", { units: s.doc.units.length, streams: s.doc.streams.length }), status: t(statusKey(s.status)),
+        activate: () => activate(s.id), save: () => desk.save(s), close: () => close(s),
+      }))} close={() => showOverview(false)} />
+    </Suspense>}
   </>;
 }

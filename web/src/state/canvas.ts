@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-import type { CanvasContext, Command, Objects, commandButton } from "@/lib/commands";
+import type { CanvasContext, Command, ObjectRef, Objects, Point, commandButton } from "@/lib/commands";
 
 export interface CanvasActions {
   selected: Objects;
   sideOpen: boolean;
+  locate?: (object: ObjectRef) => void;
+  center?: () => Point;
   bind: <T>(command: Command<CanvasContext, T>, target: T) => ReturnType<typeof commandButton<CanvasContext, T>>;
 }
 

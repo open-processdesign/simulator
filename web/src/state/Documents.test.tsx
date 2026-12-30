@@ -8,6 +8,8 @@ import type { EngineClient } from "@/engine/client";
 import { fakeEngine } from "@/test/render";
 import { emptyFlowsheet as blank, type Flowsheet } from "@/opd/types";
 import i18n from "@/i18n";
+import * as persistence from "./persistence";
+import { recentCopy, recentDocuments } from "./recentDocuments";
 
 // A process with content; blank ones close without a question and make way for others.
 const emptyFlowsheet = (name: string): Flowsheet => ({
@@ -75,18 +77,36 @@ it("accepts a background reply only in the tab that started it (V05)", async () 
   fireEvent.click(screen.getByRole("tab", { name: "Alpha" }));
   expect(screen.getByText("Alpha/done/false")).toBeInTheDocument();
 });
-it("respects close cancellation and restores the last closed draft", () => {
+it("cancels a dirty close and discards changes only after confirmation", async () => {
   mount();
   fireEvent.click(screen.getByText("Batch"));
-  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
-  const close = screen.getAllByLabelText("Close Gamma")[0];
-  fireEvent.click(close);
+  fireEvent.click(screen.getByText("Rename"));
+  fireEvent.click(screen.getAllByLabelText("Close Changed")[0]);
+  fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
   expect(screen.getAllByRole("tab")).toHaveLength(3);
-  fireEvent.click(close);
+  expect(screen.getByText("Changed/idle/false")).toBeInTheDocument();
+  fireEvent.click(screen.getAllByLabelText("Close Changed")[0]);
+  fireEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
   expect(screen.getByText("Beta/idle/false")).toBeInTheDocument();
   fireEvent.click(screen.getByLabelText("Reopen last closed process"));
   expect(screen.getByText("Gamma/idle/false")).toBeInTheDocument();
-  confirm.mockRestore();
+});
+
+it("saves the current revision before closing and retains its local copy", async () => {
+  const save = vi.spyOn(persistence, "downloadDocumentAs").mockImplementation(() => {});
+  try {
+    mount();
+    fireEvent.click(screen.getByText("Rename"));
+    fireEvent.click(screen.getAllByLabelText("Close Changed")[0]);
+    fireEvent.click(await screen.findByRole("button", { name: i18n.t("file.save") }));
+    expect(save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: "Changed" }));
+    expect(screen.queryByRole("tab", { name: "Changed" })).not.toBeInTheDocument();
+    await waitFor(() => {
+      const recent = recentDocuments().find(item => item.name === "Changed");
+      expect(recent?.date).toEqual(expect.any(Number));
+      expect(recent && recentCopy(recent.id)?.name).toBe("Changed");
+    });
+  } finally { save.mockRestore(); }
 });
 
 it("keeps shared views read-only and out of browser storage", async () => {

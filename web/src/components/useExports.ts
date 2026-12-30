@@ -82,7 +82,7 @@ export function useDrawingExport() {
 }
 
 /** Values beside the instruments of the P&ID, with fewer digits than a table. */
-const drawingValue = (units: Units, lang: string | undefined) => (name: string, si: number) => {
+export const drawingValue = (units: Units, lang: string | undefined) => (name: string, si: number) => {
   const value = units.toDisplay(name, si);
   return `${formatNumber(value, lang, Math.abs(value) >= 1000 ? 0 : 1)} ${units.unit(name)}`;
 };

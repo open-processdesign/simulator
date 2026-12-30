@@ -4123,6 +4123,25 @@ A fold at every calculation step shows the range of use with its source, what el
   historical source. Opening an OPD file separately creates a new browser
   document ID, while reloading a saved browser tab retains its ID.
 
+## 2026-12-30 - T1572, workspace commands made findable - ChatGPT
+
+- D1066: Ctrl+K searches all commands, equipment, streams and pages from every
+  page, by English and Turkish names and synonyms at the same time. A hit shows
+  its place, shortcut and the reason when it cannot run.
+- File menu: recent documents, save as, make a copy, import, print, document
+  information and close. Closing with changes asks save, discard or cancel.
+- Drawing: cut, align, distribute and reconnect a stream to a free, valid
+  port. Connections and identities stay, and each edit is one undo step.
+- Quick access pins and own shortcuts are kept per browser. Reserved and
+  conflicting combinations are refused with the reason.
+- The search, preference and alignment modules were written by Gemini, the
+  rest by ChatGPT. Claude corrected two accessibility faults of the File menu.
+- Web tests, build, budgets (414.7/420, 143.4/150, 68.3/80 kB) and browser
+  tests of ribbon, simulation, charts and accessibility passed on the PC,
+  except the 14 known line-ending failures.
+- Next / blockers - Rotate and flip need a field in the file format, port
+  positions and routing. Resetting solver guesses, step and resume need engine
+  support. Screen reader and touch use are left for T1574.
 ## 2026-12-30 - T1554, equipment specifications - ChatGPT
 
 - G1 is open. Engine comparisons and source checks use the limits in D1067.

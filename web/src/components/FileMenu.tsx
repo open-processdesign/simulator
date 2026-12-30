@@ -1,43 +1,41 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
 import { OPEN_TYPES, useDocuments } from "@/state/Documents";
-import type { EXAMPLES } from "@/examples";
 import { newFlowsheet, type Flowsheet } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
-import { commandButton, commands } from "@/lib/commands";
+import { commandButton, commands, WORKSPACE_ACTION } from "@/lib/commands";
 import { parseDocument } from "@/state/persistence";
 import { useSelection } from "@/state/SelectionProvider";
-import { usePhone } from "@/lib/useCompact";
-import { cn } from "@/lib/utils";
-import { useDrawingExport } from "./useExports";
-import { OfflineInfo } from "./OfflineInfo";
 import { SharePanel } from "@/views";
-import { openFeedImport } from "@/feeds/FeedImport";
-import { openReport } from "@/reportIssue/openReport";
+
+const FileExtras = lazy(() => import("./FileExtras"));
 
 /** File menu: new, open, save, and the example gallery. Files are OPD JSON (`.opd.json`). */
 export function FileMenu() {
   const { t } = useTranslation();
-  const phone = usePhone();
   const documents = useDocuments();
   const documentState = useFlowsheet();
   const { doc, dispatch } = documentState;
   const save = commandButton(commands.save, documentState, undefined);
   const { setSelection } = useSelection();
   const [open, setOpen] = useState(false);
-  const [examples, setExamples] = useState<typeof EXAMPLES>();
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const drawing = useDrawingExport();
 
   useEffect(() => {
-    if (!open) return;
-    if (!examples) void import("@/examples").then(({ EXAMPLES }) => setExamples(EXAMPLES), () => setExamples([]));
-  }, [open, examples]);
+    const act = (event: Event) => {
+      if ((event as CustomEvent).detail.action === "openFile") {
+        fileInput.current?.click();
+        setOpen(false);
+      }
+    };
+    window.addEventListener(WORKSPACE_ACTION, act);
+    return () => window.removeEventListener(WORKSPACE_ACTION, act);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -105,32 +103,24 @@ export function FileMenu() {
         <ChevronDown aria-hidden className="size-3.5" />
       </button>
       {open && (
-        <div role="menu" aria-label={t("file.menu")} className="absolute left-0 top-full z-50 max-h-[80vh] w-72 overflow-y-auto rounded-md border border-border bg-surface p-1 text-text shadow-[var(--opd-shadow)]">
-          <button role="menuitem" type="button" className={item} onClick={() => replace(newFlowsheet(t("file.untitled")))}>{t("file.new")}</button>
-          <button role="menuitem" type="button" className={item} onClick={() => fileInput.current?.click()}>{t("file.open")}</button>
+        <div role="menu" aria-label={t("file.menu")} className="absolute left-0 top-full z-50 max-h-[80vh] w-64 overflow-y-auto rounded-md border border-border bg-surface p-1 text-text shadow-[var(--opd-shadow)]"
+          onKeyDown={e => {
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+            e.preventDefault();
+            const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=menuitem]:enabled")];
+            const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            buttons[e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (index + step + buttons.length) % buttons.length]?.focus();
+          }}>
+          <button role="menuitem" type="button" className={item} onClick={() => {
+            if (documents) { commandButton(commands.newFile, undefined, undefined).onClick(); setOpen(false); }
+            else replace(newFlowsheet(t("file.untitled")));
+          }}>{t("file.new")}</button>
+          <button role="menuitem" type="button" className={item} onClick={commandButton(commands.openFile, undefined, undefined).onClick}>{t("file.open")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { save.onClick(); setOpen(false); }}>{save.label}</button>
-          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); openFeedImport(); }}>{t("feeds.menu")}</button>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); setSharing(true); }}>{t("share.menu")}</button>
-          <div role="group" aria-label={t("file.drawing")} className="flex items-center gap-1 px-3 py-1 text-sm">
-            <span className="flex-1">{t("file.drawing")}</span>
-            {(["svg", "png", "dxf"] as const).map((format) => (
-              <button key={format} role="menuitem" type="button" disabled={!drawing}
-                className="rounded-sm border border-border px-1.5 py-0.5 text-xs uppercase hover:border-accent disabled:opacity-40"
-                onClick={() => { setOpen(false); setError(null); drawing?.(format).catch(() => setError(t("file.error_drawing"))); }}>{format}</button>
-            ))}
-          </div>
           <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); commandButton(commands.tour, undefined, undefined).onClick(); }}>{t("tour.menu")}</button>
-          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); openReport(); }}>{t("report_issue.menu")}</button>
-          {!phone && <div className="px-3 py-1 empty:hidden"><OfflineInfo onAction={() => setOpen(false)} /></div>}
-          <div className="my-1 border-t border-border" />
-          <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-subtle">{t("file.examples")}</p>
-          {!examples && <p role="status" className="px-3 py-1 text-xs text-muted">{t("run.opening")}</p>}
-          {examples?.map((ex) => (
-            <button key={ex.file} role="menuitem" type="button" title={ex.doc.description} className={cn(item, "flex flex-col")}
-              onClick={() => { replace(structuredClone(ex.doc)); window.location.hash = "#/flowsheet"; }}>
-              <span>{ex.doc.name}</span>
-            </button>
-          ))}
+          <Suspense fallback={null}><FileExtras item={item} close={() => setOpen(false)} replace={replace} setError={setError} /></Suspense>
         </div>
       )}
       {sharing && <SharePanel onClose={() => setSharing(false)} />}

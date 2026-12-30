@@ -16,7 +16,7 @@ function Tool({ tool, menu, onChoose }: { tool: RibbonTool; menu?: boolean; onCh
   return (
     <button type="button" role={menu ? pressed === undefined ? "menuitem" : "menuitemcheckbox" : undefined}
       tabIndex={menu ? -1 : undefined}
-      aria-label={label} title={title} aria-description={tool["aria-description"]}
+      aria-label={label} title={title} aria-description={tool["aria-description"]} data-command={tool.id}
       aria-checked={menu ? pressed : undefined} aria-pressed={menu ? undefined : pressed}
       aria-disabled={disabled || undefined} className="ribbon-tool"
       onClick={() => { if (!disabled) { onChoose?.(); onClick?.(); } }}>

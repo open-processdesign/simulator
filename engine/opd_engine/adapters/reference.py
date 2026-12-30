@@ -1989,12 +1989,13 @@ def _missing(kind: str, id_: str, spec: str) -> Issue:
     return _error("missing_spec", kind, id_, target=id_, spec=spec)
 
 
-def _one_of(u: Unit, names: tuple[str, ...], required: bool) -> list[Issue]:
+def _one_of(u: Unit, names: tuple[str, ...], required: bool, ask: tuple[str, ...] = ()) -> list[Issue]:
+    """``ask``: the names a missing input is reported with, where the input windows do not offer all ``names``."""
     given = [n for n in names if n in u.specs]
     if len(given) > 1:
         return [_error("conflicting_specs", "unit", u.id, target=u.id, specs=given)]
     if required and not given:
-        return [_missing("unit", u.id, " / ".join(names))]
+        return [_missing("unit", u.id, " / ".join(ask or names))]
     return []
 
 
@@ -2109,7 +2110,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         issues += _one_of(u, ("pressure", "pressure_drop"), required=t != "heater")
         if t in ("heater", "flash"):
             names = _THERMAL_SPECS + _HEATER_OFFSETS if t == "heater" else _THERMAL_SPECS
-            issues += _one_of(u, names, required=True)
+            issues += _one_of(u, names, required=True, ask=_THERMAL_SPECS)
             for name in _HEATER_OFFSETS:
                 if name not in u.specs:
                     continue
@@ -2164,7 +2165,7 @@ def _check_unit(u: Unit, ins: dict[str, str], outs: dict[str, str],
         no_extra({"out"}, outs)
         names = ("pressure", "pressure_increase", "pressure_ratio", "shaft_power") if t == "pump" else (
             "pressure", "pressure_increase")
-        issues += _one_of(u, names, required=True)
+        issues += _one_of(u, names, required=True, ask=("pressure", "pressure_increase"))
         for name, minimum in (("pressure_ratio", 1), ("shaft_power", 0)):
             if name not in u.specs:
                 continue

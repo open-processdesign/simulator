@@ -263,3 +263,8 @@ and pump windows with the engine keys in D1067. Remaining web work includes
 quantity kinds for temperature differences, outlet rates, pressure ratio
 and shaft power, plus localized result and trace labels. Browser workflow
 coverage follows that wiring.
+
+Until the windows offer them, a missing input is still reported with the old
+names only. When the fields exist, drop `ask` in the two `_one_of` calls of
+`reference.py` and write `required.json` anew with
+`python engine/tests/test_window_inputs.py`.

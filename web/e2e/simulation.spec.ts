@@ -74,7 +74,8 @@ test("stops a running rigorous column and restarts it (V05)", async ({ page }, t
   await openExample(page, "Benzene–toluene rigorous column");
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();
   const ribbon = page.getByRole("toolbar", { name: "Commands" });
-  await ribbon.getByRole("button", { name: "Solver", exact: true }).click();
+  await ribbon.getByRole("button", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Solver", exact: true }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click({ timeout: 120_000 });
   await expect(page.locator("html")).toHaveAttribute("data-simulating", "true");
   const stop = ribbon.getByRole("button", { name: "Stop", exact: true });
@@ -115,7 +116,8 @@ test("opens the settings of a new unit on its first missing input", async ({ pag
   if (await skip.isVisible()) await skip.click();
   await page.getByRole("complementary", { name: "Units", exact: true }).getByRole("button", { name: "Flash", exact: true }).click();
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();
-  await page.getByRole("button", { name: "Check Inputs", exact: true }).click();
+  await page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Check Inputs", exact: true }).click();
   await page.getByRole("listitem").filter({ hasText: /Pressure \/ Pressure drop is missing/i })
     .getByRole("button", { name: /^Show F-/ }).click();
   const settings = page.getByRole("dialog", { name: /^Settings of/ });

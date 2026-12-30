@@ -54,7 +54,6 @@ export function SolverDiagnostics() {
           {status.state === "failed" && <span>{t("engine.failed")}</span>}
         </span>
         {elapsed !== null && <span className="num text-muted">{number.format(Math.floor(elapsed / 100) / 10)} s</span>}
-        {run.state === "done" && !run.preflight && <span className="num text-muted">{number.format(run.ms)} ms</span>}
         {identity && <span className="text-muted">{identity.method}</span>}
       </p>
       {!!diagnostics?.order.length && <Card title={t("analysis.diagnostics.order")}>

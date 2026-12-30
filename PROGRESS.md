@@ -4039,10 +4039,11 @@ A fold at every calculation step shows the range of use with its source, what el
   failure. The latter passed in the final 32-test focused replay. TypeScript,
   production build and budget passed at 413/420 kB startup and 179/180 kB
   texts. The offline build used the engine sources.
-- Next / blockers - The maintainer runs the new V05 Playwright case in
-  `web/e2e/simulation.spec.ts`. It checks real interruption and measures
-  browser cancellation and restart readiness. Equipment validation status
-  is unchanged.
+- V05 passed in the browser on the PC. The site has no shared memory there, so
+  the worker is replaced: the run counted as stopped after 42 ms, and a new
+  one could start after 5.0 s. Equipment validation status is unchanged.
+- Run, the partial runs, Stop and Restart form the first group of the
+  Simulation tab, so that they do not fold into a menu at 1440 pixels.
 ## 2026-12-30 - T1576, load Analysis texts with the route - ChatGPT
 
 - D1061 partitions the existing catalogs for all 15 languages. The build

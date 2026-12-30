@@ -124,21 +124,22 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   ];
   const pages = [
     home,
-    page("simulation", "ribbon_extra.simulation", [group("diagnostics", "studio.diagnostics", [
-      selected, tool(ListChecks, commandButton(commands.checkInputs, { ready, busy: solving, action: checkInputs }, undefined)),
-      workspaceTool(Settings2, commands.solver), workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
-      ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
-    ]), group("control", "solver.panel", [
+    page("simulation", "ribbon_extra.simulation", [group("runs", "ribbon_extra.simulation", [ // first, because the last groups fold into a menu first
+      selected,
+      scoped(Layers, commands.runGroup, ids.length > 0),
+      scoped(Network, commands.runUpstream, single, "upstream"),
+      scoped(StepForward, commands.runDownstream, single, "downstream"),
       tool(X, commandButton(commands.cancelRun, { ready, busy, stopping: run.state === "running" && run.stopping, action: cancel }, undefined)),
       tool(RotateCcw, commandButton(commands.restartRun, { ready, busy: solving, available: canRestart, action: restart }, undefined)),
+    ]), group("diagnostics", "studio.diagnostics", [
+      tool(ListChecks, commandButton(commands.checkInputs, { ready, busy: solving, action: checkInputs }, undefined)),
+      workspaceTool(Settings2, commands.solver), workspaceTool(ListChecks, commands.diagnostics), resultTool(ClipboardList, commands.steps),
+      ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
+    ]), group("control", "phone.more", [
       tool(Trash2, commandButton(commands.clearResults, { busy, available: !!lastSuccess || run.state !== "idle", action: clearResults }, undefined)),
       workspaceTool(RotateCcw, commands.resetStart),
       workspaceTool(StepForward, commands.solveStep),
       workspaceTool(Play, commands.resumeSolve),
-    ]), group("scopes", "ribbon_extra.simulation", [
-      scoped(Layers, commands.runGroup, ids.length > 0),
-      scoped(Network, commands.runUpstream, single, "upstream"),
-      scoped(StepForward, commands.runDownstream, single, "downstream"),
     ])]),
     page("flowsheet", "steps.flowsheet", [group("drawing", "ribbon.drawing", canvas ? [
       workspaceTool(Network, commands.pfd, { code: t("pid.pfd"), pressed: workspace.drawing === "pfd" }),

@@ -23,6 +23,8 @@ export interface SequenceCandidate {
   status: "accepted" | "rejected" | "undecided" | "pending";
   reasons: SequenceLine[];
   evidence: { part: "screening" | "rigorous" | "cost"; status: string; reasons: SequenceLine[]; figures: SequenceFigure[] }[];
+  /** The condenser of one column heats the reboiler of the other (T1514). */
+  heat_integration?: { status: "unresolved" | "coupled" | "cost_incomplete"; donor: string; receiver: string; issues: string[]; figures: SequenceFigure[] };
 }
 export interface SequenceReport {
   version: string;
@@ -31,6 +33,8 @@ export interface SequenceReport {
   notes: SequenceLine[];
   halted: SequenceLine[];
   components: { id: string; name: string; letter: string }[];
+  /** Components that leave in one product, from light to heavy (T1515). */
+  product_groups?: string[][];
   problem: SequenceFigure[];
   basis: SequenceFigure[];
   currency?: string;

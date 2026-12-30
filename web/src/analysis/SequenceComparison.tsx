@@ -252,7 +252,9 @@ function Alternative({ candidate: c, found, texts, compact = false, selection }:
 }
 
 function AlternativeDetails({ candidate: c, found, texts }: Entry & { texts: SequenceTexts }) {
-  const { t, report: { components } } = texts;
+  const { t, report: { components, product_groups } } = texts;
+  const link = found.heat_integration;
+  const linked = (quantity: string) => { const f = link?.figures.find((x) => x.quantity === quantity); return f && figureText(texts, f); };
   const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
   const label = (id: string) => components.find((x) => x.id === id)?.name ?? id;
   const part = (key: SequenceCandidate["evidence"][number]["part"]) => found.evidence.find((e) => e.part === key);
@@ -293,12 +295,21 @@ function AlternativeDetails({ candidate: c, found, texts }: Entry & { texts: Seq
           <thead className="border-b border-border text-xs text-muted"><tr>
             <th className="py-1 text-left font-medium">{name("product")}</th><th className="py-1 text-right font-medium">{name("purity")}</th><th className="py-1 text-right font-medium">{name("recovery")}</th>
           </tr></thead>
-          <tbody>{components.map(({ id }) => (
+          <tbody>{(product_groups ?? components.map((x) => [x.id])).map(([id, ...rest]) => (
             <tr key={id} className="border-b border-border last:border-b-0">
-              <td className="py-1">{label(id)}</td><td className="num py-1 text-right">{reached(id, "purity")}</td><td className="num py-1 text-right">{reached(id, "recovery")}</td>
+              <td className="py-1">{[id, ...rest].map(label).join(" + ")}</td><td className="num py-1 text-right">{reached(id, "purity")}</td><td className="num py-1 text-right">{reached(id, "recovery")}</td>
             </tr>
           ))}</tbody>
         </table>
+      )}
+      {link && (
+        <dl aria-label={t("sequence_picker.heat")} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-border pt-3 text-sm">
+          <dt className="text-muted">{t("sequence_picker.heat")}</dt><dd className="text-right">{t(`sequence_picker.link.${link.status}`, { donor: link.donor, receiver: link.receiver })}</dd>
+          {(["recovered_duty", "approach_a", "trim_cooler_duty", "trim_heater_duty"] as const).map((q) => linked(q) && (
+            <div key={q} className="contents"><dt className="text-muted">{t(`sequence_picker.linked.${q}`)}</dt><dd className="num text-right">{linked(q)}</dd></div>
+          ))}
+          <dd className="col-span-full text-xs text-warn-text">{t("sequence_picker.unvalidated")}</dd>
+        </dl>
       )}
       {figures.length > 0 && <details className="text-sm"><summary className="cursor-pointer text-muted">{name("numbers")}</summary><Figures figures={figures} texts={texts} /></details>}
     </div>

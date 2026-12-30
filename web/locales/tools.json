@@ -5044,5 +5044,13 @@
     "selection": ["Select equipment.", "Ekipman seçin."],
     "feed": ["Current input", "Güncel girdi"],
     "full": ["Last full run", "Son tam çözüm"]
+  },
+  "xy_chart": {
+    "units": ["Some values use different units.", "Bazı değerlerin birimleri farklı."],
+    "source": ["Choose a table, profile or sensitivity result.","Bir tablo, profil veya duyarlılık sonucu seçin."],
+    "axes": ["Choose X and at least one Y quantity.","X ve en az bir Y büyüklüğü seçin."],
+    "dimensions": ["Incompatible Y quantities: {{first}} and {{second}}.","Uyumsuz Y büyüklükleri: {{first}} ve {{second}}."],
+    "points": ["No XY points in the selection.","Seçimde XY noktası yok."],
+    "preview": ["Preview","Önizleme"]
   }
 }

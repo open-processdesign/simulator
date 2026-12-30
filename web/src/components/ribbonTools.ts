@@ -60,9 +60,9 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
     tool(icon, commandButton(command, routes, undefined), options);
   const group = (id: string, label: string, tools: RibbonTool[]): RibbonGroup => ({ id, label: t(label), tools });
   const page = (id: string, label: string, groups: RibbonGroup[]): RibbonPage => ({ id, label: t(label), groups });
-  const pending = (icon: LucideIcon, label: string, reason = "ribbon_extra.pending"): RibbonTool => ({
-    icon, label, title: t(reason), "aria-description": t(reason), disabled: true,
-  });
+  const profile = object?.kind === "unit" ? snapshot.objects?.profiles?.[object.id] : undefined;
+  const chart = tool(ChartSpline, commandButton(commands.chart, undefined, object && profile
+    ? { source: { kind: "profile", unitId: object.id }, expected: profile } : undefined));
   const streams = step === "flowsheet" ? workspaceTool(Waves, commands.streams) : resultTool(Waves, commands.resultsStreams, { label: t("dock.streams") });
   const units = step === "flowsheet" ? workspaceTool(ListChecks, commands.units) : resultTool(ListChecks, commands.resultsUnits, { label: t("dock.units") });
   const report = resultTool(FileText, commands.report, { label: t("command.report") });
@@ -86,7 +86,7 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
   const home = page("home", "ribbon.home", [
     group("shortcuts", "ribbon.quick", [
       selected,
-      streams, units, pending(ChartSpline, t("ribbon_extra.chart")), excel, report,
+      streams, units, chart, excel, report,
     ]),
     ...(canvas ? [group("edit", "studio.edit", [
       tool(Copy, canvas.bind(commands.copy, equipment)),
@@ -152,7 +152,7 @@ export function useRibbonTools(step: Step, compact: boolean, output: ReturnType<
       ...(step === "flowsheet" ? [workspaceTool(TriangleAlert, commands.messages)] : []),
     ])]),
     page("plots", "ribbon_extra.plots", [group("plots", "ribbon_extra.plots", [
-      resultTool(ChartSpline, commands.profiles), workspaceTool(ChartSpline, commands.phase), workspaceTool(ChartSpline, commands.pumpCurve),
+      chart, resultTool(ChartSpline, commands.profiles), workspaceTool(ChartSpline, commands.phase), workspaceTool(ChartSpline, commands.pumpCurve),
     ])]),
     page("analysis", "steps.analysis", [
       group("studies", "analysis.groups.study", [commands.sensitivity, commands.targets, commands.optimiser, commands.uncertainty, commands.dynamics]

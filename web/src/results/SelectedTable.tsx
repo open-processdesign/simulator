@@ -126,6 +126,7 @@ export function SelectedTable() {
           onChange={e => change({ [k]: e.target.checked })} />{t("table_view." + k)}
       </label>)}
       <Button onClick={copy} disabled={!!table.reason}>{t("table_view.copy")}</Button>
+      <ChartFromTable view={view} />
       <SelectedDownloads table={table} corner={corner} />
     </div>
     <div className="flex flex-wrap gap-2 text-muted" role="status">
@@ -153,4 +154,9 @@ export function SelectedTable() {
       </table>
     </div>
   </div>;
+}
+
+function ChartFromTable({ view }: { view: TableView }) {
+  const { label, ...button } = commandButton(commands.chart, undefined, { source: { kind: "table", view } });
+  return <Button variant="secondary" {...button}>{label}</Button>;
 }

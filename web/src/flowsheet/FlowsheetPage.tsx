@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
-import { PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
+import { ChartSpline, PanelLeft, PanelRight, Maximize2, Network, X } from "lucide-react";
 import { PhoneTools } from "./PhoneTools";
 import { PanelGrip } from "./PanelGrip";
 import { QuickFind } from "./QuickFind";
@@ -605,9 +605,12 @@ function FlowsheetEditor() {
       return addMenuItem(commands.addAfter, used ? { stream: used.id } : { unit: id, port }, used ? "through" : "inlet",
         outlets.length > 1 ? t("menu.add_to_port", { port: t(`flowsheet.ports.${port}`) }) : undefined);
     });
+    const profile = results?.profiles?.[id];
+    const chart = profile && commandButton(commands.chart, undefined, { source: { kind: "profile", unitId: id }, expected: profile });
     show(e, [id, unit.label || t(`units.${unit.type}`)].join(" · "), [
       menuItem(commands.settings, objectsOf([id]), Settings2, { keys: t("menu.double_click") }),
       menuItem(commands.results, objectsOf([id]), ListChecks),
+      ...(chart ? [{ label: chart.label, icon: ChartSpline, onSelect: chart.onClick }] : []),
       menuItem(commands.drawing, objectsOf([id]), Shapes),
       ...instruments,
       "separator",

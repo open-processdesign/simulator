@@ -3777,3 +3777,18 @@ the existing unit step. Scoped runs preserve independent values and their
 run IDs even across several scopes. Computed boundary inputs still come
 only from the last full solve. The execution response must match the plan
 shown by the engine before the web app publishes it.
+## D1058 - Numeric XY chart sources (T1567)
+
+Resolve custom tables against the eligible object snapshot. Refuse stale,
+mixed and unavailable phase selections. Missing numeric cells become gaps.
+Use numeric fields as axes, keep the resolved row order and identify objects
+by category labels in the data table. A profile must match the eligible unit
+result. Sensitivity uses the eligible full run's sweep and retains failed
+rows as gaps. A steady-state result supplies no sweep.
+
+Keep the source, axis keys and unit set separate from values. One Y axis
+requires compatible quantities and units. Use engine stage numbers, retain
+zero and negative values, and mark isolated points. V06 checks stage
+positions, temperature conversion and composition against source values,
+with explicit empty-stage and one-stage fixtures. Equipment validation
+status is unchanged.

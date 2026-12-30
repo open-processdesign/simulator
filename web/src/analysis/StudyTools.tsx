@@ -8,12 +8,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { QuantityField } from "@/components/QuantityField";
 import { Button } from "@/components/ui/button";
+import { commandButton, commands } from "@/lib/commands";
 import type { Column } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
 import type { FlowsheetStudy, StudyVariable } from "@/opd/types";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun, type StudyResults } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
+import { kindOf } from "@/units/units";
 import { XYChart } from "./charts";
 import { Card, Choice, KeyFigures, ToolLayout, type Outcome } from "./shared";
 import { inputOptions, keyOf, namesIn, outputOptions, spaced, withParts, type StudyOption } from "./study";
@@ -138,7 +140,7 @@ function StudyTool({ owns, parts, saved, inputs, children }: {
 
 /** The sweep as columns for the table and CSV; a point that failed has only its input. */
 function columnsOf(sweep: StudyResults["sensitivity"], label: (v: StudyVariable) => string): Record<string, Column> | undefined {
-  if (!sweep) return undefined;
+  if (!sweep?.rows.length) return undefined;
   const first = sweep.rows.find((r) => "outputs" in r);
   return Object.fromEntries([["input", { label: label(sweep.input), unit: sweep.rows[0].input.unit, values: sweep.rows.map((r) => r.input.value) }],
     ...sweep.outputs.map((v, k) => [`output_${k}`, { label: label(v), unit: first && "outputs" in first ? first.outputs[k].unit : "1",
@@ -192,12 +194,20 @@ export function Sensitivity() {
 
 function Sweep({ sweep, names }: { sweep: NonNullable<StudyResults["sensitivity"]>; names: ReturnType<typeof useNames> }) {
   const { t } = useTranslation();
+  const { snapshot } = useRun();
   const solved = sweep.rows.flatMap((r) => ("error" in r ? [] : [r]));
+  const data = solved.length > 0 && snapshot.full?.results.study?.sensitivity === sweep ? columnsOf(sweep, names.label) : undefined;
+  const columns = data && Object.fromEntries([
+    [`input/${keyOf(sweep.input)}`, { ...data.input, quantity: kindOf(sweep.input.field) }],
+    ...sweep.outputs.map((output, i) => [`output/${keyOf(output)}`, { ...data[`output_${i}`], quantity: kindOf(output.field) }]),
+  ]);
+  const chart = columns && commandButton(commands.chart, undefined, { source: { kind: "sensitivity" }, expected: sweep, columns });
   const failed = sweep.rows.length - solved.length;
   const unit = (v: StudyVariable, si?: string) => { const u = names.unit(v, si); return names.label(v) + (u && ` [${u}]`); };
   const ends = sweep.rows.map((r) => names.show(sweep.input, r.input.value));
   return (
     <>
+      {chart && <Button variant="secondary" className="self-start" onClick={chart.onClick}>{chart.label}</Button>}
       {failed > 0 && <p className="text-sm text-muted">{t("analysis.study.failed", { count: failed })}</p>}
       <div className="grid gap-4 2xl:grid-cols-2">
         {solved.length > 0 && sweep.outputs.map((v, k) => (

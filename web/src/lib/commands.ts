@@ -11,6 +11,7 @@ import type { useFlowsheet } from "@/state/FlowsheetProvider";
 import type { useExports } from "@/components/useExports";
 import { openReport } from "@/reportIssue/openReport";
 import type { RunResults } from "@/state/RunProvider";
+import { OPEN_CHART, type ChartRequest } from "@/results/chartSource";
 
 export const PREVIEW_UNIT = "opd:preview-unit";
 export const OPEN_FIND = "opd:open-find";
@@ -213,6 +214,9 @@ export const commands = {
   economics: result("economics", ({ assignment }) => !assignment),
   report: result("report", ({ current }) => current),
   instruments: result("instruments", ({ instruments }) => instruments),
+  chart: define<undefined, ChartRequest | undefined>("ribbon_extra.chart", "workspace", (_, source) => {
+    window.dispatchEvent(new CustomEvent(OPEN_CHART, { detail: source }));
+  }),
   sensitivity: analysis("sensitivity"),
   targets: analysis("targets"),
   optimiser: analysis("optimiser"),

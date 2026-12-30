@@ -9,7 +9,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine.adapters.reference import ReferenceAdapter
-from opd_engine.runtime import simulate
+from opd_engine.runtime import selected_json, simulate, simulate_json
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
 
@@ -60,6 +60,54 @@ def test_recycle_that_does_not_converge():
     assert stop["iterations"] == stop["iteration_limit"] == 4 and stop["recycle_change"] > stop["tolerance"]
     said = next(i.params for i in result.issues if i.code == "recycle_not_converged")
     assert said["residual"] == pytest.approx(stop["recycle_change"], rel=0.01)
+
+
+def test_main_solve_reports_actual_order_and_recycle_history(monkeypatch):
+    from opd_engine.adapters import reference
+
+    entered = []
+    calculate = reference.calculate_unit
+
+    def record(unit, *args, **kwargs):
+        entered.append(unit.id)
+        return calculate(unit, *args, **kwargs)
+
+    monkeypatch.setattr(reference, "calculate_unit", record)
+    doc = example("hda-recycle-loop")
+    response = json.loads(simulate_json(json.dumps(doc)))
+    order = response["diagnostics"]["order"]
+    assert set(order) == {unit["id"] for unit in doc["units"]}
+    assert order == list(dict.fromkeys(entered))
+    loop, = response["diagnostics"]["loops"]
+    saved = steps(response["document"]["results"]["traces"]["recycle/S11"])
+    assert loop["tears"] == ["S11"]
+    assert [row["residual"] for row in loop["history"]] == [row[0] for row in rows(saved["recycle.wegstein"])]
+    assert loop["reason"] == "converged"
+
+
+@pytest.mark.parametrize("scope", [None, {"unit_ids": ["P-1", "H-1", "T-1"]}])
+def test_cancel_stops_entering_units_and_leaves_engine_ready(scope):
+    doc = json.dumps(example("benzene-toluene-rigorous-column"))
+    polls = 0
+
+    def stop():
+        nonlocal polls
+        polls += 1
+        return polls >= 3
+
+    def run(callback=None):
+        if scope:
+            return json.loads(selected_json(doc, json.dumps(scope), callback))
+        return json.loads(simulate_json(doc, stop=callback))
+
+    cancelled = run(stop)
+    assert cancelled["cancelled"] and not cancelled["converged"]
+    assert cancelled["document"] == {}
+    assert len(cancelled["diagnostics"]["order"]) == 1
+    restarted = run()
+    assert restarted["converged"]
+    if scope:
+        assert restarted["diagnostics"]["order"] == restarted["executed"] == scope["unit_ids"]
 
 
 def test_bubble_point_column():

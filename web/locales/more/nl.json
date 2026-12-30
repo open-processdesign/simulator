@@ -7831,5 +7831,16 @@
   "Partly stale": "Deels verouderd",
   "Stale": "Verouderd",
   "Current": "Actueel",
-  "Last successful run · {{date}}": "Laatste geslaagde berekening · {{date}}"
+  "Last successful run · {{date}}": "Laatste geslaagde berekening · {{date}}",
+  "Solver": "Solver",
+  "Stop": "Stoppen",
+  "Stopping…": "Bezig met stoppen…",
+  "Restart": "Opnieuw starten",
+  "Clear results": "Resultaten wissen",
+  "Reset start values": "Startwaarden herstellen",
+  "Step": "Stap",
+  "Resume": "Hervatten",
+  "No solver checkpoints.": "De solver heeft geen hervattingspunten.",
+  "No stored solver guesses.": "Geen opgeslagen startschattingen.",
+  "The run scope changed.": "Het rekenbereik is gewijzigd."
 }

@@ -4,8 +4,9 @@ import { snapshot } from "./snapshot";
 import { afterEdit, overlay, scopedMarks, type Base } from "./selected";
 import { check } from "@/flowsheet/useIssues";
 import type { ScopePlan, ScopeSelection, SelectedRequest } from "@/engine/protocol";
-import type { EngineIssue, EngineResult } from "@/engine/bootstrap";
+import type { EngineIssue, EngineResult, SolveDiagnostics } from "@/engine/bootstrap";
 import { useEngine } from "@/engine/EngineProvider";
+import { stopSignal } from "@/engine/stopSignal";
 import type { Flowsheet, StreamResult, Quantity, StudyVariable } from "@/opd/types";
 import { fresh, freshness, runInput, type Freshness, type RunIdentity, type RunStatus } from "./runIdentity";
 export { runInput } from "./runIdentity";
@@ -69,14 +70,18 @@ export interface Profile {
 }
 
 export type RunState =
-  | { state: "idle" | "running" | "cancelled" }
+  | { state: "idle" }
+  | { state: "running"; stopping?: boolean }
+  | { state: "cancelled"; diagnostics?: SolveDiagnostics }
   | Done
   | { state: "failed"; error: string };
 
-type Done = { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; preflight?: boolean; traces?: Record<string, Trace>; inletDetails?: EngineResult["inlet_details"] };
+type Done = { state: "done"; converged: boolean; results: RunResults | null; issues: EngineIssue[]; ms: number; preflight?: boolean; traces?: Record<string, Trace>; inletDetails?: EngineResult["inlet_details"]; diagnostics?: SolveDiagnostics };
 export type Success = Done & { base?: Base; marks?: Freshness; results: RunResults; doc: Flowsheet; identity: RunIdentity };
 type Attempt = { identity: RunIdentity; run: RunState };
-type InputCheck = { state: "checking" } | { state: "checked"; issues: EngineIssue[] } | { state: "failed"; error: string };
+type Pending = { identity: RunIdentity; release: () => void; stop?: () => void };
+type Repeat = { document: string; selection?: ScopeSelection; units?: string[] };
+type InputCheck = { state: "checking" | "refused" } | { state: "checked"; issues: EngineIssue[] } | { state: "failed"; error: string };
 const idle: RunState = { state: "idle" };
 
 export type RunOutcome = "solved" | "failed" | "discarded";
@@ -105,6 +110,9 @@ interface RunContextValue {
   inspectScope: (selection: ScopeSelection) => Promise<ScopePreview | undefined>;
   startScope: (preview: ScopePreview) => Promise<RunOutcome>;
   cancel: () => void;
+  canRestart: boolean;
+  restart: () => Promise<RunOutcome>;
+  clearResults: () => void;
 }
 
 const RunContext = createContext<RunContextValue | null>(null);
@@ -126,22 +134,33 @@ async function preflight(client: Parameters<typeof check>[0], doc: Flowsheet) {
 export function RunProvider({ children }: { children: ReactNode }) {
   const { doc, generation } = useFlowsheet();
   const document = useId() + "/" + generation;
-  const { client, status } = useEngine();
+  const { client, status, reserve, restartWorker } = useEngine();
   const input = useMemo(() => runInput(doc), [doc]);
   const latest = useRef({ document, input, doc, revision: 0 });
-  const pending = useRef<RunIdentity | null>(null);
+  const pending = useRef<Pending | null>(null);
+  const repeat = useRef<Repeat | null>(null);
   const nextId = useRef(0);
   const checkId = useRef(0);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [success, setSuccess] = useState<Success | null>(null);
   const [inputCheck, setInputCheck] = useState<InputCheck | null>(null);
 
-  const cancel = useCallback(() => {
-    const identity = pending.current;
-    if (!identity) return;
-    pending.current = null;
-    setAttempt({ identity: { ...identity, state: "cancelled", finishedAt: new Date().toISOString() }, run: { state: "cancelled" } });
+  const cancelled = useCallback((identity: RunIdentity, diagnostics?: SolveDiagnostics) => {
+    setAttempt((current) => current?.identity === identity ? {
+      identity: { ...identity, state: "cancelled", finishedAt: new Date().toISOString() },
+      run: { state: "cancelled", diagnostics: latest.current.revision === identity.revision ? diagnostics : undefined },
+    } : current);
   }, []);
+  const cancel = useCallback(() => {
+    const active = pending.current;
+    if (!active) return;
+    pending.current = null;
+    if (active.stop) active.stop();
+    else {
+      active.release();
+      cancelled(active.identity);
+    }
+  }, [cancelled]);
 
   useLayoutEffect(() => {
     const prior = latest.current;
@@ -154,7 +173,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
       if (prior.document !== document) setSuccess(null);
     }
   }, [document, input, doc, cancel]);
-  useLayoutEffect(() => () => { pending.current = null; checkId.current++; }, []);
+  useLayoutEffect(() => () => { cancel(); checkId.current++; }, [cancel]);
 
   const checkInputs = async () => {
     if (!client || status.state !== "ready") return;
@@ -199,6 +218,8 @@ export function RunProvider({ children }: { children: ReactNode }) {
     const boundary = preview?.plan;
     if (preview && (!boundary || initial.document !== preview.document || initial.revision !== preview.revision
       || nextId.current !== preview.attemptId || preview.issues.some(issue => issue.severity === "error"))) return "discarded";
+    const release = reserve(client);
+    if (!release) return "discarded";
     const previous = lastSuccess?.identity;
     const previousScope = previous?.scope;
     const sources = previousScope && previousScope !== "full" ? {
@@ -210,11 +231,13 @@ export function RunProvider({ children }: { children: ReactNode }) {
       scope: boundary ? { ...boundary, runId: base?.runId, sources } : "full", method: initial.doc.thermo.package, basis: "SI",
       startedAt: new Date().toISOString(), state: "running",
     };
-    pending.current = identity;
+    const active: Pending = { identity, release };
+    pending.current = active;
+    repeat.current = { document: initial.document, selection: preview?.selection, units: boundary?.units };
     checkId.current++;
     setInputCheck(null);
     setAttempt({ identity, run: { state: "running" } });
-    const valid = () => pending.current === identity && latest.current.document === identity.document
+    const valid = () => pending.current === active && latest.current.document === identity.document
       && latest.current.revision === identity.revision;
     const finish = (run: Done | { state: "failed"; error: string }): RunOutcome => {
       if (!valid()) return "discarded";
@@ -226,16 +249,38 @@ export function RunProvider({ children }: { children: ReactNode }) {
         marks: boundary ? scopedMarks(marks, boundary, initial.doc) : undefined, results, doc: initial.doc, identity: record });
       return results ? "solved" : "failed";
     };
+    let signal: ReturnType<typeof stopSignal> | undefined;
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+    const endWorker = () => {
+      restartWorker(client);
+      cancelled(identity);
+      release();
+    };
     try {
       const issues = boundary ? [] : await preflight(client, initial.doc);
       if (!valid()) return "discarded";
       if (issues.some((issue) => issue.severity === "error")) {
         return finish({ state: "done", converged: false, results: null, issues, ms: 0, preflight: true });
       }
-      const { result, ms } = preview
-        ? await client.simulate(initial.doc, request(preview.selection))
-        : await client.simulate(initial.doc);
-      if (!valid()) return "discarded";
+      if (globalThis.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined"
+        && typeof URL.createObjectURL === "function") signal = stopSignal();
+      active.stop = () => {
+        if (!signal) {
+          endWorker();
+          return;
+        }
+        setAttempt({ identity, run: { state: "running", stopping: true } });
+        signal.stop();
+        watchdog = setTimeout(endWorker, 2000);
+      };
+      const scope = preview ? request(preview.selection) : undefined;
+      const { result, ms } = await (signal ? client.simulate(initial.doc, scope, signal.url)
+        : scope ? client.simulate(initial.doc, scope) : client.simulate(initial.doc));
+      if (!valid() || result.cancelled) {
+        if (pending.current === active) pending.current = null;
+        cancelled(identity, result.diagnostics);
+        return "discarded";
+      }
       let results = result.converged ? result.document.results as RunResults | undefined : undefined;
       if (result.converged && !results) return finish({ state: "failed", error: "Missing results in simulation response" });
       if (!boundary && results && !results.engine_version) results = { ...results, engine_version: result.engine_version };
@@ -243,10 +288,58 @@ export function RunProvider({ children }: { children: ReactNode }) {
         balanceLimits.set(results.balance, result.balance_limits);
       }
       if (results && boundary) results = overlay(lastSuccess?.results, results, boundary, result);
-      return finish({ state: "done", converged: !!results, results: results ?? null, issues: result.issues, ms, traces: result.traces, inletDetails: boundary ? undefined : result.inlet_details });
+      return finish({ state: "done", converged: !!results, results: results ?? null, issues: result.issues, ms, traces: result.traces,
+        inletDetails: boundary ? undefined : result.inlet_details, diagnostics: result.diagnostics });
     } catch (error) {
+      if (!valid()) {
+        cancelled(identity);
+        return "discarded";
+      }
       return finish({ state: "failed", error: String(error) });
+    } finally {
+      clearTimeout(watchdog);
+      signal?.stop();
+      release();
     }
+  };
+
+  const restart = async () => {
+    const previous = repeat.current;
+    if (previous?.document !== document || !client || status.state !== "ready" || pending.current) return "discarded";
+    if (!previous.selection) return start();
+    const release = reserve(client);
+    if (!release) return "discarded";
+    const id = ++checkId.current;
+    setInputCheck({ state: "checking" });
+    try {
+      const preview = await inspectScope(previous.selection);
+      if (!preview || id !== checkId.current) return "discarded";
+      if (!preview.plan || preview.issues.some(issue => issue.severity === "error")) {
+        setInputCheck(preview.issues.length ? { state: "checked", issues: preview.issues } : { state: "refused" });
+        return "failed";
+      }
+      if (preview.plan.units.length !== previous.units?.length
+        || preview.plan.units.some(id => !previous.units?.includes(id))) {
+        setInputCheck({ state: "refused" });
+        return "failed";
+      }
+      release();
+      return start(preview);
+    } catch (error) {
+      if (id !== checkId.current) return "discarded";
+      setInputCheck({ state: "failed", error: String(error) });
+      return "failed";
+    } finally {
+      release();
+    }
+  };
+  const clearResults = () => {
+    if (pending.current || (attempt?.run.state === "running" && attempt.run.stopping)) return;
+    nextId.current++;
+    checkId.current++;
+    setAttempt(null);
+    setSuccess(null);
+    setInputCheck(null);
   };
 
   const current = attempt?.identity.document === document ? attempt : null;
@@ -257,6 +350,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
     snapshot: source,
     run: current?.run ?? idle, identity: current?.identity ?? null, runStatus, stale: !!lastSuccess && runStatus !== "solved",
     freshness: marks, lastSuccess, inputCheck, checkInputs, start: () => start(), inspectScope, startScope: start, cancel,
+    canRestart: repeat.current?.document === document, restart, clearResults,
   }}>{children}</RunContext.Provider>;
 }
 

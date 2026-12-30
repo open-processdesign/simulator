@@ -7833,5 +7833,16 @@
   "Partly stale": "आंशिक रूप से पुराना",
   "Stale": "पुराना",
   "Current": "वर्तमान",
-  "Last successful run · {{date}}": "पिछला सफल रन · {{date}}"
+  "Last successful run · {{date}}": "पिछला सफल रन · {{date}}",
+  "Solver": "सॉल्वर",
+  "Stop": "रोकें",
+  "Stopping…": "रोक रहे हैं…",
+  "Restart": "फिर चलाएँ",
+  "Clear results": "परिणाम हटाएँ",
+  "Reset start values": "आरंभिक मान रीसेट करें",
+  "Step": "चरण",
+  "Resume": "जारी रखें",
+  "No solver checkpoints.": "सॉल्वर में चेकपॉइंट नहीं हैं।",
+  "No stored solver guesses.": "आरंभिक अनुमान सहेजे नहीं गए हैं।",
+  "The run scope changed.": "गणना का दायरा बदल गया।"
 }

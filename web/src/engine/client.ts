@@ -10,7 +10,7 @@ export interface EngineInfo {
 export interface EngineClient {
   /** Resolves once Python, the packages and the engine are loaded. */
   ready: Promise<EngineInfo>;
-  simulate(doc: unknown, scope?: import("./protocol").SelectedRequest): Promise<{ result: EngineResult; ms: number }>;
+  simulate(doc: unknown, scope?: import("./protocol").SelectedRequest, stop?: string): Promise<{ result: EngineResult; ms: number }>;
   binaryParameters(doc: unknown): Promise<BinaryParameterRow[]>;
   /** Constants of the user-defined components, with where each comes from. */
   componentProperties(doc: unknown): Promise<OwnComponentRow[]>;
@@ -93,11 +93,17 @@ export function startEngine(): EngineClient {
   return {
     ready,
     onProgress: (listener) => listeners.push(listener),
-    simulate: (doc, scope) => call({ type: "simulate", doc, scope }),
+    simulate: (doc, scope, stop) => call({ type: "simulate", doc, scope, stop }),
     binaryParameters: (doc) => call({ type: "binary_parameters", doc }),
     componentProperties: (doc) => call({ type: "component_properties", doc }),
     validate: (doc) => call({ type: "validate", doc }),
     calculate: (name, doc, request, onPartial, stop) => call({ type: "calculate", name, doc, request, ...(stop ? { stop } : {}) }, onPartial),
-    terminate: () => worker.terminate(),
+    terminate: () => {
+      worker.terminate();
+      const error = new Error("Engine worker stopped");
+      rejectReady(error);
+      pending.forEach(({ reject }) => reject(error));
+      pending.clear();
+    },
   };
 }

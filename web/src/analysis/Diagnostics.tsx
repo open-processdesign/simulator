@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnalysisResult } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
 import { useFlowsheet } from "@/state/FlowsheetProvider";
+import { useEngine } from "@/engine/EngineProvider";
+import { useRun } from "@/state/RunProvider";
+import { useRunState } from "@/components/useRunState";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { XYChart } from "./charts";
 import { Grid } from "./CostTools";
@@ -22,6 +25,68 @@ export interface RecycleLoop {
 type Diagnosis = AnalysisResult & { units: UnitFreedom[]; loops: RecycleLoop[]; converged: boolean; failed_unit: string | null };
 
 const LIMITS = ["50", "100", "200", "500"], TOLERANCES = ["1e-4", "1e-6", "1e-8", "1e-10"];
+
+/** The existing diagnostics view can also present the main solver's own record in the drawer. */
+export function SolverDiagnostics() {
+  const { t, i18n } = useTranslation();
+  const { setSelection } = useSelection();
+  const { identity, run } = useRun();
+  const { status } = useEngine();
+  const state = useRunState();
+  const [now, setNow] = useState(Date.now);
+  const running = run.state === "running";
+  useEffect(() => {
+    if (!running) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [running, identity?.id]);
+  const elapsed = identity ? Math.max(0, (identity.finishedAt ? Date.parse(identity.finishedAt) : now) - Date.parse(identity.startedAt)) : null;
+  const diagnostics = run.state === "done" || run.state === "cancelled" ? run.diagnostics : undefined;
+  const number = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumSignificantDigits: 8 });
+  const residual = new Intl.NumberFormat(i18n.resolvedLanguage, { notation: "scientific", maximumSignificantDigits: 8 });
+  return (
+    <div className="space-y-3 p-3 text-sm">
+      <p className="flex flex-wrap items-center gap-2">
+        <span className="flex items-center gap-1.5" role="status">
+          <span aria-hidden className={cn("size-2 rounded-full", state.dot)} />{state.text}
+          {status.state === "loading" && <span>{t("engine.loading")}</span>}
+          {status.state === "failed" && <span>{t("engine.failed")}</span>}
+        </span>
+        {elapsed !== null && <span className="num text-muted">{number.format(Math.floor(elapsed / 100) / 10)} s</span>}
+        {identity && <span className="text-muted">{identity.method}</span>}
+      </p>
+      {!!diagnostics?.order.length && <Card title={t("analysis.diagnostics.order")}>
+        <ol className="flex flex-wrap gap-x-3 gap-y-1" aria-label={t("analysis.diagnostics.order")}>
+          {diagnostics.order.map((id, index) => <li key={id} className="flex items-center gap-1">
+            <span className="num text-muted">{index + 1}.</span>
+            <button type="button" className="hover:underline" onClick={() => showOnCanvas(setSelection, { kind: "unit", id })}>{id}</button>
+          </li>)}
+        </ol>
+      </Card>}
+      {diagnostics?.loops.map((loop) => (
+        <Card key={loop.tears[0]} title={t("analysis.diagnostics.loop", { streams: loop.tears.join(", ") })}>
+          <p className="text-sm">{t(`trace.steps.recycle.${loop.method}.title`, { defaultValue: loop.method })}</p>
+          <Grid headers={["quantity", "value"].map(k => t(`analysis.diagnostics.${k}`))} rows={[
+            { key: "passes", cells: [t("analysis.diagnostics.passes"), number.format(loop.passes)] },
+            { key: "iterations", cells: [t("trace.values.iterations"), number.format(loop.history.length)] },
+            { key: "limit", cells: [t("analysis.diagnostics.limit"), number.format(loop.limit)] },
+            { key: "tolerance", cells: [t("analysis.diagnostics.tolerance"), residual.format(loop.tolerance)] },
+          ]} />
+          {loop.reason && <p>{t(`trace.steps.recycle.stop_${loop.reason}.title`, { defaultValue: loop.reason })}</p>}
+          {loop.start.length > 0 && <details>
+            <summary className="cursor-pointer">{t("trace.steps.recycle.start.title")}</summary>
+            <Grid headers={[t("phone.stream"), ...["start_temperature", "start_pressure", "start_flow"].map(k => t(`trace.values.${k}`))]}
+              rows={loop.start.map(({ stream, temperature, pressure, flow }) => ({ key: stream,
+                cells: [stream, `${number.format(temperature)} K`, `${number.format(pressure)} Pa`, `${number.format(flow)} mol/s`] }))} />
+          </details>}
+          {loop.history.length > 0 && <Grid headers={[t("analysis.diagnostics.pass"), t("analysis.diagnostics.change")]}
+            rows={loop.history.map((row) => ({ key: String(row.pass), cells: [number.format(row.pass), residual.format(row.residual)] }))} />}
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 /** Degrees of freedom of every unit and the course of the recycle iteration (T291, T296). */
 export function Diagnostics() {

@@ -7872,5 +7872,16 @@
   "Partly stale": "一部が古い",
   "Stale": "古い",
   "Current": "最新",
-  "Last successful run · {{date}}": "前回成功した実行 · {{date}}"
+  "Last successful run · {{date}}": "前回成功した実行 · {{date}}",
+  "Solver": "ソルバー",
+  "Stop": "停止",
+  "Stopping…": "停止中…",
+  "Restart": "再実行",
+  "Clear results": "結果を消去",
+  "Reset start values": "初期値をリセット",
+  "Step": "ステップ",
+  "Resume": "再開",
+  "No solver checkpoints.": "ソルバーに再開点がありません。",
+  "No stored solver guesses.": "初期推定値は保存されていません。",
+  "The run scope changed.": "計算範囲が変更されました。"
 }

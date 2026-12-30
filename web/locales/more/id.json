@@ -7843,5 +7843,16 @@
   "Partly stale": "Sebagian kedaluwarsa",
   "Stale": "Kedaluwarsa",
   "Current": "Terkini",
-  "Last successful run · {{date}}": "Proses terakhir yang berhasil · {{date}}"
+  "Last successful run · {{date}}": "Proses terakhir yang berhasil · {{date}}",
+  "Solver": "Pemecah",
+  "Stop": "Hentikan",
+  "Stopping…": "Sedang menghentikan…",
+  "Restart": "Mulai ulang",
+  "Clear results": "Hapus hasil",
+  "Reset start values": "Setel ulang nilai awal",
+  "Step": "Langkah",
+  "Resume": "Lanjutkan",
+  "No solver checkpoints.": "Pemecah tidak memiliki titik lanjut.",
+  "No stored solver guesses.": "Tidak ada tebakan awal yang tersimpan.",
+  "The run scope changed.": "Cakupan perhitungan berubah."
 }

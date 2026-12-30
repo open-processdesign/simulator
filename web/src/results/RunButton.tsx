@@ -15,7 +15,7 @@ import { commandButton, commands } from "@/lib/commands";
  */
 export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm" | "md"; tour?: string; iconOnly?: boolean }) {
   const { t } = useTranslation();
-  const { status } = useEngine();
+  const { status, solving } = useEngine();
   const { run, start } = useRun();
   const { doc } = useFlowsheet();
   const mounted = useRef(true);
@@ -24,7 +24,7 @@ export function RunButton({ size = "md", tour, iconOnly = false }: { size?: "sm"
     return () => { mounted.current = false; };
   }, []);
   const busy = run.state === "running";
-  const button = commandButton(commands.run, { ready: status.state === "ready", busy, action: async () => {
+  const button = commandButton(commands.run, { ready: status.state === "ready", busy: solving, action: async () => {
     const outcome = await start();
     if (!mounted.current || outcome === "discarded") return;
     const step = stepFromHash(window.location.hash);

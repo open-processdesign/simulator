@@ -10,6 +10,7 @@ from typing import Any
 
 from ..adapter import Issue, OPDDocument, Severity, SimulationResult, Target
 from ..models import Flowsheet, Stream
+from ..solve_monitor import enter
 
 from . import reference as ref
 
@@ -22,6 +23,7 @@ def unit_executor(adapter, fs, th, own, ins, outs, states, solids, live,
         assert u is not None
         inlets = {port: states[sid] for port, sid in ins.get(uid, {}).items()}
         parts = {port: solids.get(sid, {}) for port, sid in ins.get(uid, {}).items()}
+        enter(uid)
         try:
             outlets, results, carried = ref.calculate_unit(
                 u, inlets, outs.get(uid, {}), fs, th, own.get(uid), adapter.own_units.get(uid), parts, live, solids if u.type == "feed" else {})

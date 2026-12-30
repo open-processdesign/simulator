@@ -32,6 +32,7 @@ from typing import Any, Callable
 import numpy as np
 
 from .two_liquids import split
+from .solve_monitor import checkpoint
 
 _H = 3e4  # J/mol, scale of the energy balances
 _TOLERANCE = 1e-9  # of the scaled residuals
@@ -477,6 +478,7 @@ class _Stages:
         run = {"start": (float(X[self.c]), float(X[(self.N - 1) * self.width + self.c])), "errors": []}
         self.specs.log.append(run)
         for iteration in range(1, limit + 1):
+            checkpoint()
             error = float(np.abs(r / scale).max())
             run["errors"].append(error)
             if error < _TOLERANCE and fresh:

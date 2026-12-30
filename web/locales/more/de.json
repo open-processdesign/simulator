@@ -7830,5 +7830,16 @@
   "Partly stale": "Teilweise veraltet",
   "Stale": "Veraltet",
   "Current": "Aktuell",
-  "Last successful run · {{date}}": "Letzter erfolgreicher Lauf · {{date}}"
+  "Last successful run · {{date}}": "Letzter erfolgreicher Lauf · {{date}}",
+  "Solver": "Löser",
+  "Stop": "Stoppen",
+  "Stopping…": "Wird gestoppt…",
+  "Restart": "Neu starten",
+  "Clear results": "Ergebnisse löschen",
+  "Reset start values": "Startwerte zurücksetzen",
+  "Step": "Schritt",
+  "Resume": "Fortsetzen",
+  "No solver checkpoints.": "Keine Fortsetzungspunkte im Löser.",
+  "No stored solver guesses.": "Keine gespeicherten Startschätzungen.",
+  "The run scope changed.": "Der Berechnungsumfang hat sich geändert."
 }

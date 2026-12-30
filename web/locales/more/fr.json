@@ -7834,5 +7834,16 @@
   "Partly stale": "Partiellement périmé",
   "Stale": "Périmé",
   "Current": "À jour",
-  "Last successful run · {{date}}": "Dernier calcul réussi · {{date}}"
+  "Last successful run · {{date}}": "Dernier calcul réussi · {{date}}",
+  "Solver": "Solveur",
+  "Stop": "Arrêter",
+  "Stopping…": "Arrêt en cours…",
+  "Restart": "Relancer",
+  "Clear results": "Effacer les résultats",
+  "Reset start values": "Réinitialiser les valeurs initiales",
+  "Step": "Pas",
+  "Resume": "Reprendre",
+  "No solver checkpoints.": "Le solveur n’a pas de point de reprise.",
+  "No stored solver guesses.": "Aucune estimation initiale enregistrée.",
+  "The run scope changed.": "Le périmètre du calcul a changé."
 }

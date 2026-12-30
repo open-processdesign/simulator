@@ -1,7 +1,6 @@
 import { useMemo, type KeyboardEvent, type PointerEvent } from "react";
 import { openReport } from "@/reportIssue/openReport";
 import { useTranslation } from "react-i18next";
-import { useEngine } from "@/engine/EngineProvider";
 import { ChevronDown, ChevronUp, PanelTop, PanelBottom } from "lucide-react";
 import type { EngineIssue } from "@/engine/bootstrap";
 import { cn } from "@/lib/utils";
@@ -9,22 +8,20 @@ import { ExplainedIssues, IssueList } from "@/results/IssueList";
 import { RunHistory } from "@/results/RunHistory";
 import { StreamTable } from "@/results/StreamTable";
 import { UnitResultCards } from "@/results/UnitResults";
-import { useFlowsheet } from "@/state/FlowsheetProvider";
 import { useRun } from "@/state/RunProvider";
 import { clampDock, DOCK_MAX, DOCK_MIN, DOCK_TABS, setWorkspace, useWorkspace } from "@/state/workspace";
+import { SolverDiagnostics } from "@/views";
 
 /** Bottom panel (T163): streams, units and messages of the case, without leaving the flowsheet. */
 export function Dock({ issues }: { issues: EngineIssue[] | null }) {
   const { t } = useTranslation();
-  const { doc } = useFlowsheet();
   const { run, runStatus, stale, snapshot, inputCheck } = useRun();
-  const { status } = useEngine();
   const { dockTab, dockOpen, dockHeight, dockTop } = useWorkspace();
   const done = run.state === "done" ? run : null;
   const { display: results, displayDoc: resultDoc } = snapshot;
   // Before a run (or after an edit) the messages are the input checks; after it, the run's own.
   const messages = useMemo(() => inputCheck ? (inputCheck.state === "checked" ? inputCheck.issues : [])
-    : done && (runStatus === "solved" || runStatus === "failed") ? done.issues
+    : done && (runStatus === "solved" || runStatus === "partial" || runStatus === "failed") ? done.issues
     : (issues ?? []).filter((i) => i.severity === "error"), [done, inputCheck, issues, runStatus]);
 
   const drag = (e: PointerEvent<HTMLDivElement>) => {
@@ -43,6 +40,17 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
   };
 
   const empty = <p className="p-4 text-sm text-muted">{stale ? t("results.stale") : t("dock.empty")}</p>;
+  const codes = dockTab === "diagnostics";
+  const messageList = inputCheck?.state === "checking" ? <p role="status">{t("run_identity.checking")}</p>
+    : inputCheck?.state === "failed" ? <p role="alert">{t("results.engine_error", { error: inputCheck.error })}</p>
+    : inputCheck?.state === "refused" ? <p role="alert">{t("solver.scope_changed")}</p>
+    : inputCheck?.state === "checked" ? (messages.length ? <IssueList issues={messages} inputs codes={codes} />
+      : <p role="status">{t("status_bar.complete")}</p>)
+    : run.state === "failed" ? <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>
+    : messages.length > 0 ? (done?.preflight ? <IssueList issues={messages} inputs codes={codes} />
+      : <ExplainedIssues issues={messages} results={snapshot.full?.results ?? null} codes={codes} />)
+    : <p className="text-sm text-muted">{run.state === "running" || done || run.state === "cancelled"
+      ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>;
   return (
     <section aria-label={t("dock.label")} className="relative flex shrink-0 flex-col border-t border-border-strong bg-surface"
       style={{ height: dockOpen ? dockHeight : undefined, order: dockTop ? -1 : 0 }}>
@@ -83,34 +91,16 @@ export function Dock({ issues }: { issues: EngineIssue[] | null }) {
       {dockOpen && (
         <div role="tabpanel" className="min-h-0 flex-1 overflow-auto">
           {dockTab === "diagnostics" ? (
-            <div className="space-y-2 p-3 font-mono text-xs">
-              <p>{status.state === "ready" ? t("engine.ready") + " · " + status.version
-                : status.state === "failed" ? t("engine.failed_detail", { error: status.error })
-                : t("engine.loading") + " " + status.step}</p>
-              <p>{doc.thermo.package} · {t("status_bar.size", { units: doc.units.length, streams: doc.streams.length })}</p>
-              {stale && <p>{t("results.stale")}</p>}
-              {run.state === "failed" && <p className="text-error">{run.error}</p>}
-              {done && !done.preflight && !stale && <p>{done.results?.engine} · {done.ms} ms · {done.converged ? t("results.converged", {
-                ms: done.ms, engine: done.results?.engine_version ?? "",
-              }) : t("results.not_converged")}</p>}
-              {messages.map((m, i) => <p key={i} className="break-words">{m.code} · {m.target?.id} {m.message_key}</p>)}
-              {!stale && results?.traces && Object.entries(results.traces).map(([id, trace]) =>
-                <details key={id}><summary>{id}</summary><pre className="whitespace-pre-wrap">{JSON.stringify(trace, null, 2)}</pre></details>)}
-            </div>
+            <>
+              <SolverDiagnostics />
+              <div className="px-3 pb-3">{messageList}</div>
+            </>
           ) : dockTab === "streams" ? (results ? <><RunHistory /><StreamTable results={results} doc={resultDoc} compact /></> : empty)
             : dockTab === "units" ? (results ? <><RunHistory /><div className="p-3"><UnitResultCards results={results} doc={resultDoc} /></div></> : empty)
             : (
               <div className="p-3">
                 <RunHistory />
-                {inputCheck?.state === "checking" ? <p role="status">{t("run_identity.checking")}</p>
-                  : inputCheck?.state === "failed" ? <p role="alert">{t("results.engine_error", { error: inputCheck.error })}</p>
-                  : inputCheck?.state === "checked" ? (messages.length
-                    ? <IssueList issues={messages} inputs />
-                    : <p role="status">{t("status_bar.complete")}</p>)
-                  : run.state === "failed" ? <p role="alert" className="mb-2 text-sm text-error">{t("results.engine_error", { error: run.error })} <button type="button" className="underline" onClick={() => openReport()}>{t("report_issue.short")}</button></p>
-                  : messages.length > 0 ? (done?.preflight ? <IssueList issues={messages} inputs />
-                    : <ExplainedIssues issues={messages} results={snapshot.full?.results ?? null} />)
-                  : <p className="text-sm text-muted">{done ? t("dock.no_messages") : issues ? t("run.ready") : t("flowsheet.status.unknown")}</p>}
+                {messageList}
               </div>
             )}
         </div>

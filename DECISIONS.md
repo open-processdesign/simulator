@@ -3793,6 +3793,31 @@ positions, temperature conversion and composition against source values,
 with explicit empty-stage and one-stage fixtures. Equipment validation
 status is unchanged.
 
+## D1062 - Active solve control and diagnostics (T1569)
+
+Stop revokes publication before requesting interruption. A completed
+cancellation preserves the last successful snapshot in the same document.
+Restart repeats the same scope with current inputs and a new identity.
+Clear removes the run snapshot and overlays without modifying the OPD inputs.
+Step and resume require solver checkpoints. The reference solve has no
+stored, user-resettable warm start separate from its physical inputs.
+
+The numerical acceptance limit for four complete examples is exact equality
+of saved results, except the run timestamp, against the checkout before
+this change. This is software equivalence. Equipment validation is unchanged.
+
+Only one full or scoped solve owns the shared worker at a time. Where
+shared memory is available, Stop revokes the existing stop-signal URL and
+the engine checks it at unit and column iteration boundaries. The run
+stays in the stopping state until the worker returns. Replace the worker
+when shared memory is unavailable or after two seconds without a reply.
+A scoped restart previews its original selection again and requires the
+same set of equipment. The existing last-success and report gates apply.
+
+The adapter records first execution order and the recycle solver's
+observed passes. The drawer uses the latest recorded convergence history
+per loop and shows elapsed time during execution. It shares object and
+field navigation with Messages.
 ## D1061 - Load Analysis texts with the route (T1576)
 
 Resolve the 15 catalogs as before. At build time, scan source outside the

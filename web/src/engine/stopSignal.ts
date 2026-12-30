@@ -7,7 +7,12 @@ export interface StopSignal { url: string; stop: () => void }
 
 export function stopSignal(): StopSignal {
   const url = URL.createObjectURL(new Blob(["go on"]));
-  return { url, stop: () => URL.revokeObjectURL(url) };
+  let active = true;
+  return { url, stop: () => {
+    if (!active) return;
+    active = false;
+    URL.revokeObjectURL(url);
+  } };
 }
 
 /** In the worker: true once the address is withdrawn. */

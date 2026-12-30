@@ -14,7 +14,7 @@ import json
 from dataclasses import asdict
 from typing import Any
 
-from . import adapter
+from . import adapter, solve_monitor
 
 
 def _load_engine(name: str) -> adapter.EngineAdapter:
@@ -51,9 +51,10 @@ def simulate(doc: dict[str, Any], engine: str = "reference", own_units: dict[str
     }
 
 
-def simulate_json(doc_json: str, engine: str = "reference") -> str:
+def simulate_json(doc_json: str, engine: str = "reference", stop=None) -> str:
     """Same as `simulate`, with JSON strings at the boundary (cheap to pass to JS)."""
-    result = simulate(json.loads(doc_json), engine)
+    solve = lambda: simulate(json.loads(doc_json), engine)
+    result = solve_monitor.observe(solve, stop) if engine == "reference" else solve()
     # Runtime metadata stays outside the saved OPD document.
     if engine == "reference" and result["converged"] and "balance" in result["document"]["results"]:
         from .adapters.balance import ENERGY_TOLERANCE, MASS_TOLERANCE
@@ -1433,19 +1434,23 @@ def azeotrope_split(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
 
 
 
-def selected_json(doc_json: str, scope_json: str) -> str:
+def selected_json(doc_json: str, scope_json: str, stop=None) -> str:
     """Preview or execute the requested equipment scope."""
     from .adapters.reference import ReferenceAdapter
 
     scope = json.loads(scope_json)
     unit_ids = scope["unit_ids"]
-    result = ReferenceAdapter().simulate_scope(
-        json.loads(doc_json), unit_ids, scope.get("prior"), scope.get("inlet_details"),
-        preview=scope.get("preview", False), direction=scope.get("direction", "selected"),
-    )
-    return json.dumps({"converged": result.converged, "engine": result.engine,
-                       "engine_version": result.engine_version, "document": result.document,
-                       "issues": [_issue_dict(i) for i in result.issues],
-                       "traces": result.traces, "executed": result.executed,
-                       "plan": result.plan, "expansion": result.expansion},
-                      allow_nan=False)
+
+    def solve():
+        result = ReferenceAdapter().simulate_scope(
+            json.loads(doc_json), unit_ids, scope.get("prior"), scope.get("inlet_details"),
+            preview=scope.get("preview", False), direction=scope.get("direction", "selected"),
+        )
+        return {"converged": result.converged, "engine": result.engine,
+                "engine_version": result.engine_version, "document": result.document,
+                "issues": [_issue_dict(i) for i in result.issues],
+                "traces": result.traces, "executed": result.executed,
+                "plan": result.plan, "expansion": result.expansion}
+
+    result = solve() if scope.get("preview") else solve_monitor.observe(solve, stop)
+    return json.dumps(result, allow_nan=False)

@@ -7869,5 +7869,16 @@
   "Partly stale": "일부 오래됨",
   "Stale": "오래됨",
   "Current": "최신",
-  "Last successful run · {{date}}": "마지막 성공 실행 · {{date}}"
+  "Last successful run · {{date}}": "마지막 성공 실행 · {{date}}",
+  "Solver": "솔버",
+  "Stop": "중지",
+  "Stopping…": "중지 중…",
+  "Restart": "다시 실행",
+  "Clear results": "결과 지우기",
+  "Reset start values": "초기값 재설정",
+  "Step": "단계",
+  "Resume": "재개",
+  "No solver checkpoints.": "솔버에 재개 지점이 없습니다.",
+  "No stored solver guesses.": "저장된 초기 추정값이 없습니다.",
+  "The run scope changed.": "계산 범위가 변경되었습니다."
 }

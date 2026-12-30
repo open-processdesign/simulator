@@ -49,6 +49,57 @@ test("solves a plant with recycles", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("stops a running rigorous column and restarts it (V05)", async ({ page }, testInfo) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(() => {
+    const post = Worker.prototype.postMessage;
+    const terminate = Worker.prototype.terminate;
+    let solvingWorker: Worker | undefined;
+    Worker.prototype.postMessage = function (this: Worker, message: { type?: string }) {
+      if (message.type === "simulate") {
+        solvingWorker = this;
+        document.documentElement.dataset.simulating = "true";
+        this.addEventListener("message", ({ data }) => {
+          if (data.type === "result" && data.result.cancelled) document.documentElement.dataset.solveInterrupted = "true";
+        });
+      }
+      return Reflect.apply(post, this, arguments);
+    };
+    Worker.prototype.terminate = function (this: Worker) {
+      if (this === solvingWorker) document.documentElement.dataset.solveInterrupted = "true";
+      return Reflect.apply(terminate, this, arguments);
+    };
+  });
+  await page.goto("./");
+  await openExample(page, "Benzene–toluene rigorous column");
+  await page.getByRole("tab", { name: "Simulation", exact: true }).click();
+  const ribbon = page.getByRole("toolbar", { name: "Commands" });
+  await ribbon.getByRole("button", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Solver", exact: true }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click({ timeout: 120_000 });
+  await expect(page.locator("html")).toHaveAttribute("data-simulating", "true");
+  const stop = ribbon.getByRole("button", { name: "Stop", exact: true });
+  await stop.evaluate(button => button.addEventListener("click", () => {
+    performance.mark("stop-solve");
+  }, { once: true }));
+  await stop.click();
+  await expect(page.getByTestId("run-state")).toHaveText("Run cancelled");
+  await expect(page.locator("html")).toHaveAttribute("data-solve-interrupted", "true");
+  const cancelled = await page.evaluate(() => performance.measure("cancelled", "stop-solve").duration);
+  const restart = ribbon.getByRole("button", { name: "Restart", exact: true });
+  await expect(restart).not.toHaveAttribute("aria-disabled", "true", { timeout: 120_000 });
+  const ready = await page.evaluate(() => ({
+    ms: performance.measure("restart-ready", "stop-solve").duration,
+    sharedMemory: crossOriginIsolated && typeof SharedArrayBuffer !== "undefined",
+  }));
+  await testInfo.attach("stop-timing", { body: JSON.stringify({ cancelledMs: cancelled, readyMs: ready.ms, sharedMemory: ready.sharedMemory }),
+    contentType: "application/json" });
+  await restart.click();
+  await expect(page.getByTestId("run-state")).toHaveText("Current", { timeout: 120_000 });
+  await expect(page.getByRole("tabpanel").getByRole("button", { name: "T-1", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("runs again after an input changes, and says when results are old", async ({ page }) => {
   await page.goto("./");
   await openExample(page, "Benzene-toluene flash drum");
@@ -65,7 +116,8 @@ test("opens the settings of a new unit on its first missing input", async ({ pag
   if (await skip.isVisible()) await skip.click();
   await page.getByRole("complementary", { name: "Units", exact: true }).getByRole("button", { name: "Flash", exact: true }).click();
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();
-  await page.getByRole("button", { name: "Check Inputs", exact: true }).click();
+  await page.getByRole("toolbar", { name: "Commands" }).getByRole("button", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Check Inputs", exact: true }).click();
   await page.getByRole("listitem").filter({ hasText: /Pressure \/ Pressure drop is missing/i })
     .getByRole("button", { name: /^Show F-/ }).click();
   const settings = page.getByRole("dialog", { name: /^Settings of/ });

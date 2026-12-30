@@ -3982,3 +3982,8 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 - **Checks.** Limits written before the comparison: 1e-6 of the reboiler duty for the energy balance, 1e-6 K, equality with the plain column for inputs of zero. NPSH of water at 20 °C against IAPWS-IF97 within 0.2 %.
 - **Not validated.** No published example was compared for any of these inputs, nor for the heater offsets, splitter flows, pressure ratio and shaft power of D1067 (the saturated R-134a point stands alone). The windows say so.
 - **Splitter.** Its window has one choice of basis. A change of basis carries the flows of the last run over; without a run the fields start empty.
+
+## D1072 — ChatGPT continues what Duet left open
+
+- The maintainer ended Duet's work on 31 December 2026 and handed its open rows (T1510–T1512, T1514, T1515, T1519, T1539, T1554, T1574) and its files to ChatGPT, input windows included. D1005 and D1006 no longer apply.
+- No new features: open rows are finished, results are compared with published cases, faults are repaired.

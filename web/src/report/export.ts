@@ -13,6 +13,48 @@ import type { Units } from "./model";
 import type { Figure, PartKey } from "./parts";
 import type { MethodReport } from "./methods";
 import type { SequenceTexts } from "./sequences";
+import type { ReportModel } from "./model";
+import type { Part } from "./parts";
+import type { ReportPage } from "./render";
+
+export type FrozenReport = {
+  model: ReportModel;
+  parts: Part[];
+  page: ReportPage;
+  lang: string;
+  html: string;
+  name: string;
+};
+
+/** The preview already owns the content. Export only encodes it in the requested format. */
+export async function publishReport(format: "pdf" | "docx", source: FrozenReport,
+  eligible: () => boolean, stale: () => void) {
+  if (!eligible()) return stale();
+  const render = await import("./render");
+  if (!eligible()) return stale();
+  if (format === "pdf") return render.printHtml(source.html, eligible, stale);
+
+  const { svgToPng } = await import("./figure");
+  const parts: Part[] = [];
+  for (const part of source.parts) {
+    const blocks: Part["blocks"] = [];
+    for (const block of part.blocks) {
+      if (!eligible()) return stale();
+      if (block.kind !== "figure" || block.figure.png) {
+        blocks.push(block);
+        continue;
+      }
+      const { svg, width, height } = block.figure;
+      const png = await svgToPng(svg, width, height, Math.min(2, 2400 / Math.max(width, height)));
+      blocks.push({ kind: "figure", figure: { ...block.figure, png } });
+    }
+    parts.push({ ...part, blocks });
+  }
+  if (!eligible()) return stale();
+  const blob = await render.reportDocx(source.model, parts, source.lang, source.page);
+  if (!eligible()) return stale();
+  save(blob, source.name);
+}
 
 /** What the design report adds to the run: the parts wanted, the margins and how values read on the P&ID. */
 export interface DesignOptions { parts: readonly PartKey[]; margins: Margins; value: DrawingValue; advice: () => Promise<{ found: Found; book: Book }> }

@@ -4122,3 +4122,40 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - Historical XLSX needs a selection exporter that accepts a
   historical source. Opening an OPD file separately creates a new browser
   document ID, while reloading a saved browser tab retains its ID.
+
+## 2026-12-30 - T1571, preview and publish a scoped report - ChatGPT
+
+- D1065 freezes the selected run, scope, date, method and display units with
+  one ordered set of localized blocks. Preview and print share the HTML, and
+  Word and the equipment sheet section use those same blocks. Publication
+  requires a current preview. Scoped reports include only the current
+  response's calculated objects and suppress plant-level sections.
+- Short summary, full technical report, selected equipment sheets and
+  custom start sets share the section list. Twelve named templates per browser
+  store ordering, section settings, page format and scope rules only. Missing
+  sections and chart sources explain why. Pinned charts show their own runs and
+  dates. Live charts follow their existing eligibility rules.
+- The 25-stream fixture yielded seven portrait and four landscape slices
+  with the two identifying columns repeated. HTML and Word XML matched in
+  English and Turkish, including section order, converted numbers, a long
+  label, chemical subscripts, repeated heads and A4 geometry. Tests also
+  cover stale publication, scoped sheets, pinned and live charts, and a
+  template's unavailable section. All 27 new report texts are covered in
+  all 15 languages. The UTF-8 and character checks passed.
+- TypeScript, production build and size budgets passed. Gzip sizes were
+  415.3/420 kB startup, 143.3/150 kB maximum startup texts and
+  68.3/80 kB maximum Analysis texts. The offline build used engine sources
+  after the compiled pack fetch failed.
+- Full web suite: 1,213 passed, one skipped and the 14 known Windows
+  line-ending failures in rateUnit.test.ts and guides.test.ts.
+- Claude ran the browser tests: chart to preview, Word, a PDF of 15 pages,
+  phone and scoped run passed, and the PDF pages were looked at.
+- The PDF command opens the design; the PDF comes from its preview. The font
+  test of `e2e/views.spec.ts` follows that path.
+- Correction by Claude: since T1568 the translations into 13 languages had been
+  written outside `texts`, where the app does not read them, so new texts were
+  shown in English. They were moved, and a test refuses such entries. 233 older
+  texts (equipment windows, 3D plant, templates, custom table) have no
+  translation yet and stay English.
+- Next / blockers - Printing from Safari and Firefox was not tried. The
+  end-to-end dense workflow timing and memory comparison remains T1574.

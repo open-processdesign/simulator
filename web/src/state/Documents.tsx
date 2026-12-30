@@ -183,10 +183,14 @@ export function Documents({ children }: { children: ReactNode }) {
     else finishClose(target, target.saved);
   };
   const importFiles = async (files: File[]) => {
+    const from = location.hash;
     const { readProcessFiles } = await import("./documentImports");
     const { docs, errors, converted } = await readProcessFiles(files, t);
     const items = docs.map(doc => sheet(doc));
+    // A page chosen while the files were read stays open.
+    const chosen = location.hash;
     append(items);
+    if (chosen !== from) location.hash = chosen;
     items.forEach(item => remember(item, item.doc));
     setConverted(converted);
     setNotice(errors.join(" · "));

@@ -115,7 +115,11 @@ test("other scripts load their font for the page and for print; other languages 
     await chooseLanguage(page, language);
     await expect.poll(() => page.evaluate((name) => [...document.fonts].some((f) => f.family.replace(/"/g, "") === name && f.status === "loaded"), family), { message: `${language}: font on the page` }).toBe(true);
     await expect(page.locator("html")).toHaveAttribute("dir", isRtl(language) ? "rtl" : "ltr");
+    // The command opens the report design; the PDF comes from its preview (T1571).
     await page.getByRole("button", { name: "PDF" }).first().click();
+    const report = page.locator("main");
+    await report.locator('button[data-format="preview"]').click();
+    await report.locator('button[data-format="pdf"]:enabled').click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { printed?: { lang: string } }).printed?.lang)).toBe(language);
     const printed = await page.evaluate(() => (window as unknown as { printed: { dir: string; fonts: string[] } }).printed);
     expect(printed.fonts, `${language}: font in print`).toContain(family);

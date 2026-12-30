@@ -4097,7 +4097,8 @@ A fold at every calculation step shows the range of use with its source, what el
   passed the UTF-8 and translation coverage check.
 - The full web suite had 1,197 passes, one skip and only the 14 known
   line-ending failures in `rateUnit.test.ts` and `guides.test.ts`.
-- Next / blockers - The maintainer runs the updated `web/e2e/simulation.spec.ts`
-  workflow. Historical XLSX needs a selection exporter that accepts a
+- The browser tests of the simulation and the ribbon passed on the PC. Runs with
+  different property methods are compared as well, except enthalpy and entropy.
+- Next / blockers - Historical XLSX needs a selection exporter that accepts a
   historical source. Opening an OPD file separately creates a new browser
   document ID, while reloading a saved browser tab retains its ID.

@@ -114,3 +114,11 @@ no tested range and 19 have no linked reference.
   efficiency, and the Brayton cycle-level gaps are in [T1527](../T1527.md).
 - [Hydrogen](hydrogen.csv) adds the Deka published equilibrium gap.
   NETL's stage and PSA input requirements are in [T1528](../T1528.md).
+
+## D1071 supplementary refrigeration benchmark
+
+The [cold-room case](../r134a-cold-room.case.json) is a standalone Validation
+Center comparison. Its 11 checks pass and the refrigeration test also checks
+internal closure. The two shipped template replays remain in
+[refrigeration.csv](refrigeration.csv). The source audit and results are
+in [T1531](../T1531.md#d1071-cold-room-comparison).

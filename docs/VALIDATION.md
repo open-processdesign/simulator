@@ -2089,3 +2089,14 @@ ethanol mass fraction. Whole-cycle net shaft work and efficiency need
 arithmetic across equipment. The exact Gil duty and Rankine aggregate
 comparisons therefore run in the targeted tests. The Brayton aggregate
 gaps are in its validation record.
+## Partial template follow-up (D1071)
+
+The standalone [R-134a cold-room case](../validation/r134a-cold-room.case.json)
+passes 11 published CoolProp checks with PRSV, including a 67.879 °C
+discharge and COP 3.05005. This covers the saved point only. The biomass
+case still has seven gaps. [Refrigeration audit](../validation/T1531.md#d1071-cold-room-comparison)
+
+The new source reviews identify the remaining compatible-input gaps for
+[carbon capture](../validation/T1529.md#d1071-follow-up),
+[chemical production](../validation/T1530.md#d1071-follow-up) and
+[water treatment](../validation/T1532.md#d1071-follow-up).

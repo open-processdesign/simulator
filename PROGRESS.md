@@ -4259,3 +4259,21 @@ A fold at every calculation step shows the range of use with its source, what el
   local one in test_advice_heat.py.
 - Next / blockers: the first ranking still misses 5 s (T1510). Whether the
   bounded comparisons now qualify trees was not measured.
+- Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1574 · Claude
+- Corrected: the flowsheet page scrolled sideways at 1080 px. After a change of page the ribbon went on measuring the groups of the page before, because both pages had the same tab and the same number of groups, so it folded too few of them.
+- Tested: the browser check of T1574 now judges all eight sizes instead of two; none scrolls sideways. It failed before the correction (20 px here, 26 px on GitHub).
+- Next / blockers: V10 touch and V12 with workbook, charts and report; V13 and a real screen reader need a person.
+
+## 2026-12-31 · T1514, T1515 · Claude (Duet)
+- The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
+- Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
+- Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.
+
+## 2026-12-31 - T1580 - ChatGPT
+
+- Updated the README, contributor guide and pull request template under D1076. The app catalogs have 21 examples, 1,394 component entries, 30 unit types, 24 property methods, 125 Analysis tools, 15 languages and 37 process templates. There are 15 user guides and four report starting layouts. The documented transfer to engine readiness is 42.7 MB.
+- The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
+- Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
+- Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.

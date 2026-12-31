@@ -1,0 +1,99 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Syracuse equilibrium: ammonia, 873 K and 1 bar",
+  "components": [
+    {
+      "id": "nitrogen",
+      "name": "Nitrogen",
+      "cas": "7727-37-9"
+    },
+    {
+      "id": "hydrogen",
+      "name": "Hydrogen",
+      "cas": "1333-74-0"
+    },
+    {
+      "id": "ammonia",
+      "name": "Ammonia",
+      "cas": "7664-41-7"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "feed",
+      "type": "feed"
+    },
+    {
+      "id": "reactor",
+      "type": "equilibrium_reactor",
+      "specs": {
+        "temperature": {
+          "value": 873,
+          "unit": "K"
+        }
+      },
+      "options": {
+        "phase": "gas",
+        "reactions": [
+          {
+            "stoichiometry": {
+              "nitrogen": -1,
+              "hydrogen": -3,
+              "ammonia": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed",
+      "from": {
+        "unit": "feed",
+        "port": "out"
+      },
+      "to": {
+        "unit": "reactor",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 873,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 4,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "nitrogen": 0.25,
+          "hydrogen": 0.75
+        }
+      }
+    },
+    {
+      "id": "product",
+      "from": {
+        "unit": "reactor",
+        "port": "out"
+      },
+      "to": {
+        "unit": "product",
+        "port": "in"
+      }
+    }
+  ]
+}

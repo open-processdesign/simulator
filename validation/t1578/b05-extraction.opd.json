@@ -1,0 +1,282 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Treybal 10.3: crosscurrent acetic acid extraction",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    },
+    {
+      "id": "acid",
+      "name": "Acetic acid",
+      "cas": "64-19-7"
+    },
+    {
+      "id": "ether",
+      "name": "Diisopropyl ether",
+      "cas": "108-20-3"
+    }
+  ],
+  "thermo": {
+    "package": "UNIFAC_DORTMUND"
+  },
+  "units": [
+    {
+      "id": "feed",
+      "type": "feed"
+    },
+    {
+      "id": "solvent1",
+      "type": "feed"
+    },
+    {
+      "id": "stage1",
+      "type": "liquid_liquid_extractor",
+      "specs": {
+        "number_of_stages": {
+          "value": 1,
+          "unit": "1"
+        },
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "extract1",
+      "type": "product"
+    },
+    {
+      "id": "solvent2",
+      "type": "feed"
+    },
+    {
+      "id": "stage2",
+      "type": "liquid_liquid_extractor",
+      "specs": {
+        "number_of_stages": {
+          "value": 1,
+          "unit": "1"
+        },
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "extract2",
+      "type": "product"
+    },
+    {
+      "id": "solvent3",
+      "type": "feed"
+    },
+    {
+      "id": "stage3",
+      "type": "liquid_liquid_extractor",
+      "specs": {
+        "number_of_stages": {
+          "value": 1,
+          "unit": "1"
+        },
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "extract3",
+      "type": "product"
+    },
+    {
+      "id": "raffinate3",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed",
+      "from": {
+        "unit": "feed",
+        "port": "out"
+      },
+      "to": {
+        "unit": "stage1",
+        "port": "heavy_liquid_in"
+      },
+      "state": {
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.5525205923529539,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 0.8860776751632071,
+          "acid": 0.11392232483679293
+        }
+      }
+    },
+    {
+      "id": "solvent1",
+      "from": {
+        "unit": "solvent1",
+        "port": "out"
+      },
+      "to": {
+        "unit": "stage1",
+        "port": "light_liquid_in"
+      },
+      "state": {
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.04932642094997064,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "ether": 1
+        }
+      }
+    },
+    {
+      "id": "extract1",
+      "from": {
+        "unit": "stage1",
+        "port": "light_liquid"
+      },
+      "to": {
+        "unit": "extract1",
+        "port": "in"
+      }
+    },
+    {
+      "id": "raffinate1",
+      "from": {
+        "unit": "stage1",
+        "port": "heavy_liquid"
+      },
+      "to": {
+        "unit": "stage2",
+        "port": "heavy_liquid_in"
+      }
+    },
+    {
+      "id": "solvent2",
+      "from": {
+        "unit": "solvent2",
+        "port": "out"
+      },
+      "to": {
+        "unit": "stage2",
+        "port": "light_liquid_in"
+      },
+      "state": {
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.04932642094997064,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "ether": 1
+        }
+      }
+    },
+    {
+      "id": "extract2",
+      "from": {
+        "unit": "stage2",
+        "port": "light_liquid"
+      },
+      "to": {
+        "unit": "extract2",
+        "port": "in"
+      }
+    },
+    {
+      "id": "raffinate2",
+      "from": {
+        "unit": "stage2",
+        "port": "heavy_liquid"
+      },
+      "to": {
+        "unit": "stage3",
+        "port": "heavy_liquid_in"
+      }
+    },
+    {
+      "id": "solvent3",
+      "from": {
+        "unit": "solvent3",
+        "port": "out"
+      },
+      "to": {
+        "unit": "stage3",
+        "port": "light_liquid_in"
+      },
+      "state": {
+        "temperature": {
+          "value": 293.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.04932642094997064,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "ether": 1
+        }
+      }
+    },
+    {
+      "id": "extract3",
+      "from": {
+        "unit": "stage3",
+        "port": "light_liquid"
+      },
+      "to": {
+        "unit": "extract3",
+        "port": "in"
+      }
+    },
+    {
+      "id": "raffinate3",
+      "from": {
+        "unit": "stage3",
+        "port": "heavy_liquid"
+      },
+      "to": {
+        "unit": "raffinate3",
+        "port": "in"
+      }
+    }
+  ]
+}

@@ -4161,3 +4161,39 @@ matching loop inputs.
 Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
 
 Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.
+
+## D1069 - T1578 part B coursework comparison limits
+
+Freeze these limits before the first reference-adapter solve. Compare all
+listed quantities inclusively and mark a case as a miss if any check fails.
+The document must validate and converge. A model substitution is conditional
+evidence only. Inputs and limits stay fixed during diagnosis.
+
+| Case | Comparison and fixed limit | Basis |
+| --- | --- | --- |
+| B01 Benzene/toluene shortcut (ChemProcessEng Examples 1-2) | Product rates ±0.02 kmol/h, key recoveries ±0.001 absolute, minimum reflux ±0.08, minimum stages ±0.5, Gilliland stages ±1.5 | Material balance rounding and constant relative volatility versus OPD Raoult properties and continuous Gilliland correlation. |
+| B02 Benzene/toluene McCabe-Thiele rating (same Examples 1-2) | Both benzene product mole fractions ±0.02 absolute | Use 14 equilibrium stages including reboiler from the rounded 13.3 design, with one additional total condenser index. Rate at source reflux and split. Allow for stage rounding and nonconstant overflow in MESH. |
+| B03 Politecnico di Milano Example 3 | Bottom rate ±0.02 kmol/h, overhead benzene ±1 kmol/h, top and bottom temperatures ±2 K | SRK implementation and property data differences, and the equilibrium-stage approximation to the published component-specific Murphree efficiencies. |
+| B04 NPTEL Example 4.2 | At seven stages recovery below 0.95, at eight at least 0.95 | The source rounds its 7.75-stage linear-model result to eight. Compare the same target with finite equilibrium stages using NRTL and Henry nitrogen. |
+| B05 Treybal Illustration 10.3 | All six stage outlet amounts ±3 lb each, all six acetic acid mass fractions ±0.02 absolute, composite acid ±1 lb | Compare measured graphical tie lines with independent Dortmund UNIFAC and allow for chart interpolation. Treat the batch amounts as rates on a one-hour basis. |
+| B06 Syracuse L06 Example 01 | Nitrogen conversion and three outlet mole fractions ±0.002 absolute | Printed rounding and 298 K formation-property differences. |
+| B07 Syracuse L07 Example 01 at 873 K, 1 bar | Conversion and ammonia mole fraction ±15% relative, reactant mole fractions ±0.001 absolute | Source uses 298 K constant heat capacities at 873 K. This is a thermochemical property comparison. |
+| B08 Syracuse L07 Example 02 at 873 K, 1000 bar | Conversion and all outlet mole fractions ±0.03 absolute | Retain the source ideal-gas assumption as a mathematical comparison. Allow for heat-capacity integration differences. |
+| B09/B10 Syracuse L22 Examples 01 and 02 | PFR/CSTR conversion at the published volume ±0.002 absolute and inverse volume at 50% conversion ±1% relative | Ideal gas rate law check with independently printed 403.3 L and 1315.6 L. The terminal C18H14 is represented by p-terphenyl for the isothermal ideal-gas balance. Invert by rating over [0.01, 4] m³ with the same document. |
+| B11 Syracuse L26 Example 03 | Overall conversion ±0.001 absolute, single-pass conversion ±0.005 absolute, recycle/inlet/unreacted propane ±0.15 mol/min | Rounded source volume of 242 L and rounded flows from its design solution. Use the printed 0.96 recycle fraction and perfect component separation. |
+| B12 Syracuse R14 Example 01 | Outlet temperature ±15 K and five outlet rates ±0.005 lbmol/h each | Compare the published temperature and rates as printed, allowing for heat capacity and formation property differences and rate rounding. Report any source balance contradiction independently. |
+| B13/B14 Syracuse L08 Examples 1 and 2 | Each outlet mole fraction ±0.003 absolute | Source ideal activity model and rounded composition. Input equilibrium constants derived from its printed reaction thermochemistry. Compare reactor composition. |
+
+B01 and B02 exercise two flowsheet methods on one published system. B04 is
+one problem with two stage counts. For B03 use the 35 source stages with
+total condenser and partial reboiler counted, and the source feed on stage
+24. Use the feed pressure as the column pressure in the absence of a
+separate pressure profile. For B05 use atmospheric pressure as the
+liquid-only calculation basis where the source gives none.
+
+Implementation findings recorded after replay. The PFR must sample the exact
+specified integration endpoint. The built-in 1-butene HEOS saturation
+correlation uses the existing Antoine AB upper continuation to avoid a
+decreasing extrapolation in Raoult flashes. This preserves the original fit
+through its upper bound and leaves document-entered correlations in use.
+The comparison limits above are unchanged.

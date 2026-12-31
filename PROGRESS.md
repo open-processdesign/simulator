@@ -4219,8 +4219,12 @@ A fold at every calculation step shows the range of use with its source, what el
 - Checked V01–V13 against the tests. V03 was already covered in the engine, with two branches and a stale side feed. New browser tests measure V09 (five widths, phone in landscape, 125 % and 200 % zoom as sizes) and cover V11 (old file, two documents) and a first combined measurement for V12. The table in `docs/RIBBON_MAP.md` says what each row rests on.
 - Fault found and left open: the flowsheet page scrolls 26 px sideways at 1080 px. The numbers of all sizes are in the log of the browser check (line `V09`); only 1920 and 1366 px are judged.
 - Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
-- Next / blockers: V13 by the maintainer. The maintainer ended this round after T1574. T1514 and T1515 are written and tested locally on the branch `duet/T1515-sequence-options` (D1008, no pull request yet): rebase it on `main`, open the pull request, wait for the checks. T1519 needs its own request form and is not started; T1510–T1512 (speed of four and five components) are not started.
 - Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1574 · Claude
+- Corrected: the flowsheet page scrolled sideways at 1080 px. After a change of page the ribbon went on measuring the groups of the page before, because both pages had the same tab and the same number of groups, so it folded too few of them.
+- Tested: the browser check of T1574 now judges all eight sizes instead of two; none scrolls sideways. It failed before the correction (20 px here, 26 px on GitHub).
+- Next / blockers: V10 touch and V12 with workbook, charts and report; V13 and a real screen reader need a person.
 
 ## 2026-12-31 · T1514, T1515 · Claude (Duet)
 - The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).

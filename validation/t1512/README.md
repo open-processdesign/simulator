@@ -315,3 +315,23 @@ Use `--warm --cold` and then `--warm` for a same-code comparison of the flash
 paths. The D1074 commands above replay the full feeds and compare the full
 CSVs. Each of those runs can take several minutes. The [four-component replay
 commands](../t1511/RIGOROUS.md) cover the corresponding smaller full feeds.
+
+### Full feeds and the 55 s budget after D1077
+
+Measured on 31 December 2026 on the same shared Windows desktop, with one
+numerical thread, one worker in the bounded runs and three workers in the full
+runs. All 28 full trees match the saved duties, products, qualification and
+reasons.
+
+| Feed | One tree before (D981), s | One tree now, s | Qualified within the budget, before | Now |
+| --- | ---: | ---: | ---: | ---: |
+| Five alcohols | 53 to 92 | 16 to 23 | 0 of 14 | 2 of 14 |
+| Five hydrocarbons | 113 to 182 | 29 to 42 | 0 of 14 | 0 of 14 |
+
+The saved runs were made with a different number of workers and load, so the
+times show the size of the change only. The coverage test passes for the
+alcohols: SEQ-3 and SEQ-8 qualify within the budget and belong to the group
+that cannot be told apart from the best. It fails for the hydrocarbons, where
+no tree qualifies in time. The bounded alcohol run took 60.8 s in total,
+because an attempt that has started is finished. The four-component runs are
+in [T1511](../t1511/RIGOROUS.md).

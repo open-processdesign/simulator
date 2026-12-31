@@ -647,6 +647,17 @@ class _Thermo:
             return float(phase.to(T=T, P=P, zs=list(zs)).S())
         return self.flash_raw(zs, T=T, P=P).S()
 
+    def column_bubble_candidate(self) -> Any:
+        """Candidate flasher for the bubble-point column's inner iteration."""
+        flasher = self.flasher
+        if self._searched or any(self._henry) or not isinstance(flasher, SplitFlash):
+            return None
+        if flasher.concerns([1.0] * len(self.ids)) or flasher.cold_below([1.0] * len(self.ids)):
+            return None
+        if type(flasher.usual) not in (CheckedFlash, QuickFlash):
+            return None
+        return flasher.usual.provisional_bubbles()
+
     def flash_raw(self, zs: list[float], **spec: float) -> Any:
         """Run a `thermo` flash for composition `zs` (pure components need no `zs`).
 

@@ -17,6 +17,7 @@ import pytest
 pytest.importorskip("thermo")
 
 from opd_engine import adapter  # noqa: E402
+from opd_engine.adapters import column as bubble_column  # noqa: E402
 from opd_engine.adapters.column import ColumnDraw, ColumnFeed, solve_column  # noqa: E402
 from opd_engine.adapters.reference import ReferenceAdapter, _Thermo  # noqa: E402
 from opd_engine.models import load  # noqa: E402
@@ -200,16 +201,42 @@ def test_more_reflux_gives_purer_distillate():
     assert hi > lo
 
 
-def test_nrtl_methanol_water_column():
+def nrtl_column_doc():
     mw = [{"id": "methanol", "name": "methanol", "cas": "67-56-1"}, {"id": "water", "name": "water", "cas": "7732-18-5"}]
-    res = solve(column_doc(N=15, feed_stage=8, R=1.5, D=29.5, package="NRTL", comps=mw, P=101325.0,
-                           z={"methanol": 0.3, "water": 0.7}))
+    return column_doc(N=15, feed_stage=8, R=1.5, D=29.5, package="NRTL", comps=mw, P=101325.0,
+                      z={"methanol": 0.3, "water": 0.7})
+
+
+def test_nrtl_methanol_water_column():
+    res = solve(nrtl_column_doc())
     top, bot = res["streams"]["S2"], res["streams"]["S3"]
     assert top["mole_fractions"]["methanol"] > 0.97 and bot["mole_fractions"]["water"] > 0.98
     # Saturated products: top near methanol's boiling point (64.7 °C); the bottoms boil a few
     # kelvin below water's 100 °C because traces of methanol have a large activity coefficient.
     assert top["temperature"]["value"] == pytest.approx(337.85, abs=1.0)
     assert 365.0 < bot["temperature"]["value"] < 373.15
+
+
+@pytest.mark.parametrize("force_cold_retry", [False, True])
+def test_provisional_nrtl_bubbles_match_full_solve(monkeypatch, force_cold_retry):
+    doc = nrtl_column_doc()
+    with monkeypatch.context() as cold:
+        cold.setattr(_Thermo, "column_bubble_candidate", lambda th: None)
+        baseline = solve(doc)
+
+    full_checks = []
+    split = bubble_column.splits
+
+    def check(liquid, temperature, pressure, composition):
+        full_checks.append((temperature, pressure, composition))
+        return force_cold_retry or split(liquid, temperature, pressure, composition)
+
+    monkeypatch.setattr(bubble_column, "splits", check)
+    result = solve(doc)
+    result.pop("timestamp", None)
+    baseline.pop("timestamp", None)
+    assert result == baseline
+    assert len(full_checks) == (1 if force_cold_retry else 15)
 
 
 def test_column_input_errors():

@@ -68,3 +68,14 @@ above and run:
 ```powershell
 & ..\..\.venv\Scripts\python.exe -m pytest -q -n 2 --basetemp .pt engine/tests/test_screening.py engine/tests/test_sequence_evaluate.py::test_close_boilers_match_middle_purity_even_when_recoveries_differ engine/tests/test_sequence_cost.py::test_stop_retains_best_and_counts_solutions
 ```
+
+## D1077 column work
+
+| Case | Before, s | After, s | Fixed-reflux solves |
+| --- | ---: | ---: | ---: |
+| First T1374 ranking | 14.72 | 13.56 | 81 |
+| Four-alcohol isolated SEQ-1 | 31.50 | 13.70 | 47 |
+
+Both complete outcomes matched exactly with timing and timestamps removed.
+The first ranking still exceeds 5 s. The four-alcohol timing measures one
+tree in isolation. See [the D1077 replay and safety checks](../t1512/README.md#d1077-rigorous-column-timings).

@@ -253,3 +253,65 @@ foreach ($feed in 'alcohols', 'hydrocarbons') {
 
 The five-component path remains not validated. Browser execution is expected
 to be slower than native Python. Phone and peak memory remain open.
+
+## D1077 rigorous column timings
+
+Runs used one native numerical thread on the shared Windows desktop. The
+example timings include the first property load and exclude imports. The
+isolated sequence timings use the established offline allowance. The first
+ranking includes screening, evaluation and costing. All seven complete results
+matched exactly after removing timestamps and elapsed time.
+
+| Case | Before, s | After, s | Fixed-reflux solves |
+| --- | ---: | ---: | ---: |
+| Benzene/toluene rigorous column (PR example) | 1.55 | 1.43 | 1 |
+| Methanol/water (NRTL test fixture) | 1.67 | 1.30 | 1 |
+| Ethanol extractive column (Dortmund UNIFAC example) | 3.11 | 2.12 | 1 |
+| Butanol/water decanter and rigorous columns (NRTL recycle example) | 4.44 | 3.97 | MESH |
+| Four alcohols, isolated SEQ-1 | 31.50 | 13.70 | 47 |
+| Five alcohols, isolated SEQ-6 | 46.07 | 16.30 | 55 |
+| First ternary ranking (IDEAL) | 14.72 | 13.56 | 81 |
+
+A separate warm comparison toggled the provisional flash and gave
+0.18–0.19 s versus 0.10–0.11 s for PR, 0.53–0.56 s versus 0.33–0.35 s for
+NRTL, and 1.36–1.41 s versus 0.53–0.55 s for Dortmund UNIFAC. The recycle
+example uses the MESH solver throughout. The first ranking uses the
+composition-independent flash path. Small timing differences on this shared
+desktop may reflect system load.
+
+SEQ-6 still required 45 solves in its first attempt and 10 in the correction.
+Its first attempt returned at 13.54 s and the final reboiler total remained
+12,013,225.07 W. The four-alcohol SEQ-1 still required 36 and 11 solves and
+its reboiler total remained 11,119,738.35 W. D980 full-feed coverage and the
+published comparisons remain open.
+
+The baseline SEQ-6 stack profile found 954 of 961 samples in the column
+solver, 840 in raw flashes, 542 in Michelsen stability testing and 266 in
+the bubble-point iteration. Most stability work was in the UNIFAC activity
+routine. The Michelsen–Mollerup bubble algorithm repeatedly evaluates liquid
+fugacity and its temperature derivative. The provisional path runs the
+original bubble-point guesses and convergence algorithms. Each final stage
+has a full bubble flash and an explicit liquid stability check at its own
+pressure. A disagreement or failed check retries with full flashes from the
+cold initial profile. Known split-prone mixtures use full flashes throughout.
+The butanol/water test rejects the one-liquid bubble and finds a second liquid
+in the converged two-liquid column.
+
+In the recycle cProfile run, 28 MESH solves took 0.83 s cumulatively out of
+6.73 s under instrumentation. Newton residuals and Jacobians took 0.65 s,
+including 0.38 s in the stage liquid-split path. The existing MESH stability
+and final recheck are used for those columns.
+
+Phase objects computed for stage enthalpy also provide the next iteration's
+fugacities. The component-balance loop had little sampled cost, so it keeps
+its scalar arithmetic. Caching the raw property packages was reverted after
+the isolation test showed that a deep copy still shared mutable vapour-pressure
+correlation objects.
+
+To compare the examples, use `validation/t1512/column_speed.py` with one of
+`cubic`, `nrtl`, `extractive` or `recycle` and a JSON output path. After saving
+the baseline, pass `--against <baseline.json>` to check the complete result.
+Use `--warm --cold` and then `--warm` for a same-code comparison of the flash
+paths. The D1074 commands above replay the full feeds and compare the full
+CSVs. Each of those runs can take several minutes. The [four-component replay
+commands](../t1511/RIGOROUS.md) cover the corresponding smaller full feeds.

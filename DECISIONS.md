@@ -4030,3 +4030,37 @@ found too few repeated inputs to justify a second store. A separate
 activity-coefficient shortcut matched the saved results and was reverted
 after it showed no measured speed gain. The replay commands and remaining
 coverage and validation gaps are in validation/t1510, t1511 and t1512.
+
+## D1077 — Preserve rigorous column results when removing property work
+
+Compare each fixture to the same worktree's cold solver, with one numerical
+thread. Exact work removal must preserve the entire result, including stage
+profiles, flows, duties, iteration traces, statuses, issue codes and parameters,
+sequence order, qualification and solve counts. Ignore timestamps and elapsed
+time. Preserve all existing validation, balance, convergence and budget limits.
+
+For an experiment that changes the numerical iteration, stage temperatures may
+differ by the bubble-point solver's 1e-5 K and stage vapour flows by its
+1e-7 relative criterion. Apply D1074's existing comparison limits of 1e-7
+absolute to stream and stage mole fractions and 1e-5 relative to duty and reflux.
+Check closure and product specifications with their existing limits. Any
+quantities without an established comparison limit must agree exactly.
+Convergence history may differ for that experiment, but topology, stage count,
+phase count, issue codes and parameters, order and qualification must agree.
+
+An iteration-only stability shortcut must run the full original bubble flash
+and liquid stability test at every final stage, at the stage's own pressure and
+before any condenser subcooling. A second liquid, a failed check, a discrepant
+bubble point, or failure to converge sends the whole solve back through the
+original initialization and full-flash path. Test the split on a repository
+butanol/water case. Keep complete stability testing if the shortcut cannot
+satisfy these checks. Accept changes only with matching cold fixtures and green
+affected suites. Performance replays are software regression checks and retain
+the published comparison's validation status.
+
+The implementation requires exact agreement on both bubble temperature and
+vapour composition at the final full flash. The eligible mixture may have
+neither a flagged liquid pair nor a low-temperature split risk. The explicit
+liquid stability check remains part of final verification even for those
+mixtures. The original tolerances suffice for solve convergence and no
+looser numerical comparison was used in the seven timed replays.

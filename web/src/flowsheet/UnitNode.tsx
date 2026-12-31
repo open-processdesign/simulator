@@ -78,11 +78,11 @@ function UnitNodeView({ id, data, selected }: NodeProps<UnitNodeType>) {
       </div>
       <div
         data-testid="unit-label"
-        className={cn("flex flex-col", labelBeside ? "absolute left-[calc(50%+1.75rem)] w-32 items-start text-left" : "items-center")}
-        style={labelBeside ? { top: height - 16 } : undefined}
+        className={cn("flex flex-col", labelBeside ? "absolute left-[calc(50%+2.375rem)] w-32 items-start text-left" : "items-center")}
+        style={{ top: labelBeside ? height - 16 : undefined, transform: `scale(${tagScale(zoom)})`,
+          transformOrigin: labelBeside ? "left top" : "center top" }}
       >
-        <span className={cn("num whitespace-nowrap rounded-full border bg-surface px-1.5 text-[11px] font-medium leading-4", selected ? "border-accent" : "border-text/50")}
-          style={{ transform: `scale(${tagScale(zoom)})`, transformOrigin: labelBeside ? "left top" : "center top" }}>
+        <span className={cn("num whitespace-nowrap rounded-full border bg-surface px-1.5 text-[11px] font-medium leading-4", selected ? "border-accent" : "border-text/50")}>
           <span role="img" aria-label={statusText} title={statusText}
             className={cn("mr-1 inline-block size-[7px] rounded-full align-[1px]", STATUS_DOT[data.status])} />
           {id}

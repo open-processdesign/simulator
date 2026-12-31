@@ -1,10 +1,12 @@
-"""Independent OOXML and CSV reader for workbook.test.ts (JSON on stdin)."""
+"""Independent OOXML reader for workbook and browser release tests (JSON on stdin)."""
 
 import base64
 import csv
 import io
 import json
 import sys
+from decimal import Decimal
+from pathlib import Path
 
 try:
     from openpyxl import load_workbook
@@ -66,8 +68,34 @@ def check_case(case):
                     assert text == value
 
 
+def check_stream_page(path, page):
+    """Compare the full results workbook with the rendered English stream table."""
+    book = load_workbook(io.BytesIO(Path(path).read_bytes()), read_only=True, data_only=False)
+    header, *rows = book["Stream Matrix"].values
+    assert list(header[2:]) == page["streams"], header
+    assert page["rows"] and page["streams"]
+    checked = 0
+    for label, unit, *shown in page["rows"]:
+        matching = [values for name, basis, *values in rows if (name, basis) == (label, unit)]
+        assert len(matching) == 1, (label, unit)
+        for stream, actual, display in zip(page["streams"], matching[0], shown, strict=True):
+            if display in ("–", "-"):
+                assert actual is None, (stream, label, actual)
+                continue
+            assert type(actual) in (float, int), (stream, label, actual)
+            value = Decimal(display.replace(",", ""))
+            tolerance = Decimal(1).scaleb(value.as_tuple().exponent) / 2
+            assert abs(Decimal(str(actual)) - value) <= tolerance, (stream, label, actual, display)
+            checked += 1
+    assert checked
+    print(f"openpyxl checked {checked} displayed stream values")
+
+
 if __name__ == "__main__":
-    cases = json.load(sys.stdin.buffer)
-    for case in cases:
-        check_case(case)
-    print(f"openpyxl checked {len(cases)} workbooks")
+    payload = json.load(sys.stdin.buffer)
+    if len(sys.argv) == 2:
+        check_stream_page(sys.argv[1], payload)
+    else:
+        for case in payload:
+            check_case(case)
+        print(f"openpyxl checked {len(payload)} workbooks")

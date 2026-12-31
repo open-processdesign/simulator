@@ -1,3 +1,4 @@
+import { portSpecName } from "@/flowsheet/portSpec";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -20,7 +21,8 @@ const key = (r: InputRef | TargetRef) => `${r.kind}:${r.id}:${r.name}:${"compone
 function quantityLabel(t: TFunction, name: string, component?: string): string {
   if (name === "mole_fraction") return `x ${component ?? ""}`;
   if (name === "mole_fractions") return t("flowsheet.composition");
-  if (name.startsWith("split_")) return t("flowsheet.split_to", { port: t(`flowsheet.ports.${name.slice(6)}`) });
+  const port = portSpecName(t, name);
+  if (port) return port;
   return t(`flowsheet.specs.${name}`, { defaultValue: name });
 }
 

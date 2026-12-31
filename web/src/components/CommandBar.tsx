@@ -140,6 +140,8 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
     }
   });
 
+  // Pages can share a tab and its number of groups but not the groups themselves, so the elements to measure follow the names.
+  const groupIds = [active.id, ...active.groups.map(({ id }) => id)].join(" ");
   useLayoutEffect(() => {
     const bar = band.current;
     if (!bar) return;
@@ -158,7 +160,7 @@ export function CommandBar({ step, onStepChange }: { step: Step; onStepChange: (
     [bar, fixed, ...groups].forEach((el) => observer.observe(el));
     measure();
     return () => observer.disconnect();
-  }, [active.id, active.groups.length, compact, focus, i18n.resolvedLanguage]);
+  }, [groupIds, compact, focus, i18n.resolvedLanguage]);
 
   const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
     const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));

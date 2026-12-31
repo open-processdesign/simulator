@@ -4247,3 +4247,35 @@ A fold at every calculation step shows the range of use with its source, what el
   model inputs, the matched kinetic and column/loop settings, the biomass
   REFPROP state calculation, and RO coefficients on the OPD model basis.
   Species-resolved evaporation needs feed speciation and absolute pressure.
+## 2026-12-31 · T1539 · Claude (Duet)
+- Took over ChatGPT's open rows and files (D1006). The purge search now works on designs with rigorous columns: both orders were tried at 0.15, 0.16 and 0.17, all trials met the limits of D992, and the partial annual cost fell from 860,020 to 845,808 USD (direct) and from 1,073,796 to 1,058,463 USD (indirect). The long replay finished in 424 s with 49 solves. Tests cover the start values and the steps of the search.
+- The best point lies on the upper limit, no feed price is in the objective, and the results stay not validated.
+- Next / blockers: capital of reactor, separator and stabilizer, and a form in the app, are still open in T1539. Next in line is the rest of T1554.
+
+## 2026-12-31 · T1554 · Claude (Duet)
+- The windows of heater, splitter, pump and rigorous column offer the inputs of D1067 and D1007, in 15 languages (13 of them machine translation). New in the engine: a pump that is switched off, NPSH available, and for the column condenser subcooling, its own pressure drop, both pump pressures and heat loss.
+- Tested: energy and mass balances of the column with each input, equality for zero inputs, refusals, the windows, required inputs. Not tried: a published example for any of these inputs, and the look of the windows in a real browser.
+- Next / blockers: published comparisons per input; splitter flows with solids are still refused; the other equipment types were not compared with the maintainer's windows. Next task: T1574.
+
+## 2026-12-31 · T1574 · Claude (Duet)
+- Checked V01–V13 against the tests. V03 was already covered in the engine, with two branches and a stale side feed. New browser tests measure V09 (five widths, phone in landscape, 125 % and 200 % zoom as sizes) and cover V11 (old file, two documents) and a first combined measurement for V12. The table in `docs/RIBBON_MAP.md` says what each row rests on.
+- Fault found and left open: the flowsheet page scrolls 26 px sideways at 1080 px. The numbers of all sizes are in the log of the browser check (line `V09`); only 1920 and 1366 px are judged.
+- Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
+- Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1574 · Claude
+- Corrected: the flowsheet page scrolled sideways at 1080 px. After a change of page the ribbon went on measuring the groups of the page before, because both pages had the same tab and the same number of groups, so it folded too few of them.
+- Tested: the browser check of T1574 now judges all eight sizes instead of two; none scrolls sideways. It failed before the correction (20 px here, 26 px on GitHub).
+- Next / blockers: V10 touch and V12 with workbook, charts and report; V13 and a real screen reader need a person.
+
+## 2026-12-31 · T1514, T1515 · Claude (Duet)
+- The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
+- Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
+- Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.
+
+## 2026-12-31 - T1580 - ChatGPT
+
+- Updated the README, contributor guide and pull request template under D1076. The app catalogs have 21 examples, 1,394 component entries, 30 unit types, 24 property methods, 125 Analysis tools, 15 languages and 37 process templates. There are 15 user guides and four report starting layouts. The documented transfer to engine readiness is 42.7 MB.
+- The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
+- Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
+- Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.

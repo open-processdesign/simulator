@@ -8,12 +8,14 @@ import { openReport } from "@/reportIssue/openReport";
 import { showOnCanvas, useSelection } from "@/state/SelectionProvider";
 import { useRun, type RunResults } from "@/state/RunProvider";
 import { useUnits } from "@/units/UnitSetProvider";
+import { portSpecName } from "@/flowsheet/portSpec";
 import type { Asked } from "./findStep";
 import { StepButton } from "./StepButton";
 
 /** Display name of a unit result. */
 export function resultName(t: TFunction, name: string): string {
-  if (name.startsWith("split_")) return t("flowsheet.split_to", { port: t(`flowsheet.ports.${name.slice(6)}`) });
+  const port = portSpecName(t, name);
+  if (port) return port;
   if (name.startsWith("extent_")) return t("flowsheet.extent_n", { n: name.slice(7) });
   if (name.startsWith("equilibrium_constant_")) return `${t("flowsheet.specs.equilibrium_constant")} ${name.slice(21)}`;
   return t(`flowsheet.specs.${name}`, { defaultValue: name });

@@ -9,8 +9,11 @@
     "one_spec": ["Enter only one of the following.", "Aşağıdakilerden yalnızca birini girin."],
     "one_of": ["enter only one", "yalnız birini girin"],
     "at_most_one": ["enter only one, or none", "yalnız birini girin ya da boş bırakın"],
-    "split_basis": ["Split by fractions of the flow", "Akışın kesirlerine göre böl"],
     "split_hint": ["Leave one outlet empty; it takes the rest.", "Bir çıkışı boş bırakın; kalanı o alır."],
+    "heat_loss": ["Heat loss to the surroundings", "Çevreye ısı kaybı"],
+    "split_by": ["Split by", "Bölme ölçüsü"], "by_fraction": ["Fraction of the flow", "Akışın kesri"],
+    "unproven": ["Not validated: no published example was compared for this input.", "Doğrulanmadı: bu girdi için yayımlanmış bir örnekle karşılaştırma yapılmadı."],
+    "switched_off": ["Switched off: the liquid passes unchanged", "Kapalı: sıvı değişmeden geçer"], "npsh": ["Calculate the NPSH available", "Mevcut NPSH'yi hesapla"],
     "to_top": ["To the top", "Üste giden"],
     "to_bottom": ["To the bottom", "Alta giden"],
     "all_one": ["Set all to 1", "Hepsini 1 yap"],
@@ -429,7 +432,7 @@
       "optimiser": ["Optimiser", "Optimizasyon"],
       "stream": ["Stream {{id}}", "{{id}} akımı"]
     },
-    "values": {
+    "values": { "temperature_offset": ["Temperature offset", "Sıcaklık farkı"], "saturation_temperature": ["Saturation temperature", "Doyma sıcaklığı"], "temperature_in": ["Inlet temperature", "Giriş sıcaklığı"], "pressure_ratio": ["Pressure ratio", "Basınç oranı"], "shaft_power": ["Shaft power", "Mil gücü"],
       "capacity": ["Size A", "Boyut A"],
       "capacity_each": ["Size of each item", "Tek ekipmanın boyutu"],
       "capacity_on_curve": ["Size on the curve A", "Eğrideki boyut A"],
@@ -573,7 +576,7 @@
       "ideal_gas_heat_capacity": ["Heat capacity of the ideal gas", "İdeal gazın ısı kapasitesi"],
       "molar_heat_capacity": ["Molar heat capacity Cp", "Molar ısı kapasitesi Cp"]
     },
-    "steps": {
+    "steps": { "splitter": {"molar_flow": {"title": ["Split", "Bölme"], "text": ["Each outlet gets its specified flow.", "Her çıkış kendi belirtilen debisini alır."]}, "mass_flow": {"title": ["Split", "Bölme"], "text": ["Each outlet gets its specified flow.", "Her çıkış kendi belirtilen debisini alır."]}}, "heater": {"subcooling": {"title": ["Outlet temperature", "Çıkış sıcaklığı"], "text": ["The offset is subtracted from the bubble point at the outlet pressure.", "Fark, çıkış basıncındaki kaynama noktasından çıkarılır."]}, "superheat": {"title": ["Outlet temperature", "Çıkış sıcaklığı"], "text": ["The offset is added to the dew point at the outlet pressure.", "Fark, çıkış basıncındaki çiy noktasına eklenir."]}, "temperature_change": {"title": ["Outlet temperature", "Çıkış sıcaklığı"], "text": ["The offset is added to the inlet temperature.", "Fark, giriş sıcaklığına eklenir."]}}, "pump": {"pressure_ratio": {"title": ["Outlet pressure", "Çıkış basıncı"], "text": ["Multiply the inlet pressure by the specified ratio.", "Giriş basıncını belirtilen oranla çarpın."]}, "shaft_power": {"title": ["Outlet pressure", "Çıkış basıncı"], "text": ["The specified shaft power gives the pressure rise of the liquid.", "Belirtilen mil gücü sıvının basınç artışını verir."]}},
       "cost": {
         "size_from_result": {
           "title": ["Size from the solved flowsheet", "Çözülen akış şemasından boyut"],
@@ -806,7 +809,7 @@
           "text": ["The message of the run names the unit.", "Çalıştırmanın mesajı ünitenin adını verir."]
         }
       },
-      "column": {
+      "column": { "surroundings": {"title": ["Pump work and heat loss", "Pompa işi ve ısı kaybı"], "text": ["The work of the pumps and the heat lost through the shell are part of the energy balance of the column.", "Pompaların işi ve gövdeden kaybolan ısı, kolonun enerji dengesine girer."]},
         "target_search": {
           "title": ["Search for the specified purity or recovery", "İstenen saflık ya da geri kazanım için arama"],
           "text": ["The column is solved for each value until the target is met.", "Kolon, hedef tutana kadar her değer için çözülür."]
@@ -4882,6 +4885,18 @@
     }
   },
   "sequence_picker": {
+    "options": ["Further options", "Diğer seçenekler"],
+    "none": ["None", "Yok"],
+    "second_feed": ["Second feed", "İkinci besleme"],
+    "together": ["{{a}} and {{b}} in one product", "{{a}} ile {{b}} tek üründe"],
+    "together_help": ["Purity and recovery of a mixed product are those of its lightest component above; purity counts all its components.", "Karışık ürünün saflığı ve geri kazanımı yukarıda en hafif bileşeninin satırından alınır; saflık bütün bileşenlerini sayar."],
+    "one_product": ["Keep at least two products.", "En az iki ürün kalsın."],
+    "heat": ["Heat from column to column", "Kolondan kolona ısı"],
+    "second_heats": ["Second column heats the first", "İkinci kolon birinciyi ısıtır"],
+    "first_heats": ["First column heats the second", "Birinci kolon ikinciyi ısıtır"],
+    "options_unproven": ["Not validated: these options solve and close their balances, but no published example confirms them.", "Doğrulanmadı: bu seçenekler çözülüyor ve dengeleri kapanıyor, ama yayımlanmış bir örnek onları doğrulamıyor."],
+    "link": {"coupled": ["{{donor}} heats {{receiver}}", "{{donor}}, {{receiver}} kolonunu ısıtır"], "unresolved": ["No workable coupling found", "Çalışan bir bağlantı bulunamadı"], "cost_incomplete": ["{{donor}} heats {{receiver}}; cost incomplete", "{{donor}}, {{receiver}} kolonunu ısıtır; maliyet eksik"]},
+    "linked": {"recovered_duty": ["Heat passed on", "Aktarılan ısı"], "approach_a": ["Temperature difference", "Sıcaklık farkı"], "trim_cooler_duty": ["Cooling still needed", "Kalan soğutma"], "trim_heater_duty": ["Heating still needed", "Kalan ısıtma"]},
     "filter_status": ["Verdict", "Karar"],
     "filter_split": ["First split", "İlk ayrım"],
     "filter_evidence": ["Result filter", "Sonuç filtresi"],

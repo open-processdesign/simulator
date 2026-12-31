@@ -21,5 +21,13 @@ export function calculatedValue(unit: Unit, name: string, doc: Flowsheet, result
     const drop = inlet[0].pressure.value - outlet[0].pressure.value;
     return name === "pressure_increase" ? -drop : drop;
   }
+  if (name === "temperature_change" || name === "pressure_ratio") {
+    const key = name === "pressure_ratio" ? "pressure" : "temperature";
+    const [a, b] = [inlet[0]?.[key]?.value, outlet[0]?.[key]?.value];
+    if (a === undefined || b === undefined || inlet.length !== 1) return undefined;
+    return name === "pressure_ratio" ? b / a : b - a;
+  }
+  // The shaft power of a solved pump is its result "power".
+  if (name === "shaft_power") return results.units[unit.id]?.power?.value;
   return undefined;
 }

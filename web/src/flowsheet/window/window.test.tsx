@@ -37,7 +37,7 @@ describe("frame of the input windows (T1454)", () => {
     expect(dialog().getByRole("heading", { name: "H-1" })).toBeVisible();
     expect(dialog().getByText(/Preheater/)).toBeVisible();
     expect(dialog().getAllByRole("tab")).toHaveLength(3);
-    expect(dialog().getByRole("status")).toHaveTextContent("Temperature or Duty or Vapour fraction is missing");
+    expect(dialog().getByRole("status")).toHaveTextContent("Temperature or Duty or Vapour fraction or Below the bubble point or Above the dew point or Outlet minus inlet temperature is missing");
   });
 
   it("shows every choice of which one is given, and a value in one empties the others", () => {

@@ -236,38 +236,34 @@ An existing destination can satisfy a command even when it lives outside the rib
 
 ## T1554 equipment specification handoff
 
-D1067 adds specifications to the existing reference-engine solve and
-selected-run pathways. The existing Run and Run selected commands serve
-the new inputs. Add the choices to the existing heater/cooler, splitter
-and pump windows with the engine keys in D1067. Remaining web work includes
-quantity kinds for temperature differences, outlet rates, pressure ratio
-and shaft power, plus localized result and trace labels. Browser workflow
-coverage follows that wiring.
-
-Until the windows offer them, a missing input is still reported with the old
-names only. When the fields exist, drop `ask` in the two `_one_of` calls of
-`reference.py` and write `required.json` anew with
-`python engine/tests/test_window_inputs.py`.
+The windows offer all inputs of D1067 since D1007: subcooling, superheat and
+temperature change of the heater, molar and mass flows of the splitter,
+pressure ratio and shaft power of the pump. The pump can be switched off and
+rates its suction on request. The rigorous column takes condenser subcooling,
+a pressure drop of its condenser, the pressures behind both pumps and a heat
+loss. Each window says "Not validated" as long as such an input is used.
+A missing input is now reported with all names that the window offers.
 
 ## V01–V13 test inventory
 
-At the initial inventory, no existing test covered a V case in full. **9 have partial coverage** (V01, V02, V04, V06–V07, V09–V12). **4 have no direct test** (V03, V05, V08, V13).
+State after T1574 (31 December 2026): V03 and V11 have a test for the gaps that were left, V09 is measured and has an open fault at 1080 px, V12 has a first
+combined measurement, V13 is pending. The other rows are as T1560–T1573 left them.
 
-| ID | Coverage at base | Gap owner |
+| ID | Coverage | Owner |
 | --- | --- | --- |
 | V01 | Partial. `flowsheet/workspace.test.tsx` tests input focus and pre-run messages; `flowsheet/menu.test.tsx` tests feed focus; `pid/pid.test.tsx` exercises P&ID. The two-feed FEED-2 case and disabled-output explanation are absent. | T1561/T1562, T1574 replay |
 | V02 | Engine coverage edits the heater duty and verifies the single execution trace and identical-input full results. The state tests cover pump freshness and stale answers. The browser spec covers heater and shortcut-column previews. | T1563/T1575, T1574 browser replay |
-| V03 | Scoped adapter test checks two feeds, a mixer, a stale side feed, explicit expansion, and no execution before confirmation. State tests cover independent results and downstream staleness. | T1568 |
+| V03 | Covered in the engine. `test_v03_stale_side_feed_prompts_explicit_expansion` runs two branches (HEAT–MIX and H3) with a stale side feed through P2: the preview names the stale stream, nothing is solved before confirmation, the expanded scope matches a full run and the other branch keeps its result. The browser test previews group and directional scopes on one branch only. | T1568, checked in T1574 |
 | V04 | Simplified HDA and HDA T-101 replay complete recycles and reject a cut. T-102 is absent from the HDA examples. The report fixture verifies scope labels and excludes inherited stream results and the plant balance. Browser report-gate coverage awaits the maintainer run. | T1563/T1564/T1575, T1568/T1571/T1574 |
 | V05 | State tests cover replacement during a run, late replies, repeated Stop, scoped cancellation and restart. The rigorous-column browser test captures cancellation and restart readiness. | T1569 browser replay |
 | V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
 | V07 | T1571 compares converted preview and print tables with DOCX XML in English and Turkish. T1566 covers typed XLSX and selection CSV. T1573 verifies conversion before saved-run differences. Historical XLSX requires a shared export source. | T1566/T1571/T1573 |
 | V08 | None for exported workbook edge cases; `feeds/feeds.test.tsx` is import coverage. | T1566 |
-| V09 | Partial. `web/e2e/views.spec.ts` and `flowsheet/phone.test.tsx` cover phone use. Full width/zoom matrix and before/after captures are absent. | T1561/T1574 |
+| V09 | `web/e2e/release.spec.ts` opens flowsheet, results and analysis of a solved case at 1920, 1366, 1080, 1079 and 768 px, on a phone in landscape (844 × 390) and at the CSS sizes that 125 % and 200 % zoom leave of 1440 × 900. No size scrolls sideways, and the test judges all of them. The 26 px found at 1080 px came from the ribbon, which kept measuring the groups of the page before (corrected on 31 December). The log has the overflow of every size and a picture of each is attached. Zoom is emulated by size, not by the zoom of the browser. No before/after comparison. | T1574 |
 | V10 | Command tests cover a locked stream across menu, ribbon and bilingual QuickFind. `web/e2e/ribbon.spec.ts` adds keyboard-only Turkish command execution and workspace reset on an English page. Maintainer browser/touch and screen-reader checks remain. | T1572/T1574 |
-| V11 | Document tests cover Save, Discard and Cancel on dirty close, a local saved copy, separate document histories and legacy draft restore. The maintainer's two-document browser replay remains pending. | T1572/T1573/T1574 |
-| V12 | Partial. T1023/T1024 and `web/e2e/large.spec.ts` cover load time and large flowsheets. T1571 checks 25 streams in both orientations and adds a Chromium PDF page-count assertion. Measure dense results, plots and reports as one workflow. | T1574 |
-| V13 | None. Earlier first-use feedback (T1333) did not cover this task sequence. Independent trial stays pending until observed. | T1574 |
+| V11 | `web/e2e/release.spec.ts` opens a file without layout, names and options, keeps every value on saving, holds it apart from a second document and runs it. `analysis/revisions.test.tsx`, `state/RunProvider.test.tsx` and `web/e2e/simulation.spec.ts` cover reload, revisions and the comparison of runs. | T1574 |
+| V12 | `web/e2e/release.spec.ts` times one pass (first run with engine start, results, analysis, saved file) and the memory of the page on the HDA plant and writes them to the log. Numbers are recorded, not judged. Workbook, charts and report are not part of this pass; load time and large flowsheets: T1023, T1024 and `large.spec.ts`; report pages: T1571. | T1574 |
+| V13 | **Pending.** Nobody outside the project has done the task sequence. It needs a real, independent user; no test stands for it. | Maintainer |
 
 ## T1572 workspace command audit
 

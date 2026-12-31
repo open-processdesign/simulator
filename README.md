@@ -1,137 +1,63 @@
-# Open Process Design — Simulator
+# Open Process Design
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24826381.svg)](https://doi.org/10.5281/zenodo.24826381)
 
-An open-source, web-based, general-purpose chemical process simulator.
-Open a link, build any flowsheet, run it, read the results — no installation, no license fee.
+Open Process Design is an open-source chemical process simulator. Draw a flowsheet by connecting equipment with streams, then calculate how much material and energy move through it.
 
-**Live demo: https://open-processdesign.github.io/simulator/** — runs entirely in your browser
-(the first visit downloads about 70 MB for the calculation engine; after that it also works without internet, on a phone, a tablet or a computer).
+**[Open the simulator](https://open-processdesign.github.io/simulator/)**. Calculations run in your browser.
 
-> **Status:** v0.1.0 released (2026-11-22) — see [CHANGELOG.md](CHANGELOG.md). Demo video: [docs/media/demo.mp4](docs/media/demo.mp4) (98 s).
-> Results are for **education and preliminary design only**. Verify them before use.
+**For education and preliminary design only.** Check results against independent data before using them.
 
-![Flowsheet of a simplified HDA process with recycle, stream table below the canvas](docs/screenshots/flowsheet.png)
+![HDA process with a recycle loop, solved](docs/screenshots/readme-hda.png)
 
-## Try it
+## Try a flash drum
 
-1. Open the demo. Choose **File → Examples** (15 cases: flash drum, columns, reactors, heat exchangers, HDA plant, Turton's cumene and DME validation cases), or start empty.
-2. **Components:** search by name, formula or CAS number (1347 components from the MIT-licensed `chemicals` database).
-3. **Thermodynamics:** Ideal (Raoult), Peng–Robinson, SRK, NRTL or UNIQUAC; see where each binary parameter comes from, or enter your own.
-4. **Flowsheet:** drag units from the palette, connect an outlet (right) to an inlet (left), set specs in the side panel. Dots: grey = not checked, hollow green = inputs complete, amber = missing input, red = error, green = solved.
-5. **Run**, then read the stream table, unit results and messages; click a message to jump to the unit or stream.
-6. **File → Save as file** keeps the process as an `.opd.json` file you can open again or share.
+1. Open the simulator and click **File**.
+2. Under **Examples**, choose **Benzene-toluene flash drum**.
+3. Click **Run** and wait for the status to read **Current**.
+4. Click **Streams** to see the vapour and liquid outlet flows and compositions.
+5. Choose **File** → **Save as file** to keep a copy you can reopen.
 
-Units: feed, product, mixer, splitter, flash, heater/cooler, heat exchanger, valve, pump, compressor,
-conversion reactor, CSTR, PFR, equilibrium reactor, shortcut column (Fenske–Underwood–Gilliland), rigorous distillation
-column. Heat exchangers with zone analysis (phase change) and optional shell-and-tube geometry (Kern); equilibrium
-reactor in the gas or liquid phase. Property methods: Ideal, Peng–Robinson, SRK, NRTL, UNIQUAC. Recycle loops converge
-automatically (Wegstein).
-Unit sets SI / Metric / English; CSV export. Guides: [English](docs/USER_GUIDE.md) · [Türkçe](docs/USER_GUIDE.tr.md) · machine translations, not reviewed: [Español](docs/USER_GUIDE.es.md) · [Português (Brasil)](docs/USER_GUIDE.pt-BR.md) · [Deutsch](docs/USER_GUIDE.de.md) · [Français](docs/USER_GUIDE.fr.md) · [Italiano](docs/USER_GUIDE.it.md) · [Polski](docs/USER_GUIDE.pl.md) · [Nederlands](docs/USER_GUIDE.nl.md) · [Bahasa Indonesia](docs/USER_GUIDE.id.md) · [हिन्दी](docs/USER_GUIDE.hi.md) · [简体中文](docs/USER_GUIDE.zh-Hans.md) · [日本語](docs/USER_GUIDE.ja.md) · [한국어](docs/USER_GUIDE.ko.md) · [العربية](docs/USER_GUIDE.ar.md). Theory: [English](docs/THEORY.md) · [Türkçe](docs/THEORY.tr.md).
-How each model is checked: [docs/VALIDATION.md](docs/VALIDATION.md). The **Validation Center** (Analysis view) solves published cases in your browser and shows the error of every value.
+![Solved benzene-toluene flash drum on the flowsheet](docs/screenshots/readme-flowsheet.png)
 
-| Components | Thermodynamics | Results |
-|---|---|---|
-| ![Component search](docs/screenshots/components.png) | ![Property method and k_ij sources](docs/screenshots/thermodynamics.png) | ![Stream table and unit results](docs/screenshots/results.png) |
+[See the solved stream table](docs/screenshots/readme-streams.png).
 
-## Why
+## What you can do
 
-- Commercial simulators (Aspen, CHEMCAD) are expensive; many universities cannot license them.
-- Free tools are powerful but hard to learn.
-- Students graduate without enough hands-on simulation practice.
+- Start from 21 examples or build a flowsheet with 30 unit types, including flash drums, columns, reactors, heat exchangers, pumps, and compressors. The component search has 1,394 entries. Choose from 24 property methods, including Peng–Robinson, NRTL, and steam tables.
+- Browse 37 process templates and use 125 Analysis tools, including phase diagrams, sensitivity studies, and property-method comparisons.
+- Inspect stream and equipment results, check balances, make charts, and export spreadsheets or reports. The report designer has four starting layouts and exports to PDF through the print preview or to Word.
 
-## What it is
+The interface is available in 15 languages. English and Turkish are written by the project. The other 13 are unreviewed machine translations, with English shown where a translation is missing. There are 15 user guides, including the [English guide](docs/USER_GUIDE.md) and [Turkish guide](docs/USER_GUIDE.tr.md).
 
-- **Web-based:** runs in the browser, shareable by link.
-- **General-purpose:** any process, not a fixed set of examples (HDA is only a validation case).
-- **Simple workflow:** Components → Thermodynamics → Flowsheet → Run → Results.
-- **Familiar to CHEMCAD users:** unit palette, side-panel settings, stream tables.
-- **Clear errors:** tells you *what* is missing *where*, instead of "convergence failed".
-- **Bilingual:** English (default), Turkish.
+The measured first download to engine readiness was about 43 MB. Once **File** says it works without internet, you can reopen the app, solve flowsheets, view results, and export local files offline. Open the 3D view and any additional languages online first so the browser can cache them. [Load measurements](docs/LOAD_TIME.md)
 
-## Architecture (short)
+## How results are checked
 
-```
-Browser UI (React) ──► Web Worker ──► Python engine layer on Pyodide ──► Engine adapter ──► reference engine (MIT thermo)
-        │                                                                     └──► DWSIM service (after the demo)
-        └── OPD flowsheet format (engine-independent JSON, schema/flowsheet.schema.json)
-```
+The [Validation Center](https://open-processdesign.github.io/simulator/#/analysis/validation) reruns reference cases in the browser and shows the source value, calculated value, deviation, and acceptance limit. [Validation notes](docs/VALIDATION.md) document the comparisons and known gaps. A passing comparison applies to the conditions tested.
 
-For the demo there is no server: the engine layer (`engine/opd_engine`) runs in the browser on Pyodide
-(DECISIONS.md D011, D014). The UI and data never depend on a specific engine; DWSIM joins later as a separate
-service behind the same adapter interface, and engines are replaced module by module ("strangler fig").
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [DECISIONS.md](DECISIONS.md).
+- **Distillation sequence comparisons** in the app are marked **Not validated**. The four- and five-component comparisons still lack passing published checks.
+- **3D plant** is a concept view, with schematic dimensions identified where needed. Engineering layout, piping design, safety design, and construction are outside its scope.
+- **Process templates** marked partial still have gaps in inputs, operating limits, or reference comparisons. Read the evidence for each template before using it.
+- **DWSIM** is used for comparison in CI. The browser app uses its own engine and has no DWSIM connection.
 
-## Command line and Python
+## How it is built
 
-The engine also runs without the app (Python 3.12+), for example to solve many cases in a script:
+The interface (React) sends the flowsheet as JSON to a Python engine that runs in the browser through Pyodide, so there is no server. The same engine works from the command line and in scripts (Python 3.12 or newer):
 
 ```bash
 pip install "opd-engine[reference] @ git+https://github.com/open-processdesign/simulator#subdirectory=engine"
 opd solve examples/flash-drum.opd.json --set F-101.temperature=370 --csv streams.csv
-opd check examples/flash-drum.opd.json
-opd solve examples/flash-drum.opd.json --units examples/own_units.py   # your own unit operation
-opd benchmark validation      # engine against published values
 ```
 
-`--units` replaces units of the flowsheet by Python functions, see [examples/own_units.py](examples/own_units.py).
-It runs the code of that file, so use only files you trust. The app itself never runs such code.
+More in [Architecture](docs/ARCHITECTURE.md) and [Decisions](DECISIONS.md).
 
-```python
-import json
-from opd_engine.runtime import simulate
+## Contribute
 
-result = simulate(json.load(open("examples/flash-drum.opd.json")))   # a dict; values in SI units
-result["document"]["results"]["streams"]["S2"]["mole_fractions"]
-```
+You can help by checking a textbook result, sharing a coursework example, correcting a translation, or reporting a confusing step. [Contributing guide](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
-## Develop
+## Cite and license
 
-```bash
-# engine (Python 3.12+)
-cd engine && pip install -e ".[dev,reference]" && pytest
+Use GitHub’s **Cite this repository** button or [CITATION.cff](CITATION.cff). The Zenodo DOI covers all versions. [10.5281/zenodo.24826381](https://doi.org/10.5281/zenodo.24826381)
 
-# web app (Node 22)
-cd web && npm ci && npm run dev    # http://localhost:5173
-npm test                           # unit tests
-```
-
-Every push to `main` is tested and published to GitHub Pages (`.github/workflows/pages.yml`).
-
-DWSIM is used as a separate service and credited as such; this project does not use the DWSIM name or logo for its own product.
-
-## Repository map
-
-| Path | Purpose |
-|---|---|
-| `ROADMAP.md` | Phases and milestones |
-| `TASKS.md` | Task list (agents pick from here) |
-| `PROGRESS.md` | Log of every work session |
-| `DECISIONS.md` | Decisions and their reasons |
-| `QUESTIONS.md` | Open questions for the maintainer |
-| `AGENTS.md` | Rules for all AI agents (incl. the lock rule) |
-| `docs/` | Architecture and design system |
-| `schema/` | OPD flowsheet JSON Schema |
-| `examples/` | Example flowsheets |
-| `design/` | Design tokens |
-| `engine/` | Engine layer (Python): OPD models, adapters, reference engine, recycle solver |
-| `web/` | Web app (React, TypeScript, React Flow); runs the engine in a Web Worker |
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md).
-
-You do not need to code to help: validate results, build process templates, collect literature
-parameters, translate, report bugs. Start with an issue labelled
-[`good first issue`](https://github.com/open-processdesign/simulator/labels/good%20first%20issue). Code contributions go through pull requests; `main` is protected
-and nothing merges without review and passing tests.
-
-## Cite
-
-If you use the simulator in coursework, teaching or a paper, please cite it. GitHub's **Cite this repository** button
-(from [CITATION.cff](CITATION.cff)) gives APA and BibTeX. Each release is archived on Zenodo: [10.5281/zenodo.24826381](https://doi.org/10.5281/zenodo.24826381)
-(all versions; v0.1.3 is [10.5281/zenodo.24826382](https://doi.org/10.5281/zenodo.24826382)).
-
-## License
-
-Code: [GNU GPL v3](LICENSE). Data contributions: open data license (CC BY 4.0, planned).
+The simulator code is licensed under the [GNU General Public License v3](LICENSE). See each data source for its licence.

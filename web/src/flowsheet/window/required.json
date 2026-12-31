@@ -229,7 +229,7 @@
      "code": "missing_spec",
      "params": {
       "target": "U",
-      "spec": "temperature / duty / vapor_fraction"
+      "spec": "temperature / duty / vapor_fraction / subcooling / superheat / temperature_change"
      }
     }
    ]
@@ -299,7 +299,7 @@
      "code": "missing_spec",
      "params": {
       "target": "U",
-      "spec": "pressure / pressure_increase"
+      "spec": "pressure / pressure_increase / pressure_ratio / shaft_power"
      }
     }
    ]

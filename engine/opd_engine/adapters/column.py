@@ -16,6 +16,9 @@ Each iteration:
 
 For a single feed stage, a θ-method correction (Holland, *Fundamentals and Modeling of Separation
 Processes*, Prentice-Hall, 1975) makes the computed distillate match its specification each iteration.
+Optional surroundings of the stages (T1554, D1007), all from the same balances: a drum at a lower pressure
+than the column, a reflux and distillate below their bubble point, the work of the pump behind the drum in
+their enthalpy, and a heat loss U A (T_j − T_ambient) shared equally by the stages between condenser and reboiler.
 Converged when the stage temperatures and vapour flows stop changing. (Element-wise
 Wegstein acceleration was tried and rejected: it diverged on a non-ideal NRTL column; the
 θ-method alone brings high-reflux columns from ~350 to ~15 iterations.)
@@ -71,6 +74,8 @@ class ColumnResult:
     iterations: int
     # Starting values, limits and the largest changes of temperature (K) and relative vapour flow of each iteration (T1408).
     log: dict[str, Any] | None = None
+    pump_power: float = 0.0  # reflux pump, W
+    heat_loss: float = 0.0  # to the surroundings, W
 
 
 def _thomas(a: list[float], b: list[float], c: list[float], d: list[float]) -> list[float]:
@@ -93,10 +98,13 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
                  feed_stage: int, reflux_ratio: float, D: float, max_iterations: int = 300,
                  tol_T: float = 1e-5, tol_V: float = 1e-7, *, partial_condenser: bool = False,
                  extra_feeds: tuple[ColumnFeed, ...] = (),
-                 side_draws: tuple[ColumnDraw, ...] = ()) -> ColumnResult:
+                 side_draws: tuple[ColumnDraw, ...] = (),
+                 subcooling: float = 0.0, condenser_drop: float = 0.0, reflux_pump: float | None = None,
+                 pump_efficiency: float = 0.75, loss: tuple[float, float] | None = None) -> ColumnResult:
     """Solve the column. `th` provides `flasher.liquid`, `flasher.gas` and `flash_raw`."""
     N = n_stages
     nc = len(z)
+    p = [P - condenser_drop] + [P] * (N - 1)
     feed = [0.0] * N
     feed_energy = [0.0] * N
     feed_components = [[0.0] * nc for _ in range(N)]
@@ -159,8 +167,8 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         # 1. K-values at the current profile.
         K = []
         for j in range(N):
-            lp = liquid.to(T=T[j], P=P, zs=x[j])
-            gp = gas.to(T=T[j], P=P, zs=y[j])
+            lp = liquid.to(T=T[j], P=p[j], zs=x[j])
+            gp = gas.to(T=T[j], P=p[j], zs=y[j])
             K.append([math.exp(a - b) for a, b in zip(lp.lnphis(), gp.lnphis())])
         # 2. Component balances (stage j: L_{j-1} x_{j-1} + V_{j+1} y_{j+1} + F z = (L_j + U_j) x_j + V_j y_j).
         xs_new = [[0.0] * nc for _ in range(N)]
@@ -201,15 +209,22 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         for j in range(N):
             s = sum(xs_new[j])
             x[j] = [v / s for v in xs_new[j]]
-            res = th.flash_raw(x[j], P=P, VF=0.0)
+            res = th.flash_raw(x[j], P=p[j], VF=0.0)
             T_new.append(res.T)
             y[j] = list(res.gas.zs) if res.gas is not None else list(x[j])
         dT = max(abs(a - b) for a, b in zip(T_new, T))
         T = T_new
         # 4. Enthalpies, duties and the new vapour profile from the energy balances.
         for j in range(N):
-            HL[j] = liquid.to(T=T[j], P=P, zs=x[j]).H()
-            HV[j] = gas.to(T=T[j], P=P, zs=y[j]).H()
+            HL[j] = liquid.to(T=T[j], P=p[j], zs=x[j]).H()
+            HV[j] = gas.to(T=T[j], P=p[j], zs=y[j]).H()
+        if subcooling:
+            HL[0] = liquid.to(T=T[0] - subcooling, P=p[0], zs=x[0]).H()
+        lift = 0.0
+        if reflux_pump is not None:
+            lift = th.liquid_volume(x[0], T[0] - subcooling, p[0]) * (reflux_pump - p[0]) / pump_efficiency
+            HL[0] += lift
+        lost = [loss[0] / (N - 2) * (T[j] - loss[1]) if loss and 0 < j < N - 1 else 0.0 for j in range(N)]
         V_new = [0.0] * N
         V_new[0] = D_v
         V_new[1] = Lr + D
@@ -219,7 +234,7 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             alpha = HL[j - 1] - HV[j]
             beta = HV[j + 1] - HL[j]
             gamma = cum * (HL[j] - HL[j - 1]) + feed[j] * HL[j] - feed_energy[j]
-            gamma += vapor_draw[j] * (HV[j] - HL[j])
+            gamma += vapor_draw[j] * (HV[j] - HL[j]) + lost[j]
             V_new[j + 1] = (gamma - alpha * V_new[j]) / beta
         dV = max(abs(a - b) / max(abs(b), 1e-12) for a, b in zip(V_new[1:], V[1:]))
         V = V_new
@@ -229,6 +244,8 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             distillate_energy = D_l * HL[0] + D_v * HV[0]
             Qc = -V[1] * HV[1] + L[0] * HL[0] + distillate_energy
             draw_energy = sum(ul * hl + uv * hv for ul, uv, hl, hv in zip(liquid_draw, vapor_draw, HL, HV))
-            Qr = distillate_energy + B * HL[N - 1] + draw_energy - sum(feed_energy) - Qc
-            return ColumnResult(T, L, V, x, y, HL, HV, D, B, Qc, Qr, it, {**log, "iterations": it})
+            Qr = distillate_energy + B * HL[N - 1] + draw_energy + sum(lost) - sum(feed_energy) - Qc
+            power = lift * (L[0] + D_l)
+            T[0] -= subcooling
+            return ColumnResult(T, L, V, x, y, HL, HV, D, B, Qc - power, Qr, it, {**log, "iterations": it}, power, sum(lost))
     raise failed(max_iterations, "iteration limit", "limit")

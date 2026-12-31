@@ -195,6 +195,19 @@ const KIND_BY_NAME: Record<string, Kind> = {
   pressure: "pressure",
   pressure_drop: "pressure_difference",
   pressure_increase: "pressure_difference",
+  subcooling: "temperature_difference",
+  superheat: "temperature_difference",
+  temperature_change: "temperature_difference",
+  pressure_ratio: "number",
+  shaft_power: "power",
+  condenser_subcooling: "temperature_difference",
+  condenser_pressure_drop: "pressure_difference",
+  reflux_pump_pressure: "pressure",
+  bottoms_pump_pressure: "pressure",
+  heat_loss_area: "area",
+  heat_loss_coefficient: "htc",
+  surroundings_duty: "power",
+  ambient_temperature: "temperature",
   hot_pressure_drop: "pressure_difference",
   cold_pressure_drop: "pressure_difference",
   molar_flow: "molar_flow",
@@ -260,6 +273,7 @@ const KIND_BY_NAME: Record<string, Kind> = {
 export function kindOf(name: string): Kind {
   if (name.startsWith("extent_")) return "molar_flow";
   if (name.startsWith("equilibrium_constant_")) return "number";
+  if (/^(molar|mass)_flow_out\d$/.test(name)) return name.startsWith("molar") ? "molar_flow" : "mass_flow";
   return KIND_BY_NAME[name] ?? (MODEL_KINDS[name] as Kind | undefined) ?? "fraction";
 }
 

@@ -35,6 +35,8 @@ _SCORE = "partial_annual_utility_and_capital_cost"
 _STEPS = ("material", "shortcut", "column_seeds", "columns", "size_price", "heat_recovery", "optimise")
 _REFLUX_LADDER = (1.25, 1.10, 1.00, 1.50, 2.50)
 _COLUMN_IDS = ("LiquidCut1", "LiquidCut2")
+_PURGE_LIMITS = (0.13, 0.17)
+_COUPLING_PASSES = 6
 
 
 class _Request(BaseModel):
@@ -78,9 +80,13 @@ class _Budget:
             row["seconds"] += max(0, monotonic() - start - pricing_elapsed)
             row["solves"] += self.count - count
 
-    def solve(self, doc, *, column_trial=False):
+    def solve(self, doc, *, column_trial=False, single_pass=None):
         self.checkpoint(solve=True)
         self.count += 1
+        if single_pass is not None:
+            adapter = ReferenceAdapter(max_iterations=1, tolerance=1e-7)
+            adapter.recorder = single_pass
+            return adapter.simulate(doc)
         adapter = ReferenceAdapter(max_iterations=12, tolerance=1e-7) if column_trial else self.adapter
         if column_trial:
             adapter.recorder = lambda *_: self.checkpoint()
@@ -407,6 +413,69 @@ def _recover(candidate, doc, budget, brief, caps):
         return solved.document
 
 
+def _gas_loop(doc):
+    """The flowsheet without its columns and return pump: the column feed leaves, the returned liquid enters as a feed."""
+    new = deepcopy(doc)
+    feed = next(s for s in new["streams"] if s["to"]["unit"] in _COLUMN_IDS and s["from"]["unit"] not in _COLUMN_IDS)
+    back = _boundary(new, "from", "LiquidReturn")
+    left_out = {*_COLUMN_IDS, "LiquidReturn"}
+    feed["to"] = {"unit": "ColumnFeed", "port": "in"}
+    back["from"] = {"unit": "ColumnReturn", "port": "out"}
+    new["streams"] = [s for s in new["streams"] if not {s["from"]["unit"], s["to"]["unit"]} & left_out]
+    new["units"] += [{"id": "ColumnFeed", "type": "product", "label": "Column feed"},
+                     {"id": "ColumnReturn", "type": "feed", "label": "Returned liquid"}]
+    used = {end["unit"] for s in new["streams"] for end in (s["from"], s["to"])}
+    new["units"] = [u for u in new["units"] if u["id"] in used]
+    return new
+
+
+def _couple(doc, budget, limit):
+    """Start values for a recycle loop with MESH columns after its purge changed (T1539).
+
+    A pass through the columns takes seconds, and near the solution the gas loop moves slowly
+    (about 15 % of the error per pass). The rates of both distillates are specified, so the liquid that
+    returns to the reactor hardly depends on the gas loop: it is held, the gas loop is converged alone, and
+    one pass through the columns gives the next liquid. The result is only a start: the caller solves the
+    whole flowsheet with the usual tolerance and checks.
+    """
+    warm = _warm(doc)
+    back = _boundary(warm, "from", "LiquidReturn")
+    last = None
+    for _ in range(_COUPLING_PASSES):
+        if budget.count + 2 >= limit:
+            raise Pause
+        loop = budget.solve(_gas_loop(warm))
+        if not loop.converged:
+            raise heat._Refused("Gas loop with a held liquid return did not converge")
+        states = loop.document["results"]["streams"]
+        for stream in warm["streams"]:
+            if stream["from"]["unit"] not in _FEEDS and stream["id"] in states:
+                stream["state"] = heat._state_guess(states[stream["id"]])
+        passed = {}
+        result = budget.solve(warm, single_pass=lambda _block, _before, after, ids: passed.update(
+            (sid, (st.T, dict(zip(ids, (st.F * z for z in st.zs))))) for sid, st in after.items()))
+        if not passed:
+            raise heat._Refused(", ".join(dict.fromkeys(i.code for i in result.issues if i.severity == "error")))
+        temperature, flows = passed[back["id"]]
+        total = fsum(flows.values())
+        step = [flows[c] - _flow(back["state"], c) for c in _COMPONENTS]
+        done = result.converged or max(map(abs, step)) <= 1e-6 * total
+        if last is not None and not done:
+            # Successive steps shrink by a nearly constant ratio: go to the end of the series (Aitken).
+            ratio = fsum(a * b for a, b in zip(step, last)) / fsum(b * b for b in last)
+            if abs(ratio) < 0.8:
+                ahead = [flows[c] + d * ratio / (1.0 - ratio) for c, d in zip(_COMPONENTS, step)]
+                if min(ahead) >= 0.0:
+                    flows, step = dict(zip(_COMPONENTS, ahead)), None
+        last = step
+        back["state"]["temperature"] = _quantity(temperature, "K")
+        back["state"]["molar_flow"]["value"] = total
+        back["state"]["mole_fractions"] = {c: max(0.0, flows[c]) / fsum(flows.values()) for c in _COMPONENTS}
+        if done:
+            break
+    return warm
+
+
 class _PurgeStudy(StudyRunner):
     def _output(self, result, variable):
         return _quantity(result.document["results"]["study"][_SCORE], "USD/year")
@@ -415,27 +484,16 @@ class _PurgeStudy(StudyRunner):
 def _optimise(candidate, budget, brief, caps, basis, allowance):
     base = _warm(candidate["document"])
     start = budget.count
-    rigorous = bool(candidate["cost"]["column_sizes"])
-    purge = _unit(base, "Bleed")["specs"]["split_out1"]["value"]
-    lower = max(0.13, purge - 0.0005) if rigorous else 0.13
-    if rigorous:
-        allowance = min(allowance, 1)
     spec = Study.model_validate({"optimize": {
         "goal": "minimize", "objective": {"kind": "unit", "id": "Bleed", "field": _SCORE},
         "variables": [{"variable": {"kind": "unit", "id": "Bleed", "field": "split_out1"},
-                       "lower": lower, "upper": 0.17}],
+                       "lower": _PURGE_LIMITS[0], "upper": _PURGE_LIMITS[1]}],
     }})
 
     def evaluate(doc):
         budget.checkpoint()
         if budget.count - start >= allowance:
             raise Pause
-        if rigorous:
-            # With the light-gas production fixed, the first estimate of
-            # circulation is proportional to recycle-to-purge split ratio.
-            trial_purge = _unit(doc, "Bleed")["specs"]["split_out1"]["value"]
-            guess = _boundary(doc, "from", "GasReturn")["state"]["molar_flow"]
-            guess["value"] *= purge * (1 - trial_purge) / (trial_purge * (1 - purge))
         solved = _solve(doc, candidate, "optimise", budget, brief, caps, solve_limit=start + allowance)
         if solved is None:
             raise StudyError(candidate["trials"][-1]["reason"])
@@ -461,6 +519,85 @@ def _optimise(candidate, budget, brief, caps, basis, allowance):
         candidate["optimisation"] = {"reason": "Order solve allowance reached"}
     except StudyError as exc:
         candidate["optimisation"] = {"reason": str(exc)}
+
+
+def _optimise_columns(candidate, utility, budget, brief, caps, basis, allowance):
+    """Purge search of a design with MESH columns: few trials, each solved without and then with heat recovery.
+
+    `utility` is the solved design before heat recovery: there the reactor outlet is not part of the recycle.
+    Steps of 0.01 from the present purge while the cost falls, then the lowest point of the parabola through
+    the best three."""
+    limit = budget.count + allowance
+    start = round(_unit(utility, "Bleed")["specs"]["split_out1"]["value"], 6)
+    costs = {start: candidate["cost"]["annual_total"]}
+    tried = []
+
+    def trial(purge):
+        budget.checkpoint()
+        doc = deepcopy(utility)
+        _unit(doc, "Bleed")["specs"]["split_out1"]["value"] = purge
+        tried.append(purge)
+        before, count = monotonic(), budget.count
+        try:
+            warm = _couple(doc, budget, limit)
+        except heat._Refused as exc:
+            candidate["trials"].append({"step": "optimise", "status": "rejected", "reason": str(exc), "document": doc,
+                                        "solves": budget.count - count, "seconds": monotonic() - before})
+            return None
+        solved = _solve(warm, candidate, "optimise", budget, brief, caps, solve_limit=limit)
+        if solved is None:
+            return None
+        if budget.count >= limit:
+            raise Pause
+        kept = candidate.get("heat_recovery")
+        network = _recover(candidate, solved.document, budget, brief, caps)
+        if network is None and kept is not None:
+            return None
+        sized, cost = _timed_price(network or solved.document, candidate, basis)
+        costs[purge] = cost["annual_total"]
+        row = candidate["trials"][-1]
+        row["cost"] = cost
+        if not _comparable(cost, candidate["cost"]):
+            row["reason"] += ". Different cost coverage"
+            candidate["heat_recovery"] = kept
+            return None
+        if cost["annual_total"] < candidate["cost"]["annual_total"]:
+            if network is not None:
+                _, plain = _timed_price(solved.document, candidate, basis)
+                candidate["heat_recovery"]["baseline_partial_annual_cost"] = plain["annual_total"]
+            candidate.update(document=sized, cost=cost, product=_product(sized))
+            row["reason"] += ". Retained as the lowest comparable partial estimate"
+        else:
+            candidate["heat_recovery"] = kept
+            row["reason"] += ". Higher partial annual cost"
+        return cost["annual_total"]
+
+    reason = None
+    try:
+        for direction in (0.01, -0.01):
+            here = start
+            while _PURGE_LIMITS[0] <= round(here + direction, 6) <= _PURGE_LIMITS[1]:
+                value = trial(round(here + direction, 6))
+                if value is None or value >= costs[here]:
+                    break
+                here = round(here + direction, 6)
+            if here != start:
+                break
+        best = min(costs, key=costs.get)
+        left, right = round(best - 0.01, 6), round(best + 0.01, 6)
+        if left in costs and right in costs:
+            a, b, c = costs[left], costs[best], costs[right]
+            vertex = round(best + 0.005 * (a - c) / (a - 2 * b + c), 4) if a - 2 * b + c > 0 else best
+            if abs(vertex - best) >= 5e-4:
+                trial(vertex)
+    except Pause:
+        reason = "Order solve allowance reached"
+    best = min(costs, key=costs.get)
+    candidate["optimisation"] = {"purge": best, "annual_total": costs[best],
+                                 "points": [{"purge": p, "annual_total": costs.get(p)} for p in [start, *tried]],
+                                 "at_limit": best in _PURGE_LIMITS}
+    if reason:
+        candidate["optimisation"]["reason"] = reason
 
 
 def _comparable(left, right):
@@ -576,7 +713,7 @@ def design_study(request, *, examples=None, stop=None):
                 candidate["heat_recovery"]["baseline_partial_annual_cost"] = before
 
     try:
-        seeds = {}
+        seeds, sized = {}, {}
         for c in candidates:
             with budget.step(c, "material"):
                 c.update(status="rejected", reason="Material screening failed")
@@ -619,16 +756,21 @@ def design_study(request, *, examples=None, stop=None):
             later = candidates[index + 1:]
             reserve = 3 + 6 * sum(other["id"] in seeds for other in later)
             allowance = max(0, ask.max_solves - budget.count - reserve)
-            rigorous = bool(c["cost"]["column_sizes"])
-            if rigorous:
+            if c["cost"]["column_sizes"]:
+                # The purge search with columns waits until every order has its columns.
+                sized[c["id"]] = c["document"]
                 recover(c)
+                continue
             with budget.step(c, "optimise"):
                 if allowance:
                     _optimise(c, budget, brief, caps, basis, allowance)
                 else:
                     c["optimisation"] = {"reason": "Order solve allowance reached"}
-            if not rigorous:
-                recover(c)
+            recover(c)
+        for index, c in enumerate(waiting := [c for c in candidates if c["id"] in sized]):
+            with budget.step(c, "optimise"):
+                _optimise_columns(c, sized[c["id"]], budget, brief, caps, basis,
+                                  (ask.max_solves - budget.count) // (len(waiting) - index))
         if budget.count == ask.max_solves:
             result["termination"] = "solve_budget"
         else:

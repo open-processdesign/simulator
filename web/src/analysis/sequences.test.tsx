@@ -290,3 +290,40 @@ it("speaks Turkish, with a decimal comma", async () => {
   expect(best).toHaveTextContent("Akış şeması olarak aç");
   expect(document.body.textContent).not.toMatch(/\b(analysis|sequence_report)\.\w+/);
 });
+
+it("passes on a second feed, mixed products and heat from column to column, and says that they are not validated (T1514, T1515)", async () => {
+  const call = answering(calculated(costlier));
+  const [stream] = ALKANES.streams;
+  mount(call, { ...ALKANES, streams: [stream, { ...stream, id: "S2", state: { ...stream.state, molar_flow: { value: 50, unit: "mol/s" }, mole_fractions: { pentane: 0.5, hexane: 0.5 } } }] });
+  fireEvent.change(screen.getByRole("combobox", { name: "Heat from column to column" }), { target: { value: "second" } });
+  expect(screen.getByRole("note")).toHaveTextContent("Not validated");
+  await compare();
+  await screen.findByRole("heading", { name: "2 sequences" });
+  expect(call.mock.calls[0][2]).toMatchObject({ heat_integration: { donor: "second" }, feed: { molar_flow: { value: 100 } } });
+
+  call.mockClear();
+  fireEvent.change(screen.getByRole("combobox", { name: "Second feed" }), { target: { value: "S2" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "n-Hexane and n-Heptane in one product" }));
+  // The engine couples only three single products from one feed.
+  expect(screen.queryByRole("combobox", { name: "Heat from column to column" })).toBeNull();
+  await compare();
+  await waitFor(() => expect(call).toHaveBeenCalled());
+  const asked = call.mock.calls[0][2] as Record<string, unknown>;
+  expect(asked).toMatchObject({ feeds: [{ molar_flow: { value: 100 } }, { molar_flow: { value: 50 }, mole_fractions: { pentane: 0.5, hexane: 0.5, heptane: 0 } }],
+    product_groups: [{ components: ["pentane"], purity: 0.98, recovery: 0.98 }, { components: ["hexane", "heptane"], purity: 0.98, recovery: 0.98 }] });
+  for (const key of ["feed", "targets", "heat_integration"]) expect(asked).not.toHaveProperty(key);
+  fireEvent.click(screen.getByRole("checkbox", { name: "n-Pentane and n-Hexane in one product" }));
+  expect(screen.getByText("Keep at least two products.")).toBeVisible();
+});
+
+it("shows what one column gives the other, and a mixed product by all its names (T1514, T1515)", () => {
+  const data = calculated(costlier);
+  const figure = (quantity: string, value: number, unit: string) => ({ quantity, value, unit, source: 1 });
+  data.report.candidates.forEach((c) => { c.heat_integration = { status: "coupled", donor: "T-2", receiver: "T-1", issues: [], figures: [figure("recovered_duty", 2347796, "W"), figure("approach_a", 11, "K")] }; });
+  const [a, b, c] = data.report.components.map((x) => x.id);
+  data.report.product_groups = [[a], [b, c]];
+  show(data);
+  expect(screen.getAllByText("T-2 heats T-1")[0]).toBeInTheDocument();
+  expect(screen.getAllByText("Heat passed on")[0].nextSibling).toHaveTextContent(/2[,.]?34/);
+  expect(screen.getAllByRole("cell", { name: `${data.report.components[1].name} + ${data.report.components[2].name}` })[0]).toBeInTheDocument();
+});

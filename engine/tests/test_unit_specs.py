@@ -201,6 +201,35 @@ def test_pump_spec_matches_existing_pressure(mode):
         value(reference, "streams", "out", "temperature"), **TEMPERATURE)
 
 
+def test_a_pump_that_is_switched_off_passes_the_liquid_unchanged():
+    doc = single("pump", {"pressure": q(405300, "Pa")})
+    doc["units"][next(k for k, u in enumerate(doc["units"]) if u["id"] == "U")]["options"] = {"switched_off": True}
+    results, _ = run(doc)
+    for name in ("temperature", "pressure", "molar_flow"):
+        inlet = next(s["id"] for s in doc["streams"] if s["to"]["unit"] == "U")
+        assert value(results, "streams", "out", name) == value(results, "streams", inlet, name)
+    assert value(results, "units", "U", "power") == value(results, "units", "U", "pressure_increase") == 0
+    # Without a pressure it can still be switched off; running, it needs one.
+    unit = next(u for u in doc["units"] if u["id"] == "U")
+    unit["specs"] = {}
+    run(doc)
+    unit["options"] = {}
+    refusal(doc, "U", "missing_spec")
+
+
+def test_npsh_available_of_water_against_the_steam_table():
+    """Water at 20 °C and 1 atm: saturation pressure 2339 Pa and density 998.2 kg/m3 (IAPWS-IF97), so 10.112 m."""
+    doc = single("pump", {"pressure_increase": q(1e5, "Pa")},
+                 {"temperature": q(293.15, "K"), "pressure": q(101325, "Pa"), "molar_flow": q(10, "mol/s"),
+                  "mole_fractions": {"water": 1.0}})
+    doc["components"] = [{"id": "water", "name": "water", "cas": "7732-18-5"}]
+    doc["thermo"] = {"package": "IAPWS97"}
+    unit = next(u for u in doc["units"] if u["id"] == "U")
+    assert "npsh_available" not in run(doc)[0]["units"]["U"]
+    unit["options"] = {"npsh": True}
+    assert value(run(doc)[0], "units", "U", "npsh_available") == pytest.approx((101325 - 2339) / (998.2 * 9.80665), rel=2e-3)
+
+
 def test_pump_refusals():
     refusal(single("pump", {"pressure_ratio": q(0.5, "1")}), "U", "out_of_range")
     refusal(single("pump", {"shaft_power": q(-1, "W")}), "U", "out_of_range")

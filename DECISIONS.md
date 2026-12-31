@@ -4016,3 +4016,39 @@ uses 8% relative plus 0.0005 absolute, covering the compound duty/work error
 as in D967. Use D967's 0.01 K return temperature and 1e-5 relative pressure,
 flow and energy closure limits. These are simulator comparisons at one
 operating point. The older biomass comparison retains its settings and limits.
+## D1006 — ChatGPT's open work and files pass to Claude Duet; purge search with columns (T1539)
+
+The maintainer decided on 30 December 2026 that ChatGPT's remaining rows belong to Claude Duet: T1554 (rest), T1574, T1514, T1515, T1519, T1510, T1511, T1512 and T1539. With them pass all files that `WORK_SPLIT.md` gave to ChatGPT. T1377, T1509, T1513, T1516, T1518 and T1525–T1532 wait for a published source and are not started.
+
+For T1539 the purge search of a design with MESH columns changes. It replaces the two rules of D992 on this search ("purge before heat integration" and the cap of one trial):
+
+- **Order.** The search starts when every order has its columns and its first heat recovery, so that a short budget still sizes both designs.
+- **Trial.** Change the purge in the design *without* heat recovery, where the reactor outlet is not torn. Hold the liquid that the columns return, converge the gas loop alone (under a second), send one pass through the columns, and go on from the liquid they give (Aitken's extrapolation), at most six times. Then solve the whole flowsheet with the usual tolerance of 1e-7 and all checks of D992, and rebuild the heat recovery for these streams. The held loop gives start values only; no result comes from it.
+- **Points.** Steps of 0.01 from the present purge while the cost falls, else the other way, inside the limits 0.13–0.17 of D992, then once the lowest point of the parabola through three points. The report says when the best point lies on a limit.
+- The remaining solves are shared equally between the orders. Every solve counts, those of the start values too.
+
+## D1007 — Remaining equipment inputs (T1554)
+
+- **Pump.** `options.switched_off` passes the inlet unchanged with zero power and keeps the specifications in the file. `options.npsh` adds `npsh_available` = (P_in − P_bubble)/(ρ g), without the velocity head, as in the pump with a curve. Both are off unless asked for, so that saved results stay as they are.
+- **Rigorous column.** `condenser_subcooling` (total condenser only) cools reflux and distillate below the bubble point; the cold reflux condenses vapour on the first tray, which the stage balances find by themselves. `condenser_pressure_drop` puts the drum at a lower pressure than the stages. `reflux_pump_pressure` is the pressure behind the drum for the reflux and a liquid distillate, `bottoms_pump_pressure` that of the bottoms; both pumps take the pump's default efficiency of 75 %, and their work enters the energy balance as `power`. `heat_loss_area`, `heat_loss_coefficient` and `ambient_temperature` go together: U A (T_j − T_ambient), the area shared equally by the stages between condenser and reboiler, reported as `surroundings_duty` (negative when heat is lost).
+- **Checks.** Limits written before the comparison: 1e-6 of the reboiler duty for the energy balance, 1e-6 K, equality with the plain column for inputs of zero. NPSH of water at 20 °C against IAPWS-IF97 within 0.2 %.
+- **Not validated.** No published example was compared for any of these inputs, nor for the heater offsets, splitter flows, pressure ratio and shaft power of D1067 (the saturated R-134a point stands alone). The windows say so.
+- **Splitter.** Its window has one choice of basis. A change of basis carries the flows of the last run over; without a run the fields start empty.
+
+## D1072 — ChatGPT continues what Duet left open
+
+- The maintainer ended Duet's work on 31 December 2026 and handed its open rows (T1510–T1512, T1514, T1515, T1519, T1539, T1554, T1574) and its files to ChatGPT, input windows included. D1005 and D1006 no longer apply.
+- No new features: open rows are finished, results are compared with published cases, faults are repaired.
+
+## D1008 — Options of the sequence comparison on its page (T1514, T1515)
+
+- The form offers what the engine already solves: a second feed taken from another stream of the flowsheet, neighbouring components that leave in one product, and heat from the condenser of one column to the reboiler of the other. All start switched off, and a request without them is the same as before.
+- A mixed product takes purity and recovery from the row of its lightest component; ranges for its composition are not offered. The coupling of two columns appears only for three single products from one feed, as the engine demands.
+- As long as one of them is chosen the form says "Not validated"; the result of a coupling says so too. No published example confirms these options.
+- T1519 (solvent or decanter) stays without a form: its request is another one, with a named solvent and a residue-curve check before it.
+
+## D1076 - README and contributor guide (T1580)
+
+Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
+
+Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.

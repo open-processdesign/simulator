@@ -1,6 +1,7 @@
 import type { EngineIssue } from "@/engine/bootstrap";
 import type { Flowsheet, Unit } from "@/opd/types";
 import { feedState } from "@/state/feedState";
+import { splitBasisOf } from "./portSpec";
 import { unitDef, type SpecGroup } from "./catalog";
 import type { RateLaw } from "./RateLawTerms";
 import { issuesForUnit } from "./useIssues";
@@ -29,6 +30,7 @@ export function groupRequired(unit: Unit, group: SpecGroup) {
 /** Required inputs without a value, as far as the form itself knows; for the seconds before the engine can say. */
 function emptyInForm(unit: Unit, doc: Flowsheet): string[] {
   if (unit.type !== "feed") {
+    if (unit.type === "pump" && unit.options?.switched_off === true) return [];
     const missing = specGroups(unit).filter((g) => groupRequired(unit, g) && !g.options.some((o) => unit.specs?.[o] !== undefined)).flatMap((g) => g.options);
     if (unit.type === "heat_exchanger") {
       const pair = ["u_overall", "area"];
@@ -48,6 +50,6 @@ export function missingInputs(unit: Unit, doc: Flowsheet, issues: EngineIssue[] 
   if (!issues || (unit.type === "feed" && !doc.streams.some((s) => s.from.unit === unit.id))) return emptyInForm(unit, doc);
   return issuesForUnit(unit.id, doc, issues).filter((i) => i.severity === "error").flatMap((i) =>
     i.code === "missing_spec" ? String(i.params?.spec ?? "").split(" / ")
-      : i.code === "split_needs_one_open_outlet" ? doc.streams.filter((s) => s.from.unit === unit.id).map((s) => `split_${s.from.port}`)
+      : i.code === "split_needs_one_open_outlet" ? doc.streams.filter((s) => s.from.unit === unit.id).map((s) => `${splitBasisOf(unit)}${s.from.port}`)
       : []);
 }

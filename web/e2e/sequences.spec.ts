@@ -24,6 +24,69 @@ async function openFile(page: Page, text: string) {
   await page.locator('input[type="file"][accept*="json"]').first().setInputFiles({ name: "feed.opd.json", mimeType: "application/json", buffer: Buffer.from(text) });
 }
 
+test("the azeotrope form screens before solving and opens the decanter result", async ({ page }) => {
+  test.setTimeout(600_000);
+  const errors = watchErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("opd.language", "en");
+    localStorage.setItem("opd.unitSet", "SI");
+  });
+  await page.setViewportSize({ width: 375, height: 844 });
+  await openFile(page, await readFile(new URL("../../examples/butanol-water-decanter.opd.json", import.meta.url), "utf8"));
+  await page.goto("./#/analysis");
+  await page.locator("main select").first().selectOption({ label: "Distillation sequences" });
+  const method = page.getByLabel("Design method");
+  await method.focus();
+  await method.selectOption("azeotrope");
+  await expect(method).toBeFocused();
+  await page.keyboard.press("Tab");
+  const route = page.getByLabel("Separation route");
+  await expect(route).toBeFocused();
+  await route.selectOption("decanter");
+  await page.getByLabel("Feed from stream").selectOption("S1");
+  await page.getByLabel("First product (light phase)").selectOption("butanol");
+  await page.getByLabel("Second product").selectOption("water");
+  const check = page.getByRole("button", { name: "Check feasibility" });
+  await expect(check).toBeDisabled();
+
+  const fields: [string, string, number?][] = [
+    ["pressure", "101325"], ["purity", "0.99"], ["recovery", "0.99"],
+    ["decanter_temperature", "380"], ["stages", "8"], ["boilup_ratio", "4"],
+    ["stages", "6", 1], ["boilup_ratio", "0.35", 1],
+  ];
+  const enter = async (field: string, value: string, column = 0) => {
+    const control = page.locator(`input[data-field="${field}"]`).nth(column);
+    await control.fill(value);
+    await control.press("Tab");
+  };
+  for (const args of fields) await enter(...args);
+  await expect(check).toBeEnabled({ timeout: 120_000 });
+  await check.press("Enter");
+  await expect(page.getByText("Split refused by screening")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText("The decanter temperature must be below the azeotrope’s boiling temperature.")).toBeVisible();
+  const solve = page.getByRole("button", { name: "Solve split" });
+  await expect(solve).toHaveCount(0);
+  await enter("decanter_temperature", "313.15");
+  await check.press("Enter");
+  await expect(page.getByText("Split possible at screening")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole("region", { name: "Split result" })).toHaveCount(0);
+  await solve.press("Enter");
+  const result = page.getByRole("region", { name: "Split result" });
+  await expect(result.getByText("The products meet their targets and the balances close.")).toBeVisible({ timeout: 240_000 });
+  await expect(page.getByText("Not validated", { exact: true })).toBeVisible();
+  for (const width of [375, 768, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const panel of [check.locator("xpath=ancestor::form"), result]) {
+      const box = await panel.boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+      expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    }
+  }
+  await result.getByRole("button", { name: "Open as flowsheet" }).press("Enter");
+  await expect(page.getByRole("tab", { name: "Azeotrope split · 1-Butanol / Water" })).toHaveAttribute("aria-selected", "true");
+  expect(errors).toEqual([]);
+});
+
 async function compare(page: Page, tool: string, button: string, targets?: string, expected = 2) {
   await page.goto("./#/analysis");
   const phone = page.locator("main select").first(), list = page.locator("main nav").getByRole("button", { name: tool, exact: true });

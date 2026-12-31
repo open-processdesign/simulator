@@ -25,7 +25,7 @@ Open Process Design is an open-source chemical process simulator. Draw a flowshe
 ## What you can do
 
 - Start from 21 examples or build a flowsheet with 30 unit types, including flash drums, columns, reactors, heat exchangers, pumps, and compressors. The component search has 1,394 entries. Choose from 24 property methods, including Peng–Robinson, NRTL, and steam tables.
-- Browse 37 process templates and use 125 Analysis tools, including phase diagrams, sensitivity studies, and property-method comparisons.
+- Browse 40 process templates and use 125 Analysis tools, including phase diagrams, sensitivity studies, and property-method comparisons.
 - Inspect stream and equipment results, check balances, make charts, and export spreadsheets or reports. The report designer has four starting layouts and exports to PDF through the print preview or to Word.
 
 The interface is available in 15 languages. English and Turkish are written by the project. The other 13 are unreviewed machine translations, with English shown where a translation is missing. There are 15 user guides, including the [English guide](docs/USER_GUIDE.md) and [Turkish guide](docs/USER_GUIDE.tr.md).

@@ -7,9 +7,27 @@ import runpy
 import pytest
 
 from opd_engine.models import check_references, load
-from opd_engine.runtime import azeotrope_split
+from opd_engine.runtime import azeotrope_split, azeotrope_split_json
 
 CASES = runpy.run_path(str(Path(__file__).resolve().parents[2] / "validation/t1519/replay.py"))
+FORM_REQUESTS = json.loads(Path(CASES["ROOT"], "validation/t1519/form-requests.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("mode", ["extractive", "decanter"])
+def test_form_screen_and_solve_replay(mode):
+    doc, _ = CASES[f"{mode}_case"]()
+    request = FORM_REQUESTS[mode]
+    screen = json.loads(azeotrope_split_json(json.dumps(doc), json.dumps(request)))
+    assert screen["status"] == "candidate", screen["issues"]
+    assert "results" not in screen["document"]
+    answer = json.loads(azeotrope_split_json(json.dumps(doc), json.dumps({**request, "solve": True})))
+    assert answer["status"] == "solved", answer["issues"]
+    assert answer["validation"] == "not_validated"
+    assert len(answer["products"]) == 2
+    assert all(product[metric]["value"] + 5e-6 >= request[metric]
+               for product in answer["products"].values() for metric in ("purity", "recovery"))
+    assert answer["solved_recycle"]["value"] > 0
+    assert not check_references(load(answer["document"]))
 
 
 def test_extractive_screen_generates_two_columns_and_closed_solvent_path():

@@ -1,0 +1,187 @@
+{
+  "id": "ideal-rankine",
+  "order": 421,
+  "group": "units",
+  "title": {
+    "en": "Ideal Rankine cycle",
+    "tr": "İdeal süperkritik Rankine çevrimi"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "J. Murthy, Carnegie Mellon ME 24-221, solution 11.14, p. 2 (2000)",
+    "url": "https://www.andrew.cmu.edu/course/24-221/extra-sol11.pdf#page=2"
+  },
+  "kind": "flowsheet",
+  "checks": [
+    {
+      "label": {
+        "en": "Specific pump input",
+        "tr": "Özgül pompa işi"
+      },
+      "path": "units.PUMP.power",
+      "reference": 24.98,
+      "unit": "kJ/kg",
+      "tolerance": 0.01,
+      "per": "streams.A1.mass_flow"
+    },
+    {
+      "label": {
+        "en": "Specific boiler heat",
+        "tr": "Özgül kazan ısısı"
+      },
+      "path": "units.BOILER.duty",
+      "reference": 2999.6,
+      "unit": "kJ/kg",
+      "tolerance": 0.01,
+      "per": "streams.A1.mass_flow"
+    }
+  ],
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Ideal Rankine cycle",
+    "components": [
+      {
+        "id": "w",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "thermo": {
+      "package": "IAPWS97"
+    },
+    "units": [
+      {
+        "id": "F1",
+        "type": "feed"
+      },
+      {
+        "id": "U1",
+        "type": "expander",
+        "specs": {
+          "pressure": {
+            "value": 5000,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "COND",
+        "type": "heater",
+        "specs": {
+          "vapor_fraction": {
+            "value": 0,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "PUMP",
+        "type": "pump",
+        "specs": {
+          "pressure": {
+            "value": 25000000.0,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 1,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "BOILER",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 773.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A1",
+        "from": {
+          "unit": "F1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "U1",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 773.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 25000000.0,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 55.508435,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "w": 1
+          }
+        }
+      },
+      {
+        "id": "B1",
+        "from": {
+          "unit": "U1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "COND",
+          "port": "in"
+        }
+      },
+      {
+        "id": "COND-OUT",
+        "from": {
+          "unit": "COND",
+          "port": "out"
+        },
+        "to": {
+          "unit": "PUMP",
+          "port": "in"
+        }
+      },
+      {
+        "id": "PUMP-OUT",
+        "from": {
+          "unit": "PUMP",
+          "port": "out"
+        },
+        "to": {
+          "unit": "BOILER",
+          "port": "in"
+        }
+      },
+      {
+        "id": "BOILER-OUT",
+        "from": {
+          "unit": "BOILER",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P1",
+          "port": "in"
+        }
+      }
+    ],
+    "description": "Ideal supercritical Rankine cycle, CMU ME 24-221 solution 11.14. The boiler outlet returns to the specified turbine inlet state."
+  }
+}

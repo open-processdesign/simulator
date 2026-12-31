@@ -4205,6 +4205,48 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - Printing from Safari and Firefox was not tried. The
   end-to-end dense workflow timing and memory comparison remains T1574.
 
+## 2026-12-31 - T1525-T1528 published template follow-up - ChatGPT
+
+- D1070 froze source scope and limits before replay. Fogler's fixed-geometry
+  point gives 362.753 versus 361.641 lbmol/h outlet ethane. The CMU
+  Rankine cycle gives 1,323.58 versus 1,321.4 kJ/kg net work and 44.075%
+  versus 44.0% efficiency. Gil's corrected ethanol-basis duty is 1,814.79
+  versus 1,797 kJ/kg. All are within their limits.
+- Brayton gives 29.570% efficiency versus 30.5% with six comparison gaps,
+  including four equipment gaps in the replay. Deka's CO equilibrium
+  fraction is 0.031283 versus 0.022. D969 moisture and D972 reactor gaps
+  remain. Validation files record the source and model differences.
+- On Windows with UTF-8 mode, all 58 targeted tests passed. All 40 saved
+  points solved in the 23.58 s template replay. It found 126 passes, 29
+  recorded gaps and zero failed reference measurements. Eight open
+  boundaries refused their documented inputs.
+- Next / blockers - Matched HDA and cumene settings, the original teaching
+  column references, a matched gas turbine comparison, and NETL stage,
+  VLE and PSA inputs remain open. The Validation Center case format lacks
+  cross-equipment arithmetic and a compound mass-rate denominator.
+## 2026-12-31 - T1529-T1532 partial template follow-up - ChatGPT
+
+- D1071 fixed comparison scope and limits before the new solve. Rechecked
+  phase-fraction and pressure bases, heat and work boundaries, and the
+  provenance of mass rates and membrane coefficients. No confirmed engine
+  defect warranted a calculation change.
+- The standalone R-134a cold-room benchmark passes 11/11 against CoolProp.
+  PRSV gives 67.879 degrees C compressor discharge, valve quality 0.30879
+  and refrigeration COP 3.05005. Loop and valve closure pass. Purdue still
+  passes 13/13 and the biomass study retains seven gaps.
+- Added the CEMCAP and Rectisol source screens, the Manchester MTBE column
+  outlet, alternative methanol and ammonia stream tables, and the
+  Al-Obaidi seawater RO case with NaCl transport data. The source audits
+  distinguish missing inputs, different model boundaries and published
+  discrepancies. The single-effect evaporation check remains 4/4.
+- The focused benchmark selection passed 16 tests. The affected suites
+  passed 93 tests with PYTHONUTF8=1 for the Windows xdist workers. The
+  template replay gate passed. Updated the validation coverage and four
+  template sidecars.
+- Next / blockers - Obtain the mixed membrane stream set and solvent
+  model inputs, the matched kinetic and column/loop settings, the biomass
+  REFPROP state calculation, and RO coefficients on the OPD model basis.
+  Species-resolved evaporation needs feed speciation and absolute pressure.
 ## 2026-12-31 · T1539 · Claude (Duet)
 - Took over ChatGPT's open rows and files (D1006). The purge search now works on designs with rigorous columns: both orders were tried at 0.15, 0.16 and 0.17, all trials met the limits of D992, and the partial annual cost fell from 860,020 to 845,808 USD (direct) and from 1,073,796 to 1,058,463 USD (indirect). The long replay finished in 424 s with 49 solves. Tests cover the start values and the steps of the search.
 - The best point lies on the upper limit, no feed price is in the objective, and the results stay not validated.
@@ -4274,6 +4316,15 @@ A fold at every calculation step shows the range of use with its source, what el
 - Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
 - Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.
 
+## 2026-12-31 - ChatGPT - T1519
+- Done: D1073 adds solvent and decanter requests to Distillation sequences. The form checks D994 inputs with no design defaults. It presents the equilibrium verdict before enabling Solve, shows the products against their limits, recycle and duties, and opens the result in a new document. Added 69 texts in all 15 languages.
+- Tests: 11 engine tests passed in 18.88 s, including both form requests through the JSON runtime. The solvent replay reached minimum product purity 0.993338 and recovery 0.993410, with recycle 12.222222 mol/s. The decanter reached 0.999924 and 0.999887, with recycle 139.765899 mol/s. Both passed their D994 checks. The bundled native TypeScript compiler passed and the emitted request builder matched both JSON fixtures. Checked the locale keys, placeholders, numbers and symbols.
+- PR: worktree changes for maintainer integration.
+- Next / blockers: the shell lacks Node, npm and npx at the supplied path. Run Vitest, build and budget with Node, and run the new Playwright scenario at 375, 768 and 1366 px. The workflow stays partial and displays Not validated pending a published full-loop design with matched inputs.
+## 2026-12-31 · T1579 · Claude, translations by Gemini
+- 232 texts added in each of 13 languages; none is missing now. Corrected by hand: numbers and glossary terms in Arabic, a number in Japanese, texts shortened by the translation, two texts that had been left out (German, Italian).
+- Tested: `npm run languages` reports no missing text and no mistake in any language; web tests of the texts, build and size budgets.
+- Next / blockers: no speaker has read them. Texts added later need a translation again.
 ## 2026-12-31 - T1580 - ChatGPT
 
 - Updated the README, contributor guide and pull request template under D1076. The app catalogs have 21 examples, 1,394 component entries, 30 unit types, 24 property methods, 125 Analysis tools, 15 languages and 37 process templates. There are 15 user guides and four report starting layouts. The documented transfer to engine readiness is 42.7 MB.

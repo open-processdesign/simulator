@@ -53,14 +53,16 @@
     "fixed_topology"
   ],
   "alternatives": [],
-  "validation": "unverified",
-  "cases": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/ideal-rankine.case.json"
+  ],
   "evidence": {
-    "reference": "validation/rankine-turbine.case.json",
-    "scope": "Saved point only",
+    "reference": "validation/ideal-rankine.case.json#/source",
+    "scope": "Whole steam-side cycle at the published point.",
     "gaps": [
-      "The reference covers the turbine only."
+      "No fuel-side or heat recovery exchanger design."
     ],
-    "replay": null
+    "replay": "validation/templates/energy.csv"
   }
 }

@@ -3,7 +3,7 @@
 Written by `engine/scripts/evidence_history.py gaps`; do not edit. Every example is solved and each unit and phase equilibrium is held against the cases in `validation/` (rule: D901). Listed here is what has no case at all. A case is added only where an open source prints its inputs; until then the gap stays on this list.
 
 - Phase equilibria: 23 of 42 without a case, 15 partly covered.
-- Units: 38 of 99 without a case, 35 partly covered.
+- Units: 37 of 99 without a case, 36 partly covered.
 
 ## Phase equilibria
 
@@ -46,7 +46,6 @@ Written by `engine/scripts/evidence_history.py gaps`; do not edit. Every example
 | mixer | Acetone, Water | no case compares this unit with these components | acetone-absorber-stripper |
 | mixer | Carbon dioxide, Sodium bicarbonate, Sodium carbonate, Water | no case contains Sodium carbonate, Sodium bicarbonate | baking-soda-carbonation |
 | mixer | Sodium hydroxide, Sodium sulfate, Sulfuric acid, Water | no case contains Sulfuric acid, Sodium hydroxide, Sodium sulfate | glauber-salt-neutralisation |
-| pfr | ethane, ethylene, hydrogen | no case compares this unit with these components | ethane-cracking-pfr |
 | pump | Acetone, Nitrogen, Water | no case compares this unit with these components | acetone-absorber-stripper |
 | shortcut column | methanol, water | no case compares this unit with these components | methanol-water-column-nrtl |
 | splitter | Sodium bicarbonate, Sodium carbonate, Water | no case contains Sodium carbonate, Sodium bicarbonate | baking-soda-carbonation |

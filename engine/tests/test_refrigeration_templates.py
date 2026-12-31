@@ -36,9 +36,13 @@ def test_refrigeration_replay(slug):
         assert row["status"] in {"pass", "gap"}
 
 
-@pytest.mark.parametrize("slug", CASES)
+@pytest.mark.parametrize("slug", (*CASES, "r134a-cold-room"))
 def test_refrigeration_loop_closure(slug):
-    result = simulate(read(f"examples/templates/{slug}.opd.json"))
+    if slug == "r134a-cold-room":
+        project = read(f"validation/{slug}.case.json")["document"]
+    else:
+        project = read(f"examples/templates/{slug}.opd.json")
+    result = simulate(project)
     assert result["converged"], result["issues"]
     results = result["document"]["results"]
     streams, units = results["streams"], results["units"]

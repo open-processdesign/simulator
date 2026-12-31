@@ -1,0 +1,281 @@
+{
+  "id": "r134a-cold-room",
+  "order": 2171,
+  "group": "units",
+  "title": {
+    "en": "R-134a refrigeration (cold room)",
+    "tr": "R-134a soğutma (soğuk oda)"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "SiliconWit, The Vapour-Compression Cycle, Application 1 and Expected output, real compressor",
+    "url": "https://siliconwit.com/learn/refrigeration-heat-transfer/vapour-compression-cycle/"
+  },
+  "note": {
+    "en": "PRSV compared with CoolProp at the published operating point. Power and COP use the refrigerant boundary.",
+    "tr": "Yayımlanan çalışma noktasında PRSV ile CoolProp karşılaştırması. Güç ve COP soğutucu akışkan sınırına aittir."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "R-134a refrigeration (cold room)",
+    "components": [
+      {
+        "id": "r134a",
+        "name": "R-134a",
+        "cas": "811-97-2"
+      }
+    ],
+    "thermo": {
+      "package": "PRSV"
+    },
+    "units": [
+      {
+        "id": "F1",
+        "type": "feed"
+      },
+      {
+        "id": "COMP",
+        "type": "compressor",
+        "specs": {
+          "pressure": {
+            "value": 1072200,
+            "unit": "Pa"
+          },
+          "efficiency": {
+            "value": 0.68,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "COND",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 311.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "VALVE",
+        "type": "valve",
+        "specs": {
+          "pressure": {
+            "value": 234300,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "EVAP",
+        "type": "heater",
+        "specs": {
+          "temperature": {
+            "value": 273.15,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "P1",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "S1",
+        "from": {
+          "unit": "F1",
+          "port": "out"
+        },
+        "to": {
+          "unit": "COMP",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 273.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 234300,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 0.20023129998431866,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "r134a": 1
+          }
+        }
+      },
+      {
+        "id": "S2",
+        "from": {
+          "unit": "COMP",
+          "port": "out"
+        },
+        "to": {
+          "unit": "COND",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S3",
+        "from": {
+          "unit": "COND",
+          "port": "out"
+        },
+        "to": {
+          "unit": "VALVE",
+          "port": "in"
+        }
+      },
+      {
+        "id": "S4",
+        "from": {
+          "unit": "VALVE",
+          "port": "out"
+        },
+        "to": {
+          "unit": "EVAP",
+          "port": "in"
+        }
+      },
+      {
+        "id": "RETURN",
+        "from": {
+          "unit": "EVAP",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P1",
+          "port": "in"
+        }
+      }
+    ],
+    "description": "SiliconWit, The Vapour-Compression Cycle, Application 1. PRSV comparison against the printed CoolProp output on the refrigerant side."
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Discharge temperature",
+        "tr": "Basma sıcaklığı"
+      },
+      "path": "streams.S2.temperature",
+      "reference": 67.7,
+      "unit": "degC",
+      "tolerance": 3.05
+    },
+    {
+      "label": {
+        "en": "Isentropic discharge temperature",
+        "tr": "İzantropik basma sıcaklığı"
+      },
+      "path": "units.COMP.isentropic_temperature",
+      "reference": 53.3,
+      "unit": "degC",
+      "tolerance": 3.05
+    },
+    {
+      "label": {
+        "en": "Valve outlet temperature",
+        "tr": "Vana çıkış sıcaklığı"
+      },
+      "path": "streams.S4.temperature",
+      "reference": -6.0,
+      "unit": "degC",
+      "tolerance": 1.05
+    },
+    {
+      "label": {
+        "en": "Valve outlet quality",
+        "tr": "Vana çıkışında buhar oranı"
+      },
+      "path": "streams.S4.vapor_fraction",
+      "reference": 0.302,
+      "unit": "1",
+      "tolerance": 0.0205
+    },
+    {
+      "label": {
+        "en": "Compression enthalpy change",
+        "tr": "Sıkıştırma entalpi değişimi"
+      },
+      "path": "units.COMP.power",
+      "reference": 48.11,
+      "unit": "kJ/kg",
+      "tolerance": 0.040207856994387864,
+      "per": "streams.S1.mass_flow"
+    },
+    {
+      "label": {
+        "en": "Isentropic compression enthalpy change",
+        "tr": "İzantropik sıkıştırma entalpi değişimi"
+      },
+      "path": "units.COMP.power",
+      "reference": 32.71,
+      "unit": "kJ/kg",
+      "tolerance": 0.04030571690614491,
+      "per": "streams.S1.mass_flow",
+      "times": "units.COMP.efficiency"
+    },
+    {
+      "label": {
+        "en": "Condenser enthalpy change",
+        "tr": "Kondenser entalpi değişimi"
+      },
+      "path": "units.COND.duty",
+      "reference": -194.96,
+      "unit": "kJ/kg",
+      "tolerance": 0.040051292572835455,
+      "per": "streams.S1.mass_flow"
+    },
+    {
+      "label": {
+        "en": "Evaporator enthalpy change",
+        "tr": "Evaporatör entalpi değişimi"
+      },
+      "path": "units.EVAP.duty",
+      "reference": 146.85,
+      "unit": "kJ/kg",
+      "tolerance": 0.04006809669731018,
+      "per": "streams.S1.mass_flow"
+    },
+    {
+      "label": {
+        "en": "Fluid compression power",
+        "tr": "Akışkana aktarılan sıkıştırma gücü"
+      },
+      "path": "units.COMP.power",
+      "reference": 0.983,
+      "unit": "kW",
+      "tolerance": 0.040753357070193286
+    },
+    {
+      "label": {
+        "en": "Condenser duty (heat into fluid)",
+        "tr": "Kondenser ısı yükü (akışkana giren ısı)"
+      },
+      "path": "units.COND.duty",
+      "reference": -3.983,
+      "unit": "kW",
+      "tolerance": 0.04037027366306804
+    },
+    {
+      "label": {
+        "en": "Cooling COP",
+        "tr": "Soğutma COP değeri"
+      },
+      "path": "units.EVAP.duty",
+      "reference": 3.053,
+      "unit": "1",
+      "tolerance": 0.24474,
+      "per": "units.COMP.power"
+    }
+  ]
+}

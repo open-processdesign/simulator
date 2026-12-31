@@ -37,10 +37,10 @@
     "validation/two-stage-co2-membranes.case.json"
   ],
   "evidence": {
-    "reference": "validation/two-stage-co2-membranes.case.json#/source",
+    "reference": "validation/T1529.md",
     "scope": "Alabid and Dinca (2023), p. 338, Figure 2 and Table 2",
     "gaps": [
-      "Flow pattern and permeate pressure assumed.",
+      "Flow pattern and permeate pressures are assumed. A matched two-stage stream table and operating inputs are still needed.",
       "Oxygen permeance inferred from the reported flow. Oxygen excluded from comparison.",
       "Nitrogen in the product and CO₂ in the recycle mixture exceed their 4% limits."
     ],

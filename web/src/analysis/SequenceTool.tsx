@@ -15,6 +15,7 @@ import { useRun, type RunResults } from "@/state/RunProvider";
 import { compare, improve, stop, useSession } from "@/synthesis/session";
 import type { CostSettings } from "@/synthesis/steps";
 import { FieldHeading } from "./fields";
+import { AzeotropeTool } from "./AzeotropeTool";
 import { Improve, SequenceComparison, StepList } from "./SequenceComparison";
 import { Choice } from "./shared";
 
@@ -74,6 +75,7 @@ export function SequenceTool() {
   const [second, setSecond] = useState("");
   const [joined, setJoined] = useState<string[]>([]);
   const [heat, setHeat] = useState<"" | "first" | "second">("");
+  const [azeotrope, setAzeotrope] = useState(false);
   const name = (key: string, o: Record<string, unknown> = {}) => t(`analysis.sequences.${key}`, o);
   const set = (part: Partial<Inputs>) => { setInputs({ ...inputs, ...part }); };
   const cost = (part: Partial<CostSettings>) => set({ costs: { ...inputs.costs, ...part } });
@@ -127,7 +129,7 @@ export function SequenceTool() {
   const cell = (r: Row, key: "fraction" | "purity" | "recovery") => (
     <NumberCell label={`${known.get(r.id)} ${name(key)}`} value={r[key]} className="px-1" onCommit={(v) => row(r.id, { [key]: v })} />
   );
-  return (
+  const sequenceForm = (
     <div className="flex flex-col items-start gap-5 xl:flex-row">
       <form className="flex w-full shrink-0 flex-col gap-2.5 rounded-md border border-border bg-surface p-4 sm:w-[25rem]" onSubmit={(e) => { e.preventDefault(); start(); }}>
         {Object.keys(feeds).length > 0 && (
@@ -210,5 +212,15 @@ export function SequenceTool() {
         )}
       </section>
     </div>
+  );
+  return (
+    <>
+      <div className="mb-2.5 w-full sm:w-[25rem] [&_select]:min-w-0 [&_select]:w-3/4">
+        <Choice label={t("azeotrope_form.mode")} value={azeotrope ? "azeotrope" : "sequences"}
+          options={[{ value: "sequences", label: name("title") }, { value: "azeotrope", label: t("azeotrope_form.choice") }]}
+          onChange={(v) => setAzeotrope(v === "azeotrope")} />
+      </div>
+      {azeotrope ? <AzeotropeTool doc={doc} feeds={feeds} /> : sequenceForm}
+    </>
   );
 }

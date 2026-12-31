@@ -1,0 +1,83 @@
+{
+  "extractive": {
+    "mode": "extractive",
+    "feed": {
+      "pressure": {
+        "value": 101325,
+        "unit": "Pa"
+      },
+      "molar_flow": {
+        "value": 27.77777777777778,
+        "unit": "mol/s"
+      },
+      "mole_fractions": {
+        "et": 0.5,
+        "w": 0.5
+      },
+      "vapor_fraction": {
+        "value": 0.0,
+        "unit": "1"
+      }
+    },
+    "key": "et",
+    "solvent": "gl",
+    "pressure": 101325,
+    "solvent_temperature": 298.15,
+    "recycle_rate": 12.222222222222223,
+    "makeup_rate": 0.001,
+    "distillate_rate": 13.88888888888889,
+    "purity": 0.98,
+    "recovery": 0.98,
+    "solvent_stage": 4,
+    "columns": [
+      {
+        "stages": 25,
+        "feed_stage": 22,
+        "reflux_ratio": 1.6
+      },
+      {
+        "stages": 8,
+        "feed_stage": 4,
+        "reflux_ratio": 0.5
+      }
+    ],
+    "solve": false
+  },
+  "decanter": {
+    "mode": "decanter",
+    "feed": {
+      "temperature": {
+        "value": 313.15,
+        "unit": "K"
+      },
+      "pressure": {
+        "value": 101325,
+        "unit": "Pa"
+      },
+      "molar_flow": {
+        "value": 100,
+        "unit": "mol/s"
+      },
+      "mole_fractions": {
+        "butanol": 0.4,
+        "water": 0.6
+      }
+    },
+    "key": "butanol",
+    "pressure": 101325,
+    "decanter_temperature": 313.15,
+    "purity": 0.99,
+    "recovery": 0.99,
+    "columns": [
+      {
+        "stages": 8,
+        "boilup_ratio": 4
+      },
+      {
+        "stages": 6,
+        "boilup_ratio": 0.35
+      }
+    ],
+    "solve": false
+  }
+}

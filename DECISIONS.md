@@ -4042,6 +4042,29 @@ coverage and validation gaps are in validation/t1510, t1511 and t1512.
 - As long as one of them is chosen the form says "Not validated"; the result of a coupling says so too. No published example confirms these options.
 - T1519 (solvent or decanter) stays without a form: its request is another one, with a named solvent and a residue-curve check before it.
 
+## D1073 - Azeotrope request on Distillation sequences (T1519)
+
+The existing comparison stays selected on entry. Its mode selector also opens
+Azeotrope: solvent or decanter. Use an existing binary stream, two distinct
+product components, common absolute pressure, and common minimum mole purity
+and fresh-feed recovery. The first component is the overhead key with solvent
+and the light-phase key with a decanter. The source file must contain exactly
+the two products and, for extraction, the named third component. Use its
+existing NRTL or UNIQUAC setup. The solvent form requires temperature, recycle
+seed, make-up and first distillate rates, solvent stage, and both columns'
+stage counts, feed stages and reflux ratios. The decanter form requires
+temperature and each product column's stage count and boilup ratio. Every
+design setting is explicit. D994 ranges, stage ordering and acceptance limits
+apply without adjustment.
+
+Submit the request with solve disabled and present the engine feasibility
+verdict and residue curves or tie-line evidence. Only a passed screen for the
+current inputs enables a separate Solve action. Present product values against
+their submitted targets, recycle and duties, and offer the existing
+Open as flowsheet action for the solved document. Both steps say Not validated.
+Replaying the two D994 engineering requests must pass the engine's own product
+and balance checks. T1519 remains partial pending a published design with
+matching loop inputs.
 ## D1075 — The missing texts of 13 languages (T1579)
 
 - The 232 texts without a translation (equipment windows, 3D plant, template library, custom table and others) were translated by machine (Gemini, through the maintainer) and merged into `texts` of `web/locales/more/*.json`. Translations that were there stay as they are.

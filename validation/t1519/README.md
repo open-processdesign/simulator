@@ -95,6 +95,8 @@ This numerical proximity cannot validate the full loop. No utility,
 cost or operating-temperature feasibility claim follows from the
 thermodynamic calculation.
 
-The web interface lacks a request form, an integrated region and refusal
-display, and a way to open a returned candidate from this workflow.
+The [sequence screen](../../docs/SEQUENCE_SCREEN.md#azeotrope-separation)
+uses the same runtime through separate feasibility and solve actions.
+The [form requests](form-requests.json) are checked in the web form tests
+and replayed through the engine's JSON entry point for both cases.
 

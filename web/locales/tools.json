@@ -5625,5 +5625,285 @@
       "Print",
       "Yazdır"
     ]
+  },
+  "azeotrope_form": {
+    "mode": [
+      "Design method",
+      "Tasarım yöntemi"
+    ],
+    "choice": [
+      "Azeotrope: solvent or decanter",
+      "Azeotrop: çözücü veya dekantör"
+    ],
+    "route": [
+      "Separation route",
+      "Ayırma yolu"
+    ],
+    "choose": [
+      "Choose…",
+      "Seçin…"
+    ],
+    "extractive": [
+      "Extractive distillation",
+      "Ekstraktif damıtma"
+    ],
+    "decanter": [
+      "Decanter",
+      "Dekantör"
+    ],
+    "overhead_key": [
+      "First product (overhead)",
+      "İlk ürün (tepe)"
+    ],
+    "light_key": [
+      "First product (light phase)",
+      "İlk ürün (hafif faz)"
+    ],
+    "other_key": [
+      "Second product",
+      "İkinci ürün"
+    ],
+    "solvent": [
+      "Heavy solvent",
+      "Ağır çözücü"
+    ],
+    "pressure": [
+      "Common absolute pressure",
+      "Ortak mutlak basınç"
+    ],
+    "purity": [
+      "Minimum mole purity",
+      "En düşük mol saflığı"
+    ],
+    "recovery": [
+      "Minimum fresh-feed recovery",
+      "Taze beslemeden en düşük geri kazanım"
+    ],
+    "solvent_temperature": [
+      "Solvent inlet temperature",
+      "Çözücü giriş sıcaklığı"
+    ],
+    "recycle_rate": [
+      "Initial recycle rate",
+      "Başlangıç geri dönüş debisi"
+    ],
+    "makeup_rate": [
+      "Fresh solvent rate",
+      "Taze çözücü debisi"
+    ],
+    "solvent_stage": [
+      "Solvent feed stage (from top)",
+      "Çözücü besleme kademesi (tepeden)"
+    ],
+    "decanter_temperature": [
+      "Decanter temperature",
+      "Dekantör sıcaklığı"
+    ],
+    "solvent_column": [
+      "Extractive column",
+      "Ekstraktif kolon"
+    ],
+    "recovery_column": [
+      "Solvent recovery column",
+      "Çözücü geri kazanım kolonu"
+    ],
+    "light_column": [
+      "Light-phase column",
+      "Hafif faz kolonu"
+    ],
+    "heavy_column": [
+      "Heavy-phase column",
+      "Ağır faz kolonu"
+    ],
+    "column_stages": [
+      "Stages including condenser and reboiler",
+      "Kondenser ve kaynatıcı dahil kademe sayısı"
+    ],
+    "stripper_stages": [
+      "Stages including reboiler",
+      "Kaynatıcı dahil kademe sayısı"
+    ],
+    "settings_help": [
+      "Both products use the same limits. Enter purity and recovery as mole fractions between zero and one. Use 10–1000 kPa absolute.",
+      "İki ürün için aynı sınırlar geçerlidir. Saflığı ve geri kazanımı sıfır ile bir arasında mol kesri olarak girin. Mutlak basınç 10–1000 kPa olmalıdır."
+    ],
+    "need_three": [
+      "Select two different products and a third component as solvent. The file must contain these three components.",
+      "İki farklı ürün ve çözücü olarak üçüncü bir bileşen seçin. Dosya bu üç bileşeni içermelidir."
+    ],
+    "need_two": [
+      "Select two different products. The file must contain these two components.",
+      "İki farklı ürün seçin. Dosya bu iki bileşeni içermelidir."
+    ],
+    "need_feed": [
+      "Select a stream containing both product components only, with flow, pressure and temperature or saturated liquid specified.",
+      "Yalnız iki ürün bileşenini içeren; debisi, basıncı ve sıcaklığı ya da doymuş sıvı durumu belirlenmiş bir akım seçin."
+    ],
+    "need_settings": [
+      "Every design setting is required. Fill in the blank fields and check the entered values.",
+      "Tüm tasarım ayarları zorunludur. Boş alanları doldurun ve girilen değerleri denetleyin."
+    ],
+    "invalid_value": [
+      "Check the value for {{field}}.",
+      "{{field}} değerini denetleyin."
+    ],
+    "tray_order": [
+      "Use interior feed stages and place the solvent feed above the fresh feed.",
+      "Beslemeleri ara kademelere yerleştirin ve çözücüyü taze beslemenin üstünden verin."
+    ],
+    "rate_range": [
+      "Check the fresh feed, distillate and solvent rates.",
+      "Taze besleme, distilat ve çözücü debilerini denetleyin."
+    ],
+    "check": [
+      "Check feasibility",
+      "Uygulanabilirliği denetle"
+    ],
+    "solve": [
+      "Solve split",
+      "Ayrımı çöz"
+    ],
+    "solution": [
+      "Split result",
+      "Ayrım sonucu"
+    ],
+    "document": [
+      "Azeotrope split",
+      "Azeotrop ayrımı"
+    ],
+    "possible": [
+      "Split possible at screening",
+      "Ön denetimde ayrım mümkün"
+    ],
+    "refused": [
+      "Split refused by screening",
+      "Ön denetim ayrımı reddetti"
+    ],
+    "tie_line": [
+      "Tie-line check",
+      "Bağ çizgisi denetimi"
+    ],
+    "boiling_tie_line": [
+      "Boiling tie line",
+      "Kaynama bağ çizgisi"
+    ],
+    "cooled_tie_line": [
+      "Cooled tie line",
+      "Soğutulmuş bağ çizgisi"
+    ],
+    "mole_fraction": [
+      "Mole fraction",
+      "Mol kesri"
+    ],
+    "recycle": [
+      "Recycle flow",
+      "Geri dönüş debisi"
+    ],
+    "duties": [
+      "Heat duties",
+      "Isı yükleri"
+    ],
+    "reasons": {
+      "residue_screen_passed": [
+        "The equilibrium screen passed.",
+        "Denge ön denetimi başarılı."
+      ],
+      "targets_and_balances_met": [
+        "The products meet their targets and the balances close.",
+        "Ürünler hedefleri karşılıyor ve dengeler kapanıyor."
+      ],
+      "invalid_input": [
+        "The engine rejected the submitted settings.",
+        "Motor girilen ayarları reddetti."
+      ],
+      "unsupported_property_method": [
+        "Use NRTL or UNIQUAC without Henry components.",
+        "Henry bileşenleri olmadan NRTL veya UNIQUAC kullanın."
+      ],
+      "missing_pair_data": [
+        "The component pairs need measured or fitted parameters.",
+        "Bileşen çiftleri için ölçülmüş veya uyarlanmış parametreler gerekir."
+      ],
+      "pressure_outside_range": [
+        "The pressure must be below each component’s critical pressure.",
+        "Basınç her bileşenin kritik basıncından düşük olmalıdır."
+      ],
+      "equilibrium_unresolved": [
+        "The engine could not determine equilibrium.",
+        "Motor dengeyi belirleyemedi."
+      ],
+      "distillation_regions_unresolved": [
+        "The engine could not determine the distillation regions.",
+        "Motor damıtma bölgelerini belirleyemedi."
+      ],
+      "extractive_two_liquids": [
+        "Two boiling liquids formed in the solvent screen.",
+        "Çözücü ön denetiminde iki kaynayan sıvı oluştu."
+      ],
+      "unsupported_azeotrope_topology": [
+        "The solvent route requires one azeotrope.",
+        "Çözücülü yol tek bir azeotrop gerektirir."
+      ],
+      "azeotrope_outside_product_interval": [
+        "The azeotrope must be binary and between the product limits.",
+        "Azeotrop ikili olmalı ve ürün sınırları arasında kalmalıdır."
+      ],
+      "minimum_azeotrope_required": [
+        "The solvent route requires a minimum-boiling azeotrope.",
+        "Çözücülü yol minimum kaynama noktalı bir azeotrop gerektirir."
+      ],
+      "wrong_distillation_region": [
+        "The residue curves do not lead to the required products.",
+        "Kalıntı eğrileri gerekli ürünlere ulaşmıyor."
+      ],
+      "solvent_does_not_favor_key": [
+        "The solvent does not enrich the overhead component in the local vapour.",
+        "Çözücü yerel buharı tepe ürün bileşenince zenginleştirmiyor."
+      ],
+      "boiling_tie_line_unresolved": [
+        "The engine could not determine the boiling tie line.",
+        "Motor kaynama bağ çizgisini belirleyemedi."
+      ],
+      "heterogeneous_minimum_required": [
+        "The decanter route requires a heterogeneous minimum-boiling azeotrope between the product limits.",
+        "Dekantörlü yol ürün sınırları arasında minimum kaynama noktalı heterojen bir azeotrop gerektirir."
+      ],
+      "decanter_not_subcooled": [
+        "The decanter temperature must be below the azeotrope’s boiling temperature.",
+        "Dekantör sıcaklığı azeotropun kaynama sıcaklığından düşük olmalıdır."
+      ],
+      "decanter_requires_two_liquids": [
+        "The decanter must form two liquids at its specified temperature.",
+        "Dekantör belirtilen sıcaklıkta iki sıvı oluşturmalıdır."
+      ],
+      "decanter_phases_in_wrong_regions": [
+        "The two decanter liquids must lie in different residue regions.",
+        "İki dekantör sıvısı farklı kalıntı bölgelerinde olmalıdır."
+      ],
+      "rigorous_solve_failed": [
+        "The flowsheet did not converge.",
+        "Akış şeması yakınsamadı."
+      ],
+      "solved_checks_failed": [
+        "The solution missed one or more checks.",
+        "Çözüm bir veya daha fazla denetimi geçemedi."
+      ],
+      "product_target_missed": [
+        "A product missed its purity or recovery target.",
+        "Bir ürün saflık veya geri kazanım hedefini karşılamadı."
+      ],
+      "component_balance_not_closed": [
+        "A component balance did not close.",
+        "Bir bileşen dengesi kapanmadı."
+      ],
+      "mass_or_energy_balance_not_closed": [
+        "A mass or energy balance did not close.",
+        "Bir kütle veya enerji dengesi kapanmadı."
+      ],
+      "no_solvent_circulation": [
+        "No solvent circulated.",
+        "Çözücü dolaşımı oluşmadı."
+      ]
+    }
   }
 }

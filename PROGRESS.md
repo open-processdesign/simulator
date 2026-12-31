@@ -4258,6 +4258,11 @@ A fold at every calculation step shows the range of use with its source, what el
 - Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
 - Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.
 
+## 2026-12-31 - ChatGPT - T1519
+- Done: D1073 adds solvent and decanter requests to Distillation sequences. The form checks D994 inputs with no design defaults. It presents the equilibrium verdict before enabling Solve, shows the products against their limits, recycle and duties, and opens the result in a new document. Added 69 texts in all 15 languages.
+- Tests: 11 engine tests passed in 18.88 s, including both form requests through the JSON runtime. The solvent replay reached minimum product purity 0.993338 and recovery 0.993410, with recycle 12.222222 mol/s. The decanter reached 0.999924 and 0.999887, with recycle 139.765899 mol/s. Both passed their D994 checks. The bundled native TypeScript compiler passed and the emitted request builder matched both JSON fixtures. Checked the locale keys, placeholders, numbers and symbols.
+- PR: worktree changes for maintainer integration.
+- Next / blockers: the shell lacks Node, npm and npx at the supplied path. Run Vitest, build and budget with Node, and run the new Playwright scenario at 375, 768 and 1366 px. The workflow stays partial and displays Not validated pending a published full-loop design with matched inputs.
 ## 2026-12-31 · T1579 · Claude, translations by Gemini
 - 232 texts added in each of 13 languages; none is missing now. Corrected by hand: numbers and glossary terms in Arabic, a number in Japanese, texts shortened by the translation, two texts that had been left out (German, Italian).
 - Tested: `npm run languages` reports no missing text and no mistake in any language; web tests of the texts, build and size budgets.

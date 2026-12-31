@@ -4235,3 +4235,9 @@ A fold at every calculation step shows the range of use with its source, what el
 - 232 texts added in each of 13 languages; none is missing now. Corrected by hand: numbers and glossary terms in Arabic, a number in Japanese, texts shortened by the translation, two texts that had been left out (German, Italian).
 - Tested: `npm run languages` reports no missing text and no mistake in any language; web tests of the texts, build and size budgets.
 - Next / blockers: no speaker has read them. Texts added later need a translation again.
+## 2026-12-31 - T1580 - ChatGPT
+
+- Updated the README, contributor guide and pull request template under D1076. The app catalogs have 21 examples, 1,394 component entries, 30 unit types, 24 property methods, 125 Analysis tools, 15 languages and 37 process templates. There are 15 user guides and four report starting layouts. The documented transfer to engine readiness is 42.7 MB.
+- The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
+- Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
+- Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.

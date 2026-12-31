@@ -1614,6 +1614,7 @@ See [the baseline map](docs/RIBBON_MAP.md) and D997. All rows follow the input w
 | T1575 | **[Ribbon][R07] Run any standalone unit.** Extend the selected preview and adapter execution to all independently solvable units. | T1563, T1564, T1565 | Identical inputs match full results within D1060 limits. Coupled scopes and stale inlets name the cause. Preserve V02 and selected-output gates. | done (ChatGPT), D1060. Software equivalence. |
 | T1576 | **Load Analysis texts with the Analysis page.** Derive shared startup keys at build time and load the remaining Analysis texts with the route in all 15 languages. | T1023, T1434 | Direct links, language changes and offline visits render translated text. A failed Analysis download can be retried. Startup and Analysis texts have separate gzip budgets. | done (ChatGPT), D1061. |
 | T1579 | **The missing texts of 13 languages.** Translate the 232 texts that show in English. | T1434 | No text is missing in any language; placeholders, numbers, units and glossary pass the checks. | done (Gemini and Claude), D1075. Machine translation, not reviewed. |
+| T1580 | **README and contributing guide as of today.** Verify current capabilities and validation limits, update the README and contributor instructions, add a pull request template and screenshot script, and propose updated newcomer issues. | - | README example and language counts have a regression test. Screenshots come from a script. | done (ChatGPT, pictures by Claude), D1076. |
 
 #### Plant in three dimensions
 

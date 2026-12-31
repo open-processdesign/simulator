@@ -4000,3 +4000,8 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 - The 232 texts without a translation (equipment windows, 3D plant, template library, custom table and others) were translated by machine (Gemini, through the maintainer) and merged into `texts` of `web/locales/more/*.json`. Translations that were there stay as they are.
 - Nobody has reviewed them. The checks hold placeholders, numbers, formulas, units and the glossary; wording is not checked. The note "Machine translation, not reviewed" stays.
 - A text without a translation still shows in English and does not fail a test, so that a contributor can add an English and a Turkish text alone. `npm run languages` lists what is missing.
+## D1076 - README and contributor guide (T1580)
+
+Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
+
+Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.

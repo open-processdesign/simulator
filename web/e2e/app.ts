@@ -16,6 +16,11 @@ export async function openExample(page: Page, title: string) {
   if (await skip.isVisible()) await skip.click();
 }
 
+/** Opens a page of the app without loading it again. WebKit reloads on `goto` to the address already shown, and a run is gone after a reload. */
+export async function show(page: Page, route: string) {
+  if (new URL(page.url()).hash !== route) await page.goto(`./${route}`);
+}
+
 /** Runs the flowsheet and waits for convergence. The first run also waits for the engine to load. */
 export async function run(page: Page) {
   await page.getByRole("button", { name: "Run", exact: true }).click({ timeout: 120_000 });

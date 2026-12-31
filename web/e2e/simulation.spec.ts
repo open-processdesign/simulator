@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { openExample, run, streamRow, watchErrors } from "./app";
+import { openExample, run, streamRow, watchErrors, show } from "./app";
 
 test("solves a column, closes the balance, and saves and reopens it", async ({ page }) => {
   const errors = watchErrors(page);
@@ -71,7 +71,7 @@ test("stops a running rigorous column and restarts it (V05)", async ({ page }, t
     };
   });
   await page.goto("./");
-  await openExample(page, "Benzene–toluene rigorous column");
+  await openExample(page, "HDA benzene plant — CHEMCAD-validated case");
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();
   const ribbon = page.getByRole("toolbar", { name: "Commands" });
   await ribbon.getByRole("button", { name: "Diagnostics", exact: true }).click();
@@ -96,7 +96,7 @@ test("stops a running rigorous column and restarts it (V05)", async ({ page }, t
     contentType: "application/json" });
   await restart.click();
   await expect(page.getByTestId("run-state")).toHaveText("Current", { timeout: 120_000 });
-  await expect(page.getByRole("tabpanel").getByRole("button", { name: "T-1", exact: true })).toBeVisible();
+  await expect(page.getByRole("tabpanel").getByRole("button", { name: "T-15", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -184,7 +184,7 @@ test("previews a single heater and blocks full reports until a full rerun", asyn
   await page.goto("./");
   await openExample(page, "Benzene–toluene shortcut column");
   await run(page);
-  await page.goto("./#/flowsheet");
+  await show(page, "#/flowsheet");
   await page.locator('.react-flow__node[data-id="H-1"]').click();
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();
   await page.getByRole("button", { name: "Run selected", exact: true }).click();
@@ -212,7 +212,7 @@ test("previews and runs a shortcut column with both outlets", async ({ page }) =
   await page.goto("./");
   await openExample(page, "Benzene–toluene shortcut column");
   await run(page);
-  await page.goto("./#/flowsheet");
+  await show(page, "#/flowsheet");
   await page.locator('.react-flow__node[data-id="T-1"]').click();
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();
   await page.getByRole("button", { name: "Run selected", exact: true }).click();
@@ -230,7 +230,7 @@ test("previews group and directional scopes before executing", async ({ page }) 
   await page.goto("./");
   await openExample(page, "Benzene–toluene shortcut column");
   await run(page);
-  await page.goto("./#/flowsheet");
+  await show(page, "#/flowsheet");
   const ribbon = page.getByRole("toolbar", { name: "Commands" });
   await page.locator('.react-flow__node[data-id="H-1"]').click();
   await page.getByRole("tab", { name: "Simulation", exact: true }).click();

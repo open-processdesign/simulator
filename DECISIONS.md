@@ -4161,3 +4161,42 @@ matching loop inputs.
 Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
 
 Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.
+
+
+## D1068 - Coursework part A comparison rules (T1577)
+
+These limits were set before running the reference adapter. Compare in the
+published units. Limits are absolute unless marked relative. Every check must
+meet its limit for a case to pass. Use printed source data, exact unit
+conversions and the named engine method's existing property data. Keep the
+inputs, comparison limits and solver tolerances after seeing the results.
+Agreement applies to the tested quantities and conditions.
+
+| Case | Limit | Basis |
+|---|---|---|
+| separator, separator-recycle | 0.01 kg/h, 0.001 mass fraction | Source rounding and default recycle convergence. Represent abstract A/B with nitrogen/oxygen at 300 K and 100 kPa. Check material balances only. |
+| air-mixer | 0.10 K | Printed precision and constant versus variable heat capacity. |
+| water-mixer | 0.10 K | Printed precision and Cantera versus IF97 water tables. |
+| bubble-p-25, bubble-p-80 | 5% relative pressure, 0.02 mole fraction | Raoult comparison with independent vapour-pressure curves and rounding. Use the site P-x-y tool after replaying the companion feed/product document. |
+| bubble-t, dew-t | 1 K, 0.02 mole fraction | Published iterative/solver precision and independent Antoine curves. |
+| ideal-flash | 0.02 mole fraction or mol/min | Source rounds intermediate liquid composition to 0.01 and uses Antoine vapour pressures. Initialize the feed at vessel conditions for outlet equilibrium checks. |
+| ester-bubble, ester-dew | 1 K, 0.02 mole fraction | Measured tie lines and independent Dortmund UNIFAC property data. Use the 0.1 MPa rows near ester liquid fractions 0.1 and 0.3, respectively. |
+| ester-flash | 0.02 phase composition, 0.20 vapour fraction | Use the midpoint of the published 0.110/0.206 tie line as feed at its P and T. The derived half-vapour reference uses the lever rule. The 0.096 composition span amplifies endpoint errors. |
+| water-exchanger | 2% relative duty and UA, 0.30 K cold outlet and LMTD | Constant source Cp versus IF97, rounded temperatures and area. Derive UA from published U and area. Use 200 kPa and zero pressure loss to preserve the all-liquid assumption. |
+| steam-boiler | 1% relative duty | Cantera versus IF97 and printed duty. |
+| co2-valve | 1 K, 0.02 quality | PR versus interpolated CO2 tables and source precision. |
+| compressor-quiz | 2 K outlet and isentropic temperature, 2% relative specific work | Variable-property air table and printed efficiency. Forward replay at the published efficiency. |
+| polytropic-air | 2 K, 2% relative power | Constant source Cp versus variable ideal-air Cp. Translate the exponent to the existing efficiency input using (R/Cp)/((n-1)/n), with R = 0.287 and Cp = 1.005 kJ/(kg K). |
+| steam-reheat | 2% relative component work and heat, 0.005 absolute efficiency | Printed steam tables and incompressible pump approximation. Retain 32.2% even though the source numerator transcribes the first-stage work differently from its preceding result. |
+| steam-rankine | 2% relative mass rate, heat rejection and component specific heat/work, 0.005 absolute efficiency | Printed steam tables and incompressible pump approximation. Replay at the published inferred rate for direct power and heat comparisons, and infer the rate independently from computed specific work and specified turbine power. |
+
+Use dry air N2/O2/Ar = 0.7812/0.2096/0.0092 where the source specifies only
+air. Use a 1 kg/s or 1 mol/s normalization when only intensive results are
+specified. A feed state introduced solely to connect a P-VF flash does not
+enter the comparison. Preserve limits after any engine repair.
+
+The zero-duty exchanger regression uses the published water-exchanger feed
+states as a boundary check. At Q = 0 the zoned profile spans both sides'
+pressure ranges. Evaluate the limiting mean temperature difference by applying
+the same zone differences to a normalized duty grid, while reporting zero UA.
+The published comparison uses its original duty and specifications.

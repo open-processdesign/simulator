@@ -1,0 +1,92 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Once-through selective separator",
+  "components": [
+    {
+      "id": "nitrogen",
+      "name": "Nitrogen",
+      "cas": "7727-37-9"
+    },
+    {
+      "id": "oxygen",
+      "name": "Oxygen",
+      "cas": "7782-44-7"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Separator",
+      "label": "Separator",
+      "type": "component_splitter",
+      "options": {
+        "recoveries": {
+          "nitrogen": 0.6,
+          "oxygen": 0.5
+        }
+      }
+    },
+    {
+      "id": "Top",
+      "label": "Top",
+      "type": "product"
+    },
+    {
+      "id": "Purge",
+      "label": "Purge",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Separator", "port": "in" },
+      "state": {
+        "pressure": { "value": 100000, "unit": "Pa" },
+        "molar_flow": { "value": 0.9298385273923612, "unit": "mol/s" },
+        "mole_fractions": {
+          "nitrogen": 0.5332049150006165,
+          "oxygen": 0.4667950849993835
+        },
+        "temperature": { "value": 300, "unit": "K" }
+      }
+    },
+    {
+      "id": "top",
+      "from": { "unit": "Separator", "port": "top" },
+      "to": { "unit": "Top", "port": "in" }
+    },
+    {
+      "id": "bottom",
+      "from": { "unit": "Separator", "port": "bottom" },
+      "to": { "unit": "Purge", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Separator": {
+      "x": 200,
+      "y": 0
+    },
+    "Top": {
+      "x": 400,
+      "y": 0
+    },
+    "Purge": {
+      "x": 600,
+      "y": 0
+    }
+  }
+}

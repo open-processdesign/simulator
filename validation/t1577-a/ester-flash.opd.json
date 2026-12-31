@@ -1,0 +1,90 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Isothermal flash inside a measured ester-alcohol tie line",
+  "components": [
+    {
+      "id": "ester",
+      "name": "Ethyl acetate",
+      "cas": "141-78-6"
+    },
+    {
+      "id": "ethanol",
+      "name": "Ethanol",
+      "cas": "64-17-5"
+    }
+  ],
+  "thermo": {
+    "package": "UNIFAC_DORTMUND"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Flash",
+      "label": "Flash",
+      "type": "flash",
+      "specs": {
+        "pressure": { "value": 100000, "unit": "Pa" },
+        "temperature": { "value": 348.45, "unit": "K" }
+      }
+    },
+    {
+      "id": "Vapour",
+      "label": "Vapour",
+      "type": "product"
+    },
+    {
+      "id": "Liquid",
+      "label": "Liquid",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Flash", "port": "in" },
+      "state": {
+        "pressure": { "value": 100000, "unit": "Pa" },
+        "molar_flow": { "value": 1, "unit": "mol/s" },
+        "mole_fractions": {
+          "ester": 0.158,
+          "ethanol": 0.842
+        },
+        "temperature": { "value": 348.45, "unit": "K" }
+      }
+    },
+    {
+      "id": "vapor",
+      "from": { "unit": "Flash", "port": "vapor" },
+      "to": { "unit": "Vapour", "port": "in" }
+    },
+    {
+      "id": "liquid",
+      "from": { "unit": "Flash", "port": "liquid" },
+      "to": { "unit": "Liquid", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Flash": {
+      "x": 200,
+      "y": 0
+    },
+    "Vapour": {
+      "x": 400,
+      "y": 0
+    },
+    "Liquid": {
+      "x": 600,
+      "y": 0
+    }
+  }
+}

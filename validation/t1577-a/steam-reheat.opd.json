@@ -1,0 +1,157 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Reheat Rankine cycle on a one-pass basis",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "IAPWS97"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Pump",
+      "label": "Pump",
+      "type": "pump",
+      "specs": {
+        "pressure": { "value": 5000000, "unit": "Pa" },
+        "efficiency": { "value": 1, "unit": "1" }
+      }
+    },
+    {
+      "id": "Boiler",
+      "label": "Boiler",
+      "type": "heater",
+      "specs": {
+        "temperature": { "value": 773.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "Turbine",
+      "label": "Turbine",
+      "type": "expander",
+      "specs": {
+        "pressure": { "value": 200000, "unit": "Pa" },
+        "efficiency": { "value": 0.85, "unit": "1" }
+      }
+    },
+    {
+      "id": "Reheater",
+      "label": "Reheater",
+      "type": "heater",
+      "specs": {
+        "temperature": { "value": 573.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "LPTurbine",
+      "label": "LPTurbine",
+      "type": "expander",
+      "specs": {
+        "pressure": { "value": 10000, "unit": "Pa" },
+        "efficiency": { "value": 0.85, "unit": "1" }
+      }
+    },
+    {
+      "id": "Condenser",
+      "label": "Condenser",
+      "type": "heater",
+      "specs": {
+        "vapor_fraction": { "value": 0, "unit": "1" }
+      }
+    },
+    {
+      "id": "Product",
+      "label": "Product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Pump", "port": "in" },
+      "state": {
+        "pressure": { "value": 10000, "unit": "Pa" },
+        "molar_flow": { "value": 55.508435061791985, "unit": "mol/s" },
+        "mole_fractions": {
+          "water": 1
+        },
+        "vapor_fraction": { "value": 0, "unit": "1" }
+      }
+    },
+    {
+      "id": "s1",
+      "from": { "unit": "Pump", "port": "out" },
+      "to": { "unit": "Boiler", "port": "in" }
+    },
+    {
+      "id": "s2",
+      "from": { "unit": "Boiler", "port": "out" },
+      "to": { "unit": "Turbine", "port": "in" }
+    },
+    {
+      "id": "s3",
+      "from": { "unit": "Turbine", "port": "out" },
+      "to": { "unit": "Reheater", "port": "in" }
+    },
+    {
+      "id": "s4",
+      "from": { "unit": "Reheater", "port": "out" },
+      "to": { "unit": "LPTurbine", "port": "in" }
+    },
+    {
+      "id": "s5",
+      "from": { "unit": "LPTurbine", "port": "out" },
+      "to": { "unit": "Condenser", "port": "in" }
+    },
+    {
+      "id": "out",
+      "from": { "unit": "Condenser", "port": "out" },
+      "to": { "unit": "Product", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Pump": {
+      "x": 200,
+      "y": 0
+    },
+    "Boiler": {
+      "x": 400,
+      "y": 0
+    },
+    "Turbine": {
+      "x": 600,
+      "y": 0
+    },
+    "Reheater": {
+      "x": 800,
+      "y": 0
+    },
+    "LPTurbine": {
+      "x": 0,
+      "y": 150
+    },
+    "Condenser": {
+      "x": 200,
+      "y": 150
+    },
+    "Product": {
+      "x": 400,
+      "y": 150
+    }
+  }
+}

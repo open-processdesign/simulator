@@ -1,0 +1,140 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Syracuse L22: benzene coupling in a CSTR",
+  "components": [
+    {
+      "id": "benzene",
+      "name": "Benzene",
+      "cas": "71-43-2"
+    },
+    {
+      "id": "biphenyl",
+      "name": "Biphenyl",
+      "cas": "92-52-4"
+    },
+    {
+      "id": "hydrogen",
+      "name": "Hydrogen",
+      "cas": "1333-74-0"
+    },
+    {
+      "id": "terphenyl",
+      "name": "p-Terphenyl",
+      "cas": "92-94-4"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "feed",
+      "type": "feed"
+    },
+    {
+      "id": "reactor",
+      "type": "cstr",
+      "specs": {
+        "volume": {
+          "value": 1.3156,
+          "unit": "m3"
+        },
+        "temperature": {
+          "value": 1033,
+          "unit": "K"
+        }
+      },
+      "options": {
+        "phase": "gas",
+        "reactions": [
+          {
+            "stoichiometry": {
+              "benzene": -2,
+              "biphenyl": 1,
+              "hydrogen": 1
+            },
+            "k0": 0.19444444444444445,
+            "Ea": 0,
+            "orders": {
+              "benzene": 2
+            },
+            "reverse": {
+              "k0": 0.6272401433691757,
+              "orders": {
+                "hydrogen": 1,
+                "biphenyl": 1
+              }
+            }
+          },
+          {
+            "stoichiometry": {
+              "benzene": -1,
+              "biphenyl": -1,
+              "terphenyl": 1,
+              "hydrogen": 1
+            },
+            "k0": 0.1111111111111111,
+            "Ea": 0,
+            "orders": {
+              "benzene": 1,
+              "biphenyl": 1
+            },
+            "reverse": {
+              "k0": 0.23148148148148148,
+              "orders": {
+                "hydrogen": 1,
+                "terphenyl": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed",
+      "from": {
+        "unit": "feed",
+        "port": "out"
+      },
+      "to": {
+        "unit": "reactor",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 1033,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 16.666666666666668,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "benzene": 1
+        }
+      }
+    },
+    {
+      "id": "product",
+      "from": {
+        "unit": "reactor",
+        "port": "out"
+      },
+      "to": {
+        "unit": "product",
+        "port": "in"
+      }
+    }
+  ]
+}

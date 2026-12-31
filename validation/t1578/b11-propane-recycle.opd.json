@@ -1,0 +1,198 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Syracuse L26 Example 03: propane recycle and purge",
+  "components": [
+    {
+      "id": "propane",
+      "name": "Propane",
+      "cas": "74-98-6"
+    },
+    {
+      "id": "propylene",
+      "name": "Propylene",
+      "cas": "115-07-1"
+    },
+    {
+      "id": "hydrogen",
+      "name": "Hydrogen",
+      "cas": "1333-74-0"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "fresh",
+      "type": "feed"
+    },
+    {
+      "id": "mixer",
+      "type": "mixer"
+    },
+    {
+      "id": "reactor",
+      "type": "pfr",
+      "specs": {
+        "volume": {
+          "value": 0.242,
+          "unit": "m3"
+        },
+        "temperature": {
+          "value": 500,
+          "unit": "K"
+        }
+      },
+      "options": {
+        "phase": "gas",
+        "reactions": [
+          {
+            "stoichiometry": {
+              "propane": -1,
+              "propylene": 1,
+              "hydrogen": 1
+            },
+            "k0": 0.011666666666666665,
+            "Ea": 0,
+            "orders": {
+              "propane": 1
+            },
+            "reverse": {
+              "k0": 0.0002333333333333333,
+              "orders": {
+                "propylene": 1,
+                "hydrogen": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator",
+      "type": "component_splitter",
+      "options": {
+        "recoveries": {
+          "propane": 0,
+          "propylene": 1,
+          "hydrogen": 1
+        }
+      }
+    },
+    {
+      "id": "product",
+      "type": "product"
+    },
+    {
+      "id": "split",
+      "type": "splitter",
+      "specs": {
+        "split_out1": {
+          "value": 0.96,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "purge",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "fresh",
+      "from": {
+        "unit": "fresh",
+        "port": "out"
+      },
+      "to": {
+        "unit": "mixer",
+        "port": "in1"
+      },
+      "state": {
+        "temperature": {
+          "value": 500,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 830864.9999999999,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.16666666666666666,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "propane": 1
+        }
+      }
+    },
+    {
+      "id": "reactor_feed",
+      "from": {
+        "unit": "mixer",
+        "port": "out"
+      },
+      "to": {
+        "unit": "reactor",
+        "port": "in"
+      }
+    },
+    {
+      "id": "reactor_out",
+      "from": {
+        "unit": "reactor",
+        "port": "out"
+      },
+      "to": {
+        "unit": "separator",
+        "port": "in"
+      }
+    },
+    {
+      "id": "product",
+      "from": {
+        "unit": "separator",
+        "port": "top"
+      },
+      "to": {
+        "unit": "product",
+        "port": "in"
+      }
+    },
+    {
+      "id": "unreacted",
+      "from": {
+        "unit": "separator",
+        "port": "bottom"
+      },
+      "to": {
+        "unit": "split",
+        "port": "in"
+      }
+    },
+    {
+      "id": "recycle",
+      "from": {
+        "unit": "split",
+        "port": "out1"
+      },
+      "to": {
+        "unit": "mixer",
+        "port": "in2"
+      }
+    },
+    {
+      "id": "purge",
+      "from": {
+        "unit": "split",
+        "port": "out2"
+      },
+      "to": {
+        "unit": "purge",
+        "port": "in"
+      }
+    }
+  ]
+}

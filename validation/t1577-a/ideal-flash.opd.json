@@ -1,0 +1,90 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Isothermal ethanol-chloroethane flash",
+  "components": [
+    {
+      "id": "ethanol",
+      "name": "Ethanol",
+      "cas": "64-17-5"
+    },
+    {
+      "id": "chloroethane",
+      "name": "Chloroethane",
+      "cas": "75-00-3"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Flash",
+      "label": "Flash",
+      "type": "flash",
+      "specs": {
+        "pressure": { "value": 202650, "unit": "Pa" },
+        "temperature": { "value": 358.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "Vapour",
+      "label": "Vapour",
+      "type": "product"
+    },
+    {
+      "id": "Liquid",
+      "label": "Liquid",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Flash", "port": "in" },
+      "state": {
+        "pressure": { "value": 202650, "unit": "Pa" },
+        "molar_flow": { "value": 0.016666666666666666, "unit": "mol/s" },
+        "mole_fractions": {
+          "ethanol": 0.6,
+          "chloroethane": 0.4
+        },
+        "temperature": { "value": 358.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "vapor",
+      "from": { "unit": "Flash", "port": "vapor" },
+      "to": { "unit": "Vapour", "port": "in" }
+    },
+    {
+      "id": "liquid",
+      "from": { "unit": "Flash", "port": "liquid" },
+      "to": { "unit": "Liquid", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Flash": {
+      "x": 200,
+      "y": 0
+    },
+    "Vapour": {
+      "x": 400,
+      "y": 0
+    },
+    "Liquid": {
+      "x": 600,
+      "y": 0
+    }
+  }
+}

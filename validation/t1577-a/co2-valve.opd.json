@@ -1,0 +1,69 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Throttle dense carbon dioxide",
+  "components": [
+    {
+      "id": "co2",
+      "name": "Carbon dioxide",
+      "cas": "124-38-9"
+    }
+  ],
+  "thermo": {
+    "package": "PR"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Valve",
+      "label": "Valve",
+      "type": "valve",
+      "specs": {
+        "pressure": { "value": 3000000, "unit": "Pa" }
+      }
+    },
+    {
+      "id": "Product",
+      "label": "Product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Valve", "port": "in" },
+      "state": {
+        "pressure": { "value": 10000000, "unit": "Pa" },
+        "molar_flow": { "value": 1, "unit": "mol/s" },
+        "mole_fractions": {
+          "co2": 1
+        },
+        "temperature": { "value": 293.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "out",
+      "from": { "unit": "Valve", "port": "out" },
+      "to": { "unit": "Product", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Valve": {
+      "x": 200,
+      "y": 0
+    },
+    "Product": {
+      "x": 400,
+      "y": 0
+    }
+  }
+}

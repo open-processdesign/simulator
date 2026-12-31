@@ -74,6 +74,12 @@ def property_data(components: list[Component], measured: bool = True) -> tuple[A
         constants, props = ChemicalConstantsPackage.from_IDs(cas)
     correct(constants, props, cas, measured)
     apply_entered(components, constants, props)
+    for cas_number, pressure in zip(cas, props.VaporPressures):
+        if cas_number == "106-98-9" and pressure.method == "HEOS_FIT":
+            # The default upper extrapolation turns downward past the 1-butene
+            # critical point and introduces a spurious liquid in Raoult flashes.
+            # Continue with the library's endpoint value and slope (Antoine AB).
+            pressure.extrapolation = "AntoineAB|AntoineAB"
     return constants, props
 
 

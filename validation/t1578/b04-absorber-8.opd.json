@@ -1,0 +1,141 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "NPTEL exercise 4.2: 8 acetone absorption stages",
+  "components": [
+    {
+      "id": "acetone",
+      "name": "Acetone",
+      "cas": "67-64-1"
+    },
+    {
+      "id": "nitrogen",
+      "name": "Nitrogen",
+      "cas": "7727-37-9"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "NRTL",
+    "henry_components": [
+      "nitrogen"
+    ]
+  },
+  "units": [
+    {
+      "id": "gas",
+      "type": "feed"
+    },
+    {
+      "id": "solvent",
+      "type": "feed"
+    },
+    {
+      "id": "tower",
+      "type": "absorber",
+      "specs": {
+        "temperature": {
+          "value": 300.15,
+          "unit": "K"
+        },
+        "number_of_stages": {
+          "value": 8,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "vapor",
+      "type": "product"
+    },
+    {
+      "id": "liquid",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "gas",
+      "from": {
+        "unit": "gas",
+        "port": "out"
+      },
+      "to": {
+        "unit": "tower",
+        "port": "gas_in"
+      },
+      "state": {
+        "temperature": {
+          "value": 300.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 8.333333333333334,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "acetone": 0.015,
+          "nitrogen": 0.985
+        }
+      }
+    },
+    {
+      "id": "solvent",
+      "from": {
+        "unit": "solvent",
+        "port": "out"
+      },
+      "to": {
+        "unit": "tower",
+        "port": "liquid_in"
+      },
+      "state": {
+        "temperature": {
+          "value": 300.15,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101325,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 25.0,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "water": 1
+        }
+      }
+    },
+    {
+      "id": "vapor",
+      "from": {
+        "unit": "tower",
+        "port": "vapor"
+      },
+      "to": {
+        "unit": "vapor",
+        "port": "in"
+      }
+    },
+    {
+      "id": "liquid",
+      "from": {
+        "unit": "tower",
+        "port": "liquid"
+      },
+      "to": {
+        "unit": "liquid",
+        "port": "in"
+      }
+    }
+  ]
+}

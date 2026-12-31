@@ -1,0 +1,105 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Countercurrent water-to-water exchanger",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "IAPWS97"
+  },
+  "units": [
+    {
+      "id": "Hot",
+      "label": "Hot",
+      "type": "feed"
+    },
+    {
+      "id": "Cold",
+      "label": "Cold",
+      "type": "feed"
+    },
+    {
+      "id": "Exchanger",
+      "label": "Exchanger",
+      "type": "heat_exchanger",
+      "specs": {
+        "hot_outlet_temperature": { "value": 371.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "HotProduct",
+      "label": "HotProduct",
+      "type": "product"
+    },
+    {
+      "id": "ColdProduct",
+      "label": "ColdProduct",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "hotIn",
+      "from": { "unit": "Hot", "port": "out" },
+      "to": { "unit": "Exchanger", "port": "hot_in" },
+      "state": {
+        "pressure": { "value": 200000, "unit": "Pa" },
+        "molar_flow": { "value": 133.22024414830076, "unit": "mol/s" },
+        "mole_fractions": {
+          "water": 1
+        },
+        "temperature": { "value": 387.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "coldIn",
+      "from": { "unit": "Cold", "port": "out" },
+      "to": { "unit": "Exchanger", "port": "cold_in" },
+      "state": {
+        "pressure": { "value": 200000, "unit": "Pa" },
+        "molar_flow": { "value": 155.42361817301756, "unit": "mol/s" },
+        "mole_fractions": {
+          "water": 1
+        },
+        "temperature": { "value": 293.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "hotOut",
+      "from": { "unit": "Exchanger", "port": "hot_out" },
+      "to": { "unit": "HotProduct", "port": "in" }
+    },
+    {
+      "id": "coldOut",
+      "from": { "unit": "Exchanger", "port": "cold_out" },
+      "to": { "unit": "ColdProduct", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Hot": {
+      "x": 0,
+      "y": 0
+    },
+    "Cold": {
+      "x": 200,
+      "y": 0
+    },
+    "Exchanger": {
+      "x": 400,
+      "y": 0
+    },
+    "HotProduct": {
+      "x": 600,
+      "y": 0
+    },
+    "ColdProduct": {
+      "x": 800,
+      "y": 0
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Heat saturated liquid water to superheated steam",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "IAPWS97"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Boiler",
+      "label": "Boiler",
+      "type": "heater",
+      "specs": {
+        "temperature": { "value": 523.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "Product",
+      "label": "Product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Boiler", "port": "in" },
+      "state": {
+        "pressure": { "value": 2000000, "unit": "Pa" },
+        "molar_flow": { "value": 222.03374024716794, "unit": "mol/s" },
+        "mole_fractions": {
+          "water": 1
+        },
+        "vapor_fraction": { "value": 0, "unit": "1" }
+      }
+    },
+    {
+      "id": "out",
+      "from": { "unit": "Boiler", "port": "out" },
+      "to": { "unit": "Product", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Boiler": {
+      "x": 200,
+      "y": 0
+    },
+    "Product": {
+      "x": 400,
+      "y": 0
+    }
+  }
+}

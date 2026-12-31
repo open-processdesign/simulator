@@ -1,0 +1,130 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Benzene-toluene coursework: distillation_column",
+  "components": [
+    {
+      "id": "benzene",
+      "name": "Benzene",
+      "cas": "71-43-2"
+    },
+    {
+      "id": "toluene",
+      "name": "Toluene",
+      "cas": "108-88-3"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "feed",
+      "type": "feed"
+    },
+    {
+      "id": "preheat",
+      "type": "heater",
+      "specs": {
+        "vapor_fraction": {
+          "value": 0,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "column",
+      "type": "distillation_column",
+      "specs": {
+        "number_of_stages": {
+          "value": 15,
+          "unit": "1"
+        },
+        "feed_stage": {
+          "value": 8,
+          "unit": "1"
+        },
+        "reflux_ratio": {
+          "value": 1.878,
+          "unit": "1"
+        },
+        "distillate_rate": {
+          "value": 10.80246913580247,
+          "unit": "mol/s"
+        }
+      }
+    },
+    {
+      "id": "distillate",
+      "type": "product"
+    },
+    {
+      "id": "bottoms",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed",
+      "from": {
+        "unit": "feed",
+        "port": "out"
+      },
+      "to": {
+        "unit": "preheat",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 300,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101300,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 27.77777777777778,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "benzene": 0.4,
+          "toluene": 0.6
+        }
+      }
+    },
+    {
+      "id": "saturated",
+      "from": {
+        "unit": "preheat",
+        "port": "out"
+      },
+      "to": {
+        "unit": "column",
+        "port": "in"
+      }
+    },
+    {
+      "id": "distillate",
+      "from": {
+        "unit": "column",
+        "port": "distillate"
+      },
+      "to": {
+        "unit": "distillate",
+        "port": "in"
+      }
+    },
+    {
+      "id": "bottoms",
+      "from": {
+        "unit": "column",
+        "port": "bottoms"
+      },
+      "to": {
+        "unit": "bottoms",
+        "port": "in"
+      }
+    }
+  ]
+}

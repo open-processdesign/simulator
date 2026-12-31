@@ -1,0 +1,88 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Mix two liquid-water streams",
+  "components": [
+    {
+      "id": "water",
+      "name": "Water",
+      "cas": "7732-18-5"
+    }
+  ],
+  "thermo": {
+    "package": "IAPWS97"
+  },
+  "units": [
+    {
+      "id": "FeedA",
+      "label": "FeedA",
+      "type": "feed"
+    },
+    {
+      "id": "FeedB",
+      "label": "FeedB",
+      "type": "feed"
+    },
+    {
+      "id": "Mixer",
+      "label": "Mixer",
+      "type": "mixer"
+    },
+    {
+      "id": "Product",
+      "label": "Product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "a",
+      "from": { "unit": "FeedA", "port": "out" },
+      "to": { "unit": "Mixer", "port": "in1" },
+      "state": {
+        "pressure": { "value": 100000, "unit": "Pa" },
+        "molar_flow": { "value": 1665.2530518537596, "unit": "mol/s" },
+        "mole_fractions": {
+          "water": 1
+        },
+        "temperature": { "value": 363.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "b",
+      "from": { "unit": "FeedB", "port": "out" },
+      "to": { "unit": "Mixer", "port": "in2" },
+      "state": {
+        "pressure": { "value": 100000, "unit": "Pa" },
+        "molar_flow": { "value": 11101.687012358398, "unit": "mol/s" },
+        "mole_fractions": {
+          "water": 1
+        },
+        "temperature": { "value": 323.15, "unit": "K" }
+      }
+    },
+    {
+      "id": "out",
+      "from": { "unit": "Mixer", "port": "out" },
+      "to": { "unit": "Product", "port": "in" }
+    }
+  ],
+  "layout": {
+    "FeedA": {
+      "x": 0,
+      "y": 0
+    },
+    "FeedB": {
+      "x": 200,
+      "y": 0
+    },
+    "Mixer": {
+      "x": 400,
+      "y": 0
+    },
+    "Product": {
+      "x": 600,
+      "y": 0
+    }
+  }
+}

@@ -4182,3 +4182,76 @@ object and details must still be reachable by selecting the symbol or pipe.
 Record the box pairs and counts per shipped example and zoom.
 
 Added on review: the tag of a unit is never hidden in a shipped example at these zooms. A side label starts outside the symbol box, and one example layout moved.
+
+## D1068 - Coursework part A comparison rules (T1577)
+
+These limits were set before running the reference adapter. Compare in the
+published units. Limits are absolute unless marked relative. Every check must
+meet its limit for a case to pass. Use printed source data, exact unit
+conversions and the named engine method's existing property data. Keep the
+inputs, comparison limits and solver tolerances after seeing the results.
+Agreement applies to the tested quantities and conditions.
+
+| Case | Limit | Basis |
+|---|---|---|
+| separator, separator-recycle | 0.01 kg/h, 0.001 mass fraction | Source rounding and default recycle convergence. Represent abstract A/B with nitrogen/oxygen at 300 K and 100 kPa. Check material balances only. |
+| air-mixer | 0.10 K | Printed precision and constant versus variable heat capacity. |
+| water-mixer | 0.10 K | Printed precision and Cantera versus IF97 water tables. |
+| bubble-p-25, bubble-p-80 | 5% relative pressure, 0.02 mole fraction | Raoult comparison with independent vapour-pressure curves and rounding. Use the site P-x-y tool after replaying the companion feed/product document. |
+| bubble-t, dew-t | 1 K, 0.02 mole fraction | Published iterative/solver precision and independent Antoine curves. |
+| ideal-flash | 0.02 mole fraction or mol/min | Source rounds intermediate liquid composition to 0.01 and uses Antoine vapour pressures. Initialize the feed at vessel conditions for outlet equilibrium checks. |
+| ester-bubble, ester-dew | 1 K, 0.02 mole fraction | Measured tie lines and independent Dortmund UNIFAC property data. Use the 0.1 MPa rows near ester liquid fractions 0.1 and 0.3, respectively. |
+| ester-flash | 0.02 phase composition, 0.20 vapour fraction | Use the midpoint of the published 0.110/0.206 tie line as feed at its P and T. The derived half-vapour reference uses the lever rule. The 0.096 composition span amplifies endpoint errors. |
+| water-exchanger | 2% relative duty and UA, 0.30 K cold outlet and LMTD | Constant source Cp versus IF97, rounded temperatures and area. Derive UA from published U and area. Use 200 kPa and zero pressure loss to preserve the all-liquid assumption. |
+| steam-boiler | 1% relative duty | Cantera versus IF97 and printed duty. |
+| co2-valve | 1 K, 0.02 quality | PR versus interpolated CO2 tables and source precision. |
+| compressor-quiz | 2 K outlet and isentropic temperature, 2% relative specific work | Variable-property air table and printed efficiency. Forward replay at the published efficiency. |
+| polytropic-air | 2 K, 2% relative power | Constant source Cp versus variable ideal-air Cp. Translate the exponent to the existing efficiency input using (R/Cp)/((n-1)/n), with R = 0.287 and Cp = 1.005 kJ/(kg K). |
+| steam-reheat | 2% relative component work and heat, 0.005 absolute efficiency | Printed steam tables and incompressible pump approximation. Retain 32.2% even though the source numerator transcribes the first-stage work differently from its preceding result. |
+| steam-rankine | 2% relative mass rate, heat rejection and component specific heat/work, 0.005 absolute efficiency | Printed steam tables and incompressible pump approximation. Replay at the published inferred rate for direct power and heat comparisons, and infer the rate independently from computed specific work and specified turbine power. |
+
+Use dry air N2/O2/Ar = 0.7812/0.2096/0.0092 where the source specifies only
+air. Use a 1 kg/s or 1 mol/s normalization when only intensive results are
+specified. A feed state introduced solely to connect a P-VF flash does not
+enter the comparison. Preserve limits after any engine repair.
+
+The zero-duty exchanger regression uses the published water-exchanger feed
+states as a boundary check. At Q = 0 the zoned profile spans both sides'
+pressure ranges. Evaluate the limiting mean temperature difference by applying
+the same zone differences to a normalized duty grid, while reporting zero UA.
+The published comparison uses its original duty and specifications.
+## D1069 - T1578 part B coursework comparison limits
+
+Freeze these limits before the first reference-adapter solve. Compare all
+listed quantities inclusively and mark a case as a miss if any check fails.
+The document must validate and converge. A model substitution is conditional
+evidence only. Inputs and limits stay fixed during diagnosis.
+
+| Case | Comparison and fixed limit | Basis |
+| --- | --- | --- |
+| B01 Benzene/toluene shortcut (ChemProcessEng Examples 1-2) | Product rates ±0.02 kmol/h, key recoveries ±0.001 absolute, minimum reflux ±0.08, minimum stages ±0.5, Gilliland stages ±1.5 | Material balance rounding and constant relative volatility versus OPD Raoult properties and continuous Gilliland correlation. |
+| B02 Benzene/toluene McCabe-Thiele rating (same Examples 1-2) | Both benzene product mole fractions ±0.02 absolute | Use 14 equilibrium stages including reboiler from the rounded 13.3 design, with one additional total condenser index. Rate at source reflux and split. Allow for stage rounding and nonconstant overflow in MESH. |
+| B03 Politecnico di Milano Example 3 | Bottom rate ±0.02 kmol/h, overhead benzene ±1 kmol/h, top and bottom temperatures ±2 K | SRK implementation and property data differences, and the equilibrium-stage approximation to the published component-specific Murphree efficiencies. |
+| B04 NPTEL Example 4.2 | At seven stages recovery below 0.95, at eight at least 0.95 | The source rounds its 7.75-stage linear-model result to eight. Compare the same target with finite equilibrium stages using NRTL and Henry nitrogen. |
+| B05 Treybal Illustration 10.3 | All six stage outlet amounts ±3 lb each, all six acetic acid mass fractions ±0.02 absolute, composite acid ±1 lb | Compare measured graphical tie lines with independent Dortmund UNIFAC and allow for chart interpolation. Treat the batch amounts as rates on a one-hour basis. |
+| B06 Syracuse L06 Example 01 | Nitrogen conversion and three outlet mole fractions ±0.002 absolute | Printed rounding and 298 K formation-property differences. |
+| B07 Syracuse L07 Example 01 at 873 K, 1 bar | Conversion and ammonia mole fraction ±15% relative, reactant mole fractions ±0.001 absolute | Source uses 298 K constant heat capacities at 873 K. This is a thermochemical property comparison. |
+| B08 Syracuse L07 Example 02 at 873 K, 1000 bar | Conversion and all outlet mole fractions ±0.03 absolute | Retain the source ideal-gas assumption as a mathematical comparison. Allow for heat-capacity integration differences. |
+| B09/B10 Syracuse L22 Examples 01 and 02 | PFR/CSTR conversion at the published volume ±0.002 absolute and inverse volume at 50% conversion ±1% relative | Ideal gas rate law check with independently printed 403.3 L and 1315.6 L. The terminal C18H14 is represented by p-terphenyl for the isothermal ideal-gas balance. Invert by rating over [0.01, 4] m³ with the same document. |
+| B11 Syracuse L26 Example 03 | Overall conversion ±0.001 absolute, single-pass conversion ±0.005 absolute, recycle/inlet/unreacted propane ±0.15 mol/min | Rounded source volume of 242 L and rounded flows from its design solution. Use the printed 0.96 recycle fraction and perfect component separation. |
+| B12 Syracuse R14 Example 01 | Outlet temperature ±15 K and five outlet rates ±0.005 lbmol/h each | Compare the published temperature and rates as printed, allowing for heat capacity and formation property differences and rate rounding. Report any source balance contradiction independently. |
+| B13/B14 Syracuse L08 Examples 1 and 2 | Each outlet mole fraction ±0.003 absolute | Source ideal activity model and rounded composition. Input equilibrium constants derived from its printed reaction thermochemistry. Compare reactor composition. |
+
+B01 and B02 exercise two flowsheet methods on one published system. B04 is
+one problem with two stage counts. For B03 use the 35 source stages with
+total condenser and partial reboiler counted, and the source feed on stage
+24. Use the feed pressure as the column pressure in the absence of a
+separate pressure profile. For B05 use atmospheric pressure as the
+liquid-only calculation basis where the source gives none.
+
+Implementation findings recorded after replay. The PFR must sample the exact
+specified integration endpoint. The built-in 1-butene HEOS saturation
+correlation uses the existing Antoine AB upper continuation to avoid a
+decreasing extrapolation in Raoult flashes. This preserves the original fit
+through its upper bound and leaves document-entered correlations in use.
+The comparison limits above are unchanged.

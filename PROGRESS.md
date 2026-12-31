@@ -4261,6 +4261,33 @@ A fold at every calculation step shows the range of use with its source, what el
 - Checked V01–V13 against the tests. V03 was already covered in the engine, with two branches and a stale side feed. New browser tests measure V09 (five widths, phone in landscape, 125 % and 200 % zoom as sizes) and cover V11 (old file, two documents) and a first combined measurement for V12. The table in `docs/RIBBON_MAP.md` says what each row rests on.
 - Fault found and left open: the flowsheet page scrolls 26 px sideways at 1080 px. The numbers of all sizes are in the log of the browser check (line `V09`); only 1920 and 1366 px are judged.
 - Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
+- Next / blockers: V13 by the maintainer. The maintainer ended this round after T1574. T1514 and T1515 are written and tested locally on the branch `duet/T1515-sequence-options` (D1008, no pull request yet): rebase it on `main`, open the pull request, wait for the checks. T1519 needs its own request form and is not started; T1510–T1512 (speed of four and five components) are not started.
+
+## 2026-12-31 - T1510, T1511, T1512 - ChatGPT
+
+- D1074 froze the exact identity and timing procedure. Sampling attributed
+  66% of the first ranking and 89% of each isolated alcohol tree to
+  flashes. The existing exact target store now also scopes the first
+  ternary ranking and the four-component comparison.
+- The ranking used 81 instead of 93 solves (15.71 instead of 16.55 s).
+  Isolated four-alcohol SEQ-1 used 47 instead of 90 solves (27.12 instead
+  of 50.06 s). Both matched the complete saved results. Five-alcohol
+  SEQ-6 still used 55 solves and also matched exactly. An activity
+  shortcut showed no measured gain and was reverted.
+- The bounded four-alcohol comparison returned three first attempts
+  within 55 s with reuse and one before. Neither qualified a tree.
+  The four-hydrocarbon bounded result matched exactly at 37 instead of
+  46 solves and 68.88 instead of 103.90 s. Neither qualified a tree.
+  The five-component bounded statuses, reasons and duties matched both
+  saved feeds, with 0 of 14 qualified on each.
+- Tests passed locally with two workers: 72 column and thermo plus 72
+  focused sequence tests. Exact CSV comparison accepted the saved replay
+  and rejected a modified duty. The wider sequence run was interrupted
+  before its summary.
+- Next / blockers - T1510 still misses 5 s and the bounded fixtures
+  still give no rigorous comparison. Exact full-feed replay commands are
+  in validation/t1511 and validation/t1512 for the maintainer to run.
+  Published validation, phone timing and peak memory remain open.
 - Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
 
 ## 2026-12-31 · T1574 · Claude

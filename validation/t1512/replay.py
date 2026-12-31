@@ -100,6 +100,24 @@ def save_rows(path, rows, metadata):
     temporary.replace(path)
 
 
+def compare_saved(rows, saved):
+    """Compare full replay values while ignoring timing and work counters."""
+    fields = ("structure", "validation", "screening", "status", "attempts")
+    numeric = ("reboiler_duty_W", "condenser_duty_W")
+    structured = ("stages", "products", "reasons")
+
+    def comparable(row):
+        return ([row.get(key) for key in fields],
+                [float(row[key]) if row.get(key) else None for key in numeric],
+                [json.loads(row[key]) if row.get(key) else None for key in structured])
+
+    missing = rows.keys() ^ saved.keys()
+    changed = [tree for tree in rows.keys() & saved.keys()
+               if comparable(rows[tree]) != comparable(saved[tree])]
+    if missing or changed:
+        raise SystemExit(f"Saved replay differs: missing or extra {sorted(missing)}, changed {sorted(changed)}")
+
+
 def coverage(rows, bounded):
     from opd_engine.synthesis.report import difference_uncertainty
 
@@ -169,6 +187,9 @@ def run(args):
         }}, indent=2))
     if bounded is not None:
         print(json.dumps(coverage(rows, bounded), indent=2))
+    if args.reference_csv is not None:
+        compare_saved(read_rows(args.output, metadata), read_rows(args.reference_csv, metadata))
+        print("Full replay matches saved duties, products, qualification and reasons")
 
 
 if __name__ == "__main__":
@@ -186,7 +207,10 @@ if __name__ == "__main__":
         mode = parser.add_mutually_exclusive_group()
         mode.add_argument("--bounded", action="store_true")
         mode.add_argument("--bounded-csv", type=Path, help="compare a saved bounded run to the full run")
+        parser.add_argument("--reference-csv", type=Path, help="require exact agreement with a saved full run")
         args = parser.parse_args()
         if args.seconds <= 0:
             parser.error("--seconds must be positive")
+        if args.bounded and args.reference_csv:
+            parser.error("--reference-csv requires a full run")
         run(args)

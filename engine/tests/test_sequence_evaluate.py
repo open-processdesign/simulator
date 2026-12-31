@@ -112,6 +112,59 @@ def test_equal_separation_and_editable_columns():
     assert purities[0] == pytest.approx(purities[1], abs=1e-5)
 
 
+@pytest.mark.parametrize("size", [3, 4])
+def test_target_reuse_is_scoped_to_sequence_comparison(monkeypatch, size):
+    from opd_engine.adapters import reference
+    from opd_engine.synthesis.contract import Rigorous
+    from test_sequences import case as alkane
+
+    comparison = case() if size == 3 else screen(generate(*alkane(size)))
+    stores = []
+
+    def inspect_cache(*args):
+        stores.append(reference._column_target_cache.get())
+        return Rigorous()
+
+    monkeypatch.setattr(evaluate, "_solve", inspect_cache)
+    evaluate.evaluate(comparison)
+    assert stores and stores[0] is not None
+    assert all(store is stores[0] for store in stores)
+    assert reference._column_target_cache.get() is None
+    first = stores[0]
+    stores.clear()
+    evaluate.evaluate(comparison)
+    assert stores and stores[0] is not first
+
+
+def test_reused_targets_preserve_first_sequence_ranking(monkeypatch):
+    from contextlib import nullcontext
+
+    from opd_engine.adapters import reference
+    from opd_engine.synthesis.report import judge
+
+    comparison = case()
+    settings = dict(operating_hours=8000, capital_charge=0.2, relative_uncertainty=0.1)
+    calculate = reference.solve_column
+    calls = 0
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return calculate(*args, **kwargs)
+
+    def ranking():
+        return judge(evaluate.cost_and_search(evaluate.evaluate(comparison), **settings)).to_dict()
+
+    monkeypatch.setattr(reference, "solve_column", counted)
+    reuse = ranking()
+    reused_calls = calls
+    calls = 0
+    monkeypatch.setattr(reference, "reuse_column_targets", nullcontext)
+    cold = ranking()
+    assert calls - reused_calls == 12
+    assert reuse == cold
+
+
 @pytest.mark.parametrize("flow,code", [(10, "recovery_not_reached"), (50, "purity_not_reached")])
 def test_component_balance_proves_impossible_at_fixed_product_flow(flow, code):
     comparison = case().model_copy(update={"origin": "fixture"})

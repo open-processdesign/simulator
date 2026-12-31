@@ -409,13 +409,19 @@ def evaluate(comparison: Comparison) -> Comparison:
                 result = _solve(c, problem, _design(c, problem))
             candidates.append(c.model_copy(update={"rigorous": result, "cost": Cost(), "verdict": Verdict()}))
         return comparison.model_copy(update={"candidates": candidates, "basis": None, "search": None})
-    if len(comparison.problem.components) == FIVE_COMPONENTS:
+    count = len(problem.components)
+    if count in (RIGOROUS_COMPONENTS, FOUR_COMPONENTS, FIVE_COMPONENTS):
         from ..adapters.reference import reuse_column_targets
 
         with reuse_column_targets():
-            return _evaluate_bounded(comparison)
-    if len(comparison.problem.components) == FOUR_COMPONENTS:
-        return _evaluate_bounded(comparison)
+            if count in (FOUR_COMPONENTS, FIVE_COMPONENTS):
+                return _evaluate_bounded(comparison)
+            return _evaluate_candidates(comparison)
+    return _evaluate_candidates(comparison)
+
+
+def _evaluate_candidates(comparison):
+    problem = comparison.problem
     if comparison.halted:
         return comparison.model_copy(deep=True)
     integrate = problem.heat_integration is not None

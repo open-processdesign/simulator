@@ -83,3 +83,64 @@ are E-PPR78 estimates at 298.15 K (Qian, Jaubert and Privat,
 The duties span 11.29 to 12.43 MW.
 
 The separate [D978 shortcut comparison](GHADRDAN.md) is complete.
+
+## D1074 baseline profile
+
+On the current Windows desktop, isolated alcohol SEQ-1 took 50.06 s
+and 90 fixed-reflux solves in two attempts. The first attempt took
+25.28 s and did not match all product targets. The corrected result
+qualified before 55 s in isolation. Of 1369 inclusive stack samples,
+1364 were in column solves (99.6%), including 1221 in raw flashes (89%),
+695 in phase stability testing (51%) and 459 in the bubble/dew iteration
+(34%). The percentages are nested where one operation calls another.
+
+With exact target reuse, isolated SEQ-1 took 27.12 s and 47 fixed-reflux
+solves. The two attempts used 36 and 11 solves (45 each before).
+Both results gave a reboiler total of 11,119,738.35 W with identical
+products, reasons, traces and stage profiles. The first attempt returned
+at 20.67 s and one of one isolated trees qualified within 55 s both
+before and after.
+
+| Alcohols, all five trees | Wall time, s | Fixed-reflux solves | First attempts returned by 55 s | Qualified |
+| --- | ---: | ---: | ---: | ---: |
+| Before target reuse | 65.37 | 86 | 1 | 0 of 5 |
+| With target reuse | 65.95 | 123 | 3 | 0 of 5 |
+
+The same budget bought four attempts with reuse and two before. Four
+trees returned with reuse, with the last returning after the deadline.
+Both overlapping completed rows (SEQ-1 and SEQ-2) matched exactly.
+None qualified and no rate correction started. The fifth tree had zero
+attempts and the budget reason. Other test processes were active during
+the cold bounded run, so the wall times include shared desktop load.
+
+The bounded hydrocarbon fixture took 103.90 s and 46 fixed-reflux solves
+before reuse, and 68.88 s and 37 with reuse. Only SEQ-1 started in each
+run. Both returned after the deadline and qualified 0 of 5. The two
+complete bounded comparisons matched exactly after omitting timing.
+
+The remaining full-feed four-component identity replay is a long run.
+From the worktree root, run each fixture tree with the D979 settings
+before and after enabling target reuse. Use the same 240 s offline
+allowance per tree. A zero exit from each comparison establishes the
+same qualification, duties, reasons and complete profiles for that
+tree, and therefore the same D978 ranking across the feed.
+
+```powershell
+$env:PYTHONPATH = "$PWD\engine"
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+New-Item -ItemType Directory -Force build/sequence-speed | Out-Null
+foreach ($feed in 'alcohols', 'hydrocarbons') {
+    foreach ($tree in 'SEQ-1', 'SEQ-2', 'SEQ-3', 'SEQ-4', 'SEQ-5') {
+        $base = "build/sequence-speed/four-$feed-$tree"
+        & ..\..\.venv\Scripts\python.exe validation/t1510/profile_sequence.py four "$base-before.json" --feed $feed --tree $tree --cold-targets
+        if ($LASTEXITCODE) { throw "Cold replay failed for $feed $tree" }
+        & ..\..\.venv\Scripts\python.exe validation/t1510/profile_sequence.py four "$base-after.json" --feed $feed --tree $tree --against "$base-before.json"
+        if ($LASTEXITCODE) { throw "Identity check failed for $feed $tree" }
+    }
+}
+```
+
+Browser execution is expected to be slower than these native Python runs.
+Phone and peak memory remain open. The rigorous results remain not validated.

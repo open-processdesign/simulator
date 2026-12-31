@@ -1,0 +1,82 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Adiabatic compression of dry air",
+  "components": [
+    {
+      "id": "nitrogen",
+      "name": "Nitrogen",
+      "cas": "7727-37-9"
+    },
+    {
+      "id": "oxygen",
+      "name": "Oxygen",
+      "cas": "7782-44-7"
+    },
+    {
+      "id": "argon",
+      "name": "Argon",
+      "cas": "7440-37-1"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "Feed",
+      "label": "Feed",
+      "type": "feed"
+    },
+    {
+      "id": "Compressor",
+      "label": "Compressor",
+      "type": "compressor",
+      "specs": {
+        "pressure": { "value": 5873000, "unit": "Pa" },
+        "efficiency": { "value": 0.828, "unit": "1" }
+      }
+    },
+    {
+      "id": "Product",
+      "label": "Product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "in",
+      "from": { "unit": "Feed", "port": "out" },
+      "to": { "unit": "Compressor", "port": "in" },
+      "state": {
+        "pressure": { "value": 500000, "unit": "Pa" },
+        "molar_flow": { "value": 34.53212984974791, "unit": "mol/s" },
+        "mole_fractions": {
+          "nitrogen": 0.7812,
+          "oxygen": 0.2096,
+          "argon": 0.0092
+        },
+        "temperature": { "value": 300, "unit": "K" }
+      }
+    },
+    {
+      "id": "out",
+      "from": { "unit": "Compressor", "port": "out" },
+      "to": { "unit": "Product", "port": "in" }
+    }
+  ],
+  "layout": {
+    "Feed": {
+      "x": 0,
+      "y": 0
+    },
+    "Compressor": {
+      "x": 200,
+      "y": 0
+    },
+    "Product": {
+      "x": 400,
+      "y": 0
+    }
+  }
+}

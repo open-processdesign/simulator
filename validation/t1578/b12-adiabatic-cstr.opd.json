@@ -1,0 +1,135 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Syracuse R14: adiabatic allyl chloride CSTR",
+  "components": [
+    {
+      "id": "chlorine",
+      "name": "Chlorine",
+      "cas": "7782-50-5"
+    },
+    {
+      "id": "propylene",
+      "name": "Propylene",
+      "cas": "115-07-1"
+    },
+    {
+      "id": "allyl",
+      "name": "Allyl chloride",
+      "cas": "107-05-1"
+    },
+    {
+      "id": "hcl",
+      "name": "Hydrogen chloride",
+      "cas": "7647-01-0"
+    },
+    {
+      "id": "dcp",
+      "name": "1,2-Dichloropropane",
+      "cas": "78-87-5"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "feed",
+      "type": "feed"
+    },
+    {
+      "id": "reactor",
+      "type": "cstr",
+      "specs": {
+        "volume": {
+          "value": 0.02350298267136,
+          "unit": "m3"
+        },
+        "duty": {
+          "value": 0,
+          "unit": "W"
+        }
+      },
+      "options": {
+        "phase": "gas",
+        "reactions": [
+          {
+            "stoichiometry": {
+              "chlorine": -1,
+              "propylene": -1,
+              "allyl": 1,
+              "hcl": 1
+            },
+            "k0": 8.927962292306675e-05,
+            "Ea": 63267.200000000004,
+            "orders": {
+              "propylene": 1,
+              "chlorine": 1
+            },
+            "basis": "partial_pressure"
+          },
+          {
+            "stoichiometry": {
+              "chlorine": -1,
+              "propylene": -1,
+              "dcp": 1
+            },
+            "k0": 5.070735865047965e-09,
+            "Ea": 15956.36,
+            "orders": {
+              "propylene": 1,
+              "chlorine": 1
+            },
+            "basis": "partial_pressure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "product",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed",
+      "from": {
+        "unit": "feed",
+        "port": "out"
+      },
+      "to": {
+        "unit": "reactor",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 473.15000000000003,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 202650,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 0.10709819847222223,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "chlorine": 0.2,
+          "propylene": 0.8
+        }
+      }
+    },
+    {
+      "id": "product",
+      "from": {
+        "unit": "reactor",
+        "port": "out"
+      },
+      "to": {
+        "unit": "product",
+        "port": "in"
+      }
+    }
+  ]
+}

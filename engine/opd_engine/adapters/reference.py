@@ -3618,10 +3618,12 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
                 qs.append(x)
         qs.sort()
         t_hot, t_cold = [hot.T if co_current else ho.T], [cold.T]
-        for qk in qs[1:-1]:
-            f = qk / Q
+        for k, qk in enumerate(qs[1:-1], start=1):
+            # At zero duty the pressure grid still spans the exchanger.
+            f = qk / Q if Q else k / zones
             left = qk if co_current else Q - qk  # heat the hot side has given off here
-            t_hot.append(th.flash(hot.zs, P=hot.P - (hot.P - Ph) * left / Q,  # type: ignore[arg-type]
+            hot_fraction = f if co_current else 1 - f
+            t_hot.append(th.flash(hot.zs, P=hot.P - (hot.P - Ph) * hot_fraction,  # type: ignore[arg-type]
                                   H=hot.H - left / hot.F).T)  # type: ignore[operator]
             t_cold.append(th.flash(cold.zs, P=cold.P - (cold.P - Pc) * f,  # type: ignore[arg-type]
                                    H=cold.H + qk / cold.F).T)  # type: ignore[operator]
@@ -3673,8 +3675,15 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
     qs, t_hot, t_cold = curves(Q, h_out, c_out)
     ua, dt_min, k_min = _zone_ua(qs, t_hot, t_cold)
     if dt_min <= 0:
+        position = qs[k_min] / Q if Q else k_min / zones
         raise _InputError(_error("internal_temperature_cross", "unit", u.id, target=u.id,
-                                 approach=round(dt_min, 2), at=f"{qs[k_min] / Q:.0%}"))
+                                 approach=round(dt_min, 2), at=f"{position:.0%}"))
+    if Q:
+        mean_difference = Q / ua
+    else:
+        # Q/UA is 0/0. Its limit uses the same zone differences with unit duty.
+        unit_duty_ua, _, _ = _zone_ua([k / zones for k in range(zones + 1)], t_hot, t_cold)
+        mean_difference = 1 / unit_duty_ua
     results: dict[str, Any] = {
         "duty": _q(Q, "W"),
         "hot_outlet_temperature": _q(h_out.T, "K"),
@@ -3683,7 +3692,7 @@ def _hx_core(u, hot, cold, th, dp_hot, dp_cold, geom):
         "approach_outlet_end" if co_current else "approach_cold_end": _q(dT_cold_end, "K"),
         "minimum_approach": _q(dt_min, "K"),
         "lmtd": _q(_lmtd(dT_hot_end, dT_cold_end), "K"),
-        "mean_temperature_difference": _q(Q / ua, "K"),
+        "mean_temperature_difference": _q(mean_difference, "K"),
         "ua": _q(ua, "W/K"),
         "zones": _q(float(len(qs) - 1), "1"),
         _PROFILE: {

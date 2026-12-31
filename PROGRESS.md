@@ -4331,3 +4331,46 @@ A fold at every calculation step shows the range of use with its source, what el
 - The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
 - Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
 - Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.
+
+
+## 2026-12-31 - T1577 part A, coursework problems (ChatGPT, D1068)
+
+- Recorded D1068 comparison limits before replaying 19 OPD documents through
+  the site's validate and simulate calls. Seventeen passed their listed
+  checks. The benzene/toluene bubble temperature is 365.2245 K versus
+  363.04 K with a 1 K limit. The textbook extrapolates its benzene Antoine
+  fit. The polytropic air example needs efficiency above 1 to express its
+  specified exponent in the existing adiabatic model. Both misses are
+  retained in validation/T1577-a.md.
+- Repaired the exchanger zero-duty divide-by-zero in the reference adapter.
+  Four regression variants failed before the repair. Afterwards duty and UA
+  were zero and the limiting temperature difference was 94 K. The published
+  exchanger comparison still gives 162.2275 kW and 79.0665 K LMTD.
+- Ran the coursework, exchanger zones, cocurrent exchanger and T09 unit
+  tests with two workers. 49 passed and one expected source gap remained.
+  All five disturbed water-exchanger stress runs solved.
+- Next / blockers - Part A remains partial. Exact saturation flashes do not
+  expose the incipient composition in the flowsheet results. Fixed-temperature
+  bubble pressure uses Analysis, and the air compressor input accepts neither
+  outlet temperature for the inverse quiz nor a process exponent. No site or
+  template files were edited.
+## 2026-12-31 - T1578 part B - ChatGPT
+
+- D1069 fixed limits before solving 15 ordinary OPD documents through the
+  browser's reference adapter entry points. Eight of 14 comparisons passed
+  and six missed, covering 13 published problems. The recycle and purge
+  case gave 95.0031% overall conversion, with 11.99252 mol/min propane
+  recycled. All documents converged after the fixes.
+- Fixed two engine faults with failing-before replay checks. The PFR
+  inversion now returns 403.32164 L against 403.3 L. At 600 K, correcting
+  1-butene's upper vapour-pressure extrapolation changed alkylation outlet
+  vapour fraction from 0.535925 to 1.000000.
+- 350 affected pytest cases passed with two workers. Stress checks for the
+  PFR, recycle and hot equilibrium flowsheets passed all three perturbations
+  each, plus their nominal checks.
+- Next / blockers - Seek more published problems to reach the requested
+  batch size, including fixed conversion, psychrometry and evaporation.
+  The absorption, extraction, ammonia and adiabatic CSTR misses retain
+  their original limits and causes in validation/T1578.md. The McCabe–Thiele
+  page needs a solved column and the equipment inputs lack the source's
+  stage-by-component efficiency matrix and empirical separation data.

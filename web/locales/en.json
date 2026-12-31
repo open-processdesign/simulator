@@ -215,6 +215,7 @@
     "mass_balance_open_overall": "The mass balance of the whole flowsheet does not close ({{percent}} %).",
     "energy_balance_open_overall": "The energy balance of the whole flowsheet does not close ({{percent}} %).",
     "missing_henry_constant": "No Henry's law constant for {{i}} in {{j}}. The other solvents determine its solubility.",
+    "dilute_aqueous_volatility": "The tabulated {{method}} pair for {{i}} and {{j}} differs from the measured Henry volatility by a factor of {{factor}} at infinite dilution. For dilute aqueous service, check the result using {{henry_method}} with {{i}} selected as a Henry component.",
     "no_henry_constant": "No Henry's law constant for {{component}} in any solvent of this flowsheet. Enter henry_a … henry_d values or remove it from the Henry components.",
     "diagram_no_equilibrium": "No vapour–liquid equilibrium was found at these conditions. The pressure or temperature may be above the critical point.",
     "diagram_gaps": "Part of the curve is missing: no vapour–liquid equilibrium was found there, for example above a component's critical point.",

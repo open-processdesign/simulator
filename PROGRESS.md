@@ -4374,3 +4374,22 @@ A fold at every calculation step shows the range of use with its source, what el
   their original limits and causes in validation/T1578.md. The McCabe–Thiele
   page needs a solved column and the equipment inputs lack the source's
   stage-by-component efficiency matrix and empirical separation data.
+
+## 2026-12-31 - T1583 - ChatGPT
+
+- Fixed the dilute-aqueous results warning under D1081, with English and
+  Turkish text. At 25 °C, 117 of 164 evaluable activity method–pair
+  combinations differed from measured Henry volatility by more than 1.5×.
+- All three acetone–water models met the atmospheric VLE limits at five
+  points. All three triethylamine–water models missed three of four
+  points. The coefficients and saved calculations were retained.
+- B04 still gives 52.3148% and 52.4699% at seven and eight stages. Both
+  ratings now report the 2.57× discrepancy. Explicit Henry selection
+  gives 96.0000% and 97.0514%, leaving the original stage criterion a
+  miss. The recycle teaching example and its template basis replayed.
+- The two B04 warning regressions failed before the fix. All 175 affected
+  tests passed with two workers, including the T1578 replay and scoped runs.
+- Next / blockers - T1583 remains partial. Extending the hot comparison
+  needs independently readable atmospheric T-x-y data for the other
+  outliers, including cyclohexanol–water. The B04 comparison keeps its
+  published limits and saved inputs.

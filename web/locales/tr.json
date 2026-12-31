@@ -215,6 +215,7 @@
     "mass_balance_open_overall": "Tüm akış şemasının kütle denkliği kapanmıyor (%{{percent}}).",
     "energy_balance_open_overall": "Tüm akış şemasının enerji denkliği kapanmıyor (%{{percent}}).",
     "missing_henry_constant": "{{i}} için {{j}} içinde Henry sabiti yok. Çözünürlüğünü diğer çözücüler belirler.",
+    "dilute_aqueous_volatility": "{{i}} ve {{j}} için tablodaki {{method}} parametrelerinin sonsuz seyreltide verdiği uçuculuk, ölçülen Henry uçuculuğundan {{factor}} kat farklıdır. Seyreltik sulu çözeltilerde {{henry_method}} yöntemini kullanıp {{i}} bileşenini Henry bileşeni olarak seçerek sonucu kontrol edin.",
     "no_henry_constant": "{{component}} için bu akış şemasındaki hiçbir çözücüde Henry sabiti yok. henry_a … henry_d değerlerini girin veya bileşeni Henry bileşenlerinden çıkarın.",
     "diagram_no_equilibrium": "Bu koşullarda buhar–sıvı dengesi bulunamadı. Basınç veya sıcaklık kritik noktanın üzerinde olabilir.",
     "diagram_gaps": "Eğrinin bir kısmı eksik: orada buhar–sıvı dengesi bulunamadı, örneğin bir bileşenin kritik noktasının üzerinde.",

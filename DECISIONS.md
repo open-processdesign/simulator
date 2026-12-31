@@ -4235,3 +4235,29 @@ correlation uses the existing Antoine AB upper continuation to avoid a
 decreasing extrapolation in Raoult flashes. This preserves the original fit
 through its upper bound and leaves document-entered correlations in use.
 The comparison limits above are unchanged.
+
+## D1081 - Screen tabulated activity pairs for dilute aqueous volatility (T1583)
+
+Compare binary infinite-dilution K on the same low-pressure basis at 298.15 K
+for the inventory and at the local liquid temperature for a results warning.
+Use gamma at infinite dilution times the engine's pure-solute vapour pressure
+over P, versus the Sander (2023) measured Henry pressure over P, using the
+engine's aqueous Henry conversion. Include organic solutes with pure vapour
+pressure at 298.15 K of at least 10 Pa, explicit built-in NRTL, Wilson or
+UNIQUAC pairs, and Sander type M (measured) or L (review of measured values).
+Apply the warning from 293.15 to 303.15 K inclusive (only 298.15 K if there
+is no temperature coefficient), in a liquid with water mole fraction at
+least 0.98 and solute mole fraction greater than zero and at most 0.01.
+Flag a symmetric disagreement factor strictly greater than 1.5, allowing
+for scatter without accepting a large design-relevant discrepancy. Report
+the method, pair, factor and how to select or check the Henry treatment.
+Respect explicit Henry selections and user-specified pair parameters.
+
+Check independently reported one-atmosphere binary VLE near the boiling
+range (within 10 K of either pure normal boiling point), comparing bubble
+pressure at the published temperature and liquid composition (5% relative)
+and vapour solute mole fraction (0.05 absolute). A fitted replacement needs
+independent measured support in both regimes and must meet both hot limits
+and the dilute factor limit. Keep the tabulated coefficients and saved
+calculations in use where this evidence is missing. Mark missing evidence
+as partial. The B04 stage-count limits in D1069 still apply.

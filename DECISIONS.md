@@ -3994,3 +3994,9 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 - A mixed product takes purity and recovery from the row of its lightest component; ranges for its composition are not offered. The coupling of two columns appears only for three single products from one feed, as the engine demands.
 - As long as one of them is chosen the form says "Not validated"; the result of a coupling says so too. No published example confirms these options.
 - T1519 (solvent or decanter) stays without a form: its request is another one, with a named solvent and a residue-curve check before it.
+
+## D1076 - README and contributor guide (T1580)
+
+Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
+
+Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.

@@ -1433,6 +1433,10 @@ def azeotrope_split(doc: dict[str, Any], request: dict[str, Any]) -> dict[str, A
     return design(doc, request)
 
 
+def azeotrope_split_json(doc_json: str, request_json: str) -> str:
+    return json.dumps(azeotrope_split(json.loads(doc_json), json.loads(request_json)), allow_nan=False)
+
+
 
 def selected_json(doc_json: str, scope_json: str, stop=None) -> str:
     """Preview or execute the requested equipment scope."""

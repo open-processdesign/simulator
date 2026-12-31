@@ -30,6 +30,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from ..liquid_stability import splits
 from ..solve_monitor import checkpoint
 
 
@@ -94,13 +95,37 @@ def _thomas(a: list[float], b: list[float], c: list[float], d: list[float]) -> l
     return out
 
 
-def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_stages: int,
+class _RetryCold(ValueError):
+    """The provisional stage profile did not pass the full checks."""
+
+
+def _confirmed_bubble(th: Any, temperature: float, pressure: float,
+                      composition: list[float], vapor: list[float]) -> bool:
+    state = th.flash_raw(composition, P=pressure, VF=0.0)
+    return (len(state.liquids) == 1 and state.gas is not None and state.T == temperature
+            and list(state.gas.zs) == vapor and not splits(th.flasher.liquid, temperature, pressure, composition))
+
+
+def solve_column(th: Any, *args: Any, **kwargs: Any) -> ColumnResult:
+    """Solve with provisional bubbles when available, with a cold retry if needed."""
+    factory = getattr(th, "column_bubble_candidate", None)
+    provisional = factory() if factory is not None else None
+    if provisional is not None:
+        try:
+            return _solve_column(th, *args, **kwargs, provisional=provisional)
+        except (ColumnError, _RetryCold):
+            pass
+    return _solve_column(th, *args, **kwargs)
+
+
+def _solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_stages: int,
                  feed_stage: int, reflux_ratio: float, D: float, max_iterations: int = 300,
                  tol_T: float = 1e-5, tol_V: float = 1e-7, *, partial_condenser: bool = False,
                  extra_feeds: tuple[ColumnFeed, ...] = (),
                  side_draws: tuple[ColumnDraw, ...] = (),
                  subcooling: float = 0.0, condenser_drop: float = 0.0, reflux_pump: float | None = None,
-                 pump_efficiency: float = 0.75, loss: tuple[float, float] | None = None) -> ColumnResult:
+                 pump_efficiency: float = 0.75, loss: tuple[float, float] | None = None,
+                 provisional: Any = None) -> ColumnResult:
     """Solve the column. `th` provides `flasher.liquid`, `flasher.gas` and `flash_raw`."""
     N = n_stages
     nc = len(z)
@@ -157,7 +182,28 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
             L[j] = (V[j + 1] if j + 1 < N else 0.0) + cum - V[0]
         return L
 
+    def bubble(composition: list[float], pressure: float) -> tuple[float, list[float]]:
+        if provisional is not None and min(composition) > 0.0:
+            try:
+                temperature, _, vapor, _, _ = provisional.flash_PVF(pressure, 0.0, composition)
+                return temperature, list(vapor.zs)
+            except Exception as exc:
+                raise _RetryCold from exc
+        state = th.flash_raw(composition, P=pressure, VF=0.0)
+        return state.T, list(state.gas.zs) if state.gas is not None else list(composition)
+
+    def check_profile() -> None:
+        for temperature, pressure, composition, vapor in zip(T, p, x, y):
+            checkpoint()
+            try:
+                agrees = _confirmed_bubble(th, temperature, pressure, composition, vapor)
+            except Exception as exc:
+                raise _RetryCold from exc
+            if not agrees:
+                raise _RetryCold
+
     HL, HV = [0.0] * N, [0.0] * N
+    liquid_phases, vapor_phases = [], []
     Qc = Qr = 0.0
     for it in range(1, max_iterations + 1):
         checkpoint()
@@ -165,15 +211,15 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         if min(L) <= 0 or min(V[1:]) <= 0:
             raise failed(it, "negative flow", "negative_flow")
         # 1. K-values at the current profile.
-        K = []
-        for j in range(N):
-            lp = liquid.to(T=T[j], P=p[j], zs=x[j])
-            gp = gas.to(T=T[j], P=p[j], zs=y[j])
-            K.append([math.exp(a - b) for a, b in zip(lp.lnphis(), gp.lnphis())])
+        if it == 1:
+            liquid_phases = [liquid.to(T=T[j], P=p[j], zs=x[j]) for j in range(N)]
+            vapor_phases = [gas.to(T=T[j], P=p[j], zs=y[j]) for j in range(N)]
+        K = [[math.exp(a - b) for a, b in zip(lp.lnphis(), gp.lnphis())]
+             for lp, gp in zip(liquid_phases, vapor_phases)]
         # 2. Component balances (stage j: L_{j-1} x_{j-1} + V_{j+1} y_{j+1} + F z = (L_j + U_j) x_j + V_j y_j).
         xs_new = [[0.0] * nc for _ in range(N)]
+        a = [0.0, *L[:-1]]
         for i in range(nc):
-            a = [L[j - 1] if j > 0 else 0.0 for j in range(N)]
             b = [-(L[j] + liquid_draw[j] + (D_l if j == 0 else 0.0)
                    + (V[j] + vapor_draw[j]) * K[j][i]) for j in range(N)]
             c = [V[j + 1] * K[j + 1][i] if j + 1 < N else 0.0 for j in range(N)]
@@ -209,15 +255,16 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         for j in range(N):
             s = sum(xs_new[j])
             x[j] = [v / s for v in xs_new[j]]
-            res = th.flash_raw(x[j], P=p[j], VF=0.0)
-            T_new.append(res.T)
-            y[j] = list(res.gas.zs) if res.gas is not None else list(x[j])
+            temperature, y[j] = bubble(x[j], p[j])
+            T_new.append(temperature)
         dT = max(abs(a - b) for a, b in zip(T_new, T))
         T = T_new
         # 4. Enthalpies, duties and the new vapour profile from the energy balances.
+        # The phase objects at this profile also supply the next iteration's K-values.
         for j in range(N):
-            HL[j] = liquid.to(T=T[j], P=p[j], zs=x[j]).H()
-            HV[j] = gas.to(T=T[j], P=p[j], zs=y[j]).H()
+            liquid_phases[j] = liquid.to(T=T[j], P=p[j], zs=x[j])
+            vapor_phases[j] = gas.to(T=T[j], P=p[j], zs=y[j])
+            HL[j], HV[j] = liquid_phases[j].H(), vapor_phases[j].H()
         if subcooling:
             HL[0] = liquid.to(T=T[0] - subcooling, P=p[0], zs=x[0]).H()
         lift = 0.0
@@ -240,6 +287,8 @@ def solve_column(th: Any, z: list[float], F: float, H_feed: float, P: float, n_s
         V = V_new
         log["rows"].append((dT, dV))
         if dT < tol_T and dV < tol_V:
+            if provisional is not None:
+                check_profile()
             L = totals(V)
             distillate_energy = D_l * HL[0] + D_v * HV[0]
             Qc = -V[1] * HV[1] + L[0] * HL[0] + distillate_energy

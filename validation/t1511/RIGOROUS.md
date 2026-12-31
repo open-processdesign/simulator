@@ -144,3 +144,16 @@ foreach ($feed in 'alcohols', 'hydrocarbons') {
 
 Browser execution is expected to be slower than these native Python runs.
 Phone and peak memory remain open. The rigorous results remain not validated.
+
+## The 55 s budget after D1077
+
+Measured on 31 December 2026 with `validation/t1510/profile_sequence.py
+four-bounded`, one numerical thread, shared Windows desktop.
+
+| Bounded feed | Wall time, s | Fixed-reflux solves | First attempts returned by 55 s | Qualified by 55 s |
+| --- | ---: | ---: | ---: | ---: |
+| Four alcohols | 51.57 | 199 | 5 of 5 | 5 of 5 |
+| Four hydrocarbons | 57.82 | 158 | 4 of 5 | 0 of 5 |
+
+Before D1077 neither feed qualified a tree. Each tree needs a second attempt
+for the rate correction, and the hydrocarbon run has no time left for it.

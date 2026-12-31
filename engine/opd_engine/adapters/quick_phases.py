@@ -12,6 +12,7 @@ this. Whatever is not covered goes to `thermo` as before.
 
 from __future__ import annotations
 
+from copy import copy
 from math import exp, isinf, isnan, log
 from typing import Any
 
@@ -21,6 +22,7 @@ from thermo import CEOSGas, CEOSLiquid, FlashVL, NRTL, PRMIX, SRKMIX, UNIFAC
 from thermo.eos import R_inv
 from thermo.eos_mix_methods import PR_lnphis, SRK_lnphis
 from thermo.eos_volume import volume_solutions_halley
+from thermo.flash.flash_utils import dew_bubble_Michelsen_Mollerup, dew_bubble_newton_zs
 from thermo.nrtl import nrtl_gammas, nrtl_xj_Gs_jis_and_Gs_taus_jis
 
 
@@ -231,6 +233,17 @@ def _trial(P: float, zs: list[float], fugacities: list[float], w: list[float], l
 
 class QuickFlash(FlashVL):
     """`FlashVL` whose stability test uses the quick ln φ, and calculates the split of a trial phase only where it is looked at."""
+
+    def provisional_bubbles(self) -> QuickFlash:
+        """Reuse the ordinary P-VF guesses and bubble solvers, without their stability check.
+
+        The bounded solver uses stability inside its own search and stays on the full path.
+        The caller must check every final stage and retry cold on failure.
+        """
+        provisional = copy(self)
+        provisional.bubble_P_flash_algos = [dew_bubble_Michelsen_Mollerup, dew_bubble_newton_zs]
+        provisional.stability_test_Michelsen = lambda *args, **kwargs: (True, None)
+        return provisional
 
     def stability_test_Michelsen(self, T: float, P: float, zs: list[float], min_phase: Any, other_phase: Any,
                                  existing_comps: Any = None, skip: Any = None, expect_liquid: bool = False, expect_aqueous: bool = False,

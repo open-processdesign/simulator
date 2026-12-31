@@ -6,7 +6,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from opd_engine.adapters.column import _confirmed_bubble
 from opd_engine.adapters.reference import _Thermo
+from opd_engine.liquid_stability import splits
 from opd_engine.models import load
 from opd_engine.runtime import simulate
 from opd_engine.stage_column import Specs, StageFeed, _Stages
@@ -162,6 +164,24 @@ def test_two_boiling_liquids_have_the_vapour_of_the_azeotrope():
         series = r["document"]["results"]["profiles"]["U"]["series"]
         found += [T for T, s in zip(series["temperature"]["values"], series["second_liquid"]["values"]) if s > 1e-6]
     assert len(found) >= 2 and max(found) - min(found) < 1e-3
+
+
+def test_butanol_water_keeps_full_bubbles_and_reports_two_liquids():
+    doc = column(["bu", "w"], BUTANOL, {"in": st(350, 101325, 100, {"bu": 0.08, "w": 0.92})},
+                 number_of_stages=6, feed_stage=3, reflux_ratio=1, top_rate=q(35, "mol/s"))
+    thermo = _Thermo(load(doc))
+    assert thermo.column_bubble_candidate() is None
+    # Even if the pair screen missed this mixture, the final check rejects the one-liquid bubble.
+    unsplit = thermo.one_liquid()
+    composition = [0.08, 0.92]
+    bubble = unsplit.flash_raw(composition, P=101325.0, VF=0.0)
+    assert len(bubble.liquids) == 1
+    assert splits(unsplit.flasher.liquid, bubble.T, bubble.P, composition)
+    assert not _confirmed_bubble(unsplit, bubble.T, bubble.P, composition, list(bubble.gas.zs))
+    result = simulate(doc)
+    assert result["converged"], result["issues"]
+    series = result["document"]["results"]["profiles"]["U"]["series"]
+    assert max(series["second_liquid"]["values"]) > 0.01
 
 
 def test_example_splits_the_azeotrope():

@@ -4288,6 +4288,22 @@ A fold at every calculation step shows the range of use with its source, what el
   still give no rigorous comparison. Exact full-feed replay commands are
   in validation/t1511 and validation/t1512 for the maintainer to run.
   Published validation, phone timing and peak memory remain open.
+
+## 2026-12-31 - T1581 - ChatGPT, checked by Claude
+
+- D1077: the inner iteration of the rigorous column finds the bubble points
+  without a stability test; every final stage then gets the full flash and a
+  liquid stability test, and any disagreement repeats the solve in the old way.
+  Mixtures that can form two liquids keep the full test throughout.
+- All seven compared results are identical. Four alcohols, one tree: 31.5 to
+  13.7 s; five alcohols: 46.1 to 16.3 s; first ranking: 14.7 to 13.6 s.
+- Tested: whole engine suite on Windows, 8446 passed. One failure, the known
+  local one in test_advice_heat.py.
+- Full replay by Claude: all 28 five-component trees match the saved results.
+  Within the 55 s of the app 5 of 5 four-alcohol trees and 2 of 14 five-alcohol
+  trees now qualify (none before); no hydrocarbon tree does.
+- Next / blockers: the first ranking still misses 5 s (T1510). Phone and
+  memory are not measured.
 - Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
 
 ## 2026-12-31 · T1574 · Claude

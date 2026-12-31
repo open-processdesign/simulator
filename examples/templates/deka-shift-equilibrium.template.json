@@ -1,0 +1,34 @@
+{
+  "version": "1",
+  "example": "deka-shift-equilibrium.opd.json",
+  "category": "hydrogen",
+  "source": "examples/templates/deka-shift-equilibrium.opd.json#/description",
+  "variables": [
+    {
+      "kind": "unit",
+      "id": "R700C",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/deka-shift-equilibrium.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/deka-shift-equilibrium.case.json#/source",
+    "scope": "Isolated ideal-gas equilibrium only.",
+    "gaps": [
+      "The published equilibrium CO fraction is outside the comparison limit.",
+      "The experimental outlet did not reach equilibrium. No plant-stage or kinetic comparison."
+    ],
+    "replay": "validation/templates/hydrogen.csv"
+  }
+}

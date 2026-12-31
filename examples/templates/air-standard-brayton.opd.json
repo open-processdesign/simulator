@@ -1,0 +1,164 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Air-standard Brayton cycle",
+  "components": [
+    {
+      "id": "n2",
+      "name": "Nitrogen",
+      "cas": "7727-37-9"
+    },
+    {
+      "id": "o2",
+      "name": "Oxygen",
+      "cas": "7782-44-7"
+    },
+    {
+      "id": "ar",
+      "name": "Argon",
+      "cas": "7440-37-1"
+    }
+  ],
+  "thermo": {
+    "package": "IDEAL"
+  },
+  "units": [
+    {
+      "id": "IN",
+      "type": "feed"
+    },
+    {
+      "id": "COMP",
+      "type": "compressor",
+      "specs": {
+        "pressure": {
+          "value": 1000000.0,
+          "unit": "Pa"
+        },
+        "efficiency": {
+          "value": 0.85,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "HOT",
+      "type": "heater",
+      "specs": {
+        "pressure_drop": {
+          "value": 27000,
+          "unit": "Pa"
+        },
+        "temperature": {
+          "value": 1350,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "TURB",
+      "type": "expander",
+      "specs": {
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "efficiency": {
+          "value": 0.85,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "id": "COLD",
+      "type": "heater",
+      "specs": {
+        "temperature": {
+          "value": 300,
+          "unit": "K"
+        }
+      }
+    },
+    {
+      "id": "OUT",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": {
+        "unit": "IN",
+        "port": "out"
+      },
+      "to": {
+        "unit": "COMP",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 300,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 100000.0,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 1,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "n2": 0.7812,
+          "o2": 0.2096,
+          "ar": 0.0092
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "from": {
+        "unit": "COMP",
+        "port": "out"
+      },
+      "to": {
+        "unit": "HOT",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S3",
+      "from": {
+        "unit": "HOT",
+        "port": "out"
+      },
+      "to": {
+        "unit": "TURB",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S4",
+      "from": {
+        "unit": "TURB",
+        "port": "out"
+      },
+      "to": {
+        "unit": "COLD",
+        "port": "in"
+      }
+    },
+    {
+      "id": "S5",
+      "from": {
+        "unit": "COLD",
+        "port": "out"
+      },
+      "to": {
+        "unit": "OUT",
+        "port": "in"
+      }
+    }
+  ],
+  "description": "Burghardt example 14.2 with temperature-dependent ideal-gas dry air. Heat addition represents the gas-side boundary of an air-standard cycle."
+}

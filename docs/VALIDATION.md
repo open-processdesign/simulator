@@ -2070,3 +2070,22 @@ limit for this single state. The legacy DWSIM mixer/pump/splitter OPD
 document retains its flow and power checks. Independent comparisons for
 nonzero offsets, the two new splitter rate bases and the two pump
 specifications remain open. These modes are not validated.
+
+## Published template follow-up (D1070)
+
+The [inputs and limits](../validation/d1070-source-rules.md) were fixed
+before replay. Fogler's fixed-geometry ethane outlet is within 0.31% of
+the Aspen reference. CMU Rankine net work is within 0.17% and efficiency
+within 0.075 percentage points. Gil's corrected ethanol-basis duty is
+within 0.99% of the published duty. The alternate dry-air Brayton and
+Deka shift comparisons have documented gaps. Supported claims apply at
+the stated saved points. [Petrochemical](../validation/T1525.md),
+[separation](../validation/T1526.md), [energy](../validation/T1527.md),
+[hydrogen](../validation/T1528.md), [replay coverage](../validation/templates/README.md).
+
+The Validation Center's current check format accepts a single divisor
+path. The ethanol-basis duty needs a product of stream mass flow and
+ethanol mass fraction. Whole-cycle net shaft work and efficiency need
+arithmetic across equipment. The exact Gil duty and Rankine aggregate
+comparisons therefore run in the targeted tests. The Brayton aggregate
+gaps are in its validation record.

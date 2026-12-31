@@ -24,3 +24,4 @@ netl-case1-reformer,Methane conversion on a total feed basis,units.SMR.extent_1,
 water-gas-shift,K at 600 K,units.R600.equilibrium_constant_1,1,27.104,28.18732219149898,0.03996908911964947,False,0.06,pass
 water-gas-shift,K at 700 K,units.R700.equilibrium_constant_1,1,9.1131,9.39464650596398,0.03089470168921449,False,0.06,pass
 water-gas-shift,K at 800 K,units.R800.equilibrium_constant_1,1,4.0239,4.213696446202356,0.04716728701069991,False,0.06,pass
+deka-shift-equilibrium,Equilibrium CO mole fraction,streams.B700C.mole_fractions.co,1,0.022,0.03128304963469856,0.00928304963469856,True,0.001,gap

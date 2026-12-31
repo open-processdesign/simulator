@@ -1,0 +1,40 @@
+{
+  "version": "1",
+  "example": "fogler-ethane-pfr.opd.json",
+  "category": "petrochemical",
+  "source": "examples/templates/fogler-ethane-pfr.opd.json#/description",
+  "variables": [
+    {
+      "kind": "stream",
+      "id": "S1",
+      "field": "molar_flow",
+      "unit": "mol/s",
+      "limits": null
+    },
+    {
+      "kind": "unit",
+      "id": "R-1",
+      "field": "temperature",
+      "unit": "K",
+      "limits": null
+    }
+  ],
+  "assumptions": [
+    "thermo.package=IDEAL",
+    "fixed_feed_composition",
+    "fixed_topology"
+  ],
+  "alternatives": [],
+  "validation": "reference_cases",
+  "cases": [
+    "validation/fogler-ethane-pfr.case.json"
+  ],
+  "evidence": {
+    "reference": "validation/fogler-ethane-pfr.case.json#/source",
+    "scope": "Fixed-geometry Aspen comparison at one point.",
+    "gaps": [
+      "No industrial outlet, furnace duty or variable operating range."
+    ],
+    "replay": "validation/templates/petrochemical.csv"
+  }
+}

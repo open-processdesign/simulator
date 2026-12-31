@@ -3963,3 +3963,11 @@ with reasons. Use 18 mm normal or 12 mm narrow margins. Across sheets repeat
 the identifier and unit columns when present. A stream slice fits four streams
 in portrait and seven in landscape. Repeated table headings and page numbers
 use each format's native pagination.
+
+## D1070 - Published template follow-up (T1525-T1528)
+
+[Source inputs and limits fixed before replay](validation/d1070-source-rules.md).
+Keep the existing acceptance limits. Distinguish independent predictions,
+published model differences and blocked replays. Apply the Gil duty
+comparison on an ethanol mass basis and exclude the preheated run from
+the base-case claim.

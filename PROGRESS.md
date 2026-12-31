@@ -4204,3 +4204,23 @@ A fold at every calculation step shows the range of use with its source, what el
   translation yet and stay English.
 - Next / blockers - Printing from Safari and Firefox was not tried. The
   end-to-end dense workflow timing and memory comparison remains T1574.
+
+## 2026-12-31 - T1525-T1528 published template follow-up - ChatGPT
+
+- D1070 froze source scope and limits before replay. Fogler's fixed-geometry
+  point gives 362.753 versus 361.641 lbmol/h outlet ethane. The CMU
+  Rankine cycle gives 1,323.58 versus 1,321.4 kJ/kg net work and 44.075%
+  versus 44.0% efficiency. Gil's corrected ethanol-basis duty is 1,814.79
+  versus 1,797 kJ/kg. All are within their limits.
+- Brayton gives 29.570% efficiency versus 30.5% with six comparison gaps,
+  including four equipment gaps in the replay. Deka's CO equilibrium
+  fraction is 0.031283 versus 0.022. D969 moisture and D972 reactor gaps
+  remain. Validation files record the source and model differences.
+- On Windows with UTF-8 mode, all 58 targeted tests passed. All 40 saved
+  points solved in the 23.58 s template replay. It found 126 passes, 29
+  recorded gaps and zero failed reference measurements. Eight open
+  boundaries refused their documented inputs.
+- Next / blockers - Matched HDA and cumene settings, the original teaching
+  column references, a matched gas turbine comparison, and NETL stage,
+  VLE and PSA inputs remain open. The Validation Center case format lacks
+  cross-equipment arithmetic and a compound mass-rate denominator.

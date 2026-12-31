@@ -1,9 +1,5 @@
 case,path,unit,reference,value,deviation,absolute,tolerance,status
 extractive-ethanol-two-solvents-20,streams.OUT0.mole_fractions.et,1,0.99926,0.9992430028152144,-1.699718478564982e-05,True,0.0005,pass
-extractive-ethanol-two-solvents-20,units.U.reboiler_duty,kJ/kg,1797,1814.1508872507807,0.009544177657640885,False,0.04,pass
-extractive-ethanol-two-solvents-20,units.U.bottom_temperature,degC,156.724,156.24676556416233,-0.47723443583765857,True,1.0,pass
-extractive-ethanol-two-solvents-20,streams.OUT1.mole_fractions.w,1,0.1286,0.12810626231197497,-0.0004937376880250199,True,0.001,pass
-extractive-ethanol-two-solvents-20,streams.OUT1.mole_fractions.et,1,0.0131,0.013580551026173851,0.0004805510261738505,True,0.001,pass
 patil-direct,units.T-1.condenser_duty,kW,-1337.1176,-1335.0669685359892,0.00153362087524003,False,0.02000003739386872,pass
 patil-direct,units.T-1.reboiler_duty,kW,1381.36,1376.3503455161294,-0.0036266103578143738,False,0.020003619621242835,pass
 patil-direct,streams.S3.molar_flow,kmol/h,67.62,67.62000000000005,6.304727025377996e-16,False,7.394262052647145e-05,pass

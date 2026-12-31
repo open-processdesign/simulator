@@ -94,4 +94,23 @@ checks and the two NETL Case 1 screens. The NETL reformer passes nine checks.
 The conditional knock-out passes nine checks with one gas water molar-flow gap.
 The conversion row uses methane consumed per unit of total feed. The NETL
 shift conversion and PSA design performance carry zero independent checks.
-See the [25 replay rows](hydrogen.csv) and the [D969 audit and results](../T1528.md).
+See the [replay rows](hydrogen.csv) and the [D969 audit and results](../T1528.md).
+
+## D1070 template coverage
+
+The full replay on Windows solved 40 saved points in 23.58 s. It recorded
+126 passes and 29 gaps, with zero failed reference measurements. The eight
+open endpoints refused their documented inputs. Thirty-eight templates have
+no tested range and 19 have no linked reference.
+
+- [Petrochemical](petrochemical.csv) adds the fixed-geometry Fogler Aspen
+  check. The teaching ethane point has different inputs. The HDA and
+  cumene loop scope remains in [T1525](../T1525.md).
+- [Separation](separation.csv) records Gil's base-case purity. Its
+  ethanol-basis duty runs in the [separation template test](../../engine/tests/test_separation_templates.py).
+  The preheated Table 5 results require a different point. [T1526](../T1526.md)
+- [Energy](energy.csv) adds two Rankine equipment checks and the five
+  Brayton equipment checks. The Rankine test also checks net work and
+  efficiency, and the Brayton cycle-level gaps are in [T1527](../T1527.md).
+- [Hydrogen](hydrogen.csv) adds the Deka published equilibrium gap.
+  NETL's stage and PSA input requirements are in [T1528](../T1528.md).

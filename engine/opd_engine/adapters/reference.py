@@ -117,7 +117,7 @@ from .quick_phases import QuickFlash, QuickGas, QuickLiquid
 from .equilibrium import EquilibriumError, ln_k, phase_ln_k, solve_adiabatic, solve_equilibrium
 from .gibbs import equilibrium_flows
 from .group_models import groups
-from .henry import NAMES as HENRY_NAMES, henry
+from .henry import HENRY, NAMES as HENRY_NAMES, _ln as log_henry_pressure, henry, sander_in_water
 from .kinetics import KineticsError, _eley_rideal_terms, check_feed, molar_volume, parse_rate_laws, solve_cstr, solve_pfr
 from .recycle import METHODS as RECYCLE_METHODS, Accelerator, Block, Edge, falling, newton_step, solve_plan, with_start
 from .balance import METHOD_CHANGE, balance_issues as _balance_issues, flowsheet_balance
@@ -1294,7 +1294,7 @@ def _enthalpy_shift(before: dict[str, _State], after: dict[str, _State]) -> floa
     return math.fsum(st.F * (st.H - before[port].H) for port, st in after.items() if st.H is not None)
 
 
-def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> list[Issue]:
+def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State], uid: str | None = None) -> list[Issue]:
     """Streams outside the range of the data of the property method."""
     issues = []
     if "GERG2008" in (fs.thermo.package, fs.thermo.enthalpy):
@@ -1315,7 +1315,81 @@ def _range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> li
         if outside:
             issues.append(_issue(Severity.WARNING, "k_value_range", "thermo", None, component=cid, streams=", ".join(outside[:5]),
                                  min=round(curve.T_min, 2), max=round(curve.T_max, 2) if math.isfinite(curve.T_max) else "∞"))
-    return issues + _fit_range_issues(fs, th, states)
+    return issues + _fit_range_issues(fs, th, states) + _dilute_aqueous_issues(fs, th, states, uid)
+
+
+def _dilute_aqueous_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State],
+                          uid: str | None) -> list[Issue]:
+    """D1081 compares gamma-infinity times Psat with measured aqueous Henry pressure."""
+    package = fs.thermo.package
+    if package not in ("NRTL", "WILSON", "UNIQUAC") or _WATER not in th.cas:
+        return []
+    water = th.cas.index(_WATER)
+    candidates = [i for i, cas in enumerate(th.cas) if not th._henry[i]
+                  and HENRY.get(cas, (0, 0, ""))[2] in ("M", "L")
+                  and "C" in (atoms := th.constants.atomss[i] or {})
+                  and atoms.keys() & {"H", "F", "Cl", "Br", "I"} and cas != "74-90-8"]
+    if not candidates or th._henry[water]:
+        return []
+
+    vapour_equilibrium = (_EQUILIBRIUM_UNITS - {"liquid_liquid_extractor", "decanter"}
+                          | {"stage_column", "rate_based_column", "reactive_column"})
+    participating = {u.id for u in fs.units if u.type in vapour_equilibrium
+                     and (u.id == uid if uid else u.thermo is None)}
+    adjacent = {s.id for s in fs.streams if {s.from_.unit, s.to.unit} & participating}
+    produced = {s.id for s in fs.streams if s.from_.unit == uid or
+                uid is None and fs.unit(s.from_.unit).thermo is None}
+    aqueous = []
+    for sid, st in states.items():
+        if not (st.zs and st.zs[water] > 0 and st.F > _ZERO_FLOW and 293.15 <= st.T <= 303.15):
+            continue
+        if st.VF == 0 and sid in adjacent and not any(st is liquid for liquid in th.two_liquids):
+            compositions = [st.zs]
+        elif st.VF is not None and st.VF < 1 and (sid in adjacent or sid in produced and st.VF > 0):
+            phases = _stream_phases(th, st)
+            compositions = [phase.zs for phase in phases.liquids] if phases is not None else []
+        else:
+            continue
+        aqueous.extend((sid, st.T, xs) for xs in compositions if xs[water] >= 0.98)
+    if not aqueous:
+        return []
+
+    rows = binary_parameter_table(fs)
+    entered = {(p.i, p.j, p.name.lower()) for p in fs.thermo.binary_parameters}
+    # UNIQUAC's implementation needs positive fractions to evaluate the water endpoint.
+    endpoint = [1e-14] * len(th.ids)
+    endpoint[water] = 1.0 - (len(th.ids) - 1) * 1e-14
+    model = th.flasher.liquid.GibbsExcessModel
+    issues = []
+    for i in candidates:
+        pair = {th.ids[i], th.ids[water]}
+        pair_rows = [r for r in rows if {r["i"], r["j"]} == pair]
+        names = {r["name"] for r in pair_rows}
+        if not names or any(r["source"] != "database" for r in pair_rows):
+            continue
+        if any({a, b} == pair and name in names for a, b, name in entered):
+            continue
+        sander = sander_in_water(th.cas[i])
+        psat = th.props.VaporPressures[i]
+        if sander is None or not (psat(298.15) or 0.0) >= 10.0:
+            continue
+        worst, stream = math.log(1.5), None
+        for sid, T, xs in aqueous:
+            if not (0 < xs[i] <= 0.01 and (sander.coefficients[1] or T == 298.15)):
+                continue
+            try:
+                delta = abs(math.log(model.to_T_xs(T, endpoint).gammas()[i] * psat(T))
+                            - log_henry_pressure(sander.coefficients, T))
+            except (ArithmeticError, TypeError, ValueError):
+                continue  # A missing or unusable correlation cannot establish a discrepancy.
+            if math.isfinite(delta) and worst < delta:
+                worst, stream = delta, sid
+        if stream is not None:
+            issues.append(_issue(Severity.WARNING, "dilute_aqueous_volatility", "stream", stream,
+                                 i=fs.components[i].name, j=fs.components[water].name, method=package,
+                                 henry_method=package if package in _HENRY_PACKAGES else "NRTL",
+                                 factor=float(f"{math.exp(worst):.3g}")))
+    return issues
 
 
 def _fit_range_issues(fs: Flowsheet, th: "_Thermo", states: dict[str, _State]) -> list[Issue]:
@@ -1593,7 +1667,7 @@ class ReferenceAdapter:
                     traces[uid] = built
         for uid, (method, local) in {None: (fs, th), **own}.items():
             near = {sid: states[sid] for ports in (ins, outs) for sid in ports.get(uid, {}).values() if sid in states} if uid else states
-            issues += _range_issues(method, local, near)
+            issues += _range_issues(method, local, near, uid)
         try:
             balance = flowsheet_balance(fs, th, states, unit_results, solids)
             if solids:

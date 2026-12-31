@@ -552,7 +552,7 @@ def _execute(adapter, doc, fs, feeds, produced, blocks, methods, ins, outs,
     issues += ref._range_issues(fs, th, states)
     for uid, (method, local) in own.items():
         near = {sid: states[sid] for ports in (ins, outs) for sid in ports.get(uid, {}).values() if sid in states}
-        issues += ref._range_issues(method, local, near)
+        issues += ref._range_issues(method, local, near, uid)
 
     def local_for(sid):
         return own.get(fs.stream(sid).from_.unit, (fs, th))[1]

@@ -1,0 +1,148 @@
+{
+  "id": "t1554-column-subcooled-reflux",
+  "order": 2184,
+  "group": "units",
+  "title": {
+    "en": "Subcooled reflux in the Lehigh teaching column",
+    "tr": "Lehigh eğitim kolonunda aşırı soğutulmuş geri akış"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "Kazameas, Keller and Luyben (2015), A Comprehensive Real-World Distillation Experiment, pp. 133–135, analytical top-tray balance",
+    "url": "https://journals.flvc.org/cee/article/view/84984/81961"
+  },
+  "note": {
+    "en": "Analytical subcooled-reflux check. The replay uses equilibrium trays at the paper's 1 atm analytical basis.",
+    "tr": "Analitik aşırı soğutulmuş geri akış kontrolü. Tekrar, makalenin 1 atm analiz temelinde denge tepsileri kullanır."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "thermo": {
+      "package": "NRTL"
+    },
+    "components": [
+      {
+        "id": "methanol",
+        "name": "Methanol",
+        "cas": "67-56-1"
+      },
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "units": [
+      {
+        "id": "column-feed",
+        "type": "feed"
+      },
+      {
+        "id": "column",
+        "type": "distillation_column",
+        "specs": {
+          "number_of_stages": {
+            "value": 16,
+            "unit": "1"
+          },
+          "feed_stage": {
+            "value": 12,
+            "unit": "1"
+          },
+          "reflux_ratio": {
+            "value": 1.3449275362318842,
+            "unit": "1"
+          },
+          "distillate_rate": {
+            "value": 0.09583333333333333,
+            "unit": "mol/s"
+          },
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "condenser_subcooling": {
+            "value": 19.4,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "column-distillate",
+        "type": "product"
+      },
+      {
+        "id": "column-bottoms",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "column-feed",
+        "from": {
+          "unit": "column-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "column",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 101325,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "methanol": 0.2191,
+            "water": 0.7809
+          },
+          "temperature": {
+            "value": 335.75,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 0.45305555555555554,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "column-distillate",
+        "from": {
+          "unit": "column",
+          "port": "distillate"
+        },
+        "to": {
+          "unit": "column-distillate",
+          "port": "in"
+        }
+      },
+      {
+        "id": "column-bottoms",
+        "from": {
+          "unit": "column",
+          "port": "bottoms"
+        },
+        "to": {
+          "unit": "column-bottoms",
+          "port": "in"
+        }
+      }
+    ],
+    "name": "Subcooled reflux in the Lehigh teaching column"
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Liquid leaving the top tray",
+        "tr": "Üst tepsiden çıkan sıvı"
+      },
+      "path": "profiles.column.series.liquid_flow.values.1",
+      "reference": 0.484,
+      "unit": "kmol/h",
+      "tolerance": 0.015
+    }
+  ]
+}

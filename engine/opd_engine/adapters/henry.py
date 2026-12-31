@@ -50,15 +50,20 @@ def _ln(coefficients: tuple[float, float, float, float], T: float) -> float:
     return a + b / T + c * math.log(T) + d * T
 
 
+def sander_in_water(cas: str | None) -> Henry | None:
+    """Sander's correlation itself, before the engine's source selection."""
+    if cas not in HENRY:
+        return None
+    solubility, slope, kind = HENRY[cas]
+    # H = c_water / H^cp and H^cp = H^cp(T0) exp(slope (1/T - 1/T0)).
+    return Henry((math.log(_WATER_CONCENTRATION / solubility) + slope / _T0, -slope, 0.0, 0.0),
+                 "estimated" if kind in _PREDICTED else "database", "Sander 2023")
+
+
 def _in_water(cas: str) -> Henry | None:
     if cas in IAPWS:
         return Henry(IAPWS[cas], "database", "IAPWS G7-04")
-    sander = None
-    if cas in HENRY:
-        solubility, slope, kind = HENRY[cas]
-        # H = c_water / H^cp and H^cp = H^cp(T0) exp(slope (1/T − 1/T0))
-        sander = Henry((math.log(_WATER_CONCENTRATION / solubility) + slope / _T0, -slope, 0.0, 0.0),
-                       "estimated" if kind in _PREDICTED else "database", "Sander 2023")
+    sander = sander_in_water(cas)
     entry = IPDB.tables["ChemSep Henry"].get(f"{cas} {_WATER}")
     if entry:
         chemsep = Henry((entry["A"], entry["B"], entry["C"], entry["D"]), "database", "ChemSep")

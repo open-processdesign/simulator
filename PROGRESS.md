@@ -4355,6 +4355,20 @@ A fold at every calculation step shows the range of use with its source, what el
   (drawing, touch, release, ribbon). On review the rule was tightened: unit
   tags are never hidden in a shipped example, side labels start outside the
   symbol box, and the decanter example's butanol product moved up.
+## 2026-12-31 - T1554 - ChatGPT
+
+- D1080 fixed source points and limits before solving. All 11 comparison rows
+  passed in five cases. R-134a outlets were 34.7172 and -4.9505 °C. Water
+  heater duty was 460.041 kW and both splitter modes left 4.0000 kg/s.
+  Pump results were 12.03554 kW, 10.00334 bar and 9.90318 m. The Lehigh
+  top-tray analytical comparison gave 0.485533 versus 0.484 kmol/h.
+- Added the metre unit to the Validation Center and a public-path replay test.
+  52 targeted tests passed with two workers. Regenerating the evidence gap
+  list produced no change.
+- Next / blockers - Find comparable published cases for separate condenser
+  drop, both column pump pressures, column-only surroundings heat loss
+  and pump off. Splitter flows with solids and the remaining equipment-window
+  audit stay open. See validation/T1554.md.
 
 ## 2026-12-31 - T1577 part A, coursework problems (ChatGPT, D1068)
 
@@ -4397,3 +4411,22 @@ A fold at every calculation step shows the range of use with its source, what el
   their original limits and causes in validation/T1578.md. The McCabe–Thiele
   page needs a solved column and the equipment inputs lack the source's
   stage-by-component efficiency matrix and empirical separation data.
+
+## 2026-12-31 - T1583 - ChatGPT
+
+- Fixed the dilute-aqueous results warning under D1081, with English and
+  Turkish text. At 25 °C, 117 of 164 evaluable activity method–pair
+  combinations differed from measured Henry volatility by more than 1.5×.
+- All three acetone–water models met the atmospheric VLE limits at five
+  points. All three triethylamine–water models missed three of four
+  points. The coefficients and saved calculations were retained.
+- B04 still gives 52.3148% and 52.4699% at seven and eight stages. Both
+  ratings now report the 2.57× discrepancy. Explicit Henry selection
+  gives 96.0000% and 97.0514%, leaving the original stage criterion a
+  miss. The recycle teaching example and its template basis replayed.
+- The two B04 warning regressions failed before the fix. All 175 affected
+  tests passed with two workers, including the T1578 replay and scoped runs.
+- Next / blockers - T1583 remains partial. Extending the hot comparison
+  needs independently readable atmospheric T-x-y data for the other
+  outliers, including cyclohexanol–water. The B04 comparison keeps its
+  published limits and saved inputs.

@@ -4182,6 +4182,59 @@ object and details must still be reachable by selecting the symbol or pipe.
 Record the box pairs and counts per shipped example and zoom.
 
 Added on review: the tag of a unit is never hidden in a shipped example at these zooms. A side label starts outside the symbol box, and one example layout moved.
+## D1080 - Published comparisons for the T1554 input modes
+
+Frozen before the first calculation. Validate the flowsheets and solve with
+the reference adapter. Convert inputs to SI and compare to the printed answers
+in their original units. Limits are inclusive. Keep any miss visible with
+its original limit and cause. Each passing row applies to its quantity and
+operating point. Equivalent specifications preserve the published point.
+
+- **R-134a subcooling and superheat.** [RAC-110 Lesson 9, glycol chiller design day](https://www.hsmuniversity.org/ca/course/rac-110-refrigeration-principles/lesson-9-pressure-enthalpy-diagrams-and-plotting-the-cycle#plotting-the-cycle).
+  Use PRSV and the printed 170 kg/h for each equipment boundary. Cooler
+  inlet about 64 °C at 1,017 kPa abs, no drop, 5 K subcooling. Check 35 °C
+  within 1 K and signed specific duty −197.0 kJ/kg within 5%. Heater inlet
+  at 201 kPa abs and quality about 0.30, no drop, 5 K superheat. Check
+  −5 °C within 1 K and +148.1 kJ/kg within 5%. Allow chart rounding and
+  saturation-property differences in temperatures. Allow rounded quality,
+  inlet temperature and differences in caloric properties in duties.
+- **Heater temperature change.** [DWSIM 11.0.1 heater example](https://dwsim.org/help/api/heat-transfer/heater.html#example).
+  IAPWS97 water at 25.0 °C, 3.0 bar abs and 2.0 kg/s. Use equivalent
+  +55 K with 0.2 bar pressure drop at 100% efficiency. Compare duty to
+  460.0 kW within 0.5% for rounding and steam-table implementation differences.
+- **Splitter mass and molar rates.** [DWSIM 11.0.1 cooling-water splitter](https://dwsim.org/help/api/mixing-separation/splitter.html#example).
+  IAPWS97 water at 28.0 °C, 4.0 bar abs and 20.0 kg/s. Translate the
+  fractions 0.5 and 0.3 into specified first and second outlets of
+  10 and 6 kg/s. In the molar replay use their equivalents with water
+  molar mass 18.01528 g/mol. Compare the remaining outlet to 4.00 kg/s
+  in both runs within 0.125%, half the last printed digit.
+- **Ordinary pump ratio, shaft power and NPSH.** [DWSIM 11.0.1 pump example](https://dwsim.org/help/api/pressure-changers/pump.html#example).
+  IAPWS97 water at 298.15 K, 1.0 bar abs and 10.0 kg/s with efficiency
+  0.75. Translate the 10.0 bar abs discharge specification to ratio 10.
+  Check 12.04 kW shaft input and 9.90 m NPSH available against 0.5% limits.
+  Enable the NPSH option on the suction-stream pressure basis (no separate
+  velocity term). For the inverse replay specify 12.04 kW and check outlet
+  pressure against 10.0 bar within 0.5%. Allow published rounding and
+  differences in liquid-volume or steam-table calculations.
+- **Condenser subcooling.** [Kazameas, Keller and Luyben (2015), normal feed run](https://journals.flvc.org/cee/article/view/84984/81961),
+  pp. 133–135, Table 2 and rectifying operating-line calculation. Use
+  the paper's 1 atm analysis basis with NRTL. Feed 1.631 kmol/h at 62.6 °C,
+  methanol mole fraction 0.2191, to physical Tray 4 from the bottom.
+  Use 14 internal stages (OPD Tray 4 maps to stage 12), total condenser
+  and equilibrium reboiler. Distillate 0.345 kmol/h and external reflux
+  0.464 kmol/h (enter their ratio). Enter 19.4 K subcooling from the source's
+  analytical difference between top tray (66.3 °C) and reflux (46.9 °C).
+  Compare liquid flow leaving the first internal stage with the analytical
+  0.484 kmol/h within 1.5%, allowing constant heat capacity, latent heat
+  and rounding while resolving the reported increase over external reflux.
+  This is a conditional top-tray balance comparison. OPD uses equilibrium
+  stages. The paper used 65% Murphree efficiency and approximated the
+  condensate bubble point by top-tray temperature. Its condenser duties
+  span three exchangers. No full-column, duty or purity claim follows.
+
+Leave unmatched inputs open. Retain existing first-principles tests for
+separate condenser drop, both column pump pressures, surroundings heat duty
+and pump off. Use only independently reported comparison answers.
 
 ## D1068 - Coursework part A comparison rules (T1577)
 
@@ -4255,3 +4308,29 @@ correlation uses the existing Antoine AB upper continuation to avoid a
 decreasing extrapolation in Raoult flashes. This preserves the original fit
 through its upper bound and leaves document-entered correlations in use.
 The comparison limits above are unchanged.
+
+## D1081 - Screen tabulated activity pairs for dilute aqueous volatility (T1583)
+
+Compare binary infinite-dilution K on the same low-pressure basis at 298.15 K
+for the inventory and at the local liquid temperature for a results warning.
+Use gamma at infinite dilution times the engine's pure-solute vapour pressure
+over P, versus the Sander (2023) measured Henry pressure over P, using the
+engine's aqueous Henry conversion. Include organic solutes with pure vapour
+pressure at 298.15 K of at least 10 Pa, explicit built-in NRTL, Wilson or
+UNIQUAC pairs, and Sander type M (measured) or L (review of measured values).
+Apply the warning from 293.15 to 303.15 K inclusive (only 298.15 K if there
+is no temperature coefficient), in a liquid with water mole fraction at
+least 0.98 and solute mole fraction greater than zero and at most 0.01.
+Flag a symmetric disagreement factor strictly greater than 1.5, allowing
+for scatter without accepting a large design-relevant discrepancy. Report
+the method, pair, factor and how to select or check the Henry treatment.
+Respect explicit Henry selections and user-specified pair parameters.
+
+Check independently reported one-atmosphere binary VLE near the boiling
+range (within 10 K of either pure normal boiling point), comparing bubble
+pressure at the published temperature and liquid composition (5% relative)
+and vapour solute mole fraction (0.05 absolute). A fitted replacement needs
+independent measured support in both regimes and must meet both hot limits
+and the dilute factor limit. Keep the tabulated coefficients and saved
+calculations in use where this evidence is missing. Mark missing evidence
+as partial. The B04 stage-count limits in D1069 still apply.

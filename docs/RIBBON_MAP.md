@@ -246,8 +246,9 @@ A missing input is now reported with all names that the window offers.
 
 ## V01–V13 test inventory
 
-State after T1574 (31 December 2026): V03 and V11 have a test for the gaps that were left, V09 is measured and has an open fault at 1080 px, V12 has a first
-combined measurement, V13 is pending. The other rows are as T1560–T1573 left them.
+State after T1574 (31 December 2026). V03 and V11 cover their remaining cases.
+V09 passes all eight viewport sizes after #512. V10 and V12 have browser
+replays. Real screen-reader use and V13 remain pending.
 
 | ID | Coverage | Owner |
 | --- | --- | --- |
@@ -259,11 +260,27 @@ combined measurement, V13 is pending. The other rows are as T1560–T1573 left t
 | V06 | Partial. `results/profile.test.tsx` exercises column axes, table/units and rate-based/heat cases. Missing-stage breaks and single-point behavior need checks. | T1567 |
 | V07 | T1571 compares converted preview and print tables with DOCX XML in English and Turkish. T1566 covers typed XLSX and selection CSV. T1573 verifies conversion before saved-run differences. Historical XLSX requires a shared export source. | T1566/T1571/T1573 |
 | V08 | None for exported workbook edge cases; `feeds/feeds.test.tsx` is import coverage. | T1566 |
-| V09 | `web/e2e/release.spec.ts` opens flowsheet, results and analysis of a solved case at 1920, 1366, 1080, 1079 and 768 px, on a phone in landscape (844 × 390) and at the CSS sizes that 125 % and 200 % zoom leave of 1440 × 900. No size scrolls sideways, and the test judges all of them. The 26 px found at 1080 px came from the ribbon, which kept measuring the groups of the page before (corrected on 31 December). The log has the overflow of every size and a picture of each is attached. Zoom is emulated by size, not by the zoom of the browser. No before/after comparison. | T1574 |
-| V10 | Command tests cover a locked stream across menu, ribbon and bilingual QuickFind. `web/e2e/ribbon.spec.ts` adds keyboard-only Turkish command execution and workspace reset on an English page. Maintainer browser/touch and screen-reader checks remain. | T1572/T1574 |
+| V09 | `web/e2e/release.spec.ts` measures flowsheet, results and analysis at eight sizes including CSS viewport equivalents for 125% and 200% browser zoom. #512 fixed the stale ribbon group measurements that caused 26 px of overflow at 1080 px on GitHub. The replay measured 0 px across all 24 combinations and attaches a picture at each size. | T1574 |
+| V10 | Keyboard and bilingual command coverage is in `web/e2e/ribbon.spec.ts`. `web/e2e/touch.spec.ts` used Chromium touch input at 375 × 812 and 768 × 1024. Both passed adding units, opening Settings through the selected unit's controls, entering and committing values, dragging a connection, panning, pinching, running and reading 298.15 K in the stream table. The replay on 31 December used the browser engine and emulated text entry. Real screen-reader use requires a person. | T1572/T1574 |
 | V11 | `web/e2e/release.spec.ts` opens a file without layout, names and options, keeps every value on saving, holds it apart from a second document and runs it. `analysis/revisions.test.tsx`, `state/RunProvider.test.tsx` and `web/e2e/simulation.spec.ts` cover reload, revisions and the comparison of runs. | T1574 |
-| V12 | `web/e2e/release.spec.ts` times one pass (first run with engine start, results, analysis, saved file) and the memory of the page on the HDA plant and writes them to the log. Numbers are recorded, not judged. Workbook, charts and report are not part of this pass; load time and large flowsheets: T1023, T1024 and `large.spec.ts`; report pages: T1571. | T1574 |
+| V12 | `web/e2e/release.spec.ts` logs elapsed time and main-page JavaScript heap before and after each stage of one HDA pass. It downloads the workbook, creates and exports an SVG chart, adds the chart to the report preview and downloads the Word report. openpyxl compared all 565 displayed numeric stream cells with the workbook's Stream Matrix in the local replay. D1078 sets no timing or memory threshold. | T1574 |
 | V13 | **Pending.** Nobody outside the project has done the task sequence. It needs a real, independent user; no test stands for it. | Maintainer |
+
+One local V12 pass in Edge with the browser engine, after the calculation of
+the HDA plant (times and point-in-time page heap, one computer, no limit):
+
+| Stage | Time | Heap before / after |
+| --- | ---: | ---: |
+| First run with engine start | 7.9 s | 16.0 / 26.5 MB |
+| Results page | 0.4 s | 26.5 / 18.1 MB |
+| Analysis page | 0.4 s | 18.1 / 28.2 MB |
+| Saved file | 0.4 s | 33.1 / 44.8 MB |
+| Excel workbook | 0.1 s | 44.8 / 33.5 MB |
+| Chart and SVG | 0.6 s | 37.3 / 20.3 MB |
+| Report preview and Word file | 3.3 s | 20.3 / 23.4 MB |
+
+The first run varied from 7.9 to 14.7 s in three passes. The engine works in a
+worker, whose memory is not part of these readings.
 
 ## T1572 workspace command audit
 

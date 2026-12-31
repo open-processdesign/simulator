@@ -52,6 +52,7 @@ import { BUBBLE } from "@/pid/symbols";
 import { anchor, pidOf, reading, removeItem, type PidTarget } from "@/pid/model";
 import { symbolHeight } from "./icons";
 import { unitStatus, useIssues } from "./useIssues";
+import { useDrawingLabels } from "./drawingLabels";
 
 type AnyNode = UnitNodeType | InstrumentNodeType | NoteNodeType | SubNodeType | OutsideNodeType;
 const NODE_TYPES = { unit: UnitNode, instrument: InstrumentNode, note: NoteNode, sub: SubNode, outside: OutsideNode };
@@ -130,6 +131,7 @@ function FlowsheetEditor() {
   const [blocks, setBlocks] = useState<string[]>([]);
   const flow = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
+  useDrawingLabels(wrapper);
   const { selection, setSelection, settings, setSettings } = useSelection();
   const [menu, setMenu] = useState<MenuState | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);

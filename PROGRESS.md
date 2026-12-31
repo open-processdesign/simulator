@@ -4331,3 +4331,27 @@ A fold at every calculation step shows the range of use with its source, what el
 - The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
 - Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
 - Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.
+
+## 2026-12-31 - T1574, T1582 - ChatGPT
+
+- D1079 measured 423 overlapping pairs before and zero after across 21 shipped
+  drawings and a solved HDA loop at five zooms. At 69%, solved HDA went from
+  14 pairs to zero. The canvas gives symbols and ports priority and suppresses
+  labels that collide. Per-example counts are in docs/DRAWING_OVERLAPS.md.
+- D1078 replayed V09 with zero horizontal overflow in 24 view and size
+  combinations, including the 1080 px fix in #512. V11 passed. V10 passed the
+  touch path at 375 × 812 and 768 × 1024. Both read 298.15 K.
+- V12 generated XLSX, SVG and DOCX from one run. openpyxl matched 565 displayed
+  numeric cells. Local export stages took 151, 974 and 3,367 ms respectively.
+  Page heap samples and the validation method are in docs/RIBBON_MAP.md.
+- Build passed. Startup and text budgets were 417.6/420 and 146.5/150 kB.
+  The focused Vitest run had 45 passes and one phone Analysis failure. All
+  four phone tests passed on a focused rerun.
+- Next / blockers - The sandbox blocked browser network access. Edge replays
+  used intercepted assets and native Python results. Run the checked-in
+  Playwright specs with the browser engine for release timing and heap.
+  V13 and a real screen reader still need a person.
+- Claude ran the checked-in browser tests with the browser engine: 31 passed
+  (drawing, touch, release, ribbon). On review the rule was tightened: unit
+  tags are never hidden in a shipped example, side labels start outside the
+  symbol box, and the decanter example's butanol product moved up.

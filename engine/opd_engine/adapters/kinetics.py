@@ -448,7 +448,9 @@ def solve_pfr(th: Any, laws: list[RateLaw], flows_in: list[float], P: float, vol
         dF = [sum(laws[k].stoichiometry[i] * r[k] for k in range(nr)) for i in range(nc)]
         return dF + r  # extents integrate the rates
 
-    grid = [volume * j / (points - 1) for j in range(points)]
+    # Multiplying and dividing the endpoint can round it above the integration span.
+    grid = [volume * j / (points - 1) for j in range(points - 1)]
+    grid.append(volume)
     sol = solve_ivp(rhs, (0.0, volume), list(flows_in) + [0.0] * nr, method="LSODA",
                     t_eval=grid, rtol=1e-9, atol=1e-12 * max(sum(flows_in), 1.0))
     if not sol.success:

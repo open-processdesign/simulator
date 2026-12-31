@@ -4354,3 +4354,23 @@ A fold at every calculation step shows the range of use with its source, what el
   bubble pressure uses Analysis, and the air compressor input accepts neither
   outlet temperature for the inverse quiz nor a process exponent. No site or
   template files were edited.
+## 2026-12-31 - T1578 part B - ChatGPT
+
+- D1069 fixed limits before solving 15 ordinary OPD documents through the
+  browser's reference adapter entry points. Eight of 14 comparisons passed
+  and six missed, covering 13 published problems. The recycle and purge
+  case gave 95.0031% overall conversion, with 11.99252 mol/min propane
+  recycled. All documents converged after the fixes.
+- Fixed two engine faults with failing-before replay checks. The PFR
+  inversion now returns 403.32164 L against 403.3 L. At 600 K, correcting
+  1-butene's upper vapour-pressure extrapolation changed alkylation outlet
+  vapour fraction from 0.535925 to 1.000000.
+- 350 affected pytest cases passed with two workers. Stress checks for the
+  PFR, recycle and hot equilibrium flowsheets passed all three perturbations
+  each, plus their nominal checks.
+- Next / blockers - Seek more published problems to reach the requested
+  batch size, including fixed conversion, psychrometry and evaporation.
+  The absorption, extraction, ammonia and adiabatic CSTR misses retain
+  their original limits and causes in validation/T1578.md. The McCabe–Thiele
+  page needs a solved column and the equipment inputs lack the source's
+  stage-by-component efficiency matrix and empirical separation data.

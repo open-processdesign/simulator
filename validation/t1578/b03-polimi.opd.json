@@ -1,0 +1,115 @@
+{
+  "format": "opd-flowsheet",
+  "version": "0.1",
+  "name": "Politecnico di Milano case 3: SRK column",
+  "components": [
+    {
+      "id": "benzene",
+      "name": "Benzene",
+      "cas": "71-43-2"
+    },
+    {
+      "id": "toluene",
+      "name": "Toluene",
+      "cas": "108-88-3"
+    },
+    {
+      "id": "biphenyl",
+      "name": "Biphenyl",
+      "cas": "92-52-4"
+    }
+  ],
+  "thermo": {
+    "package": "SRK"
+  },
+  "units": [
+    {
+      "id": "feed",
+      "type": "feed"
+    },
+    {
+      "id": "column",
+      "type": "distillation_column",
+      "specs": {
+        "number_of_stages": {
+          "value": 35,
+          "unit": "1"
+        },
+        "feed_stage": {
+          "value": 24,
+          "unit": "1"
+        },
+        "reflux_ratio": {
+          "value": 1.479,
+          "unit": "1"
+        },
+        "distillate_rate": {
+          "value": 75.69444444444444,
+          "unit": "mol/s"
+        }
+      }
+    },
+    {
+      "id": "distillate",
+      "type": "product"
+    },
+    {
+      "id": "bottoms",
+      "type": "product"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed",
+      "from": {
+        "unit": "feed",
+        "port": "out"
+      },
+      "to": {
+        "unit": "column",
+        "port": "in"
+      },
+      "state": {
+        "temperature": {
+          "value": 360,
+          "unit": "K"
+        },
+        "pressure": {
+          "value": 101320,
+          "unit": "Pa"
+        },
+        "molar_flow": {
+          "value": 105.55555555555556,
+          "unit": "mol/s"
+        },
+        "mole_fractions": {
+          "benzene": 0.7,
+          "toluene": 0.28,
+          "biphenyl": 0.02
+        }
+      }
+    },
+    {
+      "id": "distillate",
+      "from": {
+        "unit": "column",
+        "port": "distillate"
+      },
+      "to": {
+        "unit": "distillate",
+        "port": "in"
+      }
+    },
+    {
+      "id": "bottoms",
+      "from": {
+        "unit": "column",
+        "port": "bottoms"
+      },
+      "to": {
+        "unit": "bottoms",
+        "port": "in"
+      }
+    }
+  ]
+}

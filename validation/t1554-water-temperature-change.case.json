@@ -1,0 +1,111 @@
+{
+  "id": "t1554-water-temperature-change",
+  "order": 2181,
+  "group": "units",
+  "title": {
+    "en": "Water heater at a specified temperature rise",
+    "tr": "Belirli sıcaklık artışında su ısıtıcısı"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 11.0.1, Heater API Reference, worked example",
+    "url": "https://dwsim.org/help/api/heat-transfer/heater.html#example"
+  },
+  "note": {
+    "en": "The published outlet-temperature specification is entered as an equivalent +55 K change.",
+    "tr": "Yayımlanan çıkış sıcaklığı belirtimi eşdeğer +55 K değişim olarak girilir."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "thermo": {
+      "package": "IAPWS97"
+    },
+    "components": [
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "units": [
+      {
+        "id": "heater-feed",
+        "type": "feed"
+      },
+      {
+        "id": "heater",
+        "type": "heater",
+        "specs": {
+          "temperature_change": {
+            "value": 55,
+            "unit": "K"
+          },
+          "pressure_drop": {
+            "value": 20000,
+            "unit": "Pa"
+          }
+        }
+      },
+      {
+        "id": "heater-out",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "heater-feed",
+        "from": {
+          "unit": "heater-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "heater",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 300000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 298.15,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 111.01687012358397,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "heater-out",
+        "from": {
+          "unit": "heater",
+          "port": "out"
+        },
+        "to": {
+          "unit": "heater-out",
+          "port": "in"
+        }
+      }
+    ],
+    "name": "Water heater at a specified temperature rise"
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Heater duty",
+        "tr": "Isıtıcı ısı yükü"
+      },
+      "path": "units.heater.duty",
+      "reference": 460.0,
+      "unit": "kW",
+      "tolerance": 0.005
+    }
+  ]
+}

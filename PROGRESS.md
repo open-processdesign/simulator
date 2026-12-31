@@ -4331,3 +4331,18 @@ A fold at every calculation step shows the range of use with its source, what el
 - The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
 - Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
 - Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.
+
+## 2026-12-31 - T1554 - ChatGPT
+
+- D1080 fixed source points and limits before solving. All 11 comparison rows
+  passed in five cases. R-134a outlets were 34.7172 and -4.9505 °C. Water
+  heater duty was 460.041 kW and both splitter modes left 4.0000 kg/s.
+  Pump results were 12.03554 kW, 10.00334 bar and 9.90318 m. The Lehigh
+  top-tray analytical comparison gave 0.485533 versus 0.484 kmol/h.
+- Added the metre unit to the Validation Center and a public-path replay test.
+  52 targeted tests passed with two workers. Regenerating the evidence gap
+  list produced no change.
+- Next / blockers - Find comparable published cases for separate condenser
+  drop, both column pump pressures, column-only surroundings heat loss
+  and pump off. Splitter flows with solids and the remaining equipment-window
+  audit stay open. See validation/T1554.md.

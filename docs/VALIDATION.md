@@ -2105,3 +2105,19 @@ pressure drop, pump pressures, heat loss) are checked by balances only, in
 [test_column_surroundings.py](../engine/tests/test_column_surroundings.py). The NPSH available of the pump agrees with
 the IAPWS-IF97 values of water at 20 °C and 1 atm (10.11 m) within 0.2 %. No published equipment example was
 compared, so these inputs are not validated either.
+
+## Equipment input comparisons (D1080, T1554)
+
+| Scope | Source and limit | Replay |
+|---|---|---|
+| R-134a heater superheat and cooler subcooling | RAC-110 glycol chiller. Temperature within 1 K and specific duty within 5%. | [R-134a offsets](../validation/t1554-r134a-offsets.case.json) |
+| Heater temperature change | DWSIM 11.0.1 water heater. Duty within 0.5%. | [Water heater](../validation/t1554-water-temperature-change.case.json) |
+| Splitter mass and molar outlet specifications | DWSIM 11.0.1 cooling-water header. Remaining outlet within 0.125%. | [Water splitter](../validation/t1554-water-splitter-rates.case.json) |
+| Pump pressure ratio, shaft power and suction-stream NPSH | DWSIM 11.0.1 water pump. Power, discharge pressure and NPSH within 0.5%. | [Water pump](../validation/t1554-water-pump-modes.case.json) |
+| Column condenser subcooling | Lehigh analytical top-tray balance. Internal liquid flow within 1.5% on the stated equilibrium-stage approximation. | [Lehigh subcooled reflux](../validation/t1554-column-subcooled-reflux.case.json) |
+
+D1080 updates the earlier D1007 coverage note above.
+These comparisons cover eleven printed quantities at five saved operating
+cases. Separate condenser drop, column pump pressures, surroundings heat
+loss and pump off remain supported by first-principles checks. See the
+[T1554 comparison and source audit](../validation/T1554.md).

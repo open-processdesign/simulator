@@ -1,0 +1,196 @@
+{
+  "id": "t1554-r134a-offsets",
+  "order": 2180,
+  "group": "units",
+  "title": {
+    "en": "R-134a subcooling and superheat",
+    "tr": "R-134a aşırı soğutma ve kızdırma"
+  },
+  "source": {
+    "kind": "textbook",
+    "text": "HSM University, RAC-110 Lesson 9, glycol chiller design day",
+    "url": "https://www.hsmuniversity.org/ca/course/rac-110-refrigeration-principles/lesson-9-pressure-enthalpy-diagrams-and-plotting-the-cycle#plotting-the-cycle"
+  },
+  "note": {
+    "en": "Two independent equipment boundaries from the same approximate pressure–enthalpy chart.",
+    "tr": "Aynı yaklaşık basınç–entalpi diyagramından iki bağımsız ekipman sınırı."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "thermo": {
+      "package": "PRSV"
+    },
+    "components": [
+      {
+        "id": "r134a",
+        "name": "R-134a",
+        "cas": "811-97-2"
+      }
+    ],
+    "units": [
+      {
+        "id": "cooler-feed",
+        "type": "feed"
+      },
+      {
+        "id": "cooler",
+        "type": "heater",
+        "specs": {
+          "subcooling": {
+            "value": 5,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "cooler-out",
+        "type": "product"
+      },
+      {
+        "id": "heater-feed",
+        "type": "feed"
+      },
+      {
+        "id": "heater",
+        "type": "heater",
+        "specs": {
+          "superheat": {
+            "value": 5,
+            "unit": "K"
+          }
+        }
+      },
+      {
+        "id": "heater-out",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "cooler-feed",
+        "from": {
+          "unit": "cooler-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "cooler",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 1017000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "r134a": 1
+          },
+          "temperature": {
+            "value": 337.15,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 0.46282278755304807,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "cooler-out",
+        "from": {
+          "unit": "cooler",
+          "port": "out"
+        },
+        "to": {
+          "unit": "cooler-out",
+          "port": "in"
+        }
+      },
+      {
+        "id": "heater-feed",
+        "from": {
+          "unit": "heater-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "heater",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 201000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "r134a": 1
+          },
+          "vapor_fraction": {
+            "value": 0.3,
+            "unit": "1"
+          },
+          "molar_flow": {
+            "value": 0.46282278755304807,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "heater-out",
+        "from": {
+          "unit": "heater",
+          "port": "out"
+        },
+        "to": {
+          "unit": "heater-out",
+          "port": "in"
+        }
+      }
+    ],
+    "name": "R-134a subcooling and superheat"
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Cooler outlet temperature",
+        "tr": "Soğutucu çıkış sıcaklığı"
+      },
+      "path": "streams.cooler-out.temperature",
+      "reference": 35,
+      "unit": "degC",
+      "tolerance": 1
+    },
+    {
+      "label": {
+        "en": "Cooler specific duty",
+        "tr": "Soğutucu özgül ısı yükü"
+      },
+      "path": "units.cooler.duty",
+      "reference": -197.0,
+      "unit": "kJ/kg",
+      "tolerance": 0.05,
+      "per": "streams.cooler-out.mass_flow"
+    },
+    {
+      "label": {
+        "en": "Heater outlet temperature",
+        "tr": "Isıtıcı çıkış sıcaklığı"
+      },
+      "path": "streams.heater-out.temperature",
+      "reference": -5,
+      "unit": "degC",
+      "tolerance": 1
+    },
+    {
+      "label": {
+        "en": "Heater specific duty",
+        "tr": "Isıtıcı özgül ısı yükü"
+      },
+      "path": "units.heater.duty",
+      "reference": 148.1,
+      "unit": "kJ/kg",
+      "tolerance": 0.05,
+      "per": "streams.heater-out.mass_flow"
+    }
+  ]
+}

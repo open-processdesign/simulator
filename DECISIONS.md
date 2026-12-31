@@ -3989,3 +3989,9 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 - A mixed product takes purity and recovery from the row of its lightest component; ranges for its composition are not offered. The coupling of two columns appears only for three single products from one feed, as the engine demands.
 - As long as one of them is chosen the form says "Not validated"; the result of a coupling says so too. No published example confirms these options.
 - T1519 (solvent or decanter) stays without a form: its request is another one, with a named solvent and a residue-curve check before it.
+
+## D1075 — The missing texts of 13 languages (T1579)
+
+- The 232 texts without a translation (equipment windows, 3D plant, template library, custom table and others) were translated by machine (Gemini, through the maintainer) and merged into `texts` of `web/locales/more/*.json`. Translations that were there stay as they are.
+- Nobody has reviewed them. The checks hold placeholders, numbers, formulas, units and the glossary; wording is not checked. The note "Machine translation, not reviewed" stays.
+- A text without a translation still shows in English and does not fail a test, so that a contributor can add an English and a Turkish text alone. `npm run languages` lists what is missing.

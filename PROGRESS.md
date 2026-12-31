@@ -4226,3 +4226,8 @@ A fold at every calculation step shows the range of use with its source, what el
 - The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
 - Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
 - Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.
+
+## 2026-12-31 · T1579 · Claude, translations by Gemini
+- 232 texts added in each of 13 languages; none is missing now. Corrected by hand: numbers and glossary terms in Arabic, a number in Japanese, texts shortened by the translation, two texts that had been left out (German, Italian).
+- Tested: `npm run languages` reports no missing text and no mistake in any language; web tests of the texts, build and size budgets.
+- Next / blockers: no speaker has read them. Texts added later need a translation again.

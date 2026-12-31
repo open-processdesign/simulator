@@ -97,6 +97,8 @@
 .studio [data-inspector] :is(input,select) { max-width: 100%; }
 .studio [role=tab][aria-selected=true] { color: var(--opd-accent-strong); }
 .panel-grip { position: relative; width: 5px; flex-shrink: 0; cursor: col-resize; touch-action: none; background: var(--opd-border); }
+
+.react-flow [data-label-hidden] { visibility: hidden; }
 .panel-grip:after { content: ""; position: absolute; top: 45%; height: 10%; left: 1px; width: 3px; background: var(--opd-border-strong); border-radius: 4px; }
 .panel-grip:is(:hover,:focus-visible,:active) { background: var(--opd-accent); }
 .drawing-bar { display: flex; align-items: center; gap: 3px; flex: none; height: 34px; padding-inline: 6px; background: var(--opd-surface); border-bottom: 1px solid var(--opd-border); font-size: 12px; }

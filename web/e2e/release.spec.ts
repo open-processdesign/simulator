@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { openExample, run, savedFile, watchErrors } from "./app";
 
 /** Release checks of the ribbon that no other browser test covers (T1574): V09 widths and zoom, V11 old file and two documents, V12 one measured pass. */
@@ -81,25 +84,70 @@ test("an old file and a second document stay apart (V11)", async ({ page }) => {
 test("measures one pass from calculation to results in one browser (V12)", async ({ page }) => {
   await page.goto("./");
   await openExample(page, "HDA benzene plant — CHEMCAD-validated case");
-  const times: Record<string, number> = {};
-  const timed = async (name: string, step: () => Promise<unknown>) => {
-    const start = Date.now();
-    await step();
-    times[name] = Date.now() - start;
+  const heap = () => page.evaluate(() =>
+    (window.performance as Performance & { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null);
+  const timed = async <T,>(name: string, step: () => Promise<T>) => {
+    const heapBefore = await heap();
+    const start = performance.now();
+    const result = await step();
+    const elapsedMs = Math.round(performance.now() - start);
+    console.log(`V12 ${JSON.stringify({ name, elapsedMs, heapBefore, heapAfter: await heap() })}`);
+    return result;
   };
   await timed("first run with engine start", () => run(page));
   await timed("results page", async () => {
-    await page.goto("./#/results");
-    await expect(page.locator("main").getByRole("heading").first()).toBeVisible();
+    await page.goto("./#/results/streams");
+    await expect(page.getByRole("main").getByRole("table", { name: "Stream table" })).toBeVisible();
   });
+  const streams = page.getByRole("main").getByRole("table", { name: "Stream table" });
+  const displayed = await streams.evaluate(table => ({
+    streams: Array.from(table.querySelectorAll("thead th button"), button => button.textContent!.trim()),
+    rows: Array.from(table.querySelectorAll("tbody tr")).slice(1).map(row => [
+      row.querySelector("th")!.getAttribute("aria-label"),
+      ...Array.from(row.querySelectorAll("td"), cell => cell.textContent!.trim()),
+    ]),
+  }));
   await timed("analysis page", async () => {
     await page.goto("./#/analysis");
     await expect(page.locator("main").getByRole("heading").first()).toBeVisible();
   });
   await page.goto("./#/flowsheet");
   await timed("saved file", () => savedFile(page));
-  const heap = await page.evaluate(() => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize);
-  // The numbers depend on the machine: they are written down, not judged.
-  console.log(`V12 ${JSON.stringify({ ...times, heapMB: heap && Math.round(heap / 1e6) })}`);
-  expect(Object.keys(times)).toHaveLength(4);
+
+  const ribbon = page.getByRole("toolbar", { name: "Commands" });
+  const hostWorkbook = await timed("Excel workbook", async () => {
+    const download = page.waitForEvent("download");
+    await ribbon.getByRole("button", { name: "Excel", exact: true }).click();
+    return (await download).path();
+  });
+  const python = process.env.OPD_WORKBOOK_PYTHON ?? "python"; // needs openpyxl
+  const reader = fileURLToPath(new URL("../src/results/read_workbook.py", import.meta.url));
+  const verification = spawnSync(python, [reader, hostWorkbook], { input: JSON.stringify(displayed), encoding: "utf8" });
+  expect(verification.status, verification.error?.message ?? verification.stderr + verification.stdout).toBe(0);
+  console.log(verification.stdout.trim());
+
+  await page.goto("./#/results/tables");
+  await timed("chart", async () => {
+    await page.getByRole("main").getByRole("button", { name: "Create chart", exact: true }).click();
+    const chart = page.getByRole("dialog", { name: "Create chart" });
+    await chart.getByRole("textbox", { name: "Chart name" }).fill("Release stream chart");
+    await chart.getByRole("button", { name: "Pin this run", exact: true }).click();
+    await chart.getByRole("button", { name: "Add to report", exact: true }).click();
+    const download = page.waitForEvent("download");
+    await chart.getByRole("button", { name: "SVG", exact: true }).click();
+    expect(readFileSync(await (await download).path(), "utf8")).toContain("Release stream chart");
+    await chart.getByRole("button", { name: "Close", exact: true }).click();
+  });
+  await timed("design report", async () => {
+    await page.getByRole("tab", { name: "Reports", exact: true }).click();
+    await ribbon.getByRole("button", { name: "Engineering design report", exact: true }).click();
+    const report = page.getByRole("region", { name: "Preview" });
+    await report.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(report.locator("iframe").contentFrame().getByRole("heading", { name: "Release stream chart" })).toBeVisible();
+    const download = page.waitForEvent("download");
+    await report.getByRole("button", { name: "Report (Word)", exact: true }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/-design-report\.docx$/);
+    expect(readFileSync(await file.path()).includes(Buffer.from("word/document.xml"))).toBe(true);
+  });
 });

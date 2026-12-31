@@ -4162,6 +4162,26 @@ Count the public inventory from the app registries and bundled files. Count the 
 
 Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.
 
+## D1078 - Release workflow checks (T1574)
+
+V09 requires zero horizontal page overflow at every listed viewport. V10
+uses touch input at 375 × 812 and 768 × 1024, with the existing touch or
+ribbon controls accepted for editing. Record each unreachable step. V12
+records elapsed time and main-page JavaScript heap for each stage in one
+browser, with no performance threshold. The downloaded workbook must match
+the stream table's displayed values to the table's displayed precision.
+V13 and real screen-reader use require a person.
+
+## D1079 - Drawing labels (T1582)
+
+At fit, 50%, 69%, 100% and 150%, visible text boxes must have zero
+positive-area intersections with other text, unit symbols or ports. Use
+screen-space DOM bounds. Units and ports may intentionally meet. Resolve
+collisions in the drawing, preserving saved positions. A suppressed label's
+object and details must still be reachable by selecting the symbol or pipe.
+Record the box pairs and counts per shipped example and zoom.
+
+Added on review: the tag of a unit is never hidden in a shipped example at these zooms. A side label starts outside the symbol box, and one example layout moved.
 ## D1080 - Published comparisons for the T1554 input modes
 
 Frozen before the first calculation. Validate the flowsheets and solve with

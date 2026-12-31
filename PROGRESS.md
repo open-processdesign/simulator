@@ -4258,6 +4258,10 @@ A fold at every calculation step shows the range of use with its source, what el
 - Tested: the requests that the form sends, the display, and each of the three requests once through all engine steps outside the browser (28, 5 and 72 s for the rigorous step). Not tried: the rigorous step of these options in a browser, where it takes longer, and where Stop acts only after it.
 - Next / blockers: T1519 needs its own request form. T1510–T1512 (speed of four and five components) are not started.
 
+## 2026-12-31 · T1579 · Claude, translations by Gemini
+- 232 texts added in each of 13 languages; none is missing now. Corrected by hand: numbers and glossary terms in Arabic, a number in Japanese, texts shortened by the translation, two texts that had been left out (German, Italian).
+- Tested: `npm run languages` reports no missing text and no mistake in any language; web tests of the texts, build and size budgets.
+- Next / blockers: no speaker has read them. Texts added later need a translation again.
 ## 2026-12-31 - T1580 - ChatGPT
 
 - Updated the README, contributor guide and pull request template under D1076. The app catalogs have 21 examples, 1,394 component entries, 30 unit types, 24 property methods, 125 Analysis tools, 15 languages and 37 process templates. There are 15 user guides and four report starting layouts. The documented transfer to engine readiness is 42.7 MB.

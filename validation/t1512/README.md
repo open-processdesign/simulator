@@ -188,3 +188,68 @@ screening band around the lowest duty, and the bounded runs qualify none.
 
 The app therefore still gives no five-component comparison within 55 s.
 That needs a longer allowance or a faster column solver.
+
+## D1074 baseline profile
+
+Isolated alcohol SEQ-6 took 40.84 s on the current Windows desktop with
+D981 enabled. It used 55 fixed-reflux solves in two attempts (45 then 10).
+The first attempt returned at 33.79 s and the correction qualified by
+55 s in isolation. Of 1122 inclusive stack samples, 1115 were in column
+solves (99.4%), including 993 in raw flashes (89%), 627 in phase stability
+testing (56%), and 326 in the bubble/dew iteration (29%). The percentages
+overlap along the call stack.
+
+The extension of exact target reuse to smaller comparisons left the
+D981 path at 55 solves. The repeated sample took 34.39 s and matched
+the saved result exactly, including the 12,013,225.07 W reboiler total.
+One of one isolated trees qualified before 55 s in both runs. These
+timings illustrate the desktop run-to-run variability. The solve count
+and amount of reused work were the same.
+
+A separate probe saw 21,084 bubble/dew requests and 20,982 distinct
+inputs when keyed by the same thermodynamic instance, composition,
+pressure and vapour fraction. Only 102 requests (0.48%) repeated an
+exact input, so an exact flash cache on that basis was not adopted.
+
+| Bounded feed | D981 wall time, s | D1074 wall time, s | D1074 fixed-reflux solves | First attempts returned by 55 s | Qualified |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Alcohols | 65 | 61.83 | 92 | 1 | 0 of 14 |
+| Hydrocarbons | 85 | 123.91 | 50 | 0 | 0 of 14 |
+
+The D981 bounded CSVs did not record solve counts. For alcohols, SEQ-6
+returned its first attempt at 28.84 s and SEQ-1 returned after the
+deadline. For hydrocarbons, SEQ-8 was the only tree started and its
+first attempt returned after the deadline. The runs received no rate
+corrections. All bounded statuses, reasons and duties matched the saved
+CSVs exactly. The saved full comparison qualified 14 of 14 on each
+feed, so D980 coverage still fails on both.
+
+An experiment skipped the eager evaluation of the starting composition's
+activity coefficients in the stability-test shortcut. All three saved
+comparisons matched, but the four- and five-alcohol trees took 27.51 s
+and 39.90 s against 27.12 s and 34.39 s for the retained version. With
+the same solve counts and no measured gain, the experiment was reverted.
+
+The long replay below checks the saved full CSVs exactly for duties,
+qualification, stage counts, products and reasons, then reports D980
+coverage against the new bounded results. Use a new output directory
+for a fresh run. Each feed's full command can take several minutes.
+From the worktree root:
+
+```powershell
+$env:PYTHONPATH = "$PWD\engine"
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+New-Item -ItemType Directory -Force build/sequence-speed | Out-Null
+foreach ($feed in 'alcohols', 'hydrocarbons') {
+    $base = "build/sequence-speed/five-$feed"
+    & ..\..\.venv\Scripts\python.exe validation/t1512/replay.py $feed "$base-bounded.csv" --bounded
+    if ($LASTEXITCODE) { throw "Bounded replay failed for $feed" }
+    & ..\..\.venv\Scripts\python.exe validation/t1512/replay.py $feed "$base-full.csv" --jobs 2 --bounded-csv "$base-bounded.csv" --reference-csv "validation/t1512/$feed-full.csv"
+    if ($LASTEXITCODE) { throw "Full replay check failed for $feed" }
+}
+```
+
+The five-component path remains not validated. Browser execution is expected
+to be slower than native Python. Phone and peak memory remain open.

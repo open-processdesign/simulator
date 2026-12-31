@@ -43,10 +43,9 @@ test("a solved case at every release width and zoom (V09)", async ({ page }, tes
     }
     await testInfo.attach(`flowsheet at ${name}`, { body: await page.screenshot(), contentType: "image/png" });
   }
-  // Pixels by which the page scrolls sideways. Known fault: 26 px on the flowsheet at 1080 px (docs/RIBBON_MAP.md, V09).
-  // Until it is corrected the narrower sizes are written down and only the wide ones are judged.
+  // Pixels by which the page scrolls sideways.
   console.log(`V09 ${JSON.stringify(found)}`);
-  for (const name of ["1920 px", "1366 px"]) expect(found[name], name).toEqual({ results: 0, analysis: 0, flowsheet: 0 });
+  for (const [name] of SIZES) expect(found[name], name).toEqual({ results: 0, analysis: 0, flowsheet: 0 });
   expect(errors).toEqual([]);
 });
 

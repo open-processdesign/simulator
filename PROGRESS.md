@@ -4220,7 +4220,38 @@ A fold at every calculation step shows the range of use with its source, what el
 - Fault found and left open: the flowsheet page scrolls 26 px sideways at 1080 px. The numbers of all sizes are in the log of the browser check (line `V09`); only 1920 and 1366 px are judged.
 - Not done: V13 needs an independent user and is pending. V10 still lacks touch and a real screen reader. V12 leaves out workbook, charts and report. Safari and Firefox were not tried here.
 - Next / blockers: V13 by the maintainer. The maintainer ended this round after T1574. T1514 and T1515 are written and tested locally on the branch `duet/T1515-sequence-options` (D1008, no pull request yet): rebase it on `main`, open the pull request, wait for the checks. T1519 needs its own request form and is not started; T1510–T1512 (speed of four and five components) are not started.
+
+## 2026-12-31 - T1510, T1511, T1512 - ChatGPT
+
+- D1074 froze the exact identity and timing procedure. Sampling attributed
+  66% of the first ranking and 89% of each isolated alcohol tree to
+  flashes. The existing exact target store now also scopes the first
+  ternary ranking and the four-component comparison.
+- The ranking used 81 instead of 93 solves (15.71 instead of 16.55 s).
+  Isolated four-alcohol SEQ-1 used 47 instead of 90 solves (27.12 instead
+  of 50.06 s). Both matched the complete saved results. Five-alcohol
+  SEQ-6 still used 55 solves and also matched exactly. An activity
+  shortcut showed no measured gain and was reverted.
+- The bounded four-alcohol comparison returned three first attempts
+  within 55 s with reuse and one before. Neither qualified a tree.
+  The four-hydrocarbon bounded result matched exactly at 37 instead of
+  46 solves and 68.88 instead of 103.90 s. Neither qualified a tree.
+  The five-component bounded statuses, reasons and duties matched both
+  saved feeds, with 0 of 14 qualified on each.
+- Tests passed locally with two workers: 72 column and thermo plus 72
+  focused sequence tests. Exact CSV comparison accepted the saved replay
+  and rejected a modified duty. The wider sequence run was interrupted
+  before its summary.
+- Next / blockers - T1510 still misses 5 s and the bounded fixtures
+  still give no rigorous comparison. Exact full-feed replay commands are
+  in validation/t1511 and validation/t1512 for the maintainer to run.
+  Published validation, phone timing and peak memory remain open.
 - Next / blockers: V13 by the maintainer. Then the rows of section 2: T1514, T1515, T1519 (screens), T1510–T1512 (speed).
+
+## 2026-12-31 · T1574 · Claude
+- Corrected: the flowsheet page scrolled sideways at 1080 px. After a change of page the ribbon went on measuring the groups of the page before, because both pages had the same tab and the same number of groups, so it folded too few of them.
+- Tested: the browser check of T1574 now judges all eight sizes instead of two; none scrolls sideways. It failed before the correction (20 px here, 26 px on GitHub).
+- Next / blockers: V10 touch and V12 with workbook, charts and report; V13 and a real screen reader need a person.
 
 ## 2026-12-31 · T1514, T1515 · Claude (Duet)
 - The page of the distillation sequences offers a second feed, mixed products and heat from column to column, with a note that they are not validated, in 15 languages. A coupling shows who heats whom, the heat passed on, the temperature difference and what cooling and heating is left (D1008).
@@ -4232,3 +4263,13 @@ A fold at every calculation step shows the range of use with its source, what el
 - Tests: 11 engine tests passed in 18.88 s, including both form requests through the JSON runtime. The solvent replay reached minimum product purity 0.993338 and recovery 0.993410, with recycle 12.222222 mol/s. The decanter reached 0.999924 and 0.999887, with recycle 139.765899 mol/s. Both passed their D994 checks. The bundled native TypeScript compiler passed and the emitted request builder matched both JSON fixtures. Checked the locale keys, placeholders, numbers and symbols.
 - PR: worktree changes for maintainer integration.
 - Next / blockers: the shell lacks Node, npm and npx at the supplied path. Run Vitest, build and budget with Node, and run the new Playwright scenario at 375, 768 and 1366 px. The workflow stays partial and displays Not validated pending a published full-loop design with matched inputs.
+## 2026-12-31 · T1579 · Claude, translations by Gemini
+- 232 texts added in each of 13 languages; none is missing now. Corrected by hand: numbers and glossary terms in Arabic, a number in Japanese, texts shortened by the translation, two texts that had been left out (German, Italian).
+- Tested: `npm run languages` reports no missing text and no mistake in any language; web tests of the texts, build and size budgets.
+- Next / blockers: no speaker has read them. Texts added later need a translation again.
+## 2026-12-31 - T1580 - ChatGPT
+
+- Updated the README, contributor guide and pull request template under D1076. The app catalogs have 21 examples, 1,394 component entries, 30 unit types, 24 property methods, 125 Analysis tools, 15 languages and 37 process templates. There are 15 user guides and four report starting layouts. The documented transfer to engine readiness is 42.7 MB.
+- The README count check passed both cases with two pytest workers. Package and citation versions agree at 0.1.3. The live deployment could not be inspected, and .zenodo.json has no version field.
+- Claude took the three pictures with the script and added the section on how the app is built and the data licence line.
+- Next / blockers - The new wording of the newcomer issues 45 to 49 is a proposal and is not published.

@@ -3983,6 +3983,58 @@ For T1539 the purge search of a design with MESH columns changes. It replaces th
 - **Not validated.** No published example was compared for any of these inputs, nor for the heater offsets, splitter flows, pressure ratio and shaft power of D1067 (the saturated R-134a point stands alone). The windows say so.
 - **Splitter.** Its window has one choice of basis. A change of basis carries the flows of the last run over; without a run the fields start empty.
 
+## D1074 - Measure and preserve sequence comparison results (T1510-T1512)
+
+Record this procedure before running the engine. Profile the T1374 first
+ranking from the T1510 script, the first D979 four-alcohol tree in generation
+order, and D981's five-alcohol SEQ-6. Run serially from the worktree with one
+native numerical thread and the same inputs before and after each change.
+Use periodic stack sampling to locate costs before changing solver code.
+Record elapsed time and actual fixed-reflux solves, and save the complete
+comparison result. For isolated trees use the existing 240 s offline
+allowance. Include generation, screening, evaluation and costing in the
+first-ranking timing. Exclude screening and imports from isolated-tree
+timings. Measure the real 55 s schedule separately on the original feeds,
+recording qualified trees and any in-flight attempt that finishes after
+the deadline. The existing schedule, attempt limits, tolerances,
+acceptance limits and column designs remain in force.
+
+For exact reuse the saved comparisons must agree exactly, including
+candidate order, qualified set, reasons and their parameters, attempts,
+duties, recoveries, reflux, balances and solved stream and stage profiles.
+Omit elapsed-time figures and timestamp metadata. In bounded replays only
+deadline-dependent outcomes can change. Compare completed results with the
+offline references and report every change to the bounded qualified set.
+Keep the D978 and D980 duty ranking rules. Scrutinize the existing full-feed
+results as well as the sampled trees. If a future start-value experiment
+changes floating-point iteration, only duties and reflux may differ by
+the D981 relative limit of 1e-5 and stream and stage mole fractions by
+1e-7 absolute. Those are convergence comparisons, and every original
+product and balance check still applies. Such an experiment requires a
+cold fallback and agreement on all fixture trees before adoption.
+
+Count a gain when equivalent results take less wall time on this machine,
+with solve or property-call counts as evidence of the work removed. Report
+the 5 s first-ranking and 55 s coverage targets separately. No change in
+work order is authorized by this decision. Report memory only if measured
+without instrumentation that distorts the timing. Native desktop timing
+does not establish browser or phone performance. The existing published
+comparison status governs validation.
+
+Applied the existing target cache to the initial ternary evaluation and
+the four-component bounded evaluation. Exact equality held for the
+profiled ranking and both isolated trees. The ternary and four-component
+measurements removed 12 and 43 fixed-reflux solves respectively. The
+five-component evaluation already used the cache. An exact flash probe
+found too few repeated inputs to justify a second store. A separate
+activity-coefficient shortcut matched the saved results and was reverted
+after it showed no measured speed gain. The replay commands and remaining
+coverage and validation gaps are in validation/t1510, t1511 and t1512.
+## D1072 — ChatGPT continues what Duet left open
+
+- The maintainer ended Duet's work on 31 December 2026 and handed its open rows (T1510–T1512, T1514, T1515, T1519, T1539, T1554, T1574) and its files to ChatGPT, input windows included. D1005 and D1006 no longer apply.
+- No new features: open rows are finished, results are compared with published cases, faults are repaired.
+
 ## D1008 — Options of the sequence comparison on its page (T1514, T1515)
 
 - The form offers what the engine already solves: a second feed taken from another stream of the flowsheet, neighbouring components that leave in one product, and heat from the condenser of one column to the reboiler of the other. All start switched off, and a request without them is the same as before.
@@ -4013,3 +4065,13 @@ Open as flowsheet action for the solved document. Both steps say Not validated.
 Replaying the two D994 engineering requests must pass the engine's own product
 and balance checks. T1519 remains partial pending a published design with
 matching loop inputs.
+## D1075 — The missing texts of 13 languages (T1579)
+
+- The 232 texts without a translation (equipment windows, 3D plant, template library, custom table and others) were translated by machine (Gemini, through the maintainer) and merged into `texts` of `web/locales/more/*.json`. Translations that were there stay as they are.
+- Nobody has reviewed them. The checks hold placeholders, numbers, formulas, units and the glossary; wording is not checked. The note "Machine translation, not reviewed" stays.
+- A text without a translation still shows in English and does not fail a test, so that a contributor can add an English and a Turkish text alone. `npm run languages` lists what is missing.
+## D1076 - README and contributor guide (T1580)
+
+Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
+
+Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.

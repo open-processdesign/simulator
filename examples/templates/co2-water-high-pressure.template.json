@@ -156,7 +156,7 @@
     "validation/co2-water-high-pressure.case.json"
   ],
   "evidence": {
-    "reference": "validation/co2-water-high-pressure.case.json",
+    "reference": "validation/T1529.md",
     "scope": "Saved point only",
     "gaps": [
       "Separate equilibrium flashes only. No absorber sizing or solvent regeneration check.",

@@ -4205,6 +4205,48 @@ A fold at every calculation step shows the range of use with its source, what el
 - Next / blockers - Printing from Safari and Firefox was not tried. The
   end-to-end dense workflow timing and memory comparison remains T1574.
 
+## 2026-12-31 - T1525-T1528 published template follow-up - ChatGPT
+
+- D1070 froze source scope and limits before replay. Fogler's fixed-geometry
+  point gives 362.753 versus 361.641 lbmol/h outlet ethane. The CMU
+  Rankine cycle gives 1,323.58 versus 1,321.4 kJ/kg net work and 44.075%
+  versus 44.0% efficiency. Gil's corrected ethanol-basis duty is 1,814.79
+  versus 1,797 kJ/kg. All are within their limits.
+- Brayton gives 29.570% efficiency versus 30.5% with six comparison gaps,
+  including four equipment gaps in the replay. Deka's CO equilibrium
+  fraction is 0.031283 versus 0.022. D969 moisture and D972 reactor gaps
+  remain. Validation files record the source and model differences.
+- On Windows with UTF-8 mode, all 58 targeted tests passed. All 40 saved
+  points solved in the 23.58 s template replay. It found 126 passes, 29
+  recorded gaps and zero failed reference measurements. Eight open
+  boundaries refused their documented inputs.
+- Next / blockers - Matched HDA and cumene settings, the original teaching
+  column references, a matched gas turbine comparison, and NETL stage,
+  VLE and PSA inputs remain open. The Validation Center case format lacks
+  cross-equipment arithmetic and a compound mass-rate denominator.
+## 2026-12-31 - T1529-T1532 partial template follow-up - ChatGPT
+
+- D1071 fixed comparison scope and limits before the new solve. Rechecked
+  phase-fraction and pressure bases, heat and work boundaries, and the
+  provenance of mass rates and membrane coefficients. No confirmed engine
+  defect warranted a calculation change.
+- The standalone R-134a cold-room benchmark passes 11/11 against CoolProp.
+  PRSV gives 67.879 degrees C compressor discharge, valve quality 0.30879
+  and refrigeration COP 3.05005. Loop and valve closure pass. Purdue still
+  passes 13/13 and the biomass study retains seven gaps.
+- Added the CEMCAP and Rectisol source screens, the Manchester MTBE column
+  outlet, alternative methanol and ammonia stream tables, and the
+  Al-Obaidi seawater RO case with NaCl transport data. The source audits
+  distinguish missing inputs, different model boundaries and published
+  discrepancies. The single-effect evaporation check remains 4/4.
+- The focused benchmark selection passed 16 tests. The affected suites
+  passed 93 tests with PYTHONUTF8=1 for the Windows xdist workers. The
+  template replay gate passed. Updated the validation coverage and four
+  template sidecars.
+- Next / blockers - Obtain the mixed membrane stream set and solvent
+  model inputs, the matched kinetic and column/loop settings, the biomass
+  REFPROP state calculation, and RO coefficients on the OPD model basis.
+  Species-resolved evaporation needs feed speciation and absolute pressure.
 ## 2026-12-31 · T1539 · Claude (Duet)
 - Took over ChatGPT's open rows and files (D1006). The purge search now works on designs with rigorous columns: both orders were tried at 0.15, 0.16 and 0.17, all trials met the limits of D992, and the partial annual cost fell from 860,020 to 845,808 USD (direct) and from 1,073,796 to 1,058,463 USD (indirect). The long replay finished in 424 s with 49 solves. Tests cover the start values and the steps of the search.
 - The best point lies on the upper limit, no feed price is in the objective, and the results stay not validated.

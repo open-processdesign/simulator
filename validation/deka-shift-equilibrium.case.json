@@ -1,0 +1,138 @@
+{
+  "id": "deka-shift-equilibrium",
+  "order": 423,
+  "group": "reaction",
+  "title": {
+    "en": "Water-gas shift equilibrium at 700 °C",
+    "tr": "700 °C'de su-gaz dönüşümü dengesi"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "Deka et al. (2020), Applied Catalysis A, Table 2, calculated equilibrium",
+    "url": "https://www.sciencedirect.com/science/article/am/pii/S0926860X20302908#page=30"
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "name": "Water-gas shift equilibrium at 700 °C",
+    "components": [
+      {
+        "id": "co",
+        "name": "Carbon monoxide",
+        "cas": "630-08-0"
+      },
+      {
+        "id": "h2o",
+        "name": "Water",
+        "cas": "7732-18-5"
+      },
+      {
+        "id": "co2",
+        "name": "Carbon dioxide",
+        "cas": "124-38-9"
+      },
+      {
+        "id": "h2",
+        "name": "Hydrogen",
+        "cas": "1333-74-0"
+      }
+    ],
+    "thermo": {
+      "package": "IDEAL"
+    },
+    "units": [
+      {
+        "id": "F700C",
+        "type": "feed"
+      },
+      {
+        "id": "R700C",
+        "type": "equilibrium_reactor",
+        "specs": {
+          "temperature": {
+            "value": 973.15,
+            "unit": "K"
+          }
+        },
+        "options": {
+          "reactions": [
+            {
+              "stoichiometry": {
+                "co": -1,
+                "h2o": -1,
+                "co2": 1,
+                "h2": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "P700C",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "A700C",
+        "from": {
+          "unit": "F700C",
+          "port": "out"
+        },
+        "to": {
+          "unit": "R700C",
+          "port": "in"
+        },
+        "state": {
+          "temperature": {
+            "value": 973.15,
+            "unit": "K"
+          },
+          "pressure": {
+            "value": 100000,
+            "unit": "Pa"
+          },
+          "molar_flow": {
+            "value": 1,
+            "unit": "mol/s"
+          },
+          "mole_fractions": {
+            "co": 0.035,
+            "h2o": 0.07,
+            "co2": 0.895,
+            "h2": 0
+          }
+        }
+      },
+      {
+        "id": "B700C",
+        "from": {
+          "unit": "R700C",
+          "port": "out"
+        },
+        "to": {
+          "unit": "P700C",
+          "port": "in"
+        }
+      }
+    ],
+    "description": "Deka et al., Table 2, Composition-2. Ideal-gas equilibrium only, with a pressure and flow normalization that cancels from the composition."
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Equilibrium CO mole fraction",
+        "tr": "Dengedeki CO mol kesri"
+      },
+      "path": "streams.B700C.mole_fractions.co",
+      "reference": 0.022,
+      "unit": "1",
+      "tolerance": 0.001,
+      "gap": {
+        "en": "The published equilibrium composition implies a different equilibrium constant at 700 °C. The measured outlet was also far from equilibrium.",
+        "tr": "Yayımlanan denge bileşimi 700 °C'de farklı bir denge sabiti verir. Ölçülen çıkış da dengeden uzaktır."
+      }
+    }
+  ]
+}

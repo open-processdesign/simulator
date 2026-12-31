@@ -31,8 +31,8 @@
     "reference": "examples/ethane-cracking-pfr.opd.json#/description",
     "scope": "Isothermal first-order teaching model",
     "gaps": [
-      "Fogler kinetics alone cannot validate the reactor or furnace.",
-      "No matching published outlet table verified."
+      "This saved flow and volume differ from the published Fogler Aspen run. See the separate Fogler template.",
+      "No industrial furnace comparison."
     ],
     "replay": null
   }

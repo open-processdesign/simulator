@@ -4,3 +4,10 @@ dwsim-exchanger-ua,streams.H2.temperature,K,333.56,333.5516678656153,-0.00833213
 dwsim-exchanger-ua,streams.C2.temperature,K,292.88,292.89320076200016,0.013200762000167288,True,1.5,pass
 rankine-turbine,units.U1.power,W,1346400.0,1348705.4903612537,0.0017123368696180415,False,0.003,pass
 rankine-turbine,streams.B1.vapor_fraction,1,0.6924,0.6931261362326684,0.0007261362326683729,True,0.001,pass
+air-standard-brayton,streams.S2.temperature,K,628.9,621.0471162302925,-7.852883769707432,True,1,gap
+air-standard-brayton,streams.S4.temperature,K,801.0,854.3816663801836,53.38166638018356,True,1,gap
+air-standard-brayton,units.COMP.power,kJ/kg,330.4,329.14808899483245,-0.0037890768921535365,False,0.02,pass
+air-standard-brayton,units.TURB.power,kJ/kg,551.6,573.531457249288,0.039759712199579356,False,0.02,gap
+air-standard-brayton,units.HOT.duty,kJ/kg,724.5,826.4446499250715,0.14071035186345277,False,0.02,gap
+ideal-rankine,units.PUMP.power,kJ/kg,24.98,25.12800346115361,0.005924878348823479,False,0.01,pass
+ideal-rankine,units.BOILER.duty,kJ/kg,2999.6,3003.0221062601677,0.001140854200616004,False,0.01,pass

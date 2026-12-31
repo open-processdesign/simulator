@@ -144,5 +144,5 @@
       }
     }
   ],
-  "description": "Ideal Rankine cycle at the steam conditions of Borgnakke and Sonntag problem 11.14. Saturated liquid after condensation and ideal pumping are teaching assumptions. Only turbine power and quality have reference checks."
+  "description": "Ideal supercritical Rankine cycle, CMU ME 24-221 solution 11.14. The boiler outlet returns to the specified turbine inlet state."
 }

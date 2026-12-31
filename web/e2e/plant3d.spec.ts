@@ -4,6 +4,7 @@ import { openExample, run, watchErrors } from "./app";
 
 // The machine of the tests has no graphics card; Chrome draws WebGL in software only when asked.
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] } });
+test.skip(({ browserName }) => browserName !== "chromium", "Needs WebGL drawn in software and the Chrome debugging protocol. Look at the plant in Firefox and Safari by hand.");
 
 const picture = (page: Page) => page.getByRole("application", { name: /^Plant in three dimensions/ });
 

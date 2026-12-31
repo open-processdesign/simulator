@@ -4,6 +4,7 @@ import { watchErrors } from "./app";
 
 // T1551. Measures opening and memory, and that a slow machine gets less detail; the time per picture is measured by scripts/plant-speed.mjs, since callbacks run ahead of the pictures. Holds only what must not break: the numbers belong to a machine without a graphics card and are in the log and in docs/PLANT_3D_SPEED.md.
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--enable-precise-memory-info"] } });
+test.skip(({ browserName }) => browserName !== "chromium", "Needs WebGL drawn in software and the Chrome debugging protocol. Look at the plant in Firefox and Safari by hand.");
 test.describe.configure({ mode: "serial" });
 
 const DESKTOP = { viewport: { width: 1440, height: 900 } };

@@ -1,0 +1,195 @@
+{
+  "id": "t1554-water-pump-modes",
+  "order": 2183,
+  "group": "units",
+  "title": {
+    "en": "Water pump ratio, shaft power and NPSH",
+    "tr": "Su pompası basınç oranı, mil gücü ve NPSH"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 11.0.1, Pump API Reference, worked example",
+    "url": "https://dwsim.org/help/api/pressure-changers/pump.html#example"
+  },
+  "note": {
+    "en": "Equivalent pressure ratio and inverse shaft-power replays of the published pressure-specified run.",
+    "tr": "Yayımlanan basınç belirtimli çalışmanın eşdeğer basınç oranı ve ters mil gücü tekrarları."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "thermo": {
+      "package": "IAPWS97"
+    },
+    "components": [
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "units": [
+      {
+        "id": "ratio-feed",
+        "type": "feed"
+      },
+      {
+        "id": "ratio",
+        "type": "pump",
+        "specs": {
+          "pressure_ratio": {
+            "value": 10,
+            "unit": "1"
+          },
+          "efficiency": {
+            "value": 0.75,
+            "unit": "1"
+          }
+        },
+        "options": {
+          "npsh": true
+        }
+      },
+      {
+        "id": "ratio-out",
+        "type": "product"
+      },
+      {
+        "id": "shaft-feed",
+        "type": "feed"
+      },
+      {
+        "id": "shaft",
+        "type": "pump",
+        "specs": {
+          "shaft_power": {
+            "value": 12040,
+            "unit": "W"
+          },
+          "efficiency": {
+            "value": 0.75,
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "id": "shaft-out",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "ratio-feed",
+        "from": {
+          "unit": "ratio-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "ratio",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 100000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 298.15,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 555.0843506179199,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "ratio-out",
+        "from": {
+          "unit": "ratio",
+          "port": "out"
+        },
+        "to": {
+          "unit": "ratio-out",
+          "port": "in"
+        }
+      },
+      {
+        "id": "shaft-feed",
+        "from": {
+          "unit": "shaft-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "shaft",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 100000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 298.15,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 555.0843506179199,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "shaft-out",
+        "from": {
+          "unit": "shaft",
+          "port": "out"
+        },
+        "to": {
+          "unit": "shaft-out",
+          "port": "in"
+        }
+      }
+    ],
+    "name": "Water pump ratio, shaft power and NPSH"
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Shaft input from pressure ratio",
+        "tr": "Basınç oranından mil gücü"
+      },
+      "path": "units.ratio.power",
+      "reference": 12.04,
+      "unit": "kW",
+      "tolerance": 0.005
+    },
+    {
+      "label": {
+        "en": "Available NPSH at suction",
+        "tr": "Emişte mevcut NPSH"
+      },
+      "path": "units.ratio.npsh_available",
+      "reference": 9.9,
+      "unit": "m",
+      "tolerance": 0.005
+    },
+    {
+      "label": {
+        "en": "Discharge pressure from shaft input",
+        "tr": "Mil gücünden çıkış basıncı"
+      },
+      "path": "streams.shaft-out.pressure",
+      "reference": 10.0,
+      "unit": "bar",
+      "tolerance": 0.005
+    }
+  ]
+}

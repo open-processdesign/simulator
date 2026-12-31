@@ -1,0 +1,242 @@
+{
+  "id": "t1554-water-splitter-rates",
+  "order": 2182,
+  "group": "units",
+  "title": {
+    "en": "Cooling-water splitter with fixed outlet rates",
+    "tr": "Sabit çıkış debili soğutma suyu bölücüsü"
+  },
+  "source": {
+    "kind": "simulator",
+    "text": "DWSIM 11.0.1, Splitter API Reference, cooling-water header example",
+    "url": "https://dwsim.org/help/api/mixing-separation/splitter.html#example"
+  },
+  "note": {
+    "en": "The published split fractions are restated as two fixed outlet flows in each mode.",
+    "tr": "Yayımlanan bölme oranları her modda iki sabit çıkış debisi olarak ifade edilir."
+  },
+  "kind": "flowsheet",
+  "document": {
+    "format": "opd-flowsheet",
+    "version": "0.1",
+    "thermo": {
+      "package": "IAPWS97"
+    },
+    "components": [
+      {
+        "id": "water",
+        "name": "Water",
+        "cas": "7732-18-5"
+      }
+    ],
+    "units": [
+      {
+        "id": "mass-feed",
+        "type": "feed"
+      },
+      {
+        "id": "mass",
+        "type": "splitter",
+        "specs": {
+          "mass_flow_out1": {
+            "value": 10,
+            "unit": "kg/s"
+          },
+          "mass_flow_out2": {
+            "value": 6,
+            "unit": "kg/s"
+          }
+        }
+      },
+      {
+        "id": "mass-out1",
+        "type": "product"
+      },
+      {
+        "id": "mass-out2",
+        "type": "product"
+      },
+      {
+        "id": "mass-out3",
+        "type": "product"
+      },
+      {
+        "id": "molar-feed",
+        "type": "feed"
+      },
+      {
+        "id": "molar",
+        "type": "splitter",
+        "specs": {
+          "molar_flow_out1": {
+            "value": 555.0843506179199,
+            "unit": "mol/s"
+          },
+          "molar_flow_out2": {
+            "value": 333.0506103707519,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "molar-out1",
+        "type": "product"
+      },
+      {
+        "id": "molar-out2",
+        "type": "product"
+      },
+      {
+        "id": "molar-out3",
+        "type": "product"
+      }
+    ],
+    "streams": [
+      {
+        "id": "mass-feed",
+        "from": {
+          "unit": "mass-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "mass",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 400000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 301.15,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 1110.1687012358398,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "mass-out1",
+        "from": {
+          "unit": "mass",
+          "port": "out1"
+        },
+        "to": {
+          "unit": "mass-out1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "mass-out2",
+        "from": {
+          "unit": "mass",
+          "port": "out2"
+        },
+        "to": {
+          "unit": "mass-out2",
+          "port": "in"
+        }
+      },
+      {
+        "id": "mass-out3",
+        "from": {
+          "unit": "mass",
+          "port": "out3"
+        },
+        "to": {
+          "unit": "mass-out3",
+          "port": "in"
+        }
+      },
+      {
+        "id": "molar-feed",
+        "from": {
+          "unit": "molar-feed",
+          "port": "out"
+        },
+        "to": {
+          "unit": "molar",
+          "port": "in"
+        },
+        "state": {
+          "pressure": {
+            "value": 400000,
+            "unit": "Pa"
+          },
+          "mole_fractions": {
+            "water": 1
+          },
+          "temperature": {
+            "value": 301.15,
+            "unit": "K"
+          },
+          "molar_flow": {
+            "value": 1110.1687012358398,
+            "unit": "mol/s"
+          }
+        }
+      },
+      {
+        "id": "molar-out1",
+        "from": {
+          "unit": "molar",
+          "port": "out1"
+        },
+        "to": {
+          "unit": "molar-out1",
+          "port": "in"
+        }
+      },
+      {
+        "id": "molar-out2",
+        "from": {
+          "unit": "molar",
+          "port": "out2"
+        },
+        "to": {
+          "unit": "molar-out2",
+          "port": "in"
+        }
+      },
+      {
+        "id": "molar-out3",
+        "from": {
+          "unit": "molar",
+          "port": "out3"
+        },
+        "to": {
+          "unit": "molar-out3",
+          "port": "in"
+        }
+      }
+    ],
+    "name": "Cooling-water splitter with fixed outlet rates"
+  },
+  "checks": [
+    {
+      "label": {
+        "en": "Unspecified outlet, mass mode",
+        "tr": "Belirtilmeyen çıkış, kütlesel mod"
+      },
+      "path": "streams.mass-out3.mass_flow",
+      "reference": 4.0,
+      "unit": "kg/s",
+      "tolerance": 0.00125
+    },
+    {
+      "label": {
+        "en": "Unspecified outlet, molar mode",
+        "tr": "Belirtilmeyen çıkış, molar mod"
+      },
+      "path": "streams.molar-out3.mass_flow",
+      "reference": 4.0,
+      "unit": "kg/s",
+      "tolerance": 0.00125
+    }
+  ]
+}

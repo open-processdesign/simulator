@@ -4885,6 +4885,18 @@
     }
   },
   "sequence_picker": {
+    "options": ["Further options", "Diğer seçenekler"],
+    "none": ["None", "Yok"],
+    "second_feed": ["Second feed", "İkinci besleme"],
+    "together": ["{{a}} and {{b}} in one product", "{{a}} ile {{b}} tek üründe"],
+    "together_help": ["Purity and recovery of a mixed product are those of its lightest component above; purity counts all its components.", "Karışık ürünün saflığı ve geri kazanımı yukarıda en hafif bileşeninin satırından alınır; saflık bütün bileşenlerini sayar."],
+    "one_product": ["Keep at least two products.", "En az iki ürün kalsın."],
+    "heat": ["Heat from column to column", "Kolondan kolona ısı"],
+    "second_heats": ["Second column heats the first", "İkinci kolon birinciyi ısıtır"],
+    "first_heats": ["First column heats the second", "Birinci kolon ikinciyi ısıtır"],
+    "options_unproven": ["Not validated: these options solve and close their balances, but no published example confirms them.", "Doğrulanmadı: bu seçenekler çözülüyor ve dengeleri kapanıyor, ama yayımlanmış bir örnek onları doğrulamıyor."],
+    "link": {"coupled": ["{{donor}} heats {{receiver}}", "{{donor}}, {{receiver}} kolonunu ısıtır"], "unresolved": ["No workable coupling found", "Çalışan bir bağlantı bulunamadı"], "cost_incomplete": ["{{donor}} heats {{receiver}}; cost incomplete", "{{donor}}, {{receiver}} kolonunu ısıtır; maliyet eksik"]},
+    "linked": {"recovered_duty": ["Heat passed on", "Aktarılan ısı"], "approach_a": ["Temperature difference", "Sıcaklık farkı"], "trim_cooler_duty": ["Cooling still needed", "Kalan soğutma"], "trim_heater_duty": ["Heating still needed", "Kalan ısıtma"]},
     "filter_status": ["Verdict", "Karar"],
     "filter_split": ["First split", "İlk ayrım"],
     "filter_evidence": ["Result filter", "Sonuç filtresi"],

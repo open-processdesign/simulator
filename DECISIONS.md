@@ -4030,3 +4030,20 @@ found too few repeated inputs to justify a second store. A separate
 activity-coefficient shortcut matched the saved results and was reverted
 after it showed no measured speed gain. The replay commands and remaining
 coverage and validation gaps are in validation/t1510, t1511 and t1512.
+## D1072 — ChatGPT continues what Duet left open
+
+- The maintainer ended Duet's work on 31 December 2026 and handed its open rows (T1510–T1512, T1514, T1515, T1519, T1539, T1554, T1574) and its files to ChatGPT, input windows included. D1005 and D1006 no longer apply.
+- No new features: open rows are finished, results are compared with published cases, faults are repaired.
+
+## D1008 — Options of the sequence comparison on its page (T1514, T1515)
+
+- The form offers what the engine already solves: a second feed taken from another stream of the flowsheet, neighbouring components that leave in one product, and heat from the condenser of one column to the reboiler of the other. All start switched off, and a request without them is the same as before.
+- A mixed product takes purity and recovery from the row of its lightest component; ranges for its composition are not offered. The coupling of two columns appears only for three single products from one feed, as the engine demands.
+- As long as one of them is chosen the form says "Not validated"; the result of a coupling says so too. No published example confirms these options.
+- T1519 (solvent or decanter) stays without a form: its request is another one, with a named solvent and a residue-curve check before it.
+
+## D1076 - README and contributor guide (T1580)
+
+Count the public inventory from the app registries and bundled files. Count the top-level example gallery independently of the process template library. Guard the example and language claims in the engine CI suite. Use the published transfer measurement through engine readiness as an approximate download size.
+
+Describe evidence at the scope of each comparison. Sequence comparisons in the app stay marked not validated, partial templates retain their gaps, 3D is a concept view, and DWSIM comparisons run in CI. Capture the pictures from solved repository examples (flash drum, toluene hydrodealkylation loop) with the standalone Playwright script.

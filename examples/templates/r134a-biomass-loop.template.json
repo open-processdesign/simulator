@@ -73,9 +73,9 @@
   ],
   "evidence": {
     "reference": "validation/T1531.md",
-    "scope": "PRSV comparison against REFPROP at the published point. Uses refrigerant-side compressor power.",
+    "scope": "PRSV comparison against the article's Table 5 at its published point. Uses refrigerant-side compressor power.",
     "gaps": [
-      "Table 5 omits valve quality and isentropic discharge temperature.",
+      "Table 5 omits valve quality, isentropic discharge temperature, state entropies and the REFPROP version.",
       "Seven checks exceed D967 limits, covering discharge temperature, compression, condenser heat rejection and COP."
     ],
     "replay": "validation/templates/refrigeration.csv"

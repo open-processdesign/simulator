@@ -95,3 +95,11 @@ The conditional knock-out passes nine checks with one gas water molar-flow gap.
 The conversion row uses methane consumed per unit of total feed. The NETL
 shift conversion and PSA design performance carry zero independent checks.
 See the [25 replay rows](hydrogen.csv) and the [D969 audit and results](../T1528.md).
+
+## D1071 supplementary refrigeration benchmark
+
+The [cold-room case](../r134a-cold-room.case.json) is a standalone Validation
+Center comparison. Its 11 checks pass and the refrigeration test also checks
+internal closure. The two shipped template replays remain in
+[refrigeration.csv](refrigeration.csv). The source audit and results are
+in [T1531](../T1531.md#d1071-cold-room-comparison).

@@ -4204,3 +4204,27 @@ A fold at every calculation step shows the range of use with its source, what el
   translation yet and stay English.
 - Next / blockers - Printing from Safari and Firefox was not tried. The
   end-to-end dense workflow timing and memory comparison remains T1574.
+
+## 2026-12-31 - T1529-T1532 partial template follow-up - ChatGPT
+
+- D1071 fixed comparison scope and limits before the new solve. Rechecked
+  phase-fraction and pressure bases, heat and work boundaries, and the
+  provenance of mass rates and membrane coefficients. No confirmed engine
+  defect warranted a calculation change.
+- The standalone R-134a cold-room benchmark passes 11/11 against CoolProp.
+  PRSV gives 67.879 degrees C compressor discharge, valve quality 0.30879
+  and refrigeration COP 3.05005. Loop and valve closure pass. Purdue still
+  passes 13/13 and the biomass study retains seven gaps.
+- Added the CEMCAP and Rectisol source screens, the Manchester MTBE column
+  outlet, alternative methanol and ammonia stream tables, and the
+  Al-Obaidi seawater RO case with NaCl transport data. The source audits
+  distinguish missing inputs, different model boundaries and published
+  discrepancies. The single-effect evaporation check remains 4/4.
+- The focused benchmark selection passed 16 tests. The affected suites
+  passed 93 tests with PYTHONUTF8=1 for the Windows xdist workers. The
+  template replay gate passed. Updated the validation coverage and four
+  template sidecars.
+- Next / blockers - Obtain the mixed membrane stream set and solvent
+  model inputs, the matched kinetic and column/loop settings, the biomass
+  REFPROP state calculation, and RO coefficients on the OPD model basis.
+  Species-resolved evaporation needs feed speciation and absolute pressure.

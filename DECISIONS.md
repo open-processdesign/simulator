@@ -3963,3 +3963,48 @@ with reasons. Use 18 mm normal or 12 mm narrow margins. Across sheets repeat
 the identifier and unit columns when present. A stream slice fits four streams
 in portrait and seven in landscape. Repeated table headings and page numbers
 use each format's native pagination.
+## D1071 - Prospective partial-template checks (T1529-T1532)
+
+G1 is open. Keep earlier limits and inputs for the existing comparisons.
+Distinguish repository errors, source or method differences and missing inputs.
+Keep printed values and exclude fitted and imposed outcomes from independent
+checks. Require a tabulated or explicitly stated value for each source input.
+
+- Carbon capture. [Li et al.](https://www.osti.gov/servlets/purl/2418166)
+  give 2.8 bara and 0.15 bara for MB-I and explore membrane properties.
+  A simultaneous stage stream table is absent. [Rectisol](https://re.public.polimi.it/bitstream/11311/911589/1/Review%2C%20modeling%2C%20Heat%20Integration%2C%20and%20improved%20schemes_11311-911589_Martelli.pdf)
+  gives solvent and gas streams and 60 bar absorption. A matched flowsheet
+  needs the exact calibrated property and column settings. Retain D964.
+- Chemical production. [Manchester Table 6.12](https://pure.manchester.ac.uk/ws/portalfiles/portal/31674357/FULL_TEXT.PDF#page=190)
+  gives a 100 kmol/h feed at the 8 bar MTBE design point and 34.67 and
+  33.97 kmol/h simulated products. It requires kinetic reactive stages.
+  [Methanol](https://www.mdpi.com/2076-3417/7/12/1213) Tables 2-5 give
+  stream states and a steam-raising reactor with 10,000 tubes of 18 m by
+  0.037 m. The complete rate and coolant boundary is needed. The [ammonia
+  flows](https://www.mdpi.com/2227-9717/8/1/38) in Table 3 use an imposed
+  separator split. Retain D963, D965 and D971.
+- Refrigeration. Use [The Vapour-Compression Cycle, Application 1 and
+  Expected output](https://siliconwit.com/learn/refrigeration-heat-transfer/vapour-compression-cycle/)
+  for a supplementary standalone PRSV replay. Use pure R-134a and the
+  printed 2.343 and 10.722 bar absolute, 0 and 38 degrees C suction and
+  condenser exit, 0.68 compressor isentropic efficiency and printed
+  0.02043 kg/s. The source calculates mass rate from a 3 kW load. It uses
+  adiabatic compression and throttling with no heat-exchanger pressure loss.
+  CoolProp version and explicit reference-state selection are absent.
+  Compare enthalpy changes on the refrigerant side and omit motor losses.
+- Water treatment. [Al-Obaidi et al. (2021)](https://www.sciencedirect.com/science/article/pii/S2666790821002445)
+  Tables 2-4 give 0.03 m3/s at 60 atm, 32 degrees C and 40 kg/m3,
+  NaCl permeability and paired outlet concentrations. The 25-degree
+  membrane constants do not specify an equivalent OPD film coefficient,
+  pressure profile and osmotic law at the selected point. Retain D968.
+
+For the supplementary R-134a replay use the D967 convention. Require valve
+temperature within 1.05 K, both discharge temperatures within 3.05 K,
+and valve quality within 0.0205 absolute. Use 4% relative for enthalpy
+changes, fluid work and duties, plus half a last digit of each printed
+reference or tabulated endpoint and the printed flow's half-digit propagated
+to power and duties. The 3.0 kW load is an input-derived diagnostic. COP
+uses 8% relative plus 0.0005 absolute, covering the compound duty/work error
+as in D967. Use D967's 0.01 K return temperature and 1e-5 relative pressure,
+flow and energy closure limits. These are simulator comparisons at one
+operating point. The older biomass comparison retains its settings and limits.

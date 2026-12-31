@@ -28,10 +28,11 @@
   "validation": "unverified",
   "cases": [],
   "evidence": {
-    "reference": "engine/tests/test_liquid_equilibrium.py",
+    "reference": "validation/T1530.md",
     "scope": "Activity balance at 343.15 K",
     "gaps": [
-      "The supplied equilibrium correlation is an input. No independent outlet validation."
+      "The supplied equilibrium correlation is an input. No independent outlet validation for the saved equilibrium reactor.",
+      "The published HYSYS column outlet requires kinetic reactive stages."
     ],
     "replay": null
   }
